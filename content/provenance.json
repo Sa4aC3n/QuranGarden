@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "datasets": [
+    {
+      "id": "quran-canonical-text",
+      "category": "quran_text",
+      "status": "MISSING",
+      "source": {"name": null, "reference": null},
+      "version": null,
+      "importedAt": null,
+      "rights": {"status": "MISSING", "documentPath": null, "allowedUses": []},
+      "reviewer": {"name": null, "approvedAt": null},
+      "integrity": {"status": "MISSING", "method": null, "evidencePath": null},
+      "payloads": []
+    },
+    {
+      "id": "recitation-audio",
+      "category": "recitation_audio",
+      "status": "MISSING",
+      "source": {"name": null, "reference": null},
+      "version": null,
+      "importedAt": null,
+      "rights": {"status": "MISSING", "documentPath": null, "allowedUses": []},
+      "reviewer": {"name": null, "approvedAt": null},
+      "integrity": {"status": "MISSING", "method": null, "evidencePath": null},
+      "payloads": []
+    },
+    {
+      "id": "reviewed-religious-meanings",
+      "category": "religious_meanings",
+      "status": "MISSING",
+      "source": {"name": null, "reference": null},
+      "version": null,
+      "importedAt": null,
+      "rights": {"status": "MISSING", "documentPath": null, "allowedUses": []},
+      "reviewer": {"name": null, "approvedAt": null},
+      "integrity": {"status": "MISSING", "method": null, "evidencePath": null},
+      "payloads": []
+    },
+    {
+      "id": "reviewed-daily-purpose-cards",
+      "category": "daily_purpose_cards",
+      "status": "MISSING",
+      "source": {"name": null, "reference": null},
+      "version": null,
+      "importedAt": null,
+      "rights": {"status": "MISSING", "documentPath": null, "allowedUses": []},
+      "reviewer": {"name": null, "approvedAt": null},
+      "integrity": {"status": "MISSING", "method": null, "evidencePath": null},
+      "payloads": []
+    }
+  ]
+}

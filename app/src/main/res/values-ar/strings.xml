@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">حديقة القرآن</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+    <string name="welcome_title">رحلة صغيرة، كل يوم</string>
+    <string name="welcome_body">نجهّز مساحة هادئة للحفظ والمراجعة، يتقدم فيها الطفل خطوة خطوة بمشاركة أسرته.</string>
+    <string name="baseline_badge">معاينة أولية</string>
+    <string name="offline_title">التعلّم بلا اتصال</string>
+    <string name="offline_body">نعمل على تجربة تحفظ التقدم على الجهاز، وتتيح التعلّم بعد تجهيز المحتوى.</string>
+    <string name="family_title">بمشاركة الأسرة</string>
+    <string name="family_body">ستساعد الأسرة في اختيار الخطة ومتابعة التقدم برفق.</string>
+    <string name="source_title">مصادر موثّقة</string>
+    <string name="source_body">ستتاح الآيات والتلاوات والمعاني بعد توثيق مصادرها واعتمادها.</string>
+    <string name="about_preview">عن هذه المعاينة</string>
+    <string name="preview_footer">تجربة الحفظ والمراجعة ستتاح في المراحل التالية.</string>
+    <string name="preview_dialog_title">بداية حديقة القرآن</string>
+    <string name="preview_dialog_body">هذه نسخة أولية لعرض واجهة التطبيق بالعربية والإنجليزية. يمكنك تغيير اللغة وتجربة الواجهة. لم تُضف ملفات أطفال أو آيات أو تلاوات بعد.</string>
+    <string name="close">إغلاق</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quran Garden</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+    <string name="welcome_title">A small step, every day</string>
+    <string name="welcome_body">We are preparing a calm space for memorization and review, where children grow step by step with their families.</string>
+    <string name="baseline_badge">Early preview</string>
+    <string name="offline_title">Learning offline</string>
+    <string name="offline_body">We are building a learning experience that keeps progress on the device and works once content is prepared.</string>
+    <string name="family_title">Together as a family</string>
+    <string name="family_body">Families will help choose a plan and gently follow progress.</string>
+    <string name="source_title">Documented sources</string>
+    <string name="source_body">Verses, recitations and meanings will be available after their sources are documented and approved.</string>
+    <string name="about_preview">About this preview</string>
+    <string name="preview_footer">Memorization and review will be available in later phases.</string>
+    <string name="preview_dialog_title">The beginning of Quran Garden</string>
+    <string name="preview_dialog_body">This early version presents the interface in Arabic and English. You can change the language and explore the interface. Child profiles, verses and recitations have not been added yet.</string>
+    <string name="close">Close</string>
+</resources>
