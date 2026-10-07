@@ -87,7 +87,7 @@ class FunctionalFlowTest {
             awaitState("session start") { it.sessionVisible && it.session?.step == QgmmStep.WHY.name && !it.busy }
             reachStep(QgmmStep.LISTEN)
             awaitState("actual source audio metadata ready") { it.audio.availability == AudioAvailability.AVAILABLE && !it.busy }
-            captureScreenshot("functional-listen-ar.png")
+            captureScreenshot("functional-listen-ar.png", localizedString("ar", R.string.f_step_listen))
             reachStep(QgmmStep.RECALL)
 
             act { model.revealSessionText() }
@@ -132,7 +132,7 @@ class FunctionalFlowTest {
             assertNotNull(completed.progress.single().nextReviewAt)
             act { model.finishSession() }
             awaitState("garden after durable completion") { !it.busy && !it.sessionVisible && it.tab == ChildTab.GARDEN }
-            captureScreenshot("functional-garden-ar.png")
+            captureScreenshot("functional-garden-ar.png", localizedString("ar", R.string.f_garden_welcome, first.name))
 
             val stored = AppDatabase.create(context)
             try {
@@ -151,7 +151,7 @@ class FunctionalFlowTest {
             // Lazy items outside the viewport do not exist in the semantics tree yet.
             // Scroll the list until the real button is composed, then activate it.
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(lessonLabel))
-            captureScreenshot("functional-surah-ar.png")
+            captureScreenshot("functional-surah-ar.png", lessonLabel)
             compose.onNodeWithText(lessonLabel).performClick()
             awaitState("unfinished lesson persisted") { !it.busy && it.session?.rangeStart == 2 && it.session?.step == QgmmStep.WHY.name }
             act { model.advanceSession() }
@@ -202,7 +202,8 @@ class FunctionalFlowTest {
             assertEquals(QgmmStep.LISTEN.name, model.state.value.session?.step)
             act { model.setLanguage("en"); model.selectTab(ChildTab.GARDEN) }
             awaitState("English garden") { it.language == "en" && !it.busy && it.tab == ChildTab.GARDEN }
-            captureScreenshot("functional-garden-en.png")
+            compose.onNodeWithText(localizedString("en", R.string.f_app_name)).assertIsDisplayed()
+            captureScreenshot("functional-garden-en.png", localizedString("en", R.string.f_garden_welcome, first.name))
         }
     }
 
@@ -240,7 +241,11 @@ class FunctionalFlowTest {
         throw AssertionError(label)
     }
 
-    private fun captureScreenshot(name: String) {
+    private fun captureScreenshot(name: String, expectedScreenText: String) {
+        // Direct ViewModel actions can finish before Compose advances its test clock.
+        // Require the actual expected UI, then wait for its layout/draw before capture.
+        compose.onNodeWithText(expectedScreenText).performScrollTo().assertIsDisplayed()
+        compose.waitForIdle()
         instrumentation.waitForIdleSync()
         instrumentation.uiAutomation.waitForIdle(250, 5_000)
         val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot()) { "Device screenshot unavailable." }
