@@ -123,6 +123,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Reserve disk space for the Android emulator
+        shell: bash
+        run: |
+          # Disposable runner packages unused by this Java/Kotlin build.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk
+          df -h "$GITHUB_WORKSPACE"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -148,6 +154,9 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
+          disk-size: 2048M
+          ram-size: 2048M
+          emulator-boot-timeout: 180
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: >-
             bash -c './gradlew --no-daemon connectedDebugAndroidTest; device_test_exit=$?; mkdir -p artifacts/device; adb pull /sdcard/Android/data/com.qurangarden.app.debug/files/screenshots artifacts/device/flow-screenshots || true; adb exec-out screencap -p > artifacts/device/final-screen.png || true; adb logcat -d > artifacts/device/logcat.txt || true; exit "$device_test_exit"'
