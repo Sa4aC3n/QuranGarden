@@ -1,7 +1,27 @@
 name: Android baseline
 on:
   push:
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'gradle/**'
+      - '**.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/android-baseline.yml'
+      - 'tools/verify*.py'
+      - 'tools/tests/**'
+      - 'content/**'
   pull_request:
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'gradle/**'
+      - '**.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/android-baseline.yml'
+      - 'tools/verify*.py'
+      - 'tools/tests/**'
+      - 'content/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,7 +52,15 @@ jobs:
       - name: Source safety
         run: python3 tools/verify_baseline.py --root .
       - name: Debug tests, build and lint
-        run: gradle --no-daemon clean testDebugUnitTest assembleDebug lintDebug
+        shell: bash
+        run: |
+          if ! gradle --no-daemon clean testDebugUnitTest assembleDebug lintDebug; then
+            lint_text=app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+            if test -f "$lint_text"; then
+              cat "$lint_text"
+            fi
+            exit 1
+          fi
       - name: Confirm production remains blocked at Phase 0
         shell: bash
         run: |
@@ -40,12 +68,93 @@ jobs:
             echo 'Phase 0 should contain no approved production religious dataset.'
             exit 1
           fi
-      - uses: actions/upload-artifact@v4
+      - name: Generate and verify official Gradle wrapper
+        shell: bash
+        run: |
+          wrapper_distribution_sha256=b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06
+          wrapper_jar_sha256=b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13
+          downloaded_distribution_sha256="$(curl --fail --silent --show-error --location --retry 3 https://services.gradle.org/distributions/gradle-9.3.1-bin.zip.sha256)"
+          test "$downloaded_distribution_sha256" = "$wrapper_distribution_sha256"
+          gradle --no-daemon wrapper --gradle-version 9.3.1 --distribution-type bin --gradle-distribution-sha256-sum "$wrapper_distribution_sha256"
+          printf '%s  %s\n' "$wrapper_jar_sha256" gradle/wrapper/gradle-wrapper.jar | sha256sum --check --strict
+          ./gradlew --no-daemon --version
+          mkdir -p artifacts/wrapper
+          sha256sum gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties > artifacts/wrapper/checksums.sha256
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
         if: success()
         with:
           name: quran-garden-debug
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/reports/lint-results-debug.html
-            core/model/build/reports/tests/test/
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Export verified Gradle wrapper
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: gradle-9.3.1-wrapper
+          path: |
+            gradlew
+            gradlew.bat
+            gradle/wrapper/gradle-wrapper.jar
+            gradle/wrapper/gradle-wrapper.properties
+            artifacts/wrapper/checksums.sha256
+          if-no-files-found: error
+      - name: Preserve JVM and lint reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quran-garden-verification-reports
+          path: |
+            app/schemas/
+            app/build/reports/tests/
+            app/build/test-results/
+            app/build/reports/lint-results-debug.*
+            app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+            core/model/build/reports/tests/
+            core/model/build/test-results/
+          if-no-files-found: warn
+  device:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install Android compile SDK
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Enable KVM access
+        run: sudo chmod 666 /dev/kvm
+      - name: Run device flow tests on API 35
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: >-
+            bash -c 'gradle --no-daemon connectedDebugAndroidTest; device_test_exit=$?; mkdir -p artifacts/device; adb pull /sdcard/Android/data/com.qurangarden.app.debug/files/screenshots artifacts/device/flow-screenshots || true; adb exec-out screencap -p > artifacts/device/final-screen.png || true; adb logcat -d > artifacts/device/logcat.txt || true; exit "$device_test_exit"'
+      - name: Preserve device reports and screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quran-garden-device-api35
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+            app/build/outputs/connected_android_test_additional_output/
+            artifacts/device/
+          if-no-files-found: warn

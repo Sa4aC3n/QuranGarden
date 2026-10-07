@@ -4,49 +4,120 @@
     {
       "id": "quran-canonical-text",
       "category": "quran_text",
-      "status": "MISSING",
-      "source": {"name": null, "reference": null},
-      "version": null,
-      "importedAt": null,
-      "rights": {"status": "MISSING", "documentPath": null, "allowedUses": []},
-      "reviewer": {"name": null, "approvedAt": null},
-      "integrity": {"status": "MISSING", "method": null, "evidencePath": null},
-      "payloads": []
+      "status": "PENDING_REVIEW",
+      "source": {
+        "name": "Tanzil Quran Text",
+        "reference": "https://tanzil.net"
+      },
+      "version": "1.1",
+      "importedAt": "2026-10-07T07:00:02.875304+00:00",
+      "rights": {
+        "status": "VERIFIED",
+        "documentPath": "docs/source-evidence/2026-10-07/tanzil-text-license.html",
+        "allowedUses": [
+          "app_distribution"
+        ]
+      },
+      "reviewer": {
+        "name": null,
+        "approvedAt": null
+      },
+      "integrity": {
+        "status": "VERIFIED",
+        "method": "Official HTTPS acquisition; byte-exact source; complete 114-surah/6236-ayah order and canonical counts; SHA-256 checked importer and runtime provider. Human source/editorial approval pending.",
+        "evidencePath": "docs/source-evidence/2026-10-07/acquisition-manifest.json"
+      },
+      "payloads": [
+        {
+          "path": "app/src/main/assets/quran/manifest.json",
+          "sha256": "504c10a80249f1c0723c5d51b441fb5b06d9b64b4fb4137ee2c24e5b6d743d62"
+        },
+        {
+          "path": "app/src/main/assets/quran/quran-data.xml",
+          "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
+        },
+        {
+          "path": "app/src/main/assets/quran/tanzil-uthmani.txt",
+          "sha256": "6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f"
+        }
+      ]
     },
     {
       "id": "recitation-audio",
       "category": "recitation_audio",
       "status": "MISSING",
-      "source": {"name": null, "reference": null},
+      "source": {
+        "name": null,
+        "reference": null
+      },
       "version": null,
       "importedAt": null,
-      "rights": {"status": "MISSING", "documentPath": null, "allowedUses": []},
-      "reviewer": {"name": null, "approvedAt": null},
-      "integrity": {"status": "MISSING", "method": null, "evidencePath": null},
+      "rights": {
+        "status": "MISSING",
+        "documentPath": null,
+        "allowedUses": []
+      },
+      "reviewer": {
+        "name": null,
+        "approvedAt": null
+      },
+      "integrity": {
+        "status": "MISSING",
+        "method": null,
+        "evidencePath": null
+      },
       "payloads": []
     },
     {
       "id": "reviewed-religious-meanings",
       "category": "religious_meanings",
       "status": "MISSING",
-      "source": {"name": null, "reference": null},
+      "source": {
+        "name": null,
+        "reference": null
+      },
       "version": null,
       "importedAt": null,
-      "rights": {"status": "MISSING", "documentPath": null, "allowedUses": []},
-      "reviewer": {"name": null, "approvedAt": null},
-      "integrity": {"status": "MISSING", "method": null, "evidencePath": null},
+      "rights": {
+        "status": "MISSING",
+        "documentPath": null,
+        "allowedUses": []
+      },
+      "reviewer": {
+        "name": null,
+        "approvedAt": null
+      },
+      "integrity": {
+        "status": "MISSING",
+        "method": null,
+        "evidencePath": null
+      },
       "payloads": []
     },
     {
       "id": "reviewed-daily-purpose-cards",
       "category": "daily_purpose_cards",
       "status": "MISSING",
-      "source": {"name": null, "reference": null},
+      "source": {
+        "name": null,
+        "reference": null
+      },
       "version": null,
       "importedAt": null,
-      "rights": {"status": "MISSING", "documentPath": null, "allowedUses": []},
-      "reviewer": {"name": null, "approvedAt": null},
-      "integrity": {"status": "MISSING", "method": null, "evidencePath": null},
+      "rights": {
+        "status": "MISSING",
+        "documentPath": null,
+        "allowedUses": []
+      },
+      "reviewer": {
+        "name": null,
+        "approvedAt": null
+      },
+      "integrity": {
+        "status": "MISSING",
+        "method": null,
+        "evidencePath": null
+      },
       "payloads": []
     }
   ]

@@ -294,7 +294,7 @@ def parse_json(document: bytes):
         raise AcquisitionError("publisher API did not return valid JSON") from None
 
 
-def audio_selection(document: bytes, timed_document: bytes, preferred_read_id: int = 118):
+def audio_selection(document: bytes, timed_document: bytes, preferred_read_id: int = 123):
     parsed = parse_json(document)
     reads = parse_json(timed_document)
     reciters = parsed.get("reciters") if isinstance(parsed, dict) else None
@@ -374,6 +374,40 @@ def validate_timing(document: bytes, expected_count: int):
             "lastEndMilliseconds": previous_end}
 
 
+def preflight_audio_selection(fetcher, reciters, timed, counts, save, preferred_read_id):
+    reads = parse_json(timed)
+    if not isinstance(reads, list):
+        raise AcquisitionError("official timed-read candidate list must be an array")
+    source_ids = [read["id"] for read in reads if isinstance(read, dict)
+                  and type(read.get("id")) is int and read["id"] > 0
+                  and read.get("soar_count") == 114
+                  and isinstance(read.get("rewaya"), str)
+                  and ("حفص" in read["rewaya"] or "hafs" in read["rewaya"].lower())]
+    candidate_ids = [preferred_read_id] + [identifier for identifier in source_ids if identifier != preferred_read_id]
+    failures = []
+    # A small bounded preflight catches a source's incompatible Fatihah
+    # numbering before requesting every chapter. It does not renumber ayahs.
+    for identifier in candidate_ids[:12]:
+        try:
+            selection = audio_selection(reciters, timed, preferred_read_id=identifier)
+            raw, request = fetcher.fetch(
+                f"https://www.mp3quran.net/api/v3/ayat_timing?surah=1&read={identifier}")
+            save(f"audio-preflight/read-{identifier}-chapter-001.json", raw, request)
+            validate_timing(raw, counts[0])
+            save("mp3quran-audio-preflight.json", json.dumps(
+                {"preferredReadId": preferred_read_id, "selectedReadId": identifier,
+                 "selectionCondition": "fresh complete Hafs server match and source Fatihah keys/ranges match canonical metadata",
+                 "rejectedCandidates": failures}, ensure_ascii=False, indent=2).encode("utf-8") + b"\n",
+                 {"purpose": "source candidate integrity evidence; no source values repaired"})
+            return selection
+        except AcquisitionError as error:
+            failures.append({"readId": identifier, "reason": str(error)})
+    save("mp3quran-audio-preflight.json", json.dumps(
+        {"preferredReadId": preferred_read_id, "selectedReadId": None, "rejectedCandidates": failures},
+        indent=2).encode("utf-8") + b"\n", {"purpose": "source candidate failures"})
+    raise AcquisitionError("bounded official audio preflight found no complete canonical Fatihah mapping")
+
+
 def acquire_audio_timings(fetcher, selection, counts, save):
     chosen = selection["selection"]
     matches = chosen["timedReadsMatchingServer"]
@@ -447,7 +481,7 @@ def acquire_audio_timings(fetcher, selection, counts, save):
             "recordingsDownloaded": False, "scope": "streaming URLs and source timing metadata; no offline recordings verified"}
 
 
-def acquire(output: Path, audio_read_id: int = 118):
+def acquire(output: Path, audio_read_id: int = 123):
     output.mkdir(parents=True, exist_ok=True)
     if output.is_symlink() or any(output.iterdir()):
         raise AcquisitionError("artifact output must be an empty nonsymlink directory")
@@ -503,7 +537,7 @@ def acquire(output: Path, audio_read_id: int = 118):
         save("mp3quran-reciters-hafs.json", reciters, request)
         timed, request = fetcher.fetch(MP3_TIMED_READS)
         save("mp3quran-timed-reads.json", timed, request)
-        selection = audio_selection(reciters, timed, preferred_read_id=audio_read_id)
+        selection = preflight_audio_selection(fetcher, reciters, timed, counts, save, audio_read_id)
         selected = json.dumps(selection, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
         save("mp3quran-selection.json", selected, {"derivedFrom": ["mp3quran-reciters-hafs.json", "mp3quran-timed-reads.json"]})
         manifest["audioEvidence"] = acquire_audio_timings(fetcher, selection, counts, save)
@@ -519,7 +553,7 @@ def acquire(output: Path, audio_read_id: int = 118):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("/tmp/source-artifacts"))
-    parser.add_argument("--audio-read", type=int, default=118,
+    parser.add_argument("--audio-read", type=int, default=123,
                         help="preferred publisher timed-read ID; must match fresh complete Hafs metadata")
     args = parser.parse_args()
     if os.environ.get("GITHUB_ACTIONS") != "true":

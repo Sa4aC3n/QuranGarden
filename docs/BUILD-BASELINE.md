@@ -1,6 +1,6 @@
 # Build baseline decisions
 
-Date checked: 2026-10-07. The original Compose matrix failed the actual CI metadata check against API 36; the attempted API 37 SDK installation also failed in that CI environment. This repaired stable API 36 candidate must pass the normal metadata/build/test/lint gates. See `PHASE-0-BUILD-COMPATIBILITY.md` for the evidence and remaining checks.
+Date checked: 2026-10-07. The original Compose matrix failed the actual CI metadata check against API 36; the attempted API 37 SDK installation also failed in that CI environment. Repaired CI run `37584652282` at `bf6ee51973896a53f6c4fcfc9014dc666f5e3032` passed baseline AAR metadata, Kotlin compilation, model tests, startup verification and debug assembly, then failed lint with 15 errors (first: `OldTargetApi` for targetSdk 36). Newly added functional dependencies and tests remain separately unverified. See `PHASE-0-BUILD-COMPATIBILITY.md` for the evidence and remaining checks.
 
 | Component | Selected | Reason |
 | --- | --- | --- |
@@ -13,8 +13,10 @@ Date checked: 2026-10-07. The original Compose matrix failed the actual CI metad
 | Room runtime/ktx/compiler/testing | 2.8.5 | September 9, 2026 stable maintenance patch. Room 2.8 requires minSdk 23 and Kotlin language 2.0+; all coordinates share one version. Javac processing and exact AAR metadata remain actual build checks. |
 | Lifecycle runtime/viewmodel Compose | 2.9.4 | September 17, 2025 stable release, including the Compose compiler application fix; Kotlin language minimum 2.0. Direct requests do not force higher transitive dependencies down. |
 | Coroutines core/Android/test | 1.10.2 | Existing stable version retained consistently across JVM contracts, Android dispatcher and tests. |
+| Preferences DataStore | 1.2.1 | March 11, 2026 stable patch, using the stable Preferences delegate APIs. Kotlin language minimum 2.0 fits this toolchain; exact Android AAR/SDK compatibility must pass this project's metadata/build gates. No 1.3 alpha encryption/builder APIs are selected. |
 | Media3 ExoPlayer | 1.8.0 | July 30, 2025 stable software, Apache 2.0. This does not approve any external recitation recording rights. |
 | JUnit / Robolectric / AndroidX Test core | 4.13.2 / 4.16.1 / 1.7.0 | Stable JVM/database test dependencies. Robolectric API 36 runtime tests require JDK 21; explicit SDK 35 database fixtures can run on JDK 17 and verify that narrower runtime. |
+| AndroidX runner / ext JUnit / Espresso | 1.7.0 / 1.3.0 / 3.7.0 | Official stable AndroidX Test coordinates. Compose UI test JUnit and test manifest follow the same Compose BOM as production UI. Device CI runs API 35 with animations disabled, after baseline verification. |
 | JVM bytecode | 17 | Matching Java/Kotlin targets. AGP runs on JDK 17+; actual Robolectric SDK 36 execution requires JDK 21. |
 | compileSdk / targetSdk | 36 / 36 | Meets documented new-app submission target as of 2026-10-06; recheck at actual store release. |
 | minSdk | 26 | Initial coverage decision (Android 8+) simplifying Java time support; no claim all device acceptance checks passed. |
@@ -29,8 +31,10 @@ Official references:
 - [Activity releases](https://developer.android.com/jetpack/androidx/releases/activity)
 - [WorkManager releases](https://developer.android.com/jetpack/androidx/releases/work)
 - [Room setup and releases](https://developer.android.com/jetpack/androidx/releases/room), [Lifecycle 2.9.4](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.4)
+- [DataStore 1.2.1 and stable Preferences dependency](https://developer.android.com/jetpack/androidx/releases/datastore#1.2.1)
 - [Coroutines 1.10.2](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.10.2), [Media3 1.8.0](https://developer.android.com/jetpack/androidx/releases/media3#1.8.0) and [software license](https://github.com/androidx/media/blob/1.8.0/LICENSE)
 - [Robolectric 4.16.1](https://github.com/robolectric/robolectric/releases/tag/robolectric-4.16.1), [4.16 SDK/JDK requirements](https://github.com/robolectric/robolectric/releases/tag/robolectric-4.16), [AndroidX Test core 1.7.0](https://developer.android.com/jetpack/androidx/releases/test#core-1.7.0)
+- [AndroidX Test stable runner/JUnit/Espresso versions](https://developer.android.com/jetpack/androidx/releases/test), [Gradle wrapper verification](https://docs.gradle.org/current/userguide/gradle_wrapper.html#sec:verification), [official distribution/JAR checksums](https://gradle.org/release-checksums/), [emulator runner behavior](https://github.com/ReactiveCircus/android-emulator-runner)
 - [Play target API policy](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en)
 
 ## Verification design
@@ -45,6 +49,8 @@ Release minification and resource shrinking are configured; actual R8/release co
 
 Keep `checkDebugAarMetadata`, lint warnings-as-errors and startup/content gates enabled. Do not suppress unsupported compile SDK checks, omit metadata validation, force unknown transitive downgrades, or disable obfuscation to hide failures. Inspect the resolved dependency graph because version aliases alone do not pin every transitive artifact.
 
+CI generates the official Gradle 9.3.1 binary wrapper only after baseline tests/build/lint and the expected content rejection have passed. It compares the HTTPS distribution checksum with the recorded official binary SHA-256 and independently verifies the generated wrapper JAR. The `gradle-9.3.1-wrapper` artifact contains both launchers, wrapper JAR/properties and file checksums; exporting an artifact does not check those files into the repository. Test and lint reports are preserved even on failure. A dependent API 35 emulator job runs `connectedDebugAndroidTest`, saves its real exit status before collecting diagnostics, and always uploads device reports, logcat and available screenshots. Flow screenshots use the debug app's external-files `screenshots` directory and are pulled before the emulator shuts down. Compilation and that emulator check do not replace physical-device, API 26/36, Arabic/RTL, playback and restoration acceptance.
+
 ## Blocked execution
 
-Initial Python download returned `Operation not permitted`; local curl still exits 7 because the configured proxy is unreachable. Official documentation/source examples were read through the web connector. Selected Maven POM/AAR bodies were not downloaded locally or unpacked, and the repaired Android build has not yet passed. CI is the next verification environment; record actual exits/results against its exact run SHA before claiming success.
+Initial Python download returned `Operation not permitted`; local curl still exits 7 because the configured proxy is unreachable. Official documentation/source examples were read through the web connector. Selected Maven POM/AAR bodies were not downloaded locally or unpacked. Actual CI cleared the earlier baseline's metadata and compile checks, but its full run failed lint. The updated workflow preserves failed reports. Record each subsequent functional/device run's actual exits/results against its exact SHA before claiming success.

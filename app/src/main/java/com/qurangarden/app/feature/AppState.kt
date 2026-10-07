@@ -1,0 +1,67 @@
+package com.qurangarden.app.feature
+
+import com.qurangarden.app.data.ChildRecord
+import com.qurangarden.app.data.SessionRecord
+import com.qurangarden.core.model.AgeBand
+import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.model.AyahProgress
+import com.qurangarden.core.quran.QuranCatalog
+import com.qurangarden.app.quran.AyahAudioState
+import java.time.Instant
+
+enum class ChildTab { GARDEN, LEARN, REVIEW, ACHIEVEMENTS, BAG }
+enum class GateAction { OPEN_PARENT, VERIFY_SESSION }
+enum class UiNotice { INVALID_PIN, PIN_MISMATCH, WRONG_PIN, PIN_LOCKED, INVALID_PROFILE, STORAGE_ERROR, SOURCE_ERROR, SAVED, COMPLETED, REVIEW_FAILED, SESSION_IN_PROGRESS }
+
+data class AppState(
+    val loading: Boolean = true,
+    val busy: Boolean = false,
+    val fatalStorageError: Boolean = false,
+    val language: String = "ar",
+    val pinReady: Boolean = false,
+    val profiles: List<ChildRecord> = emptyList(),
+    val selectedChildId: String? = null,
+    val tab: ChildTab = ChildTab.GARDEN,
+    val catalog: QuranCatalog? = null,
+    val sourceUnavailable: Boolean = false,
+    val selectedSurah: Int? = null,
+    val progress: List<AyahProgress> = emptyList(),
+    val gardenUnlocks: List<String> = emptyList(),
+    val session: SessionRecord? = null,
+    val sessionVisible: Boolean = false,
+    val securityEpoch: Int = 0,
+    val now: Instant = Instant.now(),
+    val audio: AyahAudioState = AyahAudioState(),
+    val parentOpen: Boolean = false,
+    val gateAction: GateAction? = null,
+    val deleteChildId: String? = null,
+    val notice: UiNotice? = null,
+) {
+    val child: ChildRecord? get() = profiles.firstOrNull { it.id == selectedChildId }
+}
+
+interface AppActions {
+    fun setLanguage(language: String)
+    fun setupPin(pin: String, confirmation: String)
+    fun addChild(name: String, age: AgeBand)
+    fun selectChild(id: String)
+    fun selectTab(tab: ChildTab)
+    fun openParent()
+    fun confirmPin(pin: String, parentConfirmed: Boolean = false)
+    fun closeGate()
+    fun lockParent()
+    fun openSurah(number: Int)
+    fun startSession(key: AyahKey)
+    fun resumeSession()
+    fun revealSessionText()
+    fun playAudio(key: AyahKey)
+    fun pauseAudio()
+    fun advanceSession(success: Boolean = true)
+    fun finishSession()
+    fun goBack()
+    fun dismissNotice()
+    fun savePlan(childId: String, dailyAyahs: Int)
+    fun requestDeleteChild(childId: String)
+    fun confirmDeleteChild()
+    fun cancelDeleteChild()
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "chapter": 19,
+    "reason": "publisher timings have missing/duplicate keys, invalid milliseconds or overlapping ranges"
+  },
+  {
+    "chapter": 36,
+    "reason": "publisher timings have missing/duplicate keys, invalid milliseconds or overlapping ranges"
+  },
+  {
+    "chapter": 93,
+    "reason": "publisher timings have missing/duplicate keys, invalid milliseconds or overlapping ranges"
+  }
+]

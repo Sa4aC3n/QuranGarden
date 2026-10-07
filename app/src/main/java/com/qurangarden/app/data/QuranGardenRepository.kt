@@ -1,0 +1,255 @@
+package com.qurangarden.app.data
+
+import androidx.room.withTransaction
+import com.qurangarden.core.model.AgeBand
+import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.model.AyahProgress
+import com.qurangarden.core.model.ChildId
+import com.qurangarden.core.learning.GardenAchievements
+import com.qurangarden.core.model.MemorizationStatus
+import com.qurangarden.core.model.ProgressKey
+import com.qurangarden.core.learning.RecallEvidence
+import com.qurangarden.core.learning.ReviewEngine
+import java.time.Instant
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** Local transactions, never authorization. The parent gate belongs to the caller. */
+class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoCloseable {
+    private val dao = database.dao()
+    private val childMutation = Mutex()
+    private val mutableChildren = MutableStateFlow<List<ChildRecord>>(emptyList())
+    val children: StateFlow<List<ChildRecord>> = mutableChildren.asStateFlow()
+
+    suspend fun listChildren(): List<ChildRecord> = withContext(Dispatchers.IO) {
+        childMutation.withLock { refreshChildren() }
+    }
+
+    suspend fun createChild(name: String, ageBand: AgeBand, dailyAyahs: Int = 3): ChildRecord =
+        withContext(Dispatchers.IO) {
+            val child = ChildRecord(UUID.randomUUID().toString(), name.trim(), ageBand,
+                System.currentTimeMillis(), dailyAyahs)
+            childMutation.withLock {
+                dao.insertChild(child.toEntity())
+                refreshChildren()
+            }
+            child
+        }
+
+    suspend fun getChild(childId: String): ChildRecord? = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        dao.getChild(childId)?.toRecord()
+    }
+
+    suspend fun savePlan(childId: String, dailyAyahs: Int) = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        require(dailyAyahs in 1..10) { "Daily quantity must be 1 to 10 ayahs." }
+        childMutation.withLock {
+            check(dao.updatePlan(childId, dailyAyahs) == 1) { "Child no longer exists." }
+            refreshChildren()
+        }
+        Unit
+    }
+
+    /** Room cascades only this child's progress, attempts, session and earned unlocks. */
+    suspend fun deleteChild(childId: String) = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        childMutation.withLock {
+            database.withTransaction { dao.deleteChild(childId) }
+            refreshChildren()
+        }
+        Unit
+    }
+
+    suspend fun getProgress(childId: String): List<AyahProgress> = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        dao.listProgress(childId).map { it.toRecord() }
+    }
+
+    suspend fun getProgress(childId: String, surah: Int, ayah: Int): AyahProgress? =
+        withContext(Dispatchers.IO) {
+            validateChildId(childId)
+            AyahKey(surah, ayah)
+            dao.getProgress(childId, surah, ayah)?.toRecord()
+        }
+
+    /** Evidence, progress and unlocks commit together, including durable duplicate detection. */
+    suspend fun recordRecall(evidence: RecallEvidence): RecallCommit = withContext(Dispatchers.IO) {
+        require(evidence.eventId.length <= 128) { "Event identifier is too long." }
+        database.withTransaction { recordRecallInTransaction(evidence) }
+    }
+
+    /** Caller requires fresh parent verification; session completion and credit are atomic. */
+    suspend fun completeSession(childId: String, startedAtMillis: Long,
+        completedAtMillis: Long): RecallCommit = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        database.withTransaction {
+            val current = checkNotNull(dao.getSession(childId)) { "Session no longer exists." }.toRecord()
+            require(current.startedAtMillis == startedAtMillis) { "Session identity has changed." }
+            require(current.rangeStart == current.rangeEnd) { "Completion credits one current ayah." }
+            val complete = if (current.step == "COMPLETE") current else {
+                check(current.step == "VERIFY" && current.recallSuccess && current.linked && !current.textRevealed) {
+                    "Recall and linking must precede parent verification."
+                }
+                require(completedAtMillis >= startedAtMillis) { "Completion cannot precede the session." }
+                current.copy(step = "COMPLETE", parentConfirmed = true,
+                    completedAtMillis = completedAtMillis)
+            }
+            val evidence = RecallEvidence(
+                eventId = "$childId:$startedAtMillis:${current.surah}:${current.rangeStart}:complete",
+                key = ProgressKey(ChildId.parse(childId), AyahKey(current.surah, current.rangeStart)),
+                recalledWithoutText = true, connectedRecall = true, parentConfirmed = true,
+                occurredAt = Instant.ofEpochMilli(checkNotNull(complete.completedAtMillis)),
+            )
+            val committed = recordRecallInTransaction(evidence)
+            dao.upsertSession(complete.toEntity())
+            committed
+        }
+    }
+
+    /** A retry cannot commit failure without also advancing its durable attempt identity. */
+    suspend fun recordSessionFailure(childId: String, startedAtMillis: Long,
+        repeatIndex: Int, failedAtMillis: Long): RecallCommit = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        database.withTransaction {
+            val current = checkNotNull(dao.getSession(childId)) { "Session no longer exists." }.toRecord()
+            require(current.startedAtMillis == startedAtMillis && current.repeatIndex == repeatIndex) {
+                "Session attempt identity has changed."
+            }
+            require(current.rangeStart == current.rangeEnd)
+            check(current.step == "RECALL" || current.step == "CONNECT") { "No active recall to retry." }
+            require(repeatIndex < Int.MAX_VALUE && failedAtMillis >= startedAtMillis)
+            val evidence = RecallEvidence(
+                eventId = "$childId:$startedAtMillis:${current.surah}:${current.rangeStart}:failure:$repeatIndex",
+                key = ProgressKey(ChildId.parse(childId), AyahKey(current.surah, current.rangeStart)),
+                recalledWithoutText = current.recallSuccess && !current.textRevealed,
+                connectedRecall = false, parentConfirmed = false,
+                occurredAt = Instant.ofEpochMilli(failedAtMillis),
+            )
+            val committed = recordRecallInTransaction(evidence)
+            dao.upsertSession(current.copy(step = "RECALL", recallSuccess = false, linked = false,
+                parentConfirmed = false, repeatIndex = repeatIndex + 1, textRevealed = false).toEntity())
+            committed
+        }
+    }
+
+    suspend fun getSession(childId: String): SessionRecord? = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        dao.getSession(childId)?.toRecord()
+    }
+
+    suspend fun saveSession(childId: String, session: SessionRecord) = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        require(session.childId == childId) { "Session belongs to another child." }
+        database.withTransaction {
+            check(dao.getChild(childId) != null) { "Child no longer exists." }
+            dao.upsertSession(session.toEntity())
+        }
+    }
+
+    suspend fun deleteSession(childId: String) = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        dao.deleteSession(childId)
+    }
+
+    suspend fun unlocks(childId: String): List<String> = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        dao.listUnlocks(childId).map { it.ruleId }
+    }
+
+    override fun close() = Unit // Database lifetime belongs to the AndroidViewModel/caller.
+
+    private fun refreshChildren(): List<ChildRecord> = dao.listChildren().map { it.toRecord() }
+        .also { mutableChildren.value = it }
+
+    private fun validateChildId(childId: String) { ChildId.parse(childId) }
+
+    private fun recordRecallInTransaction(evidence: RecallEvidence): RecallCommit {
+        val childId = evidence.key.childId.toString()
+        check(dao.getChild(childId) != null) { "Child no longer exists." }
+        val existing = dao.getAttempt(childId, evidence.eventId)
+        if (existing != null) {
+            require(existing.matches(evidence)) { "Recall event identifier has different evidence." }
+            val progress = checkNotNull(dao.getProgress(childId, evidence.key.ayah.surah,
+                evidence.key.ayah.ayah)) { "Committed recall has no progress snapshot." }
+            return RecallCommit(false, progress.toRecord(), dao.listUnlocks(childId).map { it.ruleId })
+        }
+        check(dao.insertAttempt(evidence.toEntity()) != -1L) {
+            "Recall event identifier belongs to another child."
+        }
+        val prior = dao.getProgress(childId, evidence.key.ayah.surah, evidence.key.ayah.ayah)
+            ?.toRecord() ?: emptyProgress(evidence)
+        val result = ReviewEngine.apply(prior, evidence)
+        dao.upsertProgress(result.progress.toEntity(result.reviewAlgorithmVersion))
+        persistEligibleUnlocks(childId, evidence.eventId)
+        return RecallCommit(true, result.progress, dao.listUnlocks(childId).map { it.ruleId })
+    }
+
+    private fun persistEligibleUnlocks(childId: String, eventId: String) {
+        val snapshots = dao.listProgress(childId).map { it.toRecord() }
+        GardenAchievements.earned(ChildId.parse(childId), snapshots).forEach { milestone ->
+            dao.insertUnlock(GardenUnlockEntity().also {
+                it.childId = childId; it.ruleId = milestone.ruleId; it.eventId = eventId
+            })
+        }
+    }
+}
+
+private fun emptyProgress(evidence: RecallEvidence) = AyahProgress(
+    childId = evidence.key.childId, ayah = evidence.key.ayah, status = MemorizationStatus.NEW,
+    firstLearnedAt = null, lastRecallAt = null, lastReviewedAt = null,
+    successfulRecallCount = 0, recentFailureCount = 0, difficultyScore = 0.0,
+    nextReviewAt = null, updatedAt = evidence.occurredAt,
+)
+
+private fun ChildRecord.toEntity() = ChildEntity().also {
+    it.id = id; it.name = name; it.ageBand = ageBand.name
+    it.createdAtMillis = createdAtMillis; it.dailyAyahs = dailyAyahs
+}
+
+private fun ChildEntity.toRecord() = ChildRecord(id, name, AgeBand.valueOf(ageBand),
+    createdAtMillis, dailyAyahs)
+
+private fun AyahProgress.toEntity(algorithmVersion: Int) = ProgressEntity().also {
+    it.childId = childId.toString(); it.surah = ayah.surah; it.ayah = ayah.ayah; it.status = status.name
+    it.firstLearnedAtMillis = firstLearnedAt?.toEpochMilli(); it.lastRecallAtMillis = lastRecallAt?.toEpochMilli()
+    it.lastReviewedAtMillis = lastReviewedAt?.toEpochMilli(); it.successfulRecallCount = successfulRecallCount
+    it.recentFailureCount = recentFailureCount; it.difficultyScore = difficultyScore
+    it.nextReviewAtMillis = nextReviewAt?.toEpochMilli(); it.updatedAtMillis = updatedAt.toEpochMilli()
+    it.reviewAlgorithmVersion = algorithmVersion
+}
+
+private fun ProgressEntity.toRecord() = AyahProgress(ChildId.parse(childId), AyahKey(surah, ayah),
+    MemorizationStatus.valueOf(status), firstLearnedAtMillis?.let(Instant::ofEpochMilli),
+    lastRecallAtMillis?.let(Instant::ofEpochMilli), lastReviewedAtMillis?.let(Instant::ofEpochMilli),
+    successfulRecallCount, recentFailureCount, difficultyScore, nextReviewAtMillis?.let(Instant::ofEpochMilli),
+    Instant.ofEpochMilli(updatedAtMillis))
+
+private fun RecallEvidence.toEntity() = RecallAttemptEntity().also {
+    it.eventId = eventId; it.childId = key.childId.toString(); it.surah = key.ayah.surah; it.ayah = key.ayah.ayah
+    it.recalledWithoutText = recalledWithoutText; it.connectedRecall = connectedRecall
+    it.parentConfirmed = parentConfirmed; it.occurredAtMillis = occurredAt.toEpochMilli()
+}
+
+private fun RecallAttemptEntity.matches(evidence: RecallEvidence): Boolean =
+    childId == evidence.key.childId.toString() && surah == evidence.key.ayah.surah &&
+        ayah == evidence.key.ayah.ayah && recalledWithoutText == evidence.recalledWithoutText &&
+        connectedRecall == evidence.connectedRecall && parentConfirmed == evidence.parentConfirmed &&
+        occurredAtMillis == evidence.occurredAt.toEpochMilli()
+
+private fun SessionRecord.toEntity() = SessionEntity().also {
+    it.childId = childId; it.surah = surah; it.rangeStart = rangeStart; it.rangeEnd = rangeEnd
+    it.step = step; it.repeatIndex = repeatIndex; it.recallSuccess = recallSuccess; it.linked = linked
+    it.parentConfirmed = parentConfirmed; it.startedAtMillis = startedAtMillis
+    it.completedAtMillis = completedAtMillis
+    it.textRevealed = textRevealed
+}
+
+private fun SessionEntity.toRecord() = SessionRecord(childId, surah, rangeStart, rangeEnd, step,
+    repeatIndex, recallSuccess, linked, parentConfirmed, startedAtMillis, completedAtMillis, textRevealed)

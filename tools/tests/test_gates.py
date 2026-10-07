@@ -304,6 +304,22 @@ class ContentTests(ProjectFixture):
             self.write(relative, "secular visual/test fixture")
         self.assertEqual([], verify_content.verify(self.root))
 
+    def test_quran_assets_are_audited_and_registered_paths_pass_only_after_review(self):
+        ledger = self.verified_ledger()
+        record = next(record for record in ledger["datasets"] if record["category"] == "quran_text")
+        previous = record["payloads"][0]["path"]
+        data = "secular test bytes for the quran asset directory inventory"
+        relative = "app/src/main/assets/quran/test-source.txt"
+        self.write(relative, data)
+        self.assertTrue(any(relative in error for error in verify_content.verify(self.root)))
+        (self.root / previous).unlink()
+        record["payloads"] = [{"path": relative, "sha256": hashlib.sha256(data.encode()).hexdigest()}]
+        self.save_ledger(ledger)
+        self.assertEqual([], verify_content.verify(self.root))
+        record["status"] = "PENDING_REVIEW"
+        self.save_ledger(ledger)
+        self.assertTrue(any("status must be VERIFIED" in error for error in verify_content.verify(self.root)))
+
     def test_nested_asset_directory_symlink_and_ledger_escape_fail(self):
         self.verified_ledger()
         elsewhere = self.root / "elsewhere"

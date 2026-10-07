@@ -1,0 +1,514 @@
+package com.qurangarden.app.feature
+
+import android.app.Application
+import android.os.SystemClock
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.qurangarden.app.data.AppDatabase
+import com.qurangarden.app.data.ChildRecord
+import com.qurangarden.app.data.PinVault
+import com.qurangarden.app.data.PinVaultException
+import com.qurangarden.app.data.QuranGardenRepository
+import com.qurangarden.app.data.SessionRecord
+import com.qurangarden.app.quran.AndroidQuranProvider
+import com.qurangarden.app.quran.AndroidAyahAudio
+import com.qurangarden.app.quran.AudioAvailability
+import com.qurangarden.app.quran.AudioPlaybackError
+import com.qurangarden.app.quran.AyahAudioState
+import com.qurangarden.app.quran.QuranLoadResult
+import com.qurangarden.core.learning.ParentPinGate
+import com.qurangarden.core.learning.ParentPinHasher
+import com.qurangarden.core.learning.PinCredential
+import com.qurangarden.core.learning.PinThrottle
+import com.qurangarden.core.learning.PinThrottleState
+import com.qurangarden.core.learning.QgmmStep
+import com.qurangarden.core.learning.SessionEvidence
+import com.qurangarden.core.learning.SessionMachine
+import com.qurangarden.core.learning.SessionState
+import com.qurangarden.core.model.AgeBand
+import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.model.ChildId
+import java.time.Clock
+import java.time.Instant
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+/** Authorization, lifecycle and persisted child flows; composables only request actions. */
+class AppViewModel(application: Application) : AndroidViewModel(application), AppActions {
+    private val database = AppDatabase.create(application)
+    private val repository = QuranGardenRepository(database)
+    private val vault = PinVault(application)
+    private val preferences = AppPreferences(application)
+    private val provider = AndroidQuranProvider(application.assets)
+    private val audio = AndroidAyahAudio(application)
+    private val pinHasher = ParentPinHasher()
+    private val pinGate = ParentPinGate(pinHasher)
+    private val clock: Clock = Clock.systemUTC()
+    private val actionMutex = Mutex()
+    private val pinMutex = Mutex()
+    private val mutableState = MutableStateFlow(AppState())
+    val state: StateFlow<AppState> = mutableState.asStateFlow()
+
+    private var credential: PinCredential? = null
+    private var throttle = PinThrottleState()
+    private var securityGeneration = 0L
+    private var parentAuthorizedUntil = 0L
+    private var gateRequest: GateRequest? = null
+    private var foreground = false
+    private var parentExpiryJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            actionMutex.withLock {
+                try {
+                    // Await Room before deciding that an empty profile list means onboarding.
+                    val profiles = repository.listChildren()
+                    val preference = preferences.read()
+                    val encryptedMetadata = withContext(Dispatchers.IO) { vault.read() }
+                    if (encryptedMetadata == null && profiles.isNotEmpty()) {
+                        throw PinVaultException("Existing family data has no parent credential.")
+                    }
+                    encryptedMetadata?.let(::loadCredential)
+                    val source = provider.load()
+                    mutableState.update { current -> current.copy(
+                        profiles = profiles, language = preference.language,
+                        pinReady = credential != null,
+                        catalog = (source as? QuranLoadResult.Available)?.catalog,
+                        sourceUnavailable = source is QuranLoadResult.Unavailable,
+                    ) }
+                    if (source is QuranLoadResult.Available) {
+                        viewModelScope.launch {
+                            try { audio.initialize(source.catalog) }
+                            catch (cancelled: CancellationException) { throw cancelled }
+                            catch (_: Exception) { mutableState.update { it.copy(audio = unavailableAudio()) } }
+                        }
+                    }
+                    val selected = preference.selectedChildId?.takeIf { id -> profiles.any { it.id == id } }
+                        ?: profiles.firstOrNull()?.id
+                    if (selected != preference.selectedChildId) preferences.selectChild(selected)
+                    refreshSelected(profiles, selected, false)
+                    mutableState.update { it.copy(loading = false) }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    failStorage()
+                }
+            }
+        }
+        viewModelScope.launch {
+            audio.state.collect { playback -> mutableState.update {
+                it.copy(audio = if (it.sourceUnavailable) unavailableAudio() else playback)
+            } }
+        }
+        viewModelScope.launch {
+            while (true) {
+                delay(60_000)
+                updateTime()
+            }
+        }
+    }
+
+    override fun setLanguage(language: String) = action {
+        if (language != "ar" && language != "en") return@action
+        preferences.setLanguage(language)
+        mutableState.update { it.copy(language = language) }
+    }
+
+    override fun setupPin(pin: String, confirmation: String) = action {
+        if (credential != null || mutableState.value.pinReady) return@action
+        if (!validPin(pin) || !validPin(confirmation)) { notice(UiNotice.INVALID_PIN); return@action }
+        if (pin != confirmation) { notice(UiNotice.PIN_MISMATCH); return@action }
+        val generation = securityGeneration
+        val characters = pin.toCharArray()
+        val newCredential = try {
+            withContext(Dispatchers.IO) { pinMutex.withLock { pinHasher.hash(characters) } }
+        } finally { characters.fill('\u0000') }
+        if (generation != securityGeneration) return@action
+        withContext(Dispatchers.IO) { vault.write(serializeCredential(newCredential, PinThrottleState())) }
+        credential = newCredential
+        throttle = PinThrottleState()
+        mutableState.update { it.copy(pinReady = true) }
+        if (generation == securityGeneration) grantParent()
+    }
+
+    override fun addChild(name: String, age: AgeBand) = action {
+        if (!guardParent()) return@action
+        if (name.trim().isEmpty() || name.trim().length > 40) { notice(UiNotice.INVALID_PROFILE); return@action }
+        val child = repository.createChild(name, age)
+        preferences.selectChild(child.id)
+        refreshSelected(repository.listChildren(), child.id, false)
+        invalidateParent()
+        notice(UiNotice.SAVED)
+    }
+
+    override fun selectChild(id: String) = action {
+        audio.stop()
+        val profiles = repository.listChildren()
+        if (profiles.none { it.id == id }) { notice(UiNotice.INVALID_PROFILE); return@action }
+        invalidateParent()
+        preferences.selectChild(id)
+        refreshSelected(profiles, id, false)
+        mutableState.update { it.copy(tab = ChildTab.GARDEN, selectedSurah = null) }
+    }
+
+    override fun selectTab(tab: ChildTab) {
+        if (!canNavigate()) return
+        audio.stop()
+        mutableState.update { it.copy(tab = tab, selectedSurah = null, sessionVisible = false) }
+    }
+
+    override fun openParent() {
+        if (!canNavigate() || !mutableState.value.pinReady) return
+        expireParent()
+        if (parentAuthorized() && mutableState.value.parentOpen) return
+        requestGate(GateRequest(GateAction.OPEN_PARENT, generation = securityGeneration))
+    }
+
+    override fun confirmPin(pin: String, parentConfirmed: Boolean) = action {
+        val request = gateRequest ?: return@action
+        val savedCredential = credential ?: return@action
+        if (request.action == GateAction.VERIFY_SESSION && !parentConfirmed) return@action
+        if (!validPin(pin)) { notice(UiNotice.INVALID_PIN); return@action }
+        val characters = pin.toCharArray()
+        val result = try {
+            withContext(Dispatchers.IO) {
+                pinMutex.withLock {
+                    val verified = pinGate.attempt(characters, savedCredential, throttle, clock)
+                    // Attempt limits commit before any parent grant or verified progress mutation.
+                    vault.write(serializeCredential(savedCredential, verified.throttle))
+                    verified
+                }
+            }
+        } finally { characters.fill('\u0000') }
+        throttle = result.throttle
+        if (request.generation != securityGeneration || gateRequest != request) return@action
+        if (!result.authenticated) {
+            notice(if (!PinThrottle.canAttempt(throttle, clock)) UiNotice.PIN_LOCKED else UiNotice.WRONG_PIN)
+            return@action
+        }
+        if (request.action == GateAction.OPEN_PARENT) {
+            grantParent()
+            return@action
+        }
+        val childId = request.childId ?: return@action
+        val current = repository.getSession(childId) ?: return@action
+        if (mutableState.value.selectedChildId != childId || current.startedAtMillis != request.startedAtMillis ||
+            AyahKey(current.surah, current.rangeStart) != request.key || !canonicalSession(current) ||
+            current.step != QgmmStep.VERIFY.name || !current.recallSuccess || !current.linked || current.textRevealed) {
+            closeGate()
+            notice(UiNotice.SOURCE_ERROR)
+            return@action
+        }
+        if (request.generation != securityGeneration || gateRequest != request) return@action
+        repository.completeSession(childId, current.startedAtMillis, clock.millis())
+        gateRequest = null
+        mutableState.update { it.copy(gateAction = null, parentOpen = false) }
+        refreshSelected(visible = true)
+        notice(UiNotice.COMPLETED)
+    }
+
+    override fun closeGate() {
+        gateRequest = null
+        securityGeneration++
+        mutableState.update { it.copy(gateAction = null, notice = null, securityEpoch = it.securityEpoch + 1) }
+    }
+
+    override fun lockParent() { invalidateParent() }
+
+    override fun openSurah(number: Int) {
+        if (!canNavigate()) return
+        if (mutableState.value.catalog?.surah(number) == null) { notice(UiNotice.SOURCE_ERROR); return }
+        audio.stop()
+        mutableState.update { it.copy(selectedSurah = number, tab = ChildTab.LEARN, sessionVisible = false) }
+    }
+
+    override fun startSession(key: AyahKey) = action {
+        audio.stop()
+        val childId = mutableState.value.selectedChildId ?: return@action
+        if (mutableState.value.catalog?.verse(key) == null) { notice(UiNotice.SOURCE_ERROR); return@action }
+        val previous = repository.getSession(childId)
+        if (previous != null && previous.step != QgmmStep.COMPLETE.name &&
+            (previous.surah != key.surah || previous.rangeStart != key.ayah)) {
+            refreshSelected(visible = true)
+            notice(UiNotice.SESSION_IN_PROGRESS)
+            return@action
+        }
+        val session = if (previous != null && canonicalSession(previous) && previous.surah == key.surah &&
+            previous.rangeStart == key.ayah) previous else SessionRecord(childId, key.surah, key.ayah,
+                key.ayah, QgmmStep.WHY.name, startedAtMillis = clock.millis())
+        if (session !== previous) repository.saveSession(childId, session)
+        refreshSelected(visible = true)
+        mutableState.update { it.copy(parentOpen = false, selectedSurah = key.surah) }
+    }
+
+    override fun resumeSession() = action {
+        audio.stop()
+        val childId = mutableState.value.selectedChildId ?: return@action
+        val session = repository.getSession(childId) ?: return@action
+        if (!canonicalSession(session)) { notice(UiNotice.SOURCE_ERROR); return@action }
+        refreshSelected(visible = true)
+    }
+
+    override fun revealSessionText() = action {
+        val current = currentSession() ?: return@action
+        if (current.step !in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)) return@action
+        repository.saveSession(current.childId, current.copy(textRevealed = true))
+        refreshSelected(visible = true)
+    }
+
+    override fun playAudio(key: AyahKey) {
+        val current = mutableState.value
+        val session = current.session ?: return
+        if (!foreground || !canNavigate() || !current.sessionVisible || current.child == null ||
+            current.parentOpen || current.gateAction != null || !canonicalSession(session) ||
+            key != AyahKey(session.surah, session.rangeStart) ||
+            session.step !in setOf(QgmmStep.LISTEN.name, QgmmStep.SEE.name)) return
+        audio.play(key)
+    }
+
+    override fun pauseAudio() { audio.pause() }
+
+    override fun advanceSession(success: Boolean) = action {
+        audio.stop()
+        val current = currentSession() ?: return@action
+        val step = QgmmStep.valueOf(current.step)
+        if (step == QgmmStep.COMPLETE) return@action
+        if (step == QgmmStep.VERIFY) {
+            if (!current.recallSuccess || !current.linked || current.textRevealed) return@action
+            requestGate(GateRequest(GateAction.VERIFY_SESSION, current.childId,
+                current.startedAtMillis, AyahKey(current.surah, current.rangeStart), securityGeneration))
+            return@action
+        }
+        if (step == QgmmStep.RECALL || step == QgmmStep.CONNECT) {
+            if (success && current.textRevealed) return@action
+            if (!success) {
+                repository.recordSessionFailure(current.childId, current.startedAtMillis,
+                    current.repeatIndex, clock.millis())
+                refreshSelected(visible = true)
+                notice(UiNotice.REVIEW_FAILED)
+                return@action
+            }
+        }
+        val domain = SessionState(ChildId.parse(current.childId), AyahKey(current.surah, current.rangeStart),
+            step, false, current.recallSuccess, current.linked, current.parentConfirmed)
+        val next = SessionMachine.advance(domain, SessionEvidence(recallSuccess = success,
+            connectedRecall = success, parentConfirmed = false))
+        repository.saveSession(current.childId, current.copy(step = next.step.name,
+            recallSuccess = next.recallSuccess, linked = next.connectedRecall,
+            parentConfirmed = next.parentConfirmed, textRevealed = false))
+        refreshSelected(visible = true)
+    }
+
+    override fun finishSession() = action {
+        audio.stop()
+        val current = currentSession() ?: return@action
+        if (current.step != QgmmStep.COMPLETE.name) return@action
+        repository.deleteSession(current.childId)
+        refreshSelected(visible = false)
+        mutableState.update { it.copy(tab = ChildTab.GARDEN, selectedSurah = null) }
+    }
+
+    override fun goBack() {
+        if (!canNavigate()) return
+        audio.stop()
+        when {
+            mutableState.value.gateAction != null -> closeGate()
+            mutableState.value.parentOpen -> invalidateParent()
+            mutableState.value.sessionVisible -> mutableState.update { it.copy(sessionVisible = false) }
+            mutableState.value.selectedSurah != null -> mutableState.update { it.copy(selectedSurah = null) }
+            else -> mutableState.update { it.copy(tab = ChildTab.GARDEN) }
+        }
+    }
+
+    override fun dismissNotice() { mutableState.update { it.copy(notice = null) } }
+
+    override fun savePlan(childId: String, dailyAyahs: Int) = action {
+        if (!guardParent()) return@action
+        if (dailyAyahs !in 1..10 || mutableState.value.profiles.none { it.id == childId }) {
+            notice(UiNotice.INVALID_PROFILE); return@action
+        }
+        repository.savePlan(childId, dailyAyahs)
+        refreshSelected()
+        notice(UiNotice.SAVED)
+    }
+
+    override fun requestDeleteChild(childId: String) {
+        if (!canNavigate() || !guardParent()) return
+        if (mutableState.value.profiles.any { it.id == childId }) mutableState.update { it.copy(deleteChildId = childId) }
+    }
+
+    override fun confirmDeleteChild() = action {
+        if (!guardParent()) return@action
+        val childId = mutableState.value.deleteChildId ?: return@action
+        if (mutableState.value.profiles.none { it.id == childId }) return@action
+        repository.deleteChild(childId)
+        val profiles = repository.listChildren()
+        val selected = mutableState.value.selectedChildId?.takeIf { id -> profiles.any { it.id == id } }
+            ?: profiles.firstOrNull()?.id
+        preferences.selectChild(selected)
+        refreshSelected(profiles, selected, false)
+        mutableState.update { it.copy(deleteChildId = null, selectedSurah = null) }
+        notice(UiNotice.SAVED)
+    }
+
+    override fun cancelDeleteChild() { mutableState.update { it.copy(deleteChildId = null) } }
+
+    fun onForeground() {
+        foreground = true
+        updateTime()
+    }
+
+    private fun updateTime() {
+        mutableState.update { it.copy(now = clock.instant()) }
+        expireParent()
+    }
+
+    fun onBackground() {
+        foreground = false
+        audio.stop()
+        invalidateParent()
+    }
+
+    private fun action(block: suspend () -> Unit) {
+        if (mutableState.value.loading || mutableState.value.busy || mutableState.value.fatalStorageError) return
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            actionMutex.withLock {
+                mutableState.update { it.copy(busy = true) }
+                try { block() }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { failStorage() }
+                finally { mutableState.update { it.copy(busy = false) } }
+            }
+        }
+    }
+
+    private suspend fun refreshSelected(profiles: List<ChildRecord>? = null,
+        selectedId: String? = mutableState.value.selectedChildId, visible: Boolean = mutableState.value.sessionVisible) {
+        val currentProfiles = profiles ?: repository.listChildren()
+        val selected = selectedId?.takeIf { id -> currentProfiles.any { it.id == id } }
+        val session = selected?.let { repository.getSession(it) }
+        if (session != null && mutableState.value.catalog != null && !canonicalSession(session, selected)) {
+            throw IllegalStateException("Stored session is outside the verified catalog.")
+        }
+        if (session?.step == QgmmStep.COMPLETE.name && canonicalSession(session, selected)) {
+            repository.completeSession(session.childId, session.startedAtMillis,
+                checkNotNull(session.completedAtMillis))
+        }
+        val progress = selected?.let { repository.getProgress(it) } ?: emptyList()
+        val unlocks = selected?.let { repository.unlocks(it) } ?: emptyList()
+        mutableState.update { it.copy(profiles = currentProfiles, selectedChildId = selected, progress = progress,
+            gardenUnlocks = unlocks, session = session, sessionVisible = visible && session != null,
+            now = clock.instant()) }
+    }
+
+    private suspend fun currentSession(): SessionRecord? {
+        val childId = mutableState.value.selectedChildId ?: return null
+        val current = repository.getSession(childId) ?: return null
+        if (!canonicalSession(current)) { notice(UiNotice.SOURCE_ERROR); return null }
+        return current
+    }
+
+    private fun canonicalSession(session: SessionRecord, expectedChildId: String? = mutableState.value.selectedChildId): Boolean =
+        session.childId == expectedChildId && session.rangeStart == session.rangeEnd &&
+            mutableState.value.catalog?.verse(AyahKey(session.surah, session.rangeStart)) != null
+
+    private fun validPin(pin: String) = pin.length == ParentPinHasher.PIN_LENGTH && pin.all { it in '0'..'9' }
+
+    private fun parentAuthorized(): Boolean = parentAuthorizedUntil > SystemClock.elapsedRealtime()
+
+    private fun guardParent(): Boolean {
+        expireParent()
+        if (parentAuthorized() && mutableState.value.parentOpen) return true
+        if (credential == null || !mutableState.value.pinReady) return false
+        requestGate(GateRequest(GateAction.OPEN_PARENT, generation = securityGeneration))
+        return false
+    }
+
+    private fun grantParent() {
+        parentAuthorizedUntil = SystemClock.elapsedRealtime() + PARENT_SESSION_MILLIS
+        parentExpiryJob?.cancel()
+        val generation = securityGeneration
+        val deadline = parentAuthorizedUntil
+        parentExpiryJob = viewModelScope.launch {
+            delay(PARENT_SESSION_MILLIS)
+            if (generation == securityGeneration && parentAuthorizedUntil == deadline && !parentAuthorized()) {
+                invalidateParent()
+            }
+        }
+        gateRequest = null
+        mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null) }
+    }
+
+    private fun expireParent() {
+        if (parentAuthorizedUntil != 0L && !parentAuthorized()) invalidateParent()
+    }
+
+    private fun invalidateParent() {
+        parentExpiryJob?.cancel()
+        parentExpiryJob = null
+        parentAuthorizedUntil = 0
+        securityGeneration++
+        gateRequest = null
+        mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null,
+            securityEpoch = it.securityEpoch + 1) }
+    }
+
+    private fun requestGate(request: GateRequest) {
+        audio.stop()
+        gateRequest = request
+        mutableState.update { it.copy(gateAction = request.action, notice = null) }
+    }
+
+    private fun canNavigate() = !mutableState.value.loading && !mutableState.value.busy && !mutableState.value.fatalStorageError
+    private fun notice(notice: UiNotice) { mutableState.update { it.copy(notice = notice) } }
+
+    private fun failStorage() {
+        audio.stop()
+        invalidateParent()
+        mutableState.update { it.copy(loading = false, busy = false, fatalStorageError = true,
+            notice = UiNotice.STORAGE_ERROR) }
+    }
+
+    private fun loadCredential(serialized: String) {
+        val record = JSONObject(serialized)
+        require(record.has("lockedUntil")) { "Incomplete parent throttle metadata." }
+        credential = PinCredential(record.getString("saltBase64"), record.getString("hashBase64"),
+            record.getInt("iterations"))
+        throttle = PinThrottleState(record.getInt("failedAttempts"),
+            if (record.isNull("lockedUntil")) null else Instant.parse(record.getString("lockedUntil")))
+    }
+
+    private fun serializeCredential(credential: PinCredential, throttle: PinThrottleState): String = JSONObject()
+        .put("saltBase64", credential.saltBase64).put("hashBase64", credential.hashBase64)
+        .put("iterations", credential.iterations).put("failedAttempts", throttle.failedAttempts)
+        .put("lockedUntil", throttle.lockedUntil?.toString() ?: JSONObject.NULL).toString()
+
+    override fun onCleared() {
+        foreground = false
+        audio.release()
+        repository.close()
+        database.close()
+        super.onCleared()
+    }
+
+    private data class GateRequest(val action: GateAction, val childId: String? = null,
+        val startedAtMillis: Long? = null, val key: AyahKey? = null, val generation: Long)
+
+    companion object { private const val PARENT_SESSION_MILLIS = 5 * 60_000L }
+
+    private fun unavailableAudio() = AyahAudioState(availability = AudioAvailability.UNAVAILABLE,
+        error = AudioPlaybackError.IO_ERROR)
+}

@@ -1,15 +1,18 @@
 # Quran Garden | حديقة القرآن
 
-Native Android project, Phase 0 engineering scaffold. The provided product contracts are preserved in REQUIREMENTS.md, SPEC-KIT.md and MASTER-PROMPT.md.
+Native Kotlin/Compose Android project, functional preview in development. The provided product contracts are preserved in REQUIREMENTS.md, SPEC-KIT.md and MASTER-PROMPT.md.
 
 ## Current delivery
 
-- Native Kotlin/Compose informational preview with Arabic default, English switch and RTL/LTR layouts.
-- `:core:model` immutable identities, metadata and explicitly scoped repository ports.
-- Source safety/localization checks, WorkManager Startup checks and fail-closed content provenance gate.
-- No Quran/audio/religious payloads, child records, persistence adapter, PIN, learning engine or cloud integration yet.
+Functional preview source under integration, not a completed production application.
 
-**Build status: unverified.** Android SDK/Gradle downloads could not run in this session because shell network access was unavailable. The source is a reviewable starting point, not an APK or completed application. See docs/PHASE-0-REPORT.md.
+- Original Tanzil Uthmani v1.1 Quran assets: all 114 surahs and 6,236 ayahs, immutable text and canonical/checksum validation.
+- Arabic/English Compose onboarding, parent gate, child profiles, Quran browsing, garden/reviews/achievements and session resume.
+- Child-scoped Room v1 storage, encrypted AndroidKeyStore-backed parent PIN metadata, persisted throttling and background lock.
+- Hidden recall and linking require explicit parent confirmation before durable credit; assisted recall cannot pass; completion/failure events commit atomically.
+- Media3 player uses source-confirmed per-ayah intervals only. Audio controls remain unavailable when a complete canonical source pack is absent; no fabricated mapping or offline recording claim.
+
+**Verification status: pending functional Android CI.** The earlier baseline assembled but failed lint. New code has not yet passed full Android/device checks. Official source acquisition and 28 safety-gate fixtures have passed; this does not certify the new application. See docs/RESUMPTION-AUDIT-2026-10-07.md and the latest Actions run for current evidence. Production remains blocked for required unreviewed/missing content.
 
 ## Open from another device
 
