@@ -56,7 +56,9 @@ fun AppScreen(state: AppState, actions: AppActions) {
         return
     }
     if (state.fatalStorageError) {
-        Page { item { Panel(R.string.f_storage_title, R.string.f_storage_body) } }
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            Page { item { Panel(R.string.f_storage_title, R.string.f_storage_body) } }
+        }
         return
     }
     Scaffold(
@@ -115,7 +117,9 @@ fun AppScreen(state: AppState, actions: AppActions) {
 @Composable
 private fun Header(state: AppState, actions: AppActions) {
     Surface(shadowElevation = 2.dp) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(Modifier.fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Image(painterResource(R.drawable.ic_garden), null, Modifier.size(40.dp))
                 Text(stringResource(R.string.f_app_name), style = MaterialTheme.typography.titleLarge,
