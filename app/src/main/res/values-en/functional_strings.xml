@@ -51,7 +51,10 @@
     <string name="f_delete_profile">Delete this child’s profile</string>
     <string name="f_garden_welcome">Welcome, %1$s</string>
     <string name="f_garden_body">A small step today: choose an ayah, practice it gently, then recall with your family.</string>
-    <string name="f_garden_progress">%1$d ayahs practiced · %2$d stable after reviews</string>
+    <plurals name="f_garden_progress">
+        <item quantity="one">%1$d ayah practiced · Stable after reviews: %2$d</item>
+        <item quantity="other">%1$d ayahs practiced · Stable after reviews: %2$d</item>
+    </plurals>
     <string name="f_choose_lesson">Choose an ayah to learn</string>
     <string name="f_open_reviews">See my review plan</string>
     <string name="f_family_help_title">At your own pace</string>
@@ -60,7 +63,10 @@
     <string name="f_source_unavailable_body">The packaged Quran source could not be validated. We cannot display verses or start a lesson until the original source files are restored.</string>
     <string name="f_learn_title">Choose a surah</string>
     <string name="f_learn_body">The surah names and ayahs come directly from the documented source. Choose an ayah for your next step.</string>
-    <string name="f_surah_count">Surah %1$d · %2$d ayahs</string>
+    <plurals name="f_surah_count">
+        <item quantity="one">Surah %1$d · %2$d ayah</item>
+        <item quantity="other">Surah %1$d · %2$d ayahs</item>
+    </plurals>
     <string name="f_all_surahs">Back to all surahs</string>
     <string name="f_learn_ayah">Learn ayah %1$d</string>
     <string name="f_ayah_reference">Surah %1$d · Ayah %2$d</string>
@@ -80,7 +86,10 @@
     <string name="f_saved_progress">Your verified progress is saved on this device.</string>
     <string name="f_finish_session">Return to my garden</string>
     <string name="f_review_title">My review plan</string>
-    <string name="f_review_due">Ready to review: %1$d ayahs</string>
+    <plurals name="f_review_due">
+        <item quantity="one">Ready to review: %1$d ayah</item>
+        <item quantity="other">Ready to review: %1$d ayahs</item>
+    </plurals>
     <string name="f_review_empty_title">No review is due yet</string>
     <string name="f_review_empty_body">Reviews appear here after a completed session. You can choose a learning step in the meantime.</string>
     <string name="f_recall_count">Successful checked recalls: %1$d</string>
@@ -88,9 +97,15 @@
     <string name="f_next_review">Your next scheduled review: %1$s</string>
     <string name="f_achievements_title">Your garden grows with recall</string>
     <string name="f_achievements_body">Growth comes from repeated successful recalls and the parent’s check. Listening alone does not earn a mastery reward.</string>
-    <string name="f_stable_count">Stable after reviews: %1$d ayahs</string>
+    <plurals name="f_stable_count">
+        <item quantity="one">Stable after reviews: %1$d ayah</item>
+        <item quantity="other">Stable after reviews: %1$d ayahs</item>
+    </plurals>
     <string name="f_no_achievements">Your first growth milestone is waiting. Keep practicing gently.</string>
-    <string name="f_earned_milestone">Growth earned: %1$d stable ayahs</string>
+    <plurals name="f_earned_milestone">
+        <item quantity="one">Growth earned: %1$d stable ayah</item>
+        <item quantity="other">Growth earned: %1$d stable ayahs</item>
+    </plurals>
     <string name="f_bag_title">My bag · local and private</string>
     <string name="f_privacy_body">Nicknames, plans and progress stay on this device. This version has no account, cloud sync, microphone recording or advertising. A parent can delete a profile in the parent area.</string>
     <string name="f_text_source_title">Quran text source</string>

@@ -1,6 +1,7 @@
 package com.qurangarden.app.data
 
 import android.content.Context
+import android.annotation.SuppressLint
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -45,6 +46,7 @@ class PinVault internal constructor(context: Context, private val keySource: Vau
     }
 
     /** A synchronous durable commit also persists the latest failed-attempt/lockout state. */
+    @SuppressLint("UseKtx") // Boolean commit result is mandatory for fail-closed durable credentials.
     @Synchronized
     fun write(serialized: String) {
         try {
@@ -68,6 +70,7 @@ class PinVault internal constructor(context: Context, private val keySource: Vau
     }
 
     /** The UI gate must obtain a fresh parent authorization before calling this boundary. */
+    @SuppressLint("UseKtx") // KTX edit returns Unit and would lose the checked commit result.
     @Synchronized
     fun clear(parentAuthorized: Boolean) {
         require(parentAuthorized) { "Parent authorization is required to clear the credential." }

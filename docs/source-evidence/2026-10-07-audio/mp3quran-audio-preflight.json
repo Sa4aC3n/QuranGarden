@@ -1,0 +1,6 @@
+{
+  "preferredReadId": 123,
+  "selectedReadId": 123,
+  "selectionCondition": "fresh complete Hafs server match and source Fatihah keys/ranges match canonical metadata",
+  "rejectedCandidates": []
+}

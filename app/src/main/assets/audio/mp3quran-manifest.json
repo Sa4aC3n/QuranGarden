@@ -1,0 +1,1152 @@
+{
+  "schemaVersion": 1,
+  "sourceUrl": "https://www.mp3quran.net",
+  "reciter": {
+    "id": 123,
+    "name": "مشاري العفاسي",
+    "rewaya": "حفص عن عاصم - مرتل",
+    "readId": 123
+  },
+  "chapters": {
+    "1": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/001.mp3",
+      "payloadFile": "timings/001.json",
+      "sha256": "0c9bb108658fac2e16e39c4ecd0a4f2f1977e55bd77c420260a58ee057b7451a",
+      "validation": {
+        "canonicalVerses": 7,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 51200
+      }
+    },
+    "2": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/002.mp3",
+      "payloadFile": "timings/002.json",
+      "sha256": "ad47d4a275e9e290b4987b1be6f4ac26ec7623a627406121edabc1b1f00360b4",
+      "validation": {
+        "canonicalVerses": 286,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 7539060
+      }
+    },
+    "3": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/003.mp3",
+      "payloadFile": "timings/003.json",
+      "sha256": "cc2e7cd8b3a48ecc9eeb22fbfdcb7db10dbac3e88838378b2804ac5535df3518",
+      "validation": {
+        "canonicalVerses": 200,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 4648540
+      }
+    },
+    "4": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/004.mp3",
+      "payloadFile": "timings/004.json",
+      "sha256": "41a439174b2659271093e0ab97e609cd39eed3f1fa8d0f61932b8bb7ef756003",
+      "validation": {
+        "canonicalVerses": 176,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 4785120
+      }
+    },
+    "5": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/005.mp3",
+      "payloadFile": "timings/005.json",
+      "sha256": "f514baf20ecd6bf02b95445dfa8d963ddd7a4636862ebf6ddc521b4e778962c7",
+      "validation": {
+        "canonicalVerses": 120,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 3766240
+      }
+    },
+    "6": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/006.mp3",
+      "payloadFile": "timings/006.json",
+      "sha256": "fcda5f83e271e34e1fdaf2baa1eeae580cccc6a355822713551903a193486ef5",
+      "validation": {
+        "canonicalVerses": 165,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 4334720
+      }
+    },
+    "7": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/007.mp3",
+      "payloadFile": "timings/007.json",
+      "sha256": "5d5ca82d1ac8369ffc736c4393594cd7bc87c63913076b0b6ed4b18db0a67c87",
+      "validation": {
+        "canonicalVerses": 206,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 4971660
+      }
+    },
+    "8": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/008.mp3",
+      "payloadFile": "timings/008.json",
+      "sha256": "2c512c38f57ad0ef215450111a607ee05708434cb89ac235f080f40eb7884c6d",
+      "validation": {
+        "canonicalVerses": 75,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1822840
+      }
+    },
+    "9": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/009.mp3",
+      "payloadFile": "timings/009.json",
+      "sha256": "7a343fdbc71242d5e8fe5cd9c44be88f1d04643377fb0aede705b5e7bae768ee",
+      "validation": {
+        "canonicalVerses": 129,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 3623800
+      }
+    },
+    "10": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/010.mp3",
+      "payloadFile": "timings/010.json",
+      "sha256": "9ae2b1e2eadc3bfac982f6fb39cd3e255715e94b928c3c4cb2972def77d8bb4d",
+      "validation": {
+        "canonicalVerses": 109,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 2688060
+      }
+    },
+    "11": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/011.mp3",
+      "payloadFile": "timings/011.json",
+      "sha256": "c7005064b45bff3e49db938a06a9d1293de9e5a1bb1e58a0721032cdb71712b2",
+      "validation": {
+        "canonicalVerses": 123,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 2770620
+      }
+    },
+    "12": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/012.mp3",
+      "payloadFile": "timings/012.json",
+      "sha256": "4cb650a36ee594270a54a7742a6a93ef3adfc0ca3feb17211351bf7eed919830",
+      "validation": {
+        "canonicalVerses": 111,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 2522660
+      }
+    },
+    "13": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/013.mp3",
+      "payloadFile": "timings/013.json",
+      "sha256": "1200df11b47d5329dea0eab70af76385eb3e2faad7ffc5ef2ea5b248daf40c9c",
+      "validation": {
+        "canonicalVerses": 43,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1215420
+      }
+    },
+    "14": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/014.mp3",
+      "payloadFile": "timings/014.json",
+      "sha256": "92931c6a15daf534cea73d0db13f637d278a780609a08f17fefa31538d9fd0f1",
+      "validation": {
+        "canonicalVerses": 52,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1224960
+      }
+    },
+    "15": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/015.mp3",
+      "payloadFile": "timings/015.json",
+      "sha256": "c33f39e5cc8f9fe0317892c783bfee4197a3ce6bc03d1c1971d38cd12e4feb49",
+      "validation": {
+        "canonicalVerses": 99,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 953940
+      }
+    },
+    "16": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/016.mp3",
+      "payloadFile": "timings/016.json",
+      "sha256": "8b912e37df6023e97c616b569939153803e39429b83c739b85e5b56ee0c588a9",
+      "validation": {
+        "canonicalVerses": 128,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 2528020
+      }
+    },
+    "17": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/017.mp3",
+      "payloadFile": "timings/017.json",
+      "sha256": "6c7c064e05c2e5e978266983257392a85cf10061efafae47fa0a4a6ad4b11704",
+      "validation": {
+        "canonicalVerses": 111,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 2110900
+      }
+    },
+    "18": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/018.mp3",
+      "payloadFile": "timings/018.json",
+      "sha256": "0e059b090825086983759cd96506ef3f9c32a85df0d3a59f6348a7b7d083854c",
+      "validation": {
+        "canonicalVerses": 110,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1994400
+      }
+    },
+    "19": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/019.mp3",
+      "payloadFile": "timings/019.json",
+      "sha256": "61fca936f3bf1c8b50a43f829052314323ce02253acf4380eac0fce84d6d1c2c",
+      "validation": {
+        "canonicalVerses": 98,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1279880
+      }
+    },
+    "20": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/020.mp3",
+      "payloadFile": "timings/020.json",
+      "sha256": "bc7b803585dcb5ffb505e3dac5eda841de3a90bbd3d36583e044cdc8aa80a4f5",
+      "validation": {
+        "canonicalVerses": 135,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1624960
+      }
+    },
+    "21": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/021.mp3",
+      "payloadFile": "timings/021.json",
+      "sha256": "59dbf7959474832e5ee3baef53fdaa7e832b141a09fc23ac22f553a26b0033b0",
+      "validation": {
+        "canonicalVerses": 112,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1567280
+      }
+    },
+    "22": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/022.mp3",
+      "payloadFile": "timings/022.json",
+      "sha256": "c9132d9a79f49a037109f1c1651765f219d704d1a67eabb1712e2ebf958998c8",
+      "validation": {
+        "canonicalVerses": 78,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1771180
+      }
+    },
+    "23": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/023.mp3",
+      "payloadFile": "timings/023.json",
+      "sha256": "524a5dc6fdb5cccf0bf7f9c40e388ff1470f5b51930b3d053e30b986c0f5e322",
+      "validation": {
+        "canonicalVerses": 118,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1484580
+      }
+    },
+    "24": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/024.mp3",
+      "payloadFile": "timings/024.json",
+      "sha256": "1eb63c4006b52dc43214a0a056c63746c30d2faf5abdd32498e572bef9f8f56b",
+      "validation": {
+        "canonicalVerses": 64,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1838500
+      }
+    },
+    "25": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/025.mp3",
+      "payloadFile": "timings/025.json",
+      "sha256": "62b94b7e2289053c86e05d972673d813bc836bfabff14d9f03796b1ecd7ad97f",
+      "validation": {
+        "canonicalVerses": 77,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1099140
+      }
+    },
+    "26": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/026.mp3",
+      "payloadFile": "timings/026.json",
+      "sha256": "74106b8e2872b966b65e8b8f9f83d1a76904e4b33ee59e8532300639b8f8f45d",
+      "validation": {
+        "canonicalVerses": 227,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1830260
+      }
+    },
+    "27": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/027.mp3",
+      "payloadFile": "timings/027.json",
+      "sha256": "434e002beb2f02487cfed8dbe6dd0f2b9e9f2650c323cb0633353f316a0dcb7e",
+      "validation": {
+        "canonicalVerses": 93,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1570160
+      }
+    },
+    "28": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/028.mp3",
+      "payloadFile": "timings/028.json",
+      "sha256": "e9af7c4b790fbc6a7392afe5732a6b7fe1911c96a75c7bd97729ac7940edd946",
+      "validation": {
+        "canonicalVerses": 88,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1901840
+      }
+    },
+    "29": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/029.mp3",
+      "payloadFile": "timings/029.json",
+      "sha256": "b4288e8db97a1bf81213c5ba36a66212efd629e238decbbe6f043c2c8781790d",
+      "validation": {
+        "canonicalVerses": 69,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1266740
+      }
+    },
+    "30": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/030.mp3",
+      "payloadFile": "timings/030.json",
+      "sha256": "52728f99dc60a0c87cedb429024f52861d44765dc8120df3184c40d2a35d2419",
+      "validation": {
+        "canonicalVerses": 60,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1169620
+      }
+    },
+    "31": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/031.mp3",
+      "payloadFile": "timings/031.json",
+      "sha256": "e8571959f26c0725e9eedbc7d114a9e0819925fb3dc6b1a6a7ece6e6ee43ae3a",
+      "validation": {
+        "canonicalVerses": 34,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 713080
+      }
+    },
+    "32": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/032.mp3",
+      "payloadFile": "timings/032.json",
+      "sha256": "8cbb554d48116fa92d463aa1036a4e68348e1de2c41b9461023a3376ae9c6c3f",
+      "validation": {
+        "canonicalVerses": 30,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 521880
+      }
+    },
+    "33": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/033.mp3",
+      "payloadFile": "timings/033.json",
+      "sha256": "9123f9ccc738e1597061a863200727b7f902565cbb953896c95ec0c68b3f33fe",
+      "validation": {
+        "canonicalVerses": 73,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1741300
+      }
+    },
+    "34": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/034.mp3",
+      "payloadFile": "timings/034.json",
+      "sha256": "05c0e8cf7c88a4901339869b60fe433e2ec7a2c1a5b5e06cc3e066fe47493346",
+      "validation": {
+        "canonicalVerses": 54,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1140700
+      }
+    },
+    "35": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/035.mp3",
+      "payloadFile": "timings/035.json",
+      "sha256": "6a7f5a4baf027924cda344829c45ee3b436731d2157ee0101e5a4a00d75456b0",
+      "validation": {
+        "canonicalVerses": 45,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1055320
+      }
+    },
+    "36": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/036.mp3",
+      "payloadFile": "timings/036.json",
+      "sha256": "5c221f2f39c998c140362fb6d6ac55789e4ffec42c83d8210bb192a7bf15f63a",
+      "validation": {
+        "canonicalVerses": 83,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1057580
+      }
+    },
+    "37": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/037.mp3",
+      "payloadFile": "timings/037.json",
+      "sha256": "8c9161c72928dee104ee9f0ab467b0cec76f2a1a4110d22de8630f0abfdb4736",
+      "validation": {
+        "canonicalVerses": 182,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1446700
+      }
+    },
+    "38": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/038.mp3",
+      "payloadFile": "timings/038.json",
+      "sha256": "9a552b58bc9c80a419ae569e6541a55ea9ff1b6ef87926942cfe601c4d9884b6",
+      "validation": {
+        "canonicalVerses": 88,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1067300
+      }
+    },
+    "39": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/039.mp3",
+      "payloadFile": "timings/039.json",
+      "sha256": "19850a1a4397cb09414185056f5394e4a7d3275661973bb2e4c4626b9253ed42",
+      "validation": {
+        "canonicalVerses": 75,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1628560
+      }
+    },
+    "40": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/040.mp3",
+      "payloadFile": "timings/040.json",
+      "sha256": "b8e0b2f1f79355872b3c66cb94213b9f37789d403033eedad622b7075185c4fa",
+      "validation": {
+        "canonicalVerses": 85,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1566940
+      }
+    },
+    "41": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/041.mp3",
+      "payloadFile": "timings/041.json",
+      "sha256": "031a689af16ad996fde1eb33dd9edba07effa4377f6425e3ee3c4d6fd0a581bc",
+      "validation": {
+        "canonicalVerses": 54,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1158460
+      }
+    },
+    "42": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/042.mp3",
+      "payloadFile": "timings/042.json",
+      "sha256": "c5c3e0663c5745735cdf93d555414ee630ff74beae6da9c5f8ecc40172560d86",
+      "validation": {
+        "canonicalVerses": 53,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1167920
+      }
+    },
+    "43": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/043.mp3",
+      "payloadFile": "timings/043.json",
+      "sha256": "22df1d7e7a97e87adbf929331560a9631711b9ff27d713032875ad6159c45822",
+      "validation": {
+        "canonicalVerses": 89,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 1226660
+      }
+    },
+    "44": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/044.mp3",
+      "payloadFile": "timings/044.json",
+      "sha256": "36e29c58275205c512ba6971d22db67572dbff1150d5ed33b5d035948d96b5ac",
+      "validation": {
+        "canonicalVerses": 59,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 575880
+      }
+    },
+    "45": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/045.mp3",
+      "payloadFile": "timings/045.json",
+      "sha256": "2fa83bed3a793683a9bd706fdf42008f22040cd901391c429f3131f8a37121c9",
+      "validation": {
+        "canonicalVerses": 37,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 644720
+      }
+    },
+    "46": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/046.mp3",
+      "payloadFile": "timings/046.json",
+      "sha256": "ebd89c1e9d27af5f16d9ffb29323761a0077cdff03e04378929c40b776913756",
+      "validation": {
+        "canonicalVerses": 35,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 955340
+      }
+    },
+    "47": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/047.mp3",
+      "payloadFile": "timings/047.json",
+      "sha256": "ec13a6f46149af95c73dfcd2cb550ba3f942127ed78a7ef9017f22b0ea3082f0",
+      "validation": {
+        "canonicalVerses": 38,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 735480
+      }
+    },
+    "48": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/048.mp3",
+      "payloadFile": "timings/048.json",
+      "sha256": "2d19b867d14f2cc6d77034e51e983fa19d87c4dc420592d97f269a759d21e07f",
+      "validation": {
+        "canonicalVerses": 29,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 719000
+      }
+    },
+    "49": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/049.mp3",
+      "payloadFile": "timings/049.json",
+      "sha256": "008b1ae0c8980218c584d7f06ac202cfebb790a026a87c2dcd3f29f301e9ae5f",
+      "validation": {
+        "canonicalVerses": 18,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 500060
+      }
+    },
+    "50": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/050.mp3",
+      "payloadFile": "timings/050.json",
+      "sha256": "59a003d3dcf25bc8be3fb1e3d9f97b3b55c368b45c7b4b2d2d5217e2f70cca8b",
+      "validation": {
+        "canonicalVerses": 45,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 557800
+      }
+    },
+    "51": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/051.mp3",
+      "payloadFile": "timings/051.json",
+      "sha256": "35984e7d9d34e1728c55bc7874d4c0217d34b63e7f643cd16bfa197fa65e8b5f",
+      "validation": {
+        "canonicalVerses": 60,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 540680
+      }
+    },
+    "52": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/052.mp3",
+      "payloadFile": "timings/052.json",
+      "sha256": "5f0a6aabe064ddb87d1aad12a0e8eb0cf17f792ab8214f977b3cd1c5dbab8b82",
+      "validation": {
+        "canonicalVerses": 49,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 481100
+      }
+    },
+    "53": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/053.mp3",
+      "payloadFile": "timings/053.json",
+      "sha256": "d8d87c94a8b091c21a0719d42fe0463ba3195a5f72d2f9908beb57831ceb28df",
+      "validation": {
+        "canonicalVerses": 62,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 459700
+      }
+    },
+    "54": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/054.mp3",
+      "payloadFile": "timings/054.json",
+      "sha256": "dc78bcfce3f7d9a25f4aef68fbbf97fee592b3cae2bfabb64a819b6871cdce0a",
+      "validation": {
+        "canonicalVerses": 55,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 480660
+      }
+    },
+    "55": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/055.mp3",
+      "payloadFile": "timings/055.json",
+      "sha256": "a5e5052f712d808347c536bc0e9eab980fa2db3c4e651836732225a9d42ce726",
+      "validation": {
+        "canonicalVerses": 78,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 677100
+      }
+    },
+    "56": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/056.mp3",
+      "payloadFile": "timings/056.json",
+      "sha256": "0b8bdc79f4e93ae95092341eb9a5ccff65dd6d8f15323ee31a8c4d39ed3bc758",
+      "validation": {
+        "canonicalVerses": 96,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 714980
+      }
+    },
+    "57": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/057.mp3",
+      "payloadFile": "timings/057.json",
+      "sha256": "8a31a696e8e5d850a8ee81c814ac3056c324b65b2a89bfc5c94cfc7c28fe4ef6",
+      "validation": {
+        "canonicalVerses": 29,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 807780
+      }
+    },
+    "58": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/058.mp3",
+      "payloadFile": "timings/058.json",
+      "sha256": "d1c579ce758ad9777b541cce51ae76c83e8e6127c66e3b33bd7775fa5813d42a",
+      "validation": {
+        "canonicalVerses": 22,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 611080
+      }
+    },
+    "59": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/059.mp3",
+      "payloadFile": "timings/059.json",
+      "sha256": "1d48cb836ea8f3d7ad56b1f2d49790807191d6629901643992ffe2fd5dddcbb2",
+      "validation": {
+        "canonicalVerses": 24,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 624340
+      }
+    },
+    "60": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/060.mp3",
+      "payloadFile": "timings/060.json",
+      "sha256": "eb1f35c6cf1503599817d50581ec2b46137a80b5eef392b0cbcd791fae9e68dc",
+      "validation": {
+        "canonicalVerses": 13,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 449320
+      }
+    },
+    "61": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/061.mp3",
+      "payloadFile": "timings/061.json",
+      "sha256": "d440b99ff19cad733b4cc7b1ca001312da46b7db641c2ca30f9e9124391030c6",
+      "validation": {
+        "canonicalVerses": 14,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 289500
+      }
+    },
+    "62": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/062.mp3",
+      "payloadFile": "timings/062.json",
+      "sha256": "887dadc9814098f8b6c59999993f0e9f5ffcc3ae33c35ec5b6119a9441ac66bd",
+      "validation": {
+        "canonicalVerses": 11,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 209680
+      }
+    },
+    "63": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/063.mp3",
+      "payloadFile": "timings/063.json",
+      "sha256": "1a48cdf8496037aa6777512cb836e1ce5dffd36d789848f0b68d85b2a51724c2",
+      "validation": {
+        "canonicalVerses": 11,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 256200
+      }
+    },
+    "64": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/064.mp3",
+      "payloadFile": "timings/064.json",
+      "sha256": "168f60496a817ca2d33f22512d059b35df3b95c4a737fb85947fd22ec7972544",
+      "validation": {
+        "canonicalVerses": 18,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 322440
+      }
+    },
+    "65": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/065.mp3",
+      "payloadFile": "timings/065.json",
+      "sha256": "edcff65bb7cef6dffd0fdcba997b43fc31c6cd1577f576fc861d95d7f172b382",
+      "validation": {
+        "canonicalVerses": 12,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 358720
+      }
+    },
+    "66": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/066.mp3",
+      "payloadFile": "timings/066.json",
+      "sha256": "e60ecc3eb94e6c5f3eeeb6b0ef9b6047041aa243e35be0def41cbe67727fe33f",
+      "validation": {
+        "canonicalVerses": 12,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 356500
+      }
+    },
+    "67": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/067.mp3",
+      "payloadFile": "timings/067.json",
+      "sha256": "7c010a00176e66e5e4b2d32860d999f6f7aae40652d685e5979d9f41ba322fab",
+      "validation": {
+        "canonicalVerses": 30,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 451260
+      }
+    },
+    "68": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/068.mp3",
+      "payloadFile": "timings/068.json",
+      "sha256": "b434df308e7b84f1430ab3b52649aaf46e2b53a3d3e697cbd398f575d68f8596",
+      "validation": {
+        "canonicalVerses": 52,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 454020
+      }
+    },
+    "69": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/069.mp3",
+      "payloadFile": "timings/069.json",
+      "sha256": "cd28fed4abed4d142316d758eb9782647f49047613c208cbde4c63040df993b5",
+      "validation": {
+        "canonicalVerses": 52,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 403800
+      }
+    },
+    "70": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/070.mp3",
+      "payloadFile": "timings/070.json",
+      "sha256": "df30818a16d6269d6d2fa9c57de77a8ca8bfa42cfb2f457cf297044f363d1a49",
+      "validation": {
+        "canonicalVerses": 44,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 315880
+      }
+    },
+    "71": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/071.mp3",
+      "payloadFile": "timings/071.json",
+      "sha256": "9768f766214b0b7c4ee6f07c429517c146b40eba023a74b02da7364cb43061d9",
+      "validation": {
+        "canonicalVerses": 28,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 278400
+      }
+    },
+    "72": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/072.mp3",
+      "payloadFile": "timings/072.json",
+      "sha256": "fcbf718bc86ee059da6ae552d7381db703127971b6d62b79c3099d3b34161d58",
+      "validation": {
+        "canonicalVerses": 28,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 332500
+      }
+    },
+    "73": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/073.mp3",
+      "payloadFile": "timings/073.json",
+      "sha256": "1e5693c48c6f952a79ac8ac0fee35535fff47fb24013048f8f41c764ed3c966a",
+      "validation": {
+        "canonicalVerses": 20,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 240400
+      }
+    },
+    "74": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/074.mp3",
+      "payloadFile": "timings/074.json",
+      "sha256": "ae4cc3f3164612692508ddaf7f8cba615d55498a51a4b9ce1e39850cfaf7a82a",
+      "validation": {
+        "canonicalVerses": 56,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 322080
+      }
+    },
+    "75": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/075.mp3",
+      "payloadFile": "timings/075.json",
+      "sha256": "394165b90a5ccb4abc9a7182b9c82e10434ba77307f96f83e06785dd44ceee31",
+      "validation": {
+        "canonicalVerses": 40,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 209240
+      }
+    },
+    "76": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/076.mp3",
+      "payloadFile": "timings/076.json",
+      "sha256": "b92417ae4fcb8223b633b97cf7ac8d94a74b3b42c1ab65a1465115a252029102",
+      "validation": {
+        "canonicalVerses": 31,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 312480
+      }
+    },
+    "77": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/077.mp3",
+      "payloadFile": "timings/077.json",
+      "sha256": "4e5f8e82bffee5368ccc80ddc4d6141383e20911beb8f02f1341e53b7cd5f934",
+      "validation": {
+        "canonicalVerses": 50,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 283960
+      }
+    },
+    "78": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/078.mp3",
+      "payloadFile": "timings/078.json",
+      "sha256": "082f36cbb20dd942b163020920c0a2ef67b60c5237f3f77a89cd070915ac1c3c",
+      "validation": {
+        "canonicalVerses": 40,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 289580
+      }
+    },
+    "79": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/079.mp3",
+      "payloadFile": "timings/079.json",
+      "sha256": "83510d66a808eac9db092da012fb94dc9732922675f2d048b27d5c5e3c633a3e",
+      "validation": {
+        "canonicalVerses": 46,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 254000
+      }
+    },
+    "80": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/080.mp3",
+      "payloadFile": "timings/080.json",
+      "sha256": "66de027058e061074e44617c9bf46c06b49c5e5bc6ae50c4e03e747e8ad645ed",
+      "validation": {
+        "canonicalVerses": 42,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 217920
+      }
+    },
+    "81": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/081.mp3",
+      "payloadFile": "timings/081.json",
+      "sha256": "fdf7bbc84959a3820690837191d9ac00111a7b5ce32ca359ce834ba60ebd5304",
+      "validation": {
+        "canonicalVerses": 29,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 156260
+      }
+    },
+    "82": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/082.mp3",
+      "payloadFile": "timings/082.json",
+      "sha256": "518c4306fe5bd6f2bb65fc2371addf1a8128956d148a0ee4ffb7a43e80f2cd12",
+      "validation": {
+        "canonicalVerses": 19,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 132240
+      }
+    },
+    "83": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/083.mp3",
+      "payloadFile": "timings/083.json",
+      "sha256": "ff3213d58fb069404e41fddbc62ffe4124b4d833f34c51e87f9c1b7fe9dbe806",
+      "validation": {
+        "canonicalVerses": 36,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 308200
+      }
+    },
+    "84": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/084.mp3",
+      "payloadFile": "timings/084.json",
+      "sha256": "ad8b4aabb928a9369a0b53d9d0e9915eb36a9418a796817cc3ac83eed3f5f331",
+      "validation": {
+        "canonicalVerses": 25,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 158160
+      }
+    },
+    "85": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/085.mp3",
+      "payloadFile": "timings/085.json",
+      "sha256": "c7a55780035eadae7ba626c8b81715b250fdd6a157a5802f6c85247418bf81c2",
+      "validation": {
+        "canonicalVerses": 22,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 196120
+      }
+    },
+    "86": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/086.mp3",
+      "payloadFile": "timings/086.json",
+      "sha256": "a4be9a33b4fadf0b7a571a4fc733d25d6c7f4a28b0c302b429b3bfca4a2528ee",
+      "validation": {
+        "canonicalVerses": 17,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 97640
+      }
+    },
+    "87": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/087.mp3",
+      "payloadFile": "timings/087.json",
+      "sha256": "151bf452cd576af4b0cd49c0fb87aaf84e4245b3726bfed85818fa1deb1bd51f",
+      "validation": {
+        "canonicalVerses": 19,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 105220
+      }
+    },
+    "88": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/088.mp3",
+      "payloadFile": "timings/088.json",
+      "sha256": "65099528db75dc19483900eaed94fce0f60bf4ea026233b92a8b26cbdf289ea7",
+      "validation": {
+        "canonicalVerses": 26,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 132040
+      }
+    },
+    "89": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/089.mp3",
+      "payloadFile": "timings/089.json",
+      "sha256": "5858ba9e73120e18345c93bf2a1523a4c8430bcc798173a50db68e097f4711ea",
+      "validation": {
+        "canonicalVerses": 30,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 210640
+      }
+    },
+    "90": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/090.mp3",
+      "payloadFile": "timings/090.json",
+      "sha256": "8b082378cdfe7382c21aaa8073a4a74ad765ddd68e8d6930f775c0caacb6e793",
+      "validation": {
+        "canonicalVerses": 20,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 117800
+      }
+    },
+    "91": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/091.mp3",
+      "payloadFile": "timings/091.json",
+      "sha256": "9d5c8c34717caf391442fc5422d634630ac916c7dfca6f4527b235c844e42bdd",
+      "validation": {
+        "canonicalVerses": 15,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 81680
+      }
+    },
+    "92": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/092.mp3",
+      "payloadFile": "timings/092.json",
+      "sha256": "3cd031fa65feee0ab3541d392a282386410281d2275928d7be654896a3fb5bcc",
+      "validation": {
+        "canonicalVerses": 21,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 109160
+      }
+    },
+    "93": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/093.mp3",
+      "payloadFile": "timings/093.json",
+      "sha256": "1a69a97a2bcfefaf7c623199ff59b1ca97fc9d62865248ba93521ebfd54d6f39",
+      "validation": {
+        "canonicalVerses": 11,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 63140
+      }
+    },
+    "94": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/094.mp3",
+      "payloadFile": "timings/094.json",
+      "sha256": "4da36fe48930ff8a73c9acebb70aa40ce1825e2c47645dcb7be90990498c9fef",
+      "validation": {
+        "canonicalVerses": 8,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 41000
+      }
+    },
+    "95": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/095.mp3",
+      "payloadFile": "timings/095.json",
+      "sha256": "14730d04625983d950c5333198f53b74b8f9d6a8a59ec5f0a243da823d940607",
+      "validation": {
+        "canonicalVerses": 8,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 62940
+      }
+    },
+    "96": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/096.mp3",
+      "payloadFile": "timings/096.json",
+      "sha256": "0b796f760502c4b6318655c4fe90f0c0a766e055c695876f6596b6ea0f4880a9",
+      "validation": {
+        "canonicalVerses": 19,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 93200
+      }
+    },
+    "97": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/097.mp3",
+      "payloadFile": "timings/097.json",
+      "sha256": "fb017431523b73a805bd17e487cc95d423e13ae17db0cfc891bbd1f8205c3b8f",
+      "validation": {
+        "canonicalVerses": 5,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 43440
+      }
+    },
+    "98": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/098.mp3",
+      "payloadFile": "timings/098.json",
+      "sha256": "649a871170046f26bc3e40174f2e2cf4cfdb3dde85cae23b562e52c87fd54121",
+      "validation": {
+        "canonicalVerses": 8,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 124820
+      }
+    },
+    "99": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/099.mp3",
+      "payloadFile": "timings/099.json",
+      "sha256": "cbbb0288a309395b6ee423286df5c954a29b127752336791a330eaa47776869a",
+      "validation": {
+        "canonicalVerses": 8,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 58500
+      }
+    },
+    "100": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/100.mp3",
+      "payloadFile": "timings/100.json",
+      "sha256": "d1913e41fba5386aa09d7d5b944ba3da2982e3e95898a231c3a401c2a3403f96",
+      "validation": {
+        "canonicalVerses": 11,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 68040
+      }
+    },
+    "101": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/101.mp3",
+      "payloadFile": "timings/101.json",
+      "sha256": "1baf72c603636bc657bcb374735fc66363d947fa4ebda16d83e5882573138fdd",
+      "validation": {
+        "canonicalVerses": 11,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 60160
+      }
+    },
+    "102": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/102.mp3",
+      "payloadFile": "timings/102.json",
+      "sha256": "4f6cba962df966eab3d0c748d8442ca53678f731fcf71ddbdc1174842d0c6a9d",
+      "validation": {
+        "canonicalVerses": 8,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 60060
+      }
+    },
+    "103": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/103.mp3",
+      "payloadFile": "timings/103.json",
+      "sha256": "9366390f03fa8e2254f67ce31d00c9e2089bf4444f4e06543b8c2b69beca0c09",
+      "validation": {
+        "canonicalVerses": 3,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 26670
+      }
+    },
+    "104": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/104.mp3",
+      "payloadFile": "timings/104.json",
+      "sha256": "a663ed312a4960a5242d00d9e90b3a76e1888dfef9fa5dbded57fa22b97f1bcd",
+      "validation": {
+        "canonicalVerses": 9,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 55740
+      }
+    },
+    "105": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/105.mp3",
+      "payloadFile": "timings/105.json",
+      "sha256": "54980910af962f97bdc52f4f59e68ab5e9f217d8d4d14fab02d399ab91a86076",
+      "validation": {
+        "canonicalVerses": 5,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 46640
+      }
+    },
+    "106": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/106.mp3",
+      "payloadFile": "timings/106.json",
+      "sha256": "68211f01acf5e1ae9e0478be2995c61775039dca536d70de4450faa5ef37ebaf",
+      "validation": {
+        "canonicalVerses": 4,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 40740
+      }
+    },
+    "107": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/107.mp3",
+      "payloadFile": "timings/107.json",
+      "sha256": "2962ed9289de866cf190ed2d5362fd672ecade517252c01ff4dfd522e8846580",
+      "validation": {
+        "canonicalVerses": 7,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 55540
+      }
+    },
+    "108": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/108.mp3",
+      "payloadFile": "timings/108.json",
+      "sha256": "a9e7693b9d134ad7ee310e1141ff3cba48e643887a5bcb943a6498ef3b333ced",
+      "validation": {
+        "canonicalVerses": 3,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 23604
+      }
+    },
+    "109": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/109.mp3",
+      "payloadFile": "timings/109.json",
+      "sha256": "d7af42a160682a64f52588e32972f13038c1378b59cdbb4e6da4a7dc81ff3803",
+      "validation": {
+        "canonicalVerses": 6,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 52300
+      }
+    },
+    "110": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/110.mp3",
+      "payloadFile": "timings/110.json",
+      "sha256": "17a27c1a5f80b476bfcc4db85b7f8bbb01f833d8fa912364c43a2529f809ebb2",
+      "validation": {
+        "canonicalVerses": 3,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 32560
+      }
+    },
+    "111": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/111.mp3",
+      "payloadFile": "timings/111.json",
+      "sha256": "70fc6dcd50cc0ca117c934b9473ee6cc73c3aeefc5c96774434900a26296cd58",
+      "validation": {
+        "canonicalVerses": 5,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 39560
+      }
+    },
+    "112": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/112.mp3",
+      "payloadFile": "timings/112.json",
+      "sha256": "96c56ffec3a965fd96a051fa2efd0f46be67cc9325bd4075dde033b27f86005b",
+      "validation": {
+        "canonicalVerses": 4,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 20706
+      }
+    },
+    "113": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/113.mp3",
+      "payloadFile": "timings/113.json",
+      "sha256": "3cf827c47ff0d11074d443c1737212335c0b2e66173f76fbacb60248b2ae2b0d",
+      "validation": {
+        "canonicalVerses": 5,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 31060
+      }
+    },
+    "114": {
+      "url": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/114.mp3",
+      "payloadFile": "timings/114.json",
+      "sha256": "3f17f61e2c1dbf0ca5359eb804a0d5eb7c03b9e9c4f7c70cfc8e4b47d5a43f4b",
+      "validation": {
+        "canonicalVerses": 6,
+        "introductoryRowsExcluded": 0,
+        "lastEndMilliseconds": 48820
+      }
+    }
+  }
+}

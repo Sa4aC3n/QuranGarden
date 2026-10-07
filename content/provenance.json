@@ -45,28 +45,491 @@
     {
       "id": "recitation-audio",
       "category": "recitation_audio",
-      "status": "MISSING",
+      "status": "PENDING_REVIEW",
       "source": {
-        "name": null,
-        "reference": null
+        "name": "MP3Quran official API and CDN",
+        "reference": "https://www.mp3quran.net/eng/api/"
       },
-      "version": null,
-      "importedAt": null,
+      "version": "timed-read-123",
+      "importedAt": "2026-10-07T11:50:27.736920+00:00",
       "rights": {
-        "status": "MISSING",
-        "documentPath": null,
-        "allowedUses": []
+        "status": "VERIFIED",
+        "documentPath": "docs/source-evidence/2026-10-07-audio/mp3quran-policy.html",
+        "allowedUses": [
+          "app_distribution"
+        ]
       },
       "reviewer": {
         "name": null,
         "approvedAt": null
       },
       "integrity": {
-        "status": "MISSING",
-        "method": null,
-        "evidencePath": null
+        "status": "VERIFIED",
+        "method": "Official URLs and original timing metadata; all114 canonicalchapters/6236intervals validated andSHA256checked. Streaming recording bytes are not downloaded or independently checksummed. Human playback/editorial approval remains pending.",
+        "evidencePath": "docs/source-evidence/2026-10-07-audio/acquisition-manifest.json"
       },
-      "payloads": []
+      "payloads": [
+        {
+          "path": "app/src/main/assets/audio/mp3quran-manifest.json",
+          "sha256": "98985627b6436968b732df4ce30c38b52efee0b82e375c4e8c93115a83c59b89"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/001.json",
+          "sha256": "0c9bb108658fac2e16e39c4ecd0a4f2f1977e55bd77c420260a58ee057b7451a"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/002.json",
+          "sha256": "ad47d4a275e9e290b4987b1be6f4ac26ec7623a627406121edabc1b1f00360b4"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/003.json",
+          "sha256": "cc2e7cd8b3a48ecc9eeb22fbfdcb7db10dbac3e88838378b2804ac5535df3518"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/004.json",
+          "sha256": "41a439174b2659271093e0ab97e609cd39eed3f1fa8d0f61932b8bb7ef756003"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/005.json",
+          "sha256": "f514baf20ecd6bf02b95445dfa8d963ddd7a4636862ebf6ddc521b4e778962c7"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/006.json",
+          "sha256": "fcda5f83e271e34e1fdaf2baa1eeae580cccc6a355822713551903a193486ef5"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/007.json",
+          "sha256": "5d5ca82d1ac8369ffc736c4393594cd7bc87c63913076b0b6ed4b18db0a67c87"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/008.json",
+          "sha256": "2c512c38f57ad0ef215450111a607ee05708434cb89ac235f080f40eb7884c6d"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/009.json",
+          "sha256": "7a343fdbc71242d5e8fe5cd9c44be88f1d04643377fb0aede705b5e7bae768ee"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/010.json",
+          "sha256": "9ae2b1e2eadc3bfac982f6fb39cd3e255715e94b928c3c4cb2972def77d8bb4d"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/011.json",
+          "sha256": "c7005064b45bff3e49db938a06a9d1293de9e5a1bb1e58a0721032cdb71712b2"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/012.json",
+          "sha256": "4cb650a36ee594270a54a7742a6a93ef3adfc0ca3feb17211351bf7eed919830"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/013.json",
+          "sha256": "1200df11b47d5329dea0eab70af76385eb3e2faad7ffc5ef2ea5b248daf40c9c"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/014.json",
+          "sha256": "92931c6a15daf534cea73d0db13f637d278a780609a08f17fefa31538d9fd0f1"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/015.json",
+          "sha256": "c33f39e5cc8f9fe0317892c783bfee4197a3ce6bc03d1c1971d38cd12e4feb49"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/016.json",
+          "sha256": "8b912e37df6023e97c616b569939153803e39429b83c739b85e5b56ee0c588a9"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/017.json",
+          "sha256": "6c7c064e05c2e5e978266983257392a85cf10061efafae47fa0a4a6ad4b11704"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/018.json",
+          "sha256": "0e059b090825086983759cd96506ef3f9c32a85df0d3a59f6348a7b7d083854c"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/019.json",
+          "sha256": "61fca936f3bf1c8b50a43f829052314323ce02253acf4380eac0fce84d6d1c2c"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/020.json",
+          "sha256": "bc7b803585dcb5ffb505e3dac5eda841de3a90bbd3d36583e044cdc8aa80a4f5"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/021.json",
+          "sha256": "59dbf7959474832e5ee3baef53fdaa7e832b141a09fc23ac22f553a26b0033b0"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/022.json",
+          "sha256": "c9132d9a79f49a037109f1c1651765f219d704d1a67eabb1712e2ebf958998c8"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/023.json",
+          "sha256": "524a5dc6fdb5cccf0bf7f9c40e388ff1470f5b51930b3d053e30b986c0f5e322"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/024.json",
+          "sha256": "1eb63c4006b52dc43214a0a056c63746c30d2faf5abdd32498e572bef9f8f56b"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/025.json",
+          "sha256": "62b94b7e2289053c86e05d972673d813bc836bfabff14d9f03796b1ecd7ad97f"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/026.json",
+          "sha256": "74106b8e2872b966b65e8b8f9f83d1a76904e4b33ee59e8532300639b8f8f45d"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/027.json",
+          "sha256": "434e002beb2f02487cfed8dbe6dd0f2b9e9f2650c323cb0633353f316a0dcb7e"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/028.json",
+          "sha256": "e9af7c4b790fbc6a7392afe5732a6b7fe1911c96a75c7bd97729ac7940edd946"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/029.json",
+          "sha256": "b4288e8db97a1bf81213c5ba36a66212efd629e238decbbe6f043c2c8781790d"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/030.json",
+          "sha256": "52728f99dc60a0c87cedb429024f52861d44765dc8120df3184c40d2a35d2419"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/031.json",
+          "sha256": "e8571959f26c0725e9eedbc7d114a9e0819925fb3dc6b1a6a7ece6e6ee43ae3a"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/032.json",
+          "sha256": "8cbb554d48116fa92d463aa1036a4e68348e1de2c41b9461023a3376ae9c6c3f"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/033.json",
+          "sha256": "9123f9ccc738e1597061a863200727b7f902565cbb953896c95ec0c68b3f33fe"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/034.json",
+          "sha256": "05c0e8cf7c88a4901339869b60fe433e2ec7a2c1a5b5e06cc3e066fe47493346"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/035.json",
+          "sha256": "6a7f5a4baf027924cda344829c45ee3b436731d2157ee0101e5a4a00d75456b0"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/036.json",
+          "sha256": "5c221f2f39c998c140362fb6d6ac55789e4ffec42c83d8210bb192a7bf15f63a"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/037.json",
+          "sha256": "8c9161c72928dee104ee9f0ab467b0cec76f2a1a4110d22de8630f0abfdb4736"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/038.json",
+          "sha256": "9a552b58bc9c80a419ae569e6541a55ea9ff1b6ef87926942cfe601c4d9884b6"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/039.json",
+          "sha256": "19850a1a4397cb09414185056f5394e4a7d3275661973bb2e4c4626b9253ed42"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/040.json",
+          "sha256": "b8e0b2f1f79355872b3c66cb94213b9f37789d403033eedad622b7075185c4fa"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/041.json",
+          "sha256": "031a689af16ad996fde1eb33dd9edba07effa4377f6425e3ee3c4d6fd0a581bc"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/042.json",
+          "sha256": "c5c3e0663c5745735cdf93d555414ee630ff74beae6da9c5f8ecc40172560d86"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/043.json",
+          "sha256": "22df1d7e7a97e87adbf929331560a9631711b9ff27d713032875ad6159c45822"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/044.json",
+          "sha256": "36e29c58275205c512ba6971d22db67572dbff1150d5ed33b5d035948d96b5ac"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/045.json",
+          "sha256": "2fa83bed3a793683a9bd706fdf42008f22040cd901391c429f3131f8a37121c9"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/046.json",
+          "sha256": "ebd89c1e9d27af5f16d9ffb29323761a0077cdff03e04378929c40b776913756"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/047.json",
+          "sha256": "ec13a6f46149af95c73dfcd2cb550ba3f942127ed78a7ef9017f22b0ea3082f0"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/048.json",
+          "sha256": "2d19b867d14f2cc6d77034e51e983fa19d87c4dc420592d97f269a759d21e07f"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/049.json",
+          "sha256": "008b1ae0c8980218c584d7f06ac202cfebb790a026a87c2dcd3f29f301e9ae5f"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/050.json",
+          "sha256": "59a003d3dcf25bc8be3fb1e3d9f97b3b55c368b45c7b4b2d2d5217e2f70cca8b"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/051.json",
+          "sha256": "35984e7d9d34e1728c55bc7874d4c0217d34b63e7f643cd16bfa197fa65e8b5f"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/052.json",
+          "sha256": "5f0a6aabe064ddb87d1aad12a0e8eb0cf17f792ab8214f977b3cd1c5dbab8b82"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/053.json",
+          "sha256": "d8d87c94a8b091c21a0719d42fe0463ba3195a5f72d2f9908beb57831ceb28df"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/054.json",
+          "sha256": "dc78bcfce3f7d9a25f4aef68fbbf97fee592b3cae2bfabb64a819b6871cdce0a"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/055.json",
+          "sha256": "a5e5052f712d808347c536bc0e9eab980fa2db3c4e651836732225a9d42ce726"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/056.json",
+          "sha256": "0b8bdc79f4e93ae95092341eb9a5ccff65dd6d8f15323ee31a8c4d39ed3bc758"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/057.json",
+          "sha256": "8a31a696e8e5d850a8ee81c814ac3056c324b65b2a89bfc5c94cfc7c28fe4ef6"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/058.json",
+          "sha256": "d1c579ce758ad9777b541cce51ae76c83e8e6127c66e3b33bd7775fa5813d42a"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/059.json",
+          "sha256": "1d48cb836ea8f3d7ad56b1f2d49790807191d6629901643992ffe2fd5dddcbb2"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/060.json",
+          "sha256": "eb1f35c6cf1503599817d50581ec2b46137a80b5eef392b0cbcd791fae9e68dc"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/061.json",
+          "sha256": "d440b99ff19cad733b4cc7b1ca001312da46b7db641c2ca30f9e9124391030c6"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/062.json",
+          "sha256": "887dadc9814098f8b6c59999993f0e9f5ffcc3ae33c35ec5b6119a9441ac66bd"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/063.json",
+          "sha256": "1a48cdf8496037aa6777512cb836e1ce5dffd36d789848f0b68d85b2a51724c2"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/064.json",
+          "sha256": "168f60496a817ca2d33f22512d059b35df3b95c4a737fb85947fd22ec7972544"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/065.json",
+          "sha256": "edcff65bb7cef6dffd0fdcba997b43fc31c6cd1577f576fc861d95d7f172b382"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/066.json",
+          "sha256": "e60ecc3eb94e6c5f3eeeb6b0ef9b6047041aa243e35be0def41cbe67727fe33f"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/067.json",
+          "sha256": "7c010a00176e66e5e4b2d32860d999f6f7aae40652d685e5979d9f41ba322fab"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/068.json",
+          "sha256": "b434df308e7b84f1430ab3b52649aaf46e2b53a3d3e697cbd398f575d68f8596"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/069.json",
+          "sha256": "cd28fed4abed4d142316d758eb9782647f49047613c208cbde4c63040df993b5"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/070.json",
+          "sha256": "df30818a16d6269d6d2fa9c57de77a8ca8bfa42cfb2f457cf297044f363d1a49"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/071.json",
+          "sha256": "9768f766214b0b7c4ee6f07c429517c146b40eba023a74b02da7364cb43061d9"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/072.json",
+          "sha256": "fcbf718bc86ee059da6ae552d7381db703127971b6d62b79c3099d3b34161d58"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/073.json",
+          "sha256": "1e5693c48c6f952a79ac8ac0fee35535fff47fb24013048f8f41c764ed3c966a"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/074.json",
+          "sha256": "ae4cc3f3164612692508ddaf7f8cba615d55498a51a4b9ce1e39850cfaf7a82a"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/075.json",
+          "sha256": "394165b90a5ccb4abc9a7182b9c82e10434ba77307f96f83e06785dd44ceee31"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/076.json",
+          "sha256": "b92417ae4fcb8223b633b97cf7ac8d94a74b3b42c1ab65a1465115a252029102"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/077.json",
+          "sha256": "4e5f8e82bffee5368ccc80ddc4d6141383e20911beb8f02f1341e53b7cd5f934"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/078.json",
+          "sha256": "082f36cbb20dd942b163020920c0a2ef67b60c5237f3f77a89cd070915ac1c3c"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/079.json",
+          "sha256": "83510d66a808eac9db092da012fb94dc9732922675f2d048b27d5c5e3c633a3e"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/080.json",
+          "sha256": "66de027058e061074e44617c9bf46c06b49c5e5bc6ae50c4e03e747e8ad645ed"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/081.json",
+          "sha256": "fdf7bbc84959a3820690837191d9ac00111a7b5ce32ca359ce834ba60ebd5304"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/082.json",
+          "sha256": "518c4306fe5bd6f2bb65fc2371addf1a8128956d148a0ee4ffb7a43e80f2cd12"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/083.json",
+          "sha256": "ff3213d58fb069404e41fddbc62ffe4124b4d833f34c51e87f9c1b7fe9dbe806"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/084.json",
+          "sha256": "ad8b4aabb928a9369a0b53d9d0e9915eb36a9418a796817cc3ac83eed3f5f331"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/085.json",
+          "sha256": "c7a55780035eadae7ba626c8b81715b250fdd6a157a5802f6c85247418bf81c2"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/086.json",
+          "sha256": "a4be9a33b4fadf0b7a571a4fc733d25d6c7f4a28b0c302b429b3bfca4a2528ee"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/087.json",
+          "sha256": "151bf452cd576af4b0cd49c0fb87aaf84e4245b3726bfed85818fa1deb1bd51f"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/088.json",
+          "sha256": "65099528db75dc19483900eaed94fce0f60bf4ea026233b92a8b26cbdf289ea7"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/089.json",
+          "sha256": "5858ba9e73120e18345c93bf2a1523a4c8430bcc798173a50db68e097f4711ea"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/090.json",
+          "sha256": "8b082378cdfe7382c21aaa8073a4a74ad765ddd68e8d6930f775c0caacb6e793"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/091.json",
+          "sha256": "9d5c8c34717caf391442fc5422d634630ac916c7dfca6f4527b235c844e42bdd"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/092.json",
+          "sha256": "3cd031fa65feee0ab3541d392a282386410281d2275928d7be654896a3fb5bcc"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/093.json",
+          "sha256": "1a69a97a2bcfefaf7c623199ff59b1ca97fc9d62865248ba93521ebfd54d6f39"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/094.json",
+          "sha256": "4da36fe48930ff8a73c9acebb70aa40ce1825e2c47645dcb7be90990498c9fef"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/095.json",
+          "sha256": "14730d04625983d950c5333198f53b74b8f9d6a8a59ec5f0a243da823d940607"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/096.json",
+          "sha256": "0b796f760502c4b6318655c4fe90f0c0a766e055c695876f6596b6ea0f4880a9"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/097.json",
+          "sha256": "fb017431523b73a805bd17e487cc95d423e13ae17db0cfc891bbd1f8205c3b8f"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/098.json",
+          "sha256": "649a871170046f26bc3e40174f2e2cf4cfdb3dde85cae23b562e52c87fd54121"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/099.json",
+          "sha256": "cbbb0288a309395b6ee423286df5c954a29b127752336791a330eaa47776869a"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/100.json",
+          "sha256": "d1913e41fba5386aa09d7d5b944ba3da2982e3e95898a231c3a401c2a3403f96"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/101.json",
+          "sha256": "1baf72c603636bc657bcb374735fc66363d947fa4ebda16d83e5882573138fdd"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/102.json",
+          "sha256": "4f6cba962df966eab3d0c748d8442ca53678f731fcf71ddbdc1174842d0c6a9d"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/103.json",
+          "sha256": "9366390f03fa8e2254f67ce31d00c9e2089bf4444f4e06543b8c2b69beca0c09"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/104.json",
+          "sha256": "a663ed312a4960a5242d00d9e90b3a76e1888dfef9fa5dbded57fa22b97f1bcd"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/105.json",
+          "sha256": "54980910af962f97bdc52f4f59e68ab5e9f217d8d4d14fab02d399ab91a86076"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/106.json",
+          "sha256": "68211f01acf5e1ae9e0478be2995c61775039dca536d70de4450faa5ef37ebaf"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/107.json",
+          "sha256": "2962ed9289de866cf190ed2d5362fd672ecade517252c01ff4dfd522e8846580"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/108.json",
+          "sha256": "a9e7693b9d134ad7ee310e1141ff3cba48e643887a5bcb943a6498ef3b333ced"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/109.json",
+          "sha256": "d7af42a160682a64f52588e32972f13038c1378b59cdbb4e6da4a7dc81ff3803"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/110.json",
+          "sha256": "17a27c1a5f80b476bfcc4db85b7f8bbb01f833d8fa912364c43a2529f809ebb2"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/111.json",
+          "sha256": "70fc6dcd50cc0ca117c934b9473ee6cc73c3aeefc5c96774434900a26296cd58"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/112.json",
+          "sha256": "96c56ffec3a965fd96a051fa2efd0f46be67cc9325bd4075dde033b27f86005b"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/113.json",
+          "sha256": "3cf827c47ff0d11074d443c1737212335c0b2e66173f76fbacb60248b2ae2b0d"
+        },
+        {
+          "path": "app/src/main/assets/audio/timings/114.json",
+          "sha256": "3f17f61e2c1dbf0ca5359eb804a0d5eb7c03b9e9c4f7c70cfc8e4b47d5a43f4b"
+        }
+      ]
     },
     {
       "id": "reviewed-religious-meanings",

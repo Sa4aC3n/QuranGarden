@@ -21,6 +21,36 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class PackagedSourceIntegrityTest {
     @Test
+    fun actualPublisherAudioMapsEveryCanonicalAyahWithoutGuessedBounds() = runBlocking {
+        val assets = RuntimeEnvironment.getApplication().assets
+        val quran = AndroidQuranProvider(assets).load() as QuranLoadResult.Available
+        val audio = AndroidAudioCatalogLoader(assets).load(quran.catalog)
+        val manifest = assets.open("audio/mp3quran-manifest.json").use {
+            JSONObject(it.readBytes().toString(Charsets.UTF_8))
+        }
+        assertEquals(manifest.getJSONObject("reciter").getString("name"), audio.reciterName)
+        var total = 0
+        quran.catalog.surahs.forEach { surah ->
+            val chapter = manifest.getJSONObject("chapters").getJSONObject(surah.number.toString())
+            val original = assets.open("audio/${chapter.getString("payloadFile")}").use {
+                org.json.JSONArray(it.readBytes().toString(Charsets.UTF_8))
+            }
+            for (index in 0 until original.length()) {
+                val row = original.getJSONObject(index)
+                if (row.getInt("ayah") == 0) continue
+                val key = AyahKey(surah.number, row.getInt("ayah"))
+                val clip = checkNotNull(audio.clip(key))
+                assertEquals(chapter.getString("url"), clip.url)
+                assertEquals(row.getLong("start_time"), clip.startMs)
+                assertEquals(row.getLong("end_time"), clip.endMs)
+                assertTrue(clip.startMs >= 0 && clip.endMs > clip.startMs)
+                total++
+            }
+        }
+        assertEquals(6_236, total)
+    }
+
+    @Test
     fun androidPackagedQuranContainsCompleteVerbatimPublisherPayload() = runBlocking {
         val assets = RuntimeEnvironment.getApplication().assets
         val loaded = AndroidQuranProvider(assets).load()

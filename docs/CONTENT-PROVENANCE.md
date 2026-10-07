@@ -5,7 +5,7 @@ Status: source acquisition verified on 2026-10-07; complete production release r
 | Content | Source | Permission/evidence | Current status |
 | --- | --- | --- | --- |
 | Quran text and canonical metadata | Official Tanzil Uthmani v1.1 | CC BY 3.0 plus verbatim preservation, publisher attribution/link and retained copyright notice | Original text acquired; 114 surahs / 6,236 ayahs; checksums/canonical validation pass; project editorial approval pending |
-| Recitation audio | Official MP3Quran API/CDN | Publisher permits visitors/developers to use its material/links; saved policy evidence | Candidate metadata validation in progress; do not fabricate missing timings or claim offline recordings |
+| Recitation audio | Official MP3Quran API/CDN | Publisher permits visitors/developers to use its material/links; saved policy evidence | Official Mishary/Hafs streaming links and all6,236 canonical timings validated; recordings are streamed, not downloaded; project review pending |
 | Religious translations/meanings | No licensed reviewed collection imported | Pending | Unavailable; never generated |
 | Daily religious purpose cards | No reviewed collection imported | Pending | Unavailable; never generated |
 
@@ -15,7 +15,7 @@ No Quran, tafsir, hadith, religious meaning or sourced religious card is generat
 
 ## Executable production gate
 
-`content/provenance.json` is the machine-readable ledger. The Quran category is `PENDING_REVIEW`; the other three required categories remain `MISSING` until separately documented and validated. Run:
+`content/provenance.json` is the machine-readable ledger. The Quran category is `PENDING_REVIEW`; audio metadata is also `PENDING_REVIEW`, while meanings and purpose cards remain `MISSING`. Run:
 
 ```bash
 python3 tools/verify_content.py --root .

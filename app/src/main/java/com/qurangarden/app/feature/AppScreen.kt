@@ -12,11 +12,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -262,7 +263,7 @@ private fun GardenPage(state: AppState, actions: AppActions) = Page {
                 Image(painterResource(R.drawable.ic_garden), null, Modifier.size(88.dp).align(Alignment.CenterHorizontally))
                 Title(stringResource(R.string.f_garden_welcome, state.child?.name.orEmpty()))
                 Text(stringResource(R.string.f_garden_body))
-                Text(stringResource(R.string.f_garden_progress, state.progress.size,
+                Text(pluralStringResource(R.plurals.f_garden_progress, state.progress.size, state.progress.size,
                     state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED }))
                 Text(stringResource(R.string.f_daily_plan, state.child?.dailyAyahs ?: 1))
                 state.session?.let { saved ->
@@ -295,7 +296,7 @@ private fun LearnPage(state: AppState, actions: AppActions) = Page {
                 modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(if (state.language == "ar") surah.nameAr else surah.nameEn, style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.f_surah_count, surah.number, surah.ayahCount))
+                    Text(pluralStringResource(R.plurals.f_surah_count, surah.ayahCount, surah.number, surah.ayahCount))
                 }
             }
         }
@@ -382,7 +383,7 @@ private fun SessionPage(state: AppState, actions: AppActions) {
 @Composable
 private fun ReviewPage(state: AppState, actions: AppActions) = Page {
     val due = state.progress.filter { it.nextReviewAt?.let { at -> !at.isAfter(state.now) } == true }.sortedBy { it.nextReviewAt }
-    item { Title(stringResource(R.string.f_review_title)); Text(stringResource(R.string.f_review_due, due.size)) }
+    item { Title(stringResource(R.string.f_review_title)); Text(pluralStringResource(R.plurals.f_review_due, due.size, due.size)) }
     if (due.isEmpty()) item { Panel(R.string.f_review_empty_title, R.string.f_review_empty_body) }
     items(due, key = { "${it.ayah.surah}:${it.ayah.ayah}" }) { progress ->
         Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -399,12 +400,12 @@ private fun ReviewPage(state: AppState, actions: AppActions) = Page {
 @Composable
 private fun AchievementsPage(state: AppState) = Page {
     item { Panel(R.string.f_achievements_title, R.string.f_achievements_body) }
-    item { Text(stringResource(R.string.f_stable_count,
-        state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED })) }
+    val stable = state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED }
+    item { Text(pluralStringResource(R.plurals.f_stable_count, stable, stable)) }
     if (state.gardenUnlocks.isEmpty()) item { Text(stringResource(R.string.f_no_achievements)) }
     items(state.gardenUnlocks.distinct()) { rule ->
         val threshold = rule.removePrefix("verified-ayahs-").toIntOrNull()
-        if (threshold != null) Text(stringResource(R.string.f_earned_milestone, threshold), style = MaterialTheme.typography.titleLarge)
+        if (threshold != null) Text(pluralStringResource(R.plurals.f_earned_milestone, threshold, threshold), style = MaterialTheme.typography.titleLarge)
     }
 }
 
@@ -462,7 +463,7 @@ private fun Notice(notice: UiNotice, actions: AppActions) {
 
 @Composable
 private fun date(instant: Instant): String = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-    .withLocale(LocalContext.current.resources.configuration.locales[0]).withZone(ZoneId.systemDefault()).format(instant)
+    .withLocale(LocalConfiguration.current.locales[0]).withZone(ZoneId.systemDefault()).format(instant)
 
 private fun ChildTab.title() = when (this) {
     ChildTab.GARDEN -> R.string.f_tab_garden; ChildTab.LEARN -> R.string.f_tab_learn

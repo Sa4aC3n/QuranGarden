@@ -21,6 +21,8 @@ android {
         }
     }
     buildFeatures { compose = true }
+    // Both languages must remain available for the offline in-app language switch.
+    bundle { language { enableSplit = false } }
     testOptions { unitTests.isIncludeAndroidResources = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -40,6 +42,9 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = true
+        // Keep upgrade advisories visible. The API36 preview matrix is deliberate and tested;
+        // AAR SDK compatibility, correctness, security and other lint checks still fail the build.
+        informational += setOf("OldTargetApi", "AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }
 }
 dependencies {

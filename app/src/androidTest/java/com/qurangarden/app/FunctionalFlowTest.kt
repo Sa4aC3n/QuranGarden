@@ -1,10 +1,16 @@
 package com.qurangarden.app
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -18,14 +24,17 @@ import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.security.KeyStore
+import java.util.Locale
 
 /** Real device integration. Reset code exists only in the test APK and requires a debug package. */
 @RunWith(AndroidJUnit4::class)
 class FunctionalFlowTest {
+    @get:Rule val compose = createEmptyComposeRule()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private lateinit var context: Context
     private lateinit var model: AppViewModel
@@ -56,6 +65,7 @@ class FunctionalFlowTest {
             assertEquals(114, catalog.surahs.size)
             assertEquals(6_236, catalog.verseCount)
             assertTrue(checkNotNull(catalog.verse(AyahKey(1, 1))).arabic.isNotBlank())
+            compose.onNodeWithText(localizedString("ar", R.string.f_setup_title)).assertIsDisplayed()
 
             act { model.setupPin(PIN, PIN) }
             awaitState("secure PIN setup") { it.pinReady && it.parentOpen && !it.busy }
@@ -124,7 +134,14 @@ class FunctionalFlowTest {
             } finally { stored.close() }
 
             // Keep a different unfinished lesson to exercise selection restoration, not just progress.
-            act { model.startSession(AyahKey(1, 2)) }
+            // Exercise the actual child UI, including its scrolling library and lesson action.
+            compose.onNodeWithText(localizedString("ar", R.string.f_choose_lesson))
+                .performScrollTo().performClick()
+            awaitState("library navigation from garden button") { !it.busy && it.tab == ChildTab.LEARN }
+            compose.onNodeWithText(checkNotNull(catalog.surah(1)).nameAr).performClick()
+            awaitState("surah selected from library") { it.selectedSurah == 1 && !it.busy }
+            compose.onNodeWithText(localizedString("ar", R.string.f_learn_ayah, 2))
+                .performScrollTo().performClick()
             awaitState("unfinished lesson persisted") { !it.busy && it.session?.rangeStart == 2 && it.session?.step == QgmmStep.WHY.name }
             act { model.advanceSession() }
             awaitState("unfinished listening step") { !it.busy && it.session?.step == QgmmStep.LISTEN.name }
@@ -191,6 +208,13 @@ class FunctionalFlowTest {
     private fun act(action: () -> Unit) {
         instrumentation.runOnMainSync { action() }
         instrumentation.waitForIdleSync()
+    }
+
+    private fun localizedString(language: String, resource: Int, vararg arguments: Any): String {
+        val config = Configuration(context.resources.configuration).apply {
+            setLocale(Locale.forLanguageTag(language))
+        }
+        return context.createConfigurationContext(config).getString(resource, *arguments)
     }
 
     private fun awaitState(label: String, condition: (AppState) -> Boolean): AppState {

@@ -51,7 +51,14 @@
     <string name="f_delete_profile">حذف ملف هذا الطفل</string>
     <string name="f_garden_welcome">أهلًا يا %1$s</string>
     <string name="f_garden_body">خطوة صغيرة اليوم: اختر آية، وتدرّب عليها بهدوء، ثم استرجع مع أسرتك.</string>
-    <string name="f_garden_progress">%1$d آيات تدرّبت عليها · %2$d مستقرة بعد المراجعة</string>
+    <plurals name="f_garden_progress">
+        <item quantity="zero">%1$d آيات تدرّبت عليها · %2$d مستقرة بعد المراجعة</item>
+        <item quantity="one">%1$d آية تدرّبت عليها · %2$d مستقرة بعد المراجعة</item>
+        <item quantity="two">%1$d آيات تدرّبت عليها · %2$d مستقرة بعد المراجعة</item>
+        <item quantity="few">%1$d آيات تدرّبت عليها · %2$d مستقرة بعد المراجعة</item>
+        <item quantity="many">%1$d آيات تدرّبت عليها · %2$d مستقرة بعد المراجعة</item>
+        <item quantity="other">%1$d آيات تدرّبت عليها · %2$d مستقرة بعد المراجعة</item>
+    </plurals>
     <string name="f_choose_lesson">اختر آية للتعلم</string>
     <string name="f_open_reviews">افتح خطة المراجعة</string>
     <string name="f_family_help_title">على مهلك</string>
@@ -60,7 +67,14 @@
     <string name="f_source_unavailable_body">تعذّر التحقق من ملفات القرآن المرفقة. لا يمكن عرض الآيات أو بدء درس حتى استعادة ملفات المصدر الأصلية.</string>
     <string name="f_learn_title">اختر سورة</string>
     <string name="f_learn_body">أسماء السور والآيات من المصدر الموثّق مباشرة. اختر آية لخطوتك التالية.</string>
-    <string name="f_surah_count">السورة %1$d · %2$d آيات</string>
+    <plurals name="f_surah_count">
+        <item quantity="zero">السورة %1$d · %2$d آيات</item>
+        <item quantity="one">السورة %1$d · %2$d آية</item>
+        <item quantity="two">السورة %1$d · %2$d آيات</item>
+        <item quantity="few">السورة %1$d · %2$d آيات</item>
+        <item quantity="many">السورة %1$d · %2$d آيات</item>
+        <item quantity="other">السورة %1$d · %2$d آيات</item>
+    </plurals>
     <string name="f_all_surahs">العودة إلى جميع السور</string>
     <string name="f_learn_ayah">أتعلم الآية %1$d</string>
     <string name="f_ayah_reference">السورة %1$d · الآية %2$d</string>
@@ -80,7 +94,14 @@
     <string name="f_saved_progress">حُفظ تقدمك المؤكد على هذا الجهاز.</string>
     <string name="f_finish_session">ارجع إلى حديقتي</string>
     <string name="f_review_title">خطة مراجعتي</string>
-    <string name="f_review_due">جاهزة للمراجعة: %1$d آيات</string>
+    <plurals name="f_review_due">
+        <item quantity="zero">جاهزة للمراجعة: %1$d آيات</item>
+        <item quantity="one">جاهزة للمراجعة: %1$d آية</item>
+        <item quantity="two">جاهزة للمراجعة: %1$d آيات</item>
+        <item quantity="few">جاهزة للمراجعة: %1$d آيات</item>
+        <item quantity="many">جاهزة للمراجعة: %1$d آيات</item>
+        <item quantity="other">جاهزة للمراجعة: %1$d آيات</item>
+    </plurals>
     <string name="f_review_empty_title">لا توجد مراجعة مستحقة الآن</string>
     <string name="f_review_empty_body">تظهر المراجعات هنا بعد إكمال جلسة. يمكنك اختيار خطوة تعلم في هذا الوقت.</string>
     <string name="f_recall_count">مرات الاسترجاع المؤكد الناجح: %1$d</string>
@@ -88,9 +109,23 @@
     <string name="f_next_review">موعد مراجعتك التالية: %1$s</string>
     <string name="f_achievements_title">حديقتك تنمو مع الاسترجاع</string>
     <string name="f_achievements_body">تأتي الإنجازات من الاسترجاع الناجح المتكرر وتحقق الأسرة. الاستماع وحده لا يمنح مكافأة إتقان.</string>
-    <string name="f_stable_count">مستقرة بعد المراجعة: %1$d آيات</string>
+    <plurals name="f_stable_count">
+        <item quantity="zero">مستقرة بعد المراجعة: %1$d آيات</item>
+        <item quantity="one">مستقرة بعد المراجعة: %1$d آية</item>
+        <item quantity="two">مستقرة بعد المراجعة: %1$d آيات</item>
+        <item quantity="few">مستقرة بعد المراجعة: %1$d آيات</item>
+        <item quantity="many">مستقرة بعد المراجعة: %1$d آيات</item>
+        <item quantity="other">مستقرة بعد المراجعة: %1$d آيات</item>
+    </plurals>
     <string name="f_no_achievements">أول إنجاز ينتظرك. واصل التدريب بهدوء.</string>
-    <string name="f_earned_milestone">إنجاز مكتسب: %1$d آيات مستقرة</string>
+    <plurals name="f_earned_milestone">
+        <item quantity="zero">إنجاز مكتسب: %1$d آيات مستقرة</item>
+        <item quantity="one">إنجاز مكتسب: %1$d آية مستقرة</item>
+        <item quantity="two">إنجاز مكتسب: %1$d آيات مستقرة</item>
+        <item quantity="few">إنجاز مكتسب: %1$d آيات مستقرة</item>
+        <item quantity="many">إنجاز مكتسب: %1$d آيات مستقرة</item>
+        <item quantity="other">إنجاز مكتسب: %1$d آيات مستقرة</item>
+    </plurals>
     <string name="f_bag_title">حقيبتي · محلية وخاصة</string>
     <string name="f_privacy_body">تبقى الأسماء المستعارة والخطط والتقدم على هذا الجهاز. هذه النسخة بلا حساب أو مزامنة سحابية أو تسجيل بالميكروفون أو إعلانات. يمكن للأسرة حذف ملف من مساحة الأسرة.</string>
     <string name="f_text_source_title">مصدر نص القرآن</string>

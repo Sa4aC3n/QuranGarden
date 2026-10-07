@@ -10,9 +10,9 @@ Functional preview source under integration, not a completed production applicat
 - Arabic/English Compose onboarding, parent gate, child profiles, Quran browsing, garden/reviews/achievements and session resume.
 - Child-scoped Room v1 storage, encrypted AndroidKeyStore-backed parent PIN metadata, persisted throttling and background lock.
 - Hidden recall and linking require explicit parent confirmation before durable credit; assisted recall cannot pass; completion/failure events commit atomically.
-- Media3 player uses source-confirmed per-ayah intervals only. Audio controls remain unavailable when a complete canonical source pack is absent; no fabricated mapping or offline recording claim.
+- Media3 player uses source-confirmed per-ayah intervals only. Official Mishary/Hafs links and canonical intervals are included; playback requires Internet and never uses fabricated timings. Offline recordings are not bundled.
 
-**Verification status: pending functional Android CI.** The earlier baseline assembled but failed lint. New code has not yet passed full Android/device checks. Official source acquisition and 28 safety-gate fixtures have passed; this does not certify the new application. See docs/RESUMPTION-AUDIT-2026-10-07.md and the latest Actions run for current evidence. Production remains blocked for required unreviewed/missing content.
+**Verification status: first functional compile and74 tests passed; lint repair and device checks pending.** Official source acquisition and28 safety-gate fixtures also passed. See docs/FUNCTIONAL-PREVIEW-REPORT.md for exact evidence and remaining scope. See docs/RESUMPTION-AUDIT-2026-10-07.md and the latest Actions run for current evidence. Production remains blocked for required unreviewed/missing content.
 
 ## Open from another device
 

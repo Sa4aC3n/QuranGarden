@@ -4,7 +4,7 @@
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
     <string name="welcome_title">رحلة صغيرة، كل يوم</string>
-    <string name="welcome_body">نجهّز مساحة هادئة للحفظ والمراجعة، يتقدم فيها الطفل خطوة خطوة بمشاركة أسرته.</string>
+    <string name="welcome_body">نجهّز مساحة هادئة للحفظ والمراجعة، يتقدم فيها الطفل خطوة بخطوة بمشاركة أسرته.</string>
     <string name="baseline_badge">معاينة أولية</string>
     <string name="offline_title">التعلّم بلا اتصال</string>
     <string name="offline_body">نعمل على تجربة تحفظ التقدم على الجهاز، وتتيح التعلّم بعد تجهيز المحتوى.</string>
