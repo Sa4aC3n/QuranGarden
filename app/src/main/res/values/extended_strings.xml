@@ -132,19 +132,8 @@
     <string name="x_restore_confirm">أؤكد الاستعادة</string>
     <string name="x_sync_title">مزامنة اختيارية للأسرة</string>
     <string name="x_sync_body">تبقى البيانات المحلية صالحة دون حساب أو اتصال. المزامنة متوقفة افتراضيًا، وتبدأ بطلب الأسرة بعد دخول حساب الوالد وموافقته. تنتقل بيانات التعلم داخل نسخة مشفرة؛ لا تُرسل عبارة المرور إلى الخدمة.</string>
-    <string name="x_sync_endpoint_active">الخدمة المختارة: %1$s</string>
     <string name="x_sync_last">آخر مزامنة ناجحة: %1$s</string>
-    <string name="x_sync_configure">أعدّ خدمة المزامنة</string>
     <string name="x_sync_now">زامن الآن</string>
-    <string name="x_sync_change">غيّر إعداد خدمة المزامنة</string>
-    <string name="x_sync_disconnect">أوقف المزامنة وأزل رمز الوصول</string>
-    <string name="x_sync_setup_body">أدخل عنوان HTTPS لخدمة تستقبل نسخ الأسرة المشفرة، ورمز الوصول الذي وفره مسؤولها. حفظ الإعداد لا يعني نجاح الاتصال؛ تظهر المزامنة الناجحة بعد اكتمال إرسال البيانات واستقبالها.</string>
-    <string name="x_sync_endpoint">عنوان خدمة المزامنة HTTPS</string>
-    <string name="x_sync_token">رمز الوصول إلى الخدمة</string>
-    <string name="x_sync_consent_body">تُرسل نسخة مشفرة من ملفات الأطفال وخططهم وتقدمهم وجلساتهم وإنجازاتهم ورحلاتهم وعاداتهم إلى الخدمة المختارة. يرى مقدم الخدمة عنوان الاتصال وحجم الملف. لا تُرسل رموز الأسرة أو مفاتيح الجهاز أو تسجيلات صوت الأطفال.</string>
-    <string name="x_sync_consent">أوافق على استخدام هذه الخدمة لمزامنة بيانات أسرتي المشفرة.</string>
-    <string name="x_sync_save_configuration">احفظ الخدمة بموافقتي</string>
-    <string name="x_sync_disconnect_body">تُزال الموافقة ورمز الوصول من هذا الجهاز. تبقى بيانات الأسرة المحلية. لا تحذف هذه العملية النسخة الموجودة لدى الخدمة؛ تُدار تلك النسخة مع مقدمها.</string>
     <string name="x_sync_off">المزامنة متوقفة</string>
     <string name="x_sync_setup_required">لا توجد خدمة مزامنة جاهزة. أكمل الإعداد أولًا.</string>
     <string name="x_sync_ready">الخدمة معدّة؛ تبدأ المزامنة عند طلبك</string>
@@ -193,4 +182,8 @@
     <string name="x_auth_delete_account_email_body">اكتب بريد حساب الوالد هذا لتأكيد الحذف: %1$s</string>
     <string name="x_auth_delete_account_confirm">أفهم أن حساب الخدمة ونسخة الأسرة المشفرة سيُحذفان نهائيًا.</string>
     <string name="x_auth_delete_account_submit">أكّد حذف الحساب</string>
+    <string name="x_journey_meanings_review">اقرأ معاني جميع آيات هذه الخطوة مع ولي الأمر، ثم أكد الاطلاع لإكمالها.</string>
+    <string name="x_journey_meanings_confirmed">اطلعت مع ولي الأمر على معاني جميع الآيات وحواشيها.</string>
+    <string name="x_journey_meanings_finish">أكمل خطوة المعاني</string>
+    <string name="x_parent_access_expired">انتهى تفويض ولي الأمر. افتح بوابة ولي الأمر مجددًا ثم أعد المحاولة.</string>
 </resources>

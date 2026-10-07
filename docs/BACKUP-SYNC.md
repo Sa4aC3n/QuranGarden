@@ -23,6 +23,11 @@ files/recordings, publisher Quran/meaning/card payloads and device language/sele
 External source records are referenced by IDs only. Restoring a listening cursor offers a
 resume action and does not autoplay or credit memorization.
 
+A completed session requires its exact stored, parent-verified recall event: the deterministic
+session completion identity, child, single current ayah and completion time must all match.
+Completion flags without that evidence are rejected before restoration. Reading a restored
+checkpoint never manufactures an attempt or awards new credit.
+
 Input and output are bounded to 16 MiB plus the encryption envelope. Strings, collections,
 UTF-8, UUIDs, ownership, supported algorithms, evidence references, journey target coverage,
 and canonical ayah references are validated before any write. The generated Room transaction

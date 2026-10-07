@@ -20,6 +20,9 @@ public interface JourneyDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     long insertJourney(JourneyEntity journey);
 
+    @Query("DELETE FROM daily_journeys WHERE childId = :childId AND localDate = :localDate AND journeyType = :journeyType")
+    void deleteJourney(String childId, String localDate, String journeyType);
+
     @Query("SELECT * FROM daily_journey_items WHERE childId = :childId AND localDate = :localDate AND journeyType = :journeyType ORDER BY stepIndex")
     List<JourneyItemEntity> listItems(String childId, String localDate, String journeyType);
 

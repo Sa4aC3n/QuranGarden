@@ -56,16 +56,48 @@ class JourneyRepository(
         val now = clock.instant()
         val key = JourneyKey(child, now.atZone(zoneId).toLocalDate(), type)
         database.withTransaction {
-            read(key)?.let { return@withTransaction it }
-            val profile = checkNotNull(database.dao().getChild(childId)) { "Child no longer exists." }
-            val generated = JourneyGenerator.generate(key, now, zoneId,
-                database.dao().listProgress(childId).map { it.progress() }, proposedNewAyahs,
-                profile.dailyAyahs, content, backlogThreshold)
+            val existing = read(key)
+            if (existing != null && !existing.isUntouchedEmptyEvening()) return@withTransaction existing
+            val generated = generate(key, now, proposedNewAyahs, content, backlogThreshold)
+            // A targetless evening is a preview, not a completed daily activity. An empty plan
+            // saved by an older build can be replaced only while every block is unavailable.
+            if (generated.isUntouchedEmptyEvening()) return@withTransaction generated
+            if (existing != null) dao.deleteJourney(childId, key.localDate.toString(), type.name)
             val inserted = dao.insertJourney(generated.entity())
             if (inserted != -1L) dao.insertItems(generated.items.map { it.entity(key) })
             checkNotNull(read(key)) { "Daily journey could not be persisted." }
         }
     }
+
+    /** Show current evening targets without freezing the plan before its first activity. */
+    suspend fun previewToday(
+        childId: String,
+        type: JourneyType,
+        proposedNewAyahs: List<AyahKey> = emptyList(),
+        content: JourneyContentAvailability = JourneyContentAvailability(),
+        backlogThreshold: Int = JourneyGenerator.DEFAULT_BACKLOG_THRESHOLD,
+    ): DailyJourney = withContext(Dispatchers.IO) {
+        val now = clock.instant()
+        val key = JourneyKey(ChildId.parse(childId), now.atZone(zoneId).toLocalDate(), type)
+        database.withTransaction {
+            val existing = read(key)
+            if (existing != null && !existing.isUntouchedEmptyEvening()) existing
+            else generate(key, now, proposedNewAyahs, content, backlogThreshold)
+        }
+    }
+
+    private fun generate(key: JourneyKey, now: Instant, proposedNewAyahs: List<AyahKey>,
+        content: JourneyContentAvailability, backlogThreshold: Int): DailyJourney {
+        val childId = key.childId.toString()
+        val profile = checkNotNull(database.dao().getChild(childId)) { "Child no longer exists." }
+        val generated = JourneyGenerator.generate(key, now, zoneId,
+            database.dao().listProgress(childId).map { it.progress() }, proposedNewAyahs,
+            profile.dailyAyahs, content, backlogThreshold)
+        return if (generated.isUntouchedEmptyEvening()) generated.copy(completedAt = null) else generated
+    }
+
+    private fun DailyJourney.isUntouchedEmptyEvening() = key.type == JourneyType.EVENING &&
+        items.all { it.status == JourneyItemStatus.UNAVAILABLE && it.targetAyahs.isEmpty() }
 
     suspend fun get(key: JourneyKey): DailyJourney? = withContext(Dispatchers.IO) {
         database.withTransaction { read(key) }
@@ -86,6 +118,11 @@ class JourneyRepository(
     /** All target ayahs must have persisted, fresh, unaided, connected, parent-confirmed evidence. */
     suspend fun completeFromStoredRecall(key: JourneyKey, itemIndex: Int): DailyJourney =
         complete(key, itemIndex, useStoredRecall = true)
+
+    /** Confirm the same complete target list that the source review presented to the family. */
+    suspend fun completeMeaningReview(key: JourneyKey, itemIndex: Int,
+        reviewedAyahs: List<AyahKey>): DailyJourney =
+        complete(key, itemIndex, useStoredRecall = false, reviewedMeaningAyahs = reviewedAyahs)
 
     /** Parent authorization is required at the UI boundary, including enabling/disabling anchors. */
     suspend fun saveAnchor(childId: String, anchor: HabitAnchor) = withContext(Dispatchers.IO) {
@@ -138,7 +175,8 @@ class JourneyRepository(
         dao.deleteCompanion(childId)
     }
 
-    private suspend fun complete(key: JourneyKey, itemIndex: Int, useStoredRecall: Boolean): DailyJourney =
+    private suspend fun complete(key: JourneyKey, itemIndex: Int, useStoredRecall: Boolean,
+        reviewedMeaningAyahs: List<AyahKey>? = null): DailyJourney =
         withContext(Dispatchers.IO) {
             database.withTransaction {
                 val current = checkNotNull(read(key)) { "Journey no longer exists." }
@@ -150,6 +188,9 @@ class JourneyRepository(
                 check(item.kind.requiresVerifiedRecall == useStoredRecall) {
                     "Recall activities require persisted parent-verified recall; listening is only an activity."
                 }
+                if (item.kind == JourneyStepKind.MEANING) {
+                    require(reviewedMeaningAyahs == item.targetAyahs) { "Review every original meaning target before confirming." }
+                } else require(reviewedMeaningAyahs == null) { "This is not a meaning review step." }
                 val at = clock.instant()
                 require(!at.isBefore(current.generatedAt)) { "Journey completion cannot precede generation." }
                 val evidenceIds = if (useStoredRecall) item.targetAyahs.map { ayah ->

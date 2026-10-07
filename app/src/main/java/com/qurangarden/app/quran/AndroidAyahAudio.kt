@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Looper
+import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -113,7 +114,7 @@ class AndroidAyahAudio(context: Context) {
                 downloadedSurahs = downloaded,
             )
             if (released || generation != requestGeneration) return@launch
-            beginPlayback(clip, local?.let(Uri::fromFile) ?: Uri.parse(clip.url))
+            beginPlayback(clip, local?.let(Uri::fromFile) ?: clip.url.toUri())
         }
     }
 
@@ -207,7 +208,7 @@ class AndroidAyahAudio(context: Context) {
                         mutableState.value = mutableState.value.copy(phase = AudioPlaybackPhase.BUFFERING,
                             error = null, requiresNetwork = true, playbackSource = AudioPlaybackSource.STREAM,
                             connection = AudioConnection.ONLINE, downloadedSurahs = mutableState.value.downloadedSurahs - key.surah)
-                        beginPlayback(clip, Uri.parse(clip.url))
+                        beginPlayback(clip, clip.url.toUri())
                     }
                 }
             }

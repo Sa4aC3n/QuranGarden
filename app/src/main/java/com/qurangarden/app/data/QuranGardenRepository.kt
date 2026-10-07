@@ -19,8 +19,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.coroutineContext
 
-/** Local transactions, never authorization. The parent gate belongs to the caller. */
+/** The caller supplies its live authorization guard, checked inside atomic mutations. */
 class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoCloseable {
     private val dao = database.dao()
     private val childMutation = Mutex()
@@ -31,12 +33,17 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         childMutation.withLock { refreshChildren() }
     }
 
-    suspend fun createChild(name: String, ageBand: AgeBand, dailyAyahs: Int = 3): ChildRecord =
+    suspend fun createChild(name: String, ageBand: AgeBand, dailyAyahs: Int = 3,
+        commitGuard: () -> Unit = {}): ChildRecord =
         withContext(Dispatchers.IO) {
             val child = ChildRecord(UUID.randomUUID().toString(), name.trim(), ageBand,
                 System.currentTimeMillis(), dailyAyahs)
             childMutation.withLock {
-                dao.insertChild(child.toEntity())
+                database.withTransaction {
+                    checkMutation(commitGuard)
+                    dao.insertChild(child.toEntity())
+                    checkMutation(commitGuard)
+                }
                 refreshChildren()
             }
             child
@@ -47,21 +54,30 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         dao.getChild(childId)?.toRecord()
     }
 
-    suspend fun savePlan(childId: String, dailyAyahs: Int) = withContext(Dispatchers.IO) {
+    suspend fun savePlan(childId: String, dailyAyahs: Int,
+        commitGuard: () -> Unit = {}) = withContext(Dispatchers.IO) {
         validateChildId(childId)
         require(dailyAyahs in 1..10) { "Daily quantity must be 1 to 10 ayahs." }
         childMutation.withLock {
-            check(dao.updatePlan(childId, dailyAyahs, System.currentTimeMillis()) == 1) { "Child no longer exists." }
+            database.withTransaction {
+                checkMutation(commitGuard)
+                check(dao.updatePlan(childId, dailyAyahs, System.currentTimeMillis()) == 1) { "Child no longer exists." }
+                checkMutation(commitGuard)
+            }
             refreshChildren()
         }
         Unit
     }
 
     /** Room cascades only this child's progress, attempts, session and earned unlocks. */
-    suspend fun deleteChild(childId: String) = withContext(Dispatchers.IO) {
+    suspend fun deleteChild(childId: String, commitGuard: () -> Unit = {}) = withContext(Dispatchers.IO) {
         validateChildId(childId)
         childMutation.withLock {
-            database.withTransaction { dao.deleteChild(childId) }
+            database.withTransaction {
+                checkMutation(commitGuard)
+                dao.deleteChild(childId)
+                checkMutation(commitGuard)
+            }
             refreshChildren()
         }
         Unit
@@ -87,9 +103,10 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
 
     /** Caller requires fresh parent verification; session completion and credit are atomic. */
     suspend fun completeSession(childId: String, startedAtMillis: Long,
-        completedAtMillis: Long): RecallCommit = withContext(Dispatchers.IO) {
+        completedAtMillis: Long, commitGuard: () -> Unit = {}): RecallCommit = withContext(Dispatchers.IO) {
         validateChildId(childId)
         database.withTransaction {
+            checkMutation(commitGuard)
             val current = checkNotNull(dao.getSession(childId)) { "Session no longer exists." }.toRecord()
             require(current.startedAtMillis == startedAtMillis) { "Session identity has changed." }
             require(current.rangeStart == current.rangeEnd) { "Completion credits one current ayah." }
@@ -109,6 +126,7 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
             )
             val committed = recordRecallInTransaction(evidence)
             dao.upsertSession(complete.toEntity())
+            checkMutation(commitGuard)
             committed
         }
     }
@@ -170,6 +188,11 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
 
     private fun validateChildId(childId: String) { ChildId.parse(childId) }
 
+    private suspend fun checkMutation(commitGuard: () -> Unit) {
+        coroutineContext.ensureActive()
+        commitGuard()
+    }
+
     private fun recordRecallInTransaction(evidence: RecallEvidence): RecallCommit {
         val childId = evidence.key.childId.toString()
         check(dao.getChild(childId) != null) { "Child no longer exists." }
@@ -200,6 +223,9 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         }
     }
 }
+
+/** An expired foreground parent grant is an expected refusal, not storage corruption. */
+class ParentOperationRejectedException : IllegalStateException("Parent authorization expired.")
 
 private fun emptyProgress(evidence: RecallEvidence) = AyahProgress(
     childId = evidence.key.childId, ayah = evidence.key.ayah, status = MemorizationStatus.NEW,

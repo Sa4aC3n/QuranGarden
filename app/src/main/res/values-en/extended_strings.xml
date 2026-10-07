@@ -132,19 +132,8 @@
     <string name="x_restore_confirm">Confirm restore</string>
     <string name="x_sync_title">Optional family sync</string>
     <string name="x_sync_body">Local data works without an account or connection. Sync is off by default and starts at a family request after parent sign-in and consent. Learning data travels in an encrypted backup; its passphrase is not sent to the service.</string>
-    <string name="x_sync_endpoint_active">Selected service: %1$s</string>
     <string name="x_sync_last">Last successful sync: %1$s</string>
-    <string name="x_sync_configure">Set up a sync service</string>
     <string name="x_sync_now">Sync now</string>
-    <string name="x_sync_change">Change sync service settings</string>
-    <string name="x_sync_disconnect">Stop sync and remove access token</string>
-    <string name="x_sync_setup_body">Enter the HTTPS address of a service that accepts encrypted family backups, and the access token supplied by its administrator. Saving settings does not confirm a connection; successful sync appears after data is sent and received.</string>
-    <string name="x_sync_endpoint">HTTPS sync service address</string>
-    <string name="x_sync_token">Service access token</string>
-    <string name="x_sync_consent_body">An encrypted backup of child profiles, plans, progress, sessions, achievements, journeys and habits goes to the selected service. Its provider sees the network address and file size. Family PINs, device keys and child audio recordings are not sent.</string>
-    <string name="x_sync_consent">I agree to use this service to sync encrypted family data.</string>
-    <string name="x_sync_save_configuration">Save the service with my consent</string>
-    <string name="x_sync_disconnect_body">Consent and the access token are removed from this device. Local family data remains. This does not delete the backup held by the service; manage that backup with its provider.</string>
     <string name="x_sync_off">Sync is off</string>
     <string name="x_sync_setup_required">No sync service is ready. Complete setup first.</string>
     <string name="x_sync_ready">The service is configured; sync starts at your request</string>
@@ -193,4 +182,8 @@
     <string name="x_auth_delete_account_email_body">Type this parent account email to confirm deletion: %1$s</string>
     <string name="x_auth_delete_account_confirm">I understand that the cloud account and its encrypted family backup will be deleted permanently.</string>
     <string name="x_auth_delete_account_submit">Confirm account deletion</string>
+    <string name="x_journey_meanings_review">Read the source meanings for every ayah in this step with a parent, then confirm your review to complete it.</string>
+    <string name="x_journey_meanings_confirmed">I reviewed every ayah meaning and its footnotes with a parent.</string>
+    <string name="x_journey_meanings_finish">Complete the meanings step</string>
+    <string name="x_parent_access_expired">Parent authorization expired. Unlock parent access again, then retry.</string>
 </resources>

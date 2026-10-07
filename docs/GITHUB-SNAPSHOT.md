@@ -1,6 +1,6 @@
 # GitHub source snapshot
 
-Historical initial-publication report. The functional delivery and current test/artifact evidence are recorded in [FUNCTIONAL-PREVIEW-REPORT.md](FUNCTIONAL-PREVIEW-REPORT.md); the initial blocked state below does not describe today's verified Android preview.
+Historical initial-publication report. Current source and verification status are recorded in [STATUS-AR.md](STATUS-AR.md) and [release readiness](RELEASE-READINESS-2026-10-07.md). The earlier functional preview has its own historical evidence in [FUNCTIONAL-PREVIEW-REPORT.md](FUNCTIONAL-PREVIEW-REPORT.md); neither that preview nor the initial blocked state below proves completion of later integration.
 
 Publication authorized by the user's request to upload the current project and supplied target link.
 

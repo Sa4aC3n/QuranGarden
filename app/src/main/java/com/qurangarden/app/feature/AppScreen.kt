@@ -269,7 +269,6 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
 
 @Composable
 private fun GardenPage(state: AppState, actions: AppActions) {
-    var meaningKey by remember(state.selectedChildId, state.language) { mutableStateOf<AyahKey?>(null) }
     Page {
     item {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
@@ -290,13 +289,7 @@ private fun GardenPage(state: AppState, actions: AppActions) {
         }
     }
     item {
-        JourneysPanel(state.content.journeys, actions::openJourney, { type, index ->
-            actions.runJourneyStep(type, index)
-            val step = state.content.journeys.selected?.steps?.firstOrNull { it.index == index }
-            if (step?.kind == com.qurangarden.core.journey.JourneyStepKind.MEANING) {
-                step.targets.firstOrNull()?.let { key -> actions.showMeaning(key); meaningKey = key }
-            }
-        }, actions::openCompanion)
+        JourneysPanel(state.content.journeys, actions::openJourney, actions::runJourneyStep, actions::openCompanion)
     }
     if (state.profiles.size > 1) {
         item { Title(stringResource(R.string.f_choose_garden)) }
@@ -306,7 +299,40 @@ private fun GardenPage(state: AppState, actions: AppActions) {
     }
     item { Panel(R.string.f_family_help_title, R.string.f_family_help_body) }
     }
-    meaningKey?.let { key -> SourceMeaningDialog(key, state, actions) { meaningKey = null } }
+    state.content.journeyMeanings?.takeIf { it.childId == state.selectedChildId &&
+        it.securityEpoch == state.securityEpoch && !state.parentOpen && state.gateAction == null }?.let { review ->
+        JourneyMeaningsDialog(review, state.busy, actions)
+    }
+}
+
+@Composable
+private fun JourneyMeaningsDialog(review: JourneyMeaningsPanelModel, busy: Boolean, actions: AppActions) {
+    val uriHandler = LocalUriHandler.current
+    var confirmed by remember(review.id, review.securityEpoch) { mutableStateOf(false) }
+    AlertDialog(onDismissRequest = actions::closeJourneyMeanings,
+        title = { Text(stringResource(R.string.x_meaning_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(R.string.x_journey_meanings_review))
+                review.meanings.forEach { meaning ->
+                    MeaningsPanel(meaning, actions::reloadMeanings) { uriHandler.openUri(it) }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    val label = stringResource(R.string.x_journey_meanings_confirmed)
+                    Checkbox(confirmed, { confirmed = it }, enabled = !busy,
+                        modifier = Modifier.size(56.dp).semantics { contentDescription = label })
+                    Text(label, Modifier.weight(1f))
+                }
+            }
+        },
+        confirmButton = { TextButton({ actions.confirmJourneyMeanings(review.id) },
+            Modifier.heightIn(min = 56.dp), enabled = !busy && confirmed && review.meanings.isNotEmpty() &&
+                review.meanings.all { it.availability == MeaningPanelAvailability.AVAILABLE }) {
+            Text(stringResource(R.string.x_journey_meanings_finish))
+        } },
+        dismissButton = { TextButton(actions::closeJourneyMeanings, Modifier.heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.f_cancel))
+        } })
 }
 
 @Composable
@@ -553,6 +579,7 @@ private fun UiNotice.title() = when (this) {
     UiNotice.SOURCE_ERROR -> R.string.f_notice_source_error; UiNotice.SAVED -> R.string.f_notice_saved
     UiNotice.COMPLETED -> R.string.f_notice_completed; UiNotice.REVIEW_FAILED -> R.string.f_notice_review_failed
     UiNotice.SESSION_IN_PROGRESS -> R.string.f_notice_session_in_progress
+    UiNotice.PARENT_ACCESS_EXPIRED -> R.string.x_parent_access_expired
 }
 private fun QgmmStep.title() = when (this) {
     QgmmStep.WHY -> R.string.f_step_why; QgmmStep.LISTEN -> R.string.f_step_listen; QgmmStep.SEE -> R.string.f_step_see

@@ -10,7 +10,6 @@ import com.qurangarden.core.journey.*
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.quran.QuranCatalog
-import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -47,6 +46,10 @@ class ContentFeatureController(
     private var continuePlayback = false
     private var playbackEpoch = 0L
     private var listeningJourney: Pair<JourneyKey, Int>? = null
+    private var pendingMeaningReview: PendingMeaningReview? = null
+
+    private data class PendingMeaningReview(val id: String, val key: JourneyKey, val index: Int,
+        val targets: List<AyahKey>, val securityEpoch: Int)
 
     init {
         scope.launch { downloads.state.collect { refreshDownloads() } }
@@ -113,6 +116,9 @@ class ContentFeatureController(
     suspend fun refreshChild() {
         val snapshot = appState()
         val child = snapshot.child
+        if (pendingMeaningReview?.let { it.key.childId.toString() != child?.id || it.securityEpoch != snapshot.securityEpoch } == true) {
+            closeJourneyMeanings()
+        }
         refreshDownloads()
         if (child == null || catalog == null) {
             stop()
@@ -126,11 +132,13 @@ class ContentFeatureController(
             mutable.update { it.copy(companion = null, selectedJourneyType = null) }
         }
         val quran = checkNotNull(catalog)
-        val learned = snapshot.progress.map { it.ayah }.toSet()
-        val proposed = quran.verses(snapshot.selectedSurah ?: 114).map { it.key }.filterNot { it in learned }.take(child.dailyAyahs)
+        val proposed = proposedAyahs(snapshot, quran)
         val candidates = (proposed + snapshot.progress.map { it.ayah }).toSet()
         val content = JourneyContentAvailability(verifiedMeaningAyahs = candidates.filter(::hasMeaning).toSet())
-        val plans = JourneyType.entries.map { journeys.today(child.id, it, proposed, content) }
+        val plans = JourneyType.entries.map { type ->
+            if (type == JourneyType.EVENING) journeys.previewToday(child.id, type, proposed, content)
+            else journeys.today(child.id, type, proposed, content)
+        }
         val anchors = journeys.anchors(child.id)
         if (appState().selectedChildId != child.id) return
         val selected = mutable.value.selectedJourneyType?.let { type -> plans.firstOrNull { it.key.type == type } }
@@ -144,6 +152,14 @@ class ContentFeatureController(
                 it.journeyType, it.labelAr, it.labelEn, it.enabled) }, isParentAuthorized(), language = snapshot.language),
         ) }
         renderCompanion()
+        renderJourneyMeanings()
+    }
+
+    private fun proposedAyahs(snapshot: AppState, quran: QuranCatalog): List<AyahKey> {
+        val child = snapshot.child ?: return emptyList()
+        val learned = snapshot.progress.map { it.ayah }.toSet()
+        return quran.verses(snapshot.selectedSurah ?: 114).map { it.key }
+            .filterNot { it in learned }.take(child.dailyAyahs)
     }
 
     private fun DailyJourney.panel() = JourneyPanelModel(key.type, key.localDate, reviewOnly,
@@ -159,9 +175,15 @@ class ContentFeatureController(
         mutable.update { it.copy(selectedJourneyType = type) }; refreshChild()
     }
     override fun runJourneyStep(type: JourneyType, index: Int) = mutate {
-        val child = appState().child ?: return@mutate
-        val key = JourneyKey(ChildId.parse(child.id), LocalDate.now(), type)
-        val plan = journeys.get(key) ?: return@mutate
+        val snapshot = appState()
+        val child = snapshot.child ?: return@mutate
+        val proposed = proposedAyahs(snapshot, checkNotNull(catalog))
+        val content = JourneyContentAvailability(verifiedMeaningAyahs =
+            (proposed + snapshot.progress.map { it.ayah }).filter(::hasMeaning).toSet())
+        val plan = journeys.today(child.id, type, proposed, content)
+        if (!isForeground() || appState().selectedChildId != child.id ||
+            appState().securityEpoch != snapshot.securityEpoch) return@mutate
+        val key = plan.key
         val item = plan.currentItem?.takeIf { it.index == index } ?: return@mutate
         if (item.kind.requiresVerifiedRecall) {
             val missing = withContext(Dispatchers.IO) { item.targetAyahs.firstOrNull {
@@ -173,10 +195,37 @@ class ContentFeatureController(
         } else if (item.kind == JourneyStepKind.LISTEN) {
             listeningJourney = null
             if (startCompanion(CompanionMode.DAY_COMPANION, item.targetAyahs)) listeningJourney = key to index
+        } else if (item.kind == JourneyStepKind.MEANING) {
+            if (item.targetAyahs.any { !hasMeaning(it) }) { onError(); return@mutate }
+            pendingMeaningReview = PendingMeaningReview(UUID.randomUUID().toString(), key, index,
+                item.targetAyahs, snapshot.securityEpoch)
+            renderJourneyMeanings()
         } else {
-            if (item.kind == JourneyStepKind.MEANING) selectedMeaning = item.targetAyahs.firstOrNull()
             journeys.acknowledge(key, index); refreshChild()
         }
+    }
+
+    private fun renderJourneyMeanings() {
+        val review = pendingMeaningReview
+        mutable.update { it.copy(journeyMeanings = review?.let { pending ->
+            JourneyMeaningsPanelModel(pending.id, pending.key.childId.toString(), pending.securityEpoch,
+                pending.targets.map(::meaningFor))
+        }) }
+    }
+
+    override fun confirmJourneyMeanings(previewId: String) = mutate {
+        val review = pendingMeaningReview?.takeIf { it.id == previewId &&
+            it.securityEpoch == appState().securityEpoch &&
+            it.key.childId.toString() == appState().selectedChildId } ?: return@mutate
+        if (review.targets.any { !hasMeaning(it) }) { onError(); return@mutate }
+        journeys.completeMeaningReview(review.key, review.index, review.targets)
+        closeJourneyMeanings()
+        refreshChild()
+    }
+
+    override fun closeJourneyMeanings() {
+        pendingMeaningReview = null
+        mutable.update { it.copy(journeyMeanings = null) }
     }
 
     override fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String) = mutate {

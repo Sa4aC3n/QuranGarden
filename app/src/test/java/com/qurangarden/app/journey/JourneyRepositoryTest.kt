@@ -11,6 +11,7 @@ import com.qurangarden.core.journey.CompanionState
 import com.qurangarden.core.journey.HabitAnchor
 import com.qurangarden.core.journey.HabitAnchorType
 import com.qurangarden.core.journey.JourneyContentAvailability
+import com.qurangarden.core.journey.JourneyGenerator
 import com.qurangarden.core.journey.JourneyItemStatus
 import com.qurangarden.core.journey.JourneyStepKind
 import com.qurangarden.core.journey.JourneyType
@@ -81,9 +82,94 @@ class JourneyRepositoryTest {
         assertNotEquals(aMorning.key, aEvening.key)
         assertNotEquals(aMorning.key, bMorning.key)
         assertNotEquals(aMorning.key, tomorrow.key)
-        assertEquals(3, journeys.list(a.id).size)
+        assertEquals(2, journeys.list(a.id).size)
+        assertNull(journeys.get(aEvening.key))
         assertEquals(listOf(bMorning), journeys.list(b.id))
         assertEquals(aMorning, journeys.get(aMorning.key))
+    }
+
+    @Test fun emptyEveningPreviewAndOpeningDoNotFreezeTargetsBeforeMorningLearning() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9, 2)
+        val empty = journeys.previewToday(child.id, JourneyType.EVENING)
+        assertTrue(empty.items.all { it.status == JourneyItemStatus.UNAVAILABLE })
+        assertNull(empty.completedAt)
+        assertNull(journeys.get(empty.key))
+        journeys.today(child.id, JourneyType.EVENING)
+        assertNull(journeys.get(empty.key))
+
+        family.recordRecall(evidence(child.id, "morning-first", 1))
+        family.recordRecall(evidence(child.id, "morning-second", 2))
+        val targets = listOf(AyahKey(1, 1), AyahKey(1, 2))
+        val available = JourneyContentAvailability(verifiedMeaningAyahs = targets.toSet())
+        val preview = journeys.previewToday(child.id, JourneyType.EVENING, content = available)
+        assertEquals(targets, checkNotNull(preview.currentItem).targetAyahs)
+        assertEquals(JourneyItemStatus.PENDING, preview.items.single { it.kind == JourneyStepKind.MEANING }.status)
+        assertNull(journeys.get(preview.key))
+        val started = journeys.today(child.id, JourneyType.EVENING, content = available)
+        assertEquals(preview, started)
+        assertEquals(started, journeys.get(started.key))
+    }
+
+    @Test fun legacyCompletelyUnavailableEmptyEveningCanAcquireTheLearnedTargets() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9, 1)
+        val legacy = JourneyGenerator.generate(
+            com.qurangarden.core.journey.JourneyKey(ChildId.parse(child.id), at.atZone(zone).toLocalDate(), JourneyType.EVENING),
+            at, zone, emptyList(), emptyList(), 1)
+        database.journeyDao().insertJourney(JourneyEntity().also {
+            it.childId = child.id; it.localDate = legacy.key.localDate.toString(); it.journeyType = JourneyType.EVENING.name
+            it.zoneId = zone.id; it.generatedAtMillis = at.toEpochMilli(); it.reviewOnly = false
+            it.generationAlgorithmVersion = legacy.generationAlgorithmVersion
+            it.reviewAlgorithmVersion = legacy.reviewAlgorithmVersion; it.completedAtMillis = at.toEpochMilli()
+        })
+        database.journeyDao().insertItems(legacy.items.map { item -> JourneyItemEntity().also {
+            it.childId = child.id; it.localDate = legacy.key.localDate.toString(); it.journeyType = JourneyType.EVENING.name
+            it.stepIndex = item.index; it.kind = item.kind.name; it.status = item.status.name
+            it.unavailableReason = item.unavailableReason?.name
+        } })
+        assertEquals(legacy, journeys.get(legacy.key))
+        family.recordRecall(evidence(child.id, "newly-learned", 1))
+        val available = JourneyContentAvailability(verifiedMeaningAyahs = setOf(AyahKey(1, 1)))
+        assertEquals(listOf(AyahKey(1, 1)), checkNotNull(journeys.previewToday(child.id,
+            JourneyType.EVENING, content = available).currentItem).targetAyahs)
+        val started = journeys.today(child.id, JourneyType.EVENING, content = available)
+        assertEquals(JourneyStepKind.RECALL, started.currentItem?.kind)
+        assertEquals(started, journeys.get(legacy.key))
+        assertEquals(1, journeys.list(child.id).size)
+        assertEquals(6, started.items.size)
+    }
+
+    @Test fun savedEveningTargetsStayImmutableAfterAnotherAyahIsLearned() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9, 2)
+        family.recordRecall(evidence(child.id, "first-learned", 1))
+        val original = journeys.today(child.id, JourneyType.EVENING,
+            content = JourneyContentAvailability(verifiedMeaningAyahs = setOf(AyahKey(1, 1))))
+        val started = journeys.completeFromStoredRecall(original.key, checkNotNull(original.currentItem).index)
+        family.recordRecall(evidence(child.id, "later-learned", 2))
+        val available = JourneyContentAvailability(verifiedMeaningAyahs = setOf(AyahKey(1, 1), AyahKey(1, 2)))
+        assertEquals(started, journeys.previewToday(child.id, JourneyType.EVENING, content = available))
+        assertEquals(started, journeys.today(child.id, JourneyType.EVENING, content = available))
+        assertEquals(listOf(AyahKey(1, 1)), started.items.first().targetAyahs)
+    }
+
+    @Test fun meaningActivityRequiresExplicitConfirmationOfEveryPresentedTarget() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9, 2)
+        family.recordRecall(evidence(child.id, "first-learned", 1))
+        family.recordRecall(evidence(child.id, "second-learned", 2))
+        val targets = listOf(AyahKey(1, 1), AyahKey(1, 2))
+        var plan = journeys.today(child.id, JourneyType.EVENING,
+            content = JourneyContentAvailability(verifiedMeaningAyahs = targets.toSet()))
+        while (plan.currentItem?.kind != JourneyStepKind.MEANING) {
+            plan = journeys.completeFromStoredRecall(plan.key, checkNotNull(plan.currentItem).index)
+        }
+        val item = checkNotNull(plan.currentItem)
+        reject { journeys.acknowledge(plan.key, item.index) }
+        reject { journeys.completeMeaningReview(plan.key, item.index, targets.take(1)) }
+        reject { journeys.completeMeaningReview(plan.key, item.index, listOf(AyahKey(1, 3))) }
+        assertEquals(plan, journeys.get(plan.key))
+        val confirmed = journeys.completeMeaningReview(plan.key, item.index, targets)
+        assertEquals(JourneyItemStatus.COMPLETED, confirmed.items[item.index].status)
+        assertEquals(JourneyStepKind.CONNECTED_RECITATION, confirmed.currentItem?.kind)
+        assertEquals(2, database.dao().countAttempts(child.id))
     }
 
     @Test fun audioAcknowledgementNeverWritesProgressAndCannotSkipAhead() = runBlocking {

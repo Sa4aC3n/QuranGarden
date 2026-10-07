@@ -57,10 +57,12 @@ class RoomFamilySyncStoreTest {
     @Test fun fullFamilyRoundTripPreservesUUIDProgressSessionAndImmutableDeduplication() = runBlocking {
         val a = repository.createChild("نور", AgeBand.AGES_7_TO_9, 4)
         val at = Instant.now()
-        val evidence = RecallEvidence("${a.id}:durable-recall", ProgressKey(ChildId.parse(a.id), AyahKey(1, 1)),
+        val startedAtMillis = at.toEpochMilli() - 1_000
+        val evidence = RecallEvidence("${a.id}:$startedAtMillis:1:1:complete", ProgressKey(ChildId.parse(a.id), AyahKey(1, 1)),
             true, true, true, at)
-        repository.recordRecall(evidence)
-        repository.saveSession(a.id, SessionRecord(a.id, 1, 2, 2, "LISTEN", startedAtMillis = at.toEpochMilli()))
+        repository.saveSession(a.id, SessionRecord(a.id, 1, 1, 1, "VERIFY", recallSuccess = true,
+            linked = true, startedAtMillis = startedAtMillis))
+        assertTrue(repository.completeSession(a.id, startedAtMillis, at.toEpochMilli()).applied)
         val snapshot = store.snapshot()
         assertEquals(a.id, snapshot.children.single().id)
         assertEquals(1, snapshot.progress.single().successfulRecallCount)
@@ -75,6 +77,8 @@ class RoomFamilySyncStoreTest {
             assertEquals(a, restoredRepository.listChildren().single())
             assertEquals(repository.getSession(a.id), restoredRepository.getSession(a.id))
             assertFalse(restoredRepository.recordRecall(evidence).applied)
+            assertFalse(restoredRepository.completeSession(a.id, startedAtMillis, at.toEpochMilli() + 1_000).applied)
+            assertEquals(1, second.dao().countAttempts(a.id))
             assertEquals(1, restoredRepository.getProgress(a.id).single().successfulRecallCount)
             assertEquals(snapshot.familyId, destination.snapshot().familyId)
             assertNotEquals(snapshot.deviceId, destination.snapshot().deviceId)

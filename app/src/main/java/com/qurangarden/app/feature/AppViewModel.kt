@@ -9,6 +9,7 @@ import com.qurangarden.app.data.ChildRecord
 import com.qurangarden.app.data.PinVault
 import com.qurangarden.app.data.PinVaultException
 import com.qurangarden.app.data.QuranGardenRepository
+import com.qurangarden.app.data.ParentOperationRejectedException
 import com.qurangarden.app.data.SessionRecord
 import com.qurangarden.app.quran.AndroidQuranProvider
 import com.qurangarden.app.quran.AndroidAyahAudio
@@ -67,9 +68,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     private var credential: PinCredential? = null
     private var throttle = PinThrottleState()
-    private var securityGeneration = 0L
+    @Volatile private var securityGeneration = 0L
     @Volatile private var parentAuthorizedUntil = 0L
-    private var gateRequest: GateRequest? = null
+    @Volatile private var gateRequest: GateRequest? = null
     @Volatile private var foreground = false
     private var parentExpiryJob: Job? = null
     private val contentFeatures: ContentFeatureController = ContentFeatureController(application, database, viewModelScope,
@@ -175,7 +176,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun addChild(name: String, age: AgeBand) = action {
         if (!guardParent()) return@action
         if (name.trim().isEmpty() || name.trim().length > 40) { notice(UiNotice.INVALID_PROFILE); return@action }
-        val child = repository.createChild(name, age)
+        val child = repository.createChild(name, age, commitGuard = parentCommitGuard())
         preferences.selectChild(child.id)
         refreshSelected(repository.listChildren(), child.id, false)
         invalidateParent()
@@ -228,6 +229,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             notice(if (!PinThrottle.canAttempt(throttle, clock)) UiNotice.PIN_LOCKED else UiNotice.WRONG_PIN)
             return@action
         }
+        val verifiedUntil = SystemClock.elapsedRealtime() + PARENT_SESSION_MILLIS
         if (request.action == GateAction.OPEN_PARENT) {
             grantParent()
             return@action
@@ -242,7 +244,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             return@action
         }
         if (request.generation != securityGeneration || gateRequest != request) return@action
-        repository.completeSession(childId, current.startedAtMillis, clock.millis())
+        repository.completeSession(childId, current.startedAtMillis, clock.millis()) {
+            if (!foreground || request.generation != securityGeneration || gateRequest != request ||
+                mutableState.value.selectedChildId != childId || SystemClock.elapsedRealtime() >= verifiedUntil) {
+                throw ParentOperationRejectedException()
+            }
+        }
         gateRequest = null
         mutableState.update { it.copy(gateAction = null, parentOpen = false) }
         refreshSelected(visible = true)
@@ -378,7 +385,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         if (dailyAyahs !in 1..10 || mutableState.value.profiles.none { it.id == childId }) {
             notice(UiNotice.INVALID_PROFILE); return@action
         }
-        repository.savePlan(childId, dailyAyahs)
+        repository.savePlan(childId, dailyAyahs, parentCommitGuard())
         refreshSelected()
         notice(UiNotice.SAVED)
     }
@@ -392,7 +399,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         if (!guardParent()) return@action
         val childId = mutableState.value.deleteChildId ?: return@action
         if (mutableState.value.profiles.none { it.id == childId }) return@action
-        repository.deleteChild(childId)
+        repository.deleteChild(childId, parentCommitGuard())
         val profiles = repository.listChildren()
         val selected = mutableState.value.selectedChildId?.takeIf { id -> profiles.any { it.id == id } }
             ?: profiles.firstOrNull()?.id
@@ -427,6 +434,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                 mutableState.update { it.copy(busy = true) }
                 try { block() }
                 catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: ParentOperationRejectedException) {
+                    invalidateParent()
+                    notice(UiNotice.PARENT_ACCESS_EXPIRED)
+                }
                 catch (_: Exception) { failStorage() }
                 finally { mutableState.update { it.copy(busy = false) } }
             }
@@ -440,10 +451,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         val session = selected?.let { repository.getSession(it) }
         if (session != null && mutableState.value.catalog != null && !canonicalSession(session, selected)) {
             throw IllegalStateException("Stored session is outside the verified catalog.")
-        }
-        if (session?.step == QgmmStep.COMPLETE.name && canonicalSession(session, selected)) {
-            repository.completeSession(session.childId, session.startedAtMillis,
-                checkNotNull(session.completedAtMillis))
         }
         val progress = selected?.let { repository.getProgress(it) } ?: emptyList()
         val unlocks = selected?.let { repository.unlocks(it) } ?: emptyList()
@@ -469,7 +476,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     private fun parentAuthorized(): Boolean = parentAuthorizedUntil > SystemClock.elapsedRealtime()
     private fun extendedParentAuthorized(): Boolean = foreground && parentAuthorized() && mutableState.value.parentOpen
 
+    private fun parentCommitGuard(): () -> Unit {
+        val expectedEpoch = mutableState.value.securityEpoch
+        return {
+            if (!extendedParentAuthorized() || expectedEpoch != mutableState.value.securityEpoch) {
+                throw ParentOperationRejectedException()
+            }
+        }
+    }
+
     private fun guardParent(): Boolean {
+        if (!foreground) return false
         expireParent()
         if (parentAuthorized() && mutableState.value.parentOpen) return true
         if (credential == null || !mutableState.value.pinReady) return false
@@ -572,6 +589,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun showMeaning(key: AyahKey) = contentFeatures.showMeaning(key)
     override fun openJourney(type: JourneyType) = contentFeatures.openJourney(type)
     override fun runJourneyStep(type: JourneyType, index: Int) = contentFeatures.runJourneyStep(type, index)
+    override fun confirmJourneyMeanings(previewId: String) = contentFeatures.confirmJourneyMeanings(previewId)
+    override fun closeJourneyMeanings() = contentFeatures.closeJourneyMeanings()
     override fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String) {
         if (guardParent()) contentFeatures.saveHabit(type, journeyType, labelAr, labelEn)
     }

@@ -57,6 +57,72 @@ class QuranGardenRepositoryTest {
         assertEquals(repository.listChildren(), repository.children.value)
     }
 
+    @Test fun revokedParentGrantCannotCreateOrLeaveAPartialProfile() = runBlocking {
+        expectFailure {
+            repository.createChild("Denied", AgeBand.AGES_7_TO_9, commitGuard = {
+                throw ParentOperationRejectedException()
+            })
+        }
+        var checks = 0
+        expectFailure {
+            repository.createChild("Rolled back", AgeBand.AGES_7_TO_9, commitGuard = {
+                if (++checks == 2) throw ParentOperationRejectedException()
+            })
+        }
+        assertEquals(2, checks)
+        assertTrue(repository.listChildren().isEmpty())
+        assertTrue(repository.children.value.isEmpty())
+    }
+
+    @Test fun revocationBeforePlanCommitPreservesThePriorDailyQuantity() = runBlocking {
+        val child = repository.createChild("Plan", AgeBand.AGES_7_TO_9, 3)
+        var checks = 0
+        expectFailure {
+            repository.savePlan(child.id, 8) {
+                if (++checks == 2) throw ParentOperationRejectedException()
+            }
+        }
+        assertEquals(2, checks)
+        assertEquals(3, repository.getChild(child.id)?.dailyAyahs)
+        assertEquals(3, repository.children.value.single().dailyAyahs)
+    }
+
+    @Test fun revocationBeforeDeleteCommitPreservesChildAndOwnedHistory() = runBlocking {
+        val child = repository.createChild("Preserved", AgeBand.AGES_7_TO_9)
+        val other = repository.createChild("Other", AgeBand.AGES_7_TO_9)
+        repository.recordRecall(evidence(child.id, "owned-attempt"))
+        repository.saveSession(child.id, session(child.id))
+        var checks = 0
+        expectFailure {
+            repository.deleteChild(child.id) {
+                if (++checks == 2) throw ParentOperationRejectedException()
+            }
+        }
+        assertEquals(2, checks)
+        assertNotNull(repository.getChild(child.id))
+        assertNotNull(repository.getChild(other.id))
+        assertEquals(1, database.dao().countAttempts(child.id))
+        assertEquals(1, repository.getProgress(child.id).single().successfulRecallCount)
+        assertEquals(session(child.id), repository.getSession(child.id))
+    }
+
+    @Test fun expiredVerificationRollsBackCompletionCreditAndSessionTogether() = runBlocking {
+        val child = repository.createChild("Recall", AgeBand.AGES_7_TO_9)
+        val ready = session(child.id).copy(step = "VERIFY", recallSuccess = true, linked = true)
+        repository.saveSession(child.id, ready)
+        var checks = 0
+        expectFailure {
+            repository.completeSession(child.id, ready.startedAtMillis, ready.startedAtMillis + 1_000) {
+                if (++checks == 2) throw ParentOperationRejectedException()
+            }
+        }
+        assertEquals(2, checks)
+        assertEquals(ready, repository.getSession(child.id))
+        assertEquals(0, database.dao().countAttempts(child.id))
+        assertTrue(repository.getProgress(child.id).isEmpty())
+        assertTrue(repository.unlocks(child.id).isEmpty())
+    }
+
     @Test fun progressAndSessionsStayScopedAcrossChildren() = runBlocking {
         val a = repository.createChild("Seed A", AgeBand.AGES_4_TO_6)
         val b = repository.createChild("Seed B", AgeBand.AGES_4_TO_6)

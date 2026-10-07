@@ -25,13 +25,14 @@ class FamilyBackupTest {
 
     @Test fun binaryRoundTripPreservesUUIDsAndEveryEvidenceField() {
         val thirdRecall = 86_400_100L
+        val completionId = "$child:10:1:1:complete"
         val original = snapshot().copy(progress = listOf(progress(thirdRecall).copy(status = "STABLE",
             successfulRecallCount = 3, firstLearnedAtMillis = 100, lastReviewedAtMillis = thirdRecall,
             nextReviewAtMillis = thirdRecall + 3 * 86_400_000L)),
-            attempts = listOf(attempt("first", 100), attempt("second", 100), attempt("third", thirdRecall)),
+            attempts = listOf(attempt("first", 100), attempt("second", 100), attempt(completionId, thirdRecall)),
             sessions = listOf(BackupSession(child, 1, 1, 1, "COMPLETE", 2, true, true, true,
-                10, 100, false, stamp())),
-            unlocks = listOf(BackupUnlock(child, "verified-ayahs-1", "third", stamp(thirdRecall))))
+                10, thirdRecall, false, stamp())),
+            unlocks = listOf(BackupUnlock(child, "verified-ayahs-1", completionId, stamp(thirdRecall))))
         assertEquals(original, FamilySnapshotCodec.decode(FamilySnapshotCodec.encode(original)))
     }
 
@@ -158,6 +159,24 @@ class FamilyBackupTest {
         refuses { snapshot().copy(sessions = listOf(base.copy(step = "VERIFY", recallSuccess = true))).validate() }
         refuses { snapshot().copy(sessions = listOf(base.copy(step = "COMPLETE", recallSuccess = true,
             linked = true, parentConfirmed = true, completedAtMillis = 100, textRevealed = true))).validate() }
+    }
+
+    @Test fun completedSessionRequiresItsExactOwnedVerifiedProducerEvent() {
+        val complete = BackupSession(child, 1, 1, 1, "COMPLETE", 0, true, true, true, 10, 100, false, stamp())
+        val evidence = attempt("$child:10:1:1:complete", 100)
+        val value = snapshot().copy(attempts = listOf(evidence), sessions = listOf(complete))
+        assertEquals(value, FamilySnapshotCodec.decode(FamilySnapshotCodec.encode(value)))
+        refuses { value.copy(attempts = emptyList()).validate() }
+        refuses { value.copy(attempts = listOf(evidence.copy(eventId = "unrelated-event"))).validate() }
+        refuses { value.copy(attempts = listOf(evidence.copy(occurredAtMillis = 101))).validate() }
+        refuses { value.copy(attempts = listOf(evidence.copy(ayah = 2))).validate() }
+        refuses { value.copy(attempts = listOf(evidence.copy(parentConfirmed = false))).validate() }
+        refuses { value.copy(attempts = listOf(evidence.copy(recalledWithoutText = false))).validate() }
+        refuses { value.copy(attempts = listOf(evidence.copy(connectedRecall = false))).validate() }
+        refuses { value.copy(sessions = listOf(complete.copy(rangeEnd = 2))).validate() }
+        val sibling = "00000000-0000-4000-8000-000000000004"
+        refuses { value.copy(children = value.children + snapshot(sibling).children,
+            attempts = listOf(evidence.copy(childId = sibling))).validate() }
     }
 
     @Test fun replayingBackupIsIdempotentAndDoesNotDoubleCountRecalls() {

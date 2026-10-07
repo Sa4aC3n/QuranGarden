@@ -103,6 +103,7 @@ data class FamilySnapshot(val schemaVersion: Int = 1, val familyId: String, val 
             require(it.eventId.isNotBlank() && it.eventId.length <= 128 && !it.eventId.any(Char::isISOControl))
             require(it.occurredAtMillis >= 0)
         }
+        val attemptsById = attempts.associateBy { it.eventId }
         // Conservative evidence bounds, not automatic replay awards. Merging concurrent event
         // logs must not sum snapshots or recalculate extra review credit without a due assessment.
         val historyByAyah = attempts.groupBy { progressKey(it.childId, it.surah, it.ayah) }
@@ -143,11 +144,18 @@ data class FamilySnapshot(val schemaVersion: Int = 1, val familyId: String, val 
             require(!it.parentConfirmed || step == QgmmStep.COMPLETE)
             require(step != QgmmStep.COMPLETE || (it.recallSuccess && it.linked &&
                 it.parentConfirmed && !it.textRevealed && it.completedAtMillis != null))
+            if (step == QgmmStep.COMPLETE) {
+                require(it.rangeStart == it.rangeEnd) { "A completed session must credit one current ayah." }
+                val eventId = "${it.childId}:${it.startedAtMillis}:${it.surah}:${it.rangeStart}:complete"
+                val evidence = requireNotNull(attemptsById[eventId]) { "Completed session evidence is missing." }
+                require(evidence.childId == it.childId && evidence.surah == it.surah && evidence.ayah == it.rangeStart &&
+                    evidence.occurredAtMillis == it.completedAtMillis && evidence.recalledWithoutText &&
+                    evidence.connectedRecall && evidence.parentConfirmed) { "Completed session evidence disagrees." }
+            }
         }
         require(unlocks.map { "${it.childId}:${it.ruleId}" }.distinct().size == unlocks.size)
         val allowedRules = setOf("verified-ayahs-1", "verified-ayahs-3", "verified-ayahs-5",
             "verified-ayahs-10", "verified-ayahs-25")
-        val attemptsById = attempts.associateBy { it.eventId }
         val earnedAyahCounts = if (unlocks.isEmpty()) emptyMap() else historicalEarnedAyahCounts(historyByAyah)
         unlocks.forEach {
             owner(it.childId); require(it.ruleId in allowedRules)
