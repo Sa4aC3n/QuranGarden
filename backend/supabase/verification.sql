@@ -6,6 +6,7 @@ do $$
 begin
     assert not has_table_privilege('anon', 'qg_private.encrypted_family_snapshots', 'SELECT,INSERT,UPDATE,DELETE');
     assert not has_table_privilege('authenticated', 'qg_private.encrypted_family_snapshots', 'INSERT,UPDATE,DELETE');
+    assert not has_table_privilege('authenticated', 'qg_private.encrypted_family_snapshots', 'SELECT');
     assert not has_function_privilege('anon', 'public.qg_read_snapshot()', 'EXECUTE');
     assert not has_function_privilege('anon', 'public.qg_remote_family()', 'EXECUTE');
     assert not has_function_privilege('anon', 'public.qg_put_snapshot(uuid,bytea,bigint)', 'EXECUTE');
@@ -110,12 +111,40 @@ begin
         raise exception 'Anonymous account was authorized';
     exception when insufficient_privilege then null;
     end;
+    begin
+        perform public.qg_remote_family();
+        raise exception 'Anonymous account read owner metadata';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        perform public.qg_put_snapshot((select family_a from qg_sync_test_ids),
+            decode('514745310000000100033450' || repeat('01',52),'hex'), 2);
+        raise exception 'Anonymous account wrote an encrypted backup';
+    exception when insufficient_privilege then null;
+    end;
 end;
 $$;
 
--- A signed-out/deleted session's still-unexpired JWT is rejected immediately for this API.
+-- Auth's user row independently disallows anonymous accounts even if a claim is absent/false.
+select set_config('request.jwt.claims', jsonb_build_object('sub', anonymous_user, 'role', 'authenticated',
+    'is_anonymous', false, 'session_id', session_anonymous)::text, true) from qg_sync_test_ids;
+do $$
+begin
+    begin
+        perform public.qg_read_snapshot();
+        raise exception 'Anonymous Auth user bypassed the database identity check';
+    exception when insufficient_privilege then null;
+    end;
+end;
+$$;
+
+-- Revoke a previously successful real fixture session. The same still-unexpired JWT claims
+-- must immediately lose read, metadata and write access; all fixture mutations roll back.
+reset role;
+delete from auth.sessions where id = (select session_a from qg_sync_test_ids);
+set local role authenticated;
 select set_config('request.jwt.claims', jsonb_build_object('sub', parent_a, 'role', 'authenticated',
-    'is_anonymous', false, 'session_id', gen_random_uuid())::text, true) from qg_sync_test_ids;
+    'is_anonymous', false, 'session_id', session_a)::text, true) from qg_sync_test_ids;
 do $$
 begin
     begin
@@ -123,6 +152,27 @@ begin
         raise exception 'Revoked session was authorized';
     exception when insufficient_privilege then null;
     end;
+    begin
+        perform public.qg_remote_family();
+        raise exception 'Revoked session read owner metadata';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        perform public.qg_put_snapshot((select family_a from qg_sync_test_ids),
+            decode('514745310000000100033450' || repeat('03',52),'hex'), 2);
+        raise exception 'Revoked session wrote an encrypted backup';
+    exception when insufficient_privilege then null;
+    end;
+end;
+$$;
+
+-- Revoking parent A's device session does not remove parent B's account or backup.
+select set_config('request.jwt.claims', jsonb_build_object('sub', parent_b, 'role', 'authenticated',
+    'is_anonymous', false, 'session_id', session_b)::text, true) from qg_sync_test_ids;
+do $$
+begin
+    assert public.qg_read_snapshot()->>'family_id' = (select family_b::text from qg_sync_test_ids);
+    assert public.qg_read_snapshot()->>'revision' = '1';
 end;
 $$;
 reset role;

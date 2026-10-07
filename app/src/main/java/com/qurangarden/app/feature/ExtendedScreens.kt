@@ -133,12 +133,15 @@ data class SupabaseAuthPanelModel(
     val parentAuthorized: Boolean = false,
     val busy: Boolean = false,
     val error: SupabaseAuthPanelError? = null,
+    val localSettingsPresent: Boolean = false,
 )
 interface SupabaseAuthPanelActions {
     /** Password ownership transfers to the controller and must be cleared after use. */
     fun signUp(email: String, password: CharArray, consent: Boolean)
     fun signIn(email: String, password: CharArray, consent: Boolean)
     fun signOut()
+    /** Removes this device's cloud credentials only, including a damaged local record. */
+    fun clearLocalCloudSettings()
 }
 
 /** An account is optional and belongs to a parent. No child identity is used to create it. */
@@ -148,6 +151,7 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
     var signingIn by remember(securityEpoch) { mutableStateOf(false) }
     var signingUp by remember(securityEpoch) { mutableStateOf(false) }
     var signingOut by remember(securityEpoch) { mutableStateOf(false) }
+    var clearingLocalSettings by remember(securityEpoch) { mutableStateOf(false) }
     ExtendedCard {
         ExtendedTitle(stringResource(R.string.x_auth_title))
         Text(stringResource(R.string.x_auth_body))
@@ -167,6 +171,12 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
                 Text(stringResource(R.string.x_auth_signed_out))
                 ExtendedAction(stringResource(R.string.x_auth_sign_in), !model.busy) { signingIn = true }
                 ExtendedAction(stringResource(R.string.x_auth_sign_up), !model.busy) { signingUp = true }
+            }
+        }
+        if (model.parentAuthorized && model.localSettingsPresent && model.accountEmail == null) {
+            Text(stringResource(R.string.x_auth_local_settings_unavailable))
+            ExtendedAction(stringResource(R.string.x_auth_clear_local_settings), !model.busy) {
+                clearingLocalSettings = true
             }
         }
     }
@@ -217,6 +227,20 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
         confirmButton = { TextButton({ actions.signOut(); signingOut = false }, Modifier.heightIn(min = 56.dp), enabled = !model.busy) {
             Text(stringResource(R.string.x_auth_sign_out))
         } }, dismissButton = { TextButton({ signingOut = false }, Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.f_cancel)) } })
+    if (clearingLocalSettings && model.parentAuthorized && model.localSettingsPresent && model.accountEmail == null) {
+        AlertDialog(onDismissRequest = { clearingLocalSettings = false },
+            title = { Text(stringResource(R.string.x_auth_clear_local_settings)) },
+            text = { Text(stringResource(R.string.x_auth_clear_local_settings_body)) },
+            confirmButton = { TextButton({
+                clearingLocalSettings = false
+                actions.clearLocalCloudSettings()
+            }, Modifier.heightIn(min = 56.dp), enabled = !model.busy) {
+                Text(stringResource(R.string.x_auth_clear_local_settings))
+            } },
+            dismissButton = { TextButton({ clearingLocalSettings = false }, Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.f_cancel))
+            } })
+    }
 }
 
 /** These panels have no root scroll container: put them in a LazyColumn item or a scrollable page. */

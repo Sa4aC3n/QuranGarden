@@ -185,4 +185,7 @@
     <string name="x_sync_account_required">Sign in with a parent account in the account section to start optional sync.</string>
     <string name="x_read_source_meaning">Read the source meaning of this ayah</string>
     <string name="x_close_meaning">Return to the ayahs</string>
+    <string name="x_auth_local_settings_unavailable">The cloud settings on this device cannot be opened. Remove them locally to sign in again while keeping your family learning data.</string>
+    <string name="x_auth_clear_local_settings">Remove cloud settings from this device</string>
+    <string name="x_auth_clear_local_settings_body">Removes sync consent and cloud access tokens from this device. Child profiles and progress remain. The cloud account, its backup and other device sessions remain. This action sends no logout or deletion request to the service.</string>
 </resources>

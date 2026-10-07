@@ -58,8 +58,8 @@ class CloudSyncVault(context: Context) {
                 CloudCredentials(value.getString("endpoint"), value.getString("familyId"),
                     value.getString("bearerToken")).validate()
             } finally { plaintext.fill(0) }
-        } catch (failure: Exception) {
-            throw IllegalStateException("Cloud credentials could not be unlocked; synchronization is unavailable.", failure)
+        } catch (_: Exception) {
+            throw IllegalStateException("Cloud credentials could not be unlocked; synchronization is unavailable.")
         }
     }
 

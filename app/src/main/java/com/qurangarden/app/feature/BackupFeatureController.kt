@@ -25,6 +25,7 @@ class BackupFeatureController(
     private val authorized: () -> Boolean,
     private val requestParent: () -> Unit,
     private val afterRestore: suspend () -> Unit,
+    private val securityEpoch: () -> Int,
 ) : BackupSyncPanelActions, SupabaseAuthPanelActions {
     private val mutable = MutableStateFlow(BackupSyncPanelModel())
     val state: StateFlow<BackupSyncPanelModel> = mutable.asStateFlow()
@@ -36,7 +37,8 @@ class BackupFeatureController(
     private var project: SupabaseProject? = null
     private var pending: PendingDocument? = null
     private var preview: Pair<String, FamilySnapshot>? = null
-    private var operation: Job? = null
+    @Volatile private var operation: Job? = null
+    @Volatile private var operationEpoch: Int? = null
     private var expiry: Job? = null
 
     suspend fun initialize() {
@@ -52,13 +54,16 @@ class BackupFeatureController(
         refreshAuthorization()
     }
 
-    private fun store() = RoomFamilySyncStore(database, checkNotNull(quran()), authorized)
+    private fun authorizedOperation() = authorized() && operationEpoch == securityEpoch() && operation?.isActive == true
+    private fun commitGuard() { check(authorizedOperation()) { "Parent authorization changed during operation." } }
+    private fun store() = RoomFamilySyncStore(database, checkNotNull(quran()), ::authorizedOperation)
 
     fun refreshAuthorization() {
         val credentials = try { vault.read() } catch (_: Exception) { null }
         val ready = project != null
         val existingStatus = authMutable.value.status
         authMutable.update { it.copy(configurationReady = ready, parentAuthorized = authorized(),
+            localSettingsPresent = vault.isEnabled(),
             accountEmail = if (authorized()) credentials?.session?.email else null,
             status = when {
                 !ready -> SupabaseAuthPanelStatus.UNCONFIGURED
@@ -80,7 +85,7 @@ class BackupFeatureController(
     override fun exportEncryptedBackup(passphrase: CharArray) = beginDocument(DocumentKind.EXPORT, passphrase)
     override fun selectEncryptedBackup(passphrase: CharArray) = beginDocument(DocumentKind.IMPORT, passphrase)
     private fun beginDocument(kind: DocumentKind, passphrase: CharArray) {
-        if (!authorized() || pending != null || operation?.isActive == true) {
+        if (!authorized() || pending != null || operation?.isCompleted == false) {
             passphrase.fill('\u0000'); requestParent(); return
         }
         try { EncryptedFamilyBackup.checkPassphrase(passphrase) }
@@ -175,7 +180,7 @@ class BackupFeatureController(
     override fun signUp(email: String, password: CharArray, consent: Boolean) = authenticate(true, email, password, consent)
     override fun signIn(email: String, password: CharArray, consent: Boolean) = authenticate(false, email, password, consent)
     private fun authenticate(signUp: Boolean, email: String, password: CharArray, consent: Boolean) {
-        if (!authorized() || !consent || operation?.isActive == true) {
+        if (!authorized() || !consent || operation?.isCompleted == false) {
             password.fill('\u0000'); requestParent(); return
         }
         val config = project
@@ -192,20 +197,26 @@ class BackupFeatureController(
                 requireAuthorized()
                 when (result) {
                     is SupabaseAuthResult.Session -> withContext(Dispatchers.IO) {
-                        requireAuthorized(); vault.configure(config, result.session, authorized(), consent)
+                        requireAuthorized(); vault.configure(config, result.session, authorized(), consent, guard = ::commitGuard)
                     }
                     SupabaseAuthResult.ConfirmationRequired -> authMutable.update {
                         it.copy(status = SupabaseAuthPanelStatus.EMAIL_CONFIRMATION_REQUIRED)
                     }
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { authError(SupabaseAuthPanelError.INVALID_CREDENTIALS) }
+            catch (failure: SupabaseRequestException) { authError(when {
+                failure.status == -1 -> SupabaseAuthPanelError.NETWORK
+                failure.status == 429 -> SupabaseAuthPanelError.RATE_LIMITED
+                failure.status in 400..403 -> SupabaseAuthPanelError.INVALID_CREDENTIALS
+                else -> SupabaseAuthPanelError.SERVER
+            }) }
+            catch (_: Exception) { authError(SupabaseAuthPanelError.SERVER) }
             finally { password.fill('\u0000') }
         }
     }
 
     override fun syncNow(passphrase: CharArray) {
-        if (!authorized() || operation?.isActive == true) { passphrase.fill('\u0000'); requestParent(); return }
+        if (!authorized() || operation?.isCompleted == false) { passphrase.fill('\u0000'); requestParent(); return }
         runOperation {
             try {
                 EncryptedFamilyBackup.checkPassphrase(passphrase)
@@ -213,7 +224,7 @@ class BackupFeatureController(
                 if (credentials.session.expiresAtMillis <= System.currentTimeMillis() + 60_000) {
                     val refreshed = SupabaseAuthClient(credentials.project).refresh(credentials.session)
                     requireAuthorized()
-                    vault.replaceSession(credentials, refreshed, authorized())
+                    vault.replaceSession(credentials, refreshed, authorized(), guard = ::commitGuard)
                     credentials = checkNotNull(vault.read())
                 }
                 val local = store().snapshot()
@@ -232,10 +243,10 @@ class BackupFeatureController(
                 }
                 val expected = credentials
                 val receipt = FamilyCloudSynchronizer(store(), transport, local.familyId) {
-                    authorized() && vault.isEnabled() && vault.read() == expected
+                    authorizedOperation() && vault.isEnabled() && vault.read() == expected
                 }.synchronize(passphrase)
                 requireAuthorized()
-                vault.markSuccessful(expected, receipt)
+                vault.markSuccessful(expected, receipt, guard = ::commitGuard)
                 afterRestore()
                 mutable.update { it.copy(error = null) }
             } finally { passphrase.fill('\u0000') }
@@ -243,11 +254,14 @@ class BackupFeatureController(
     }
 
     override fun signOut() = runOperation {
-        val credentials = vault.read()
+        val credentials = try { vault.read() } catch (_: Exception) { null }
         try { if (credentials != null) SupabaseAuthClient(credentials.project).signOut(credentials.session) }
-        finally { requireAuthorized(); vault.revoke(authorized()); cancelRestore() }
+        finally { requireAuthorized(); vault.revoke(authorized(), guard = ::commitGuard); cancelRestore() }
     }
-    override fun disconnectCloud() = signOut()
+    override fun disconnectCloud() = runOperation {
+        requireAuthorized(); vault.revoke(authorized(), guard = ::commitGuard); cancelRestore()
+    }
+    override fun clearLocalCloudSettings() = disconnectCloud()
     override fun configureCloud(endpoint: String, bearerToken: CharArray, consent: Boolean) {
         bearerToken.fill('\u0000'); authError(SupabaseAuthPanelError.CONFIGURATION)
     }
@@ -263,24 +277,40 @@ class BackupFeatureController(
         expiry?.cancel()
         expiry = scope.launch { delay(5 * 60_000); clearPending(); cancelRestore() }
     }
-    private fun requireAuthorized() { check(authorized()) { "Fresh parent authorization required." } }
+    private suspend fun requireAuthorized() {
+        currentCoroutineContext().ensureActive()
+        commitGuard()
+    }
     private fun error(value: BackupPanelError) { mutable.update { it.copy(error = value) } }
     private fun authError(value: SupabaseAuthPanelError) { authMutable.update { it.copy(status = SupabaseAuthPanelStatus.ERROR, error = value) } }
     private fun runOperation(block: suspend () -> Unit) {
-        if (!authorized() || operation?.isActive == true) { requestParent(); return }
-        operation = scope.launch(start = CoroutineStart.LAZY) {
+        if (!authorized() || operation?.isCompleted == false) { requestParent(); return }
+        val expectedEpoch = securityEpoch()
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            operationEpoch = expectedEpoch
             mutable.update { it.copy(busy = true, error = null) }; authMutable.update { it.copy(busy = true) }
             try { requireAuthorized(); block() }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: javax.crypto.AEADBadTagException) { error(BackupPanelError.INVALID_FILE) }
             catch (_: java.io.IOException) { error(BackupPanelError.NETWORK) }
+            catch (failure: SupabaseRequestException) { error(when {
+                failure.status == -1 -> BackupPanelError.NETWORK
+                failure.status in 401..403 -> BackupPanelError.AUTHORIZATION
+                else -> BackupPanelError.SERVER
+            }) }
             catch (_: IllegalArgumentException) { error(BackupPanelError.INVALID_FILE) }
             catch (_: Exception) { error(if (authorized()) BackupPanelError.STORAGE else BackupPanelError.AUTHORIZATION) }
             finally {
-                mutable.update { it.copy(busy = false) }; authMutable.update { it.copy(busy = false) }
-                refreshAuthorization()
+                if (operation === currentCoroutineContext()[Job]) {
+                    operationEpoch = null
+                    operation = null
+                    mutable.update { it.copy(busy = false) }; authMutable.update { it.copy(busy = false) }
+                    refreshAuthorization()
+                }
             }
-        }.also { it.start() }
+        }
+        operation = job
+        job.start()
     }
     private data class PendingDocument(val id: String, val kind: DocumentKind, val passphrase: CharArray, var uri: Uri? = null)
 }

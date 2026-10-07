@@ -72,10 +72,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     private var gateRequest: GateRequest? = null
     @Volatile private var foreground = false
     private var parentExpiryJob: Job? = null
-    private val contentFeatures = ContentFeatureController(application, database, viewModelScope,
+    private val contentFeatures: ContentFeatureController = ContentFeatureController(application, database, viewModelScope,
         { mutableState.value }, audio, ::extendedParentAuthorized, { foreground }, ::startSession,
         { notice(UiNotice.SOURCE_ERROR) }, ::openParent)
-    private val backups = BackupFeatureController(application, database, viewModelScope,
+    private val backups: BackupFeatureController = BackupFeatureController(application, database, viewModelScope,
         { mutableState.value.catalog }, ::extendedParentAuthorized, ::openParent,
         { actionMutex.withLock {
             val profiles = repository.listChildren()
@@ -83,7 +83,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                 ?: profiles.firstOrNull()?.id
             preferences.selectChild(selected)
             refreshSelected(profiles, selected, false)
-        } })
+        } }, { mutableState.value.securityEpoch })
     val documentRequests = backups.documentRequests
 
     init {
@@ -264,7 +264,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         mutableState.update { it.copy(selectedSurah = number, tab = ChildTab.LEARN, sessionVisible = false) }
     }
 
-    override fun startSession(key: AyahKey) = action {
+    override fun startSession(key: AyahKey): Unit = action {
         contentFeatures.closeCompanion()
         audio.stop()
         val childId = mutableState.value.selectedChildId ?: return@action
@@ -595,5 +595,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun signUp(email: String, password: CharArray, consent: Boolean) = backups.signUp(email, password, consent)
     override fun signIn(email: String, password: CharArray, consent: Boolean) = backups.signIn(email, password, consent)
     override fun signOut() = backups.signOut()
+    override fun clearLocalCloudSettings() = backups.clearLocalCloudSettings()
     fun onDocumentResult(id: String, uri: android.net.Uri?) = backups.onDocumentResult(id, uri)
 }

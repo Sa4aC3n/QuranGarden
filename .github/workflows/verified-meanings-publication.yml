@@ -1,0 +1,65 @@
+name: Publish verified original meanings
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verified-meanings-publication.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: official-meanings-evidence
+          run-id: 37679874540
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/official-meanings
+      - name: Verify all publisher bytes and import the reviewed acquisition
+        run: >-
+          python3 tools/import_meanings.py
+          --artifact-root /tmp/official-meanings --root .
+          --expected-manifest-sha256 a3de6839fbcc54056c3c2cc528fa865fb7569846d2a59c2f4f2f4e9f9b7dd7e1
+          --expected-receipt-sha256 3af784aa3db8d22a305484da2d97d6add35443994dfa21ef2fc84fa1cc33ee0a
+      - name: Check sources and forbid application packages
+        run: |
+          python3 tools/verify_baseline.py --root .
+          python3 tools/check_no_apk_ci.py --root . --outputs
+      - name: Publish only verified publisher assets and their evidence
+        env:
+          EXPECTED_HEAD: ${{ github.sha }}
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$EXPECTED_HEAD"
+          git add app/src/main/assets/meanings docs/source-evidence/meanings content/provenance.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='QuranGarden source verification' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import byte-exact licensed QuranEnc Arabic and English meanings'
+            git push origin HEAD:main
+          fi
+      - name: Dispatch source verification without APK
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          url = 'https://api.github.com/repos/Sa4aC3n/QuranGarden/actions/workflows/android-baseline.yml/dispatches'
+          payload = json.dumps({'ref': 'main', 'inputs': {'build_apk': False}}).encode()
+          request = urllib.request.Request(url, data=payload, method='POST', headers={
+              'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'],
+              'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json',
+              'X-GitHub-Api-Version': '2022-11-28',
+          })
+          with urllib.request.urlopen(request, timeout=30) as response:
+              assert response.status == 204
+          print('Requested Android source checks with build_apk=false.')
+          PY

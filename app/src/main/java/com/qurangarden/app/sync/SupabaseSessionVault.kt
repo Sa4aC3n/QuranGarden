@@ -51,40 +51,53 @@ class SupabaseSessionVault(context: Context, private val keys: SupabaseVaultKeys
                     SupabaseSession(value.getString("userId"), value.getString("email"), value.getString("accessToken"),
                         value.getString("refreshToken"), value.getLong("expiresAtMillis"))).validate()
             } finally { payload.fill(0) }
-        } catch (failure: Exception) {
-            throw IllegalStateException("Cloud session could not be unlocked; sign-in is unavailable.", failure)
+        } catch (_: Exception) {
+            // A JSON/URI/key-store exception can include private record material in its text.
+            throw IllegalStateException("Cloud session could not be unlocked; sign-in is unavailable.")
         }
     }
 
     @SuppressLint("UseKtx") // Consent is granted only after a successful durable commit.
     @Synchronized
-    fun configure(project: SupabaseProject, session: SupabaseSession, parentAuthorized: Boolean, consent: Boolean) {
+    fun configure(project: SupabaseProject, session: SupabaseSession, parentAuthorized: Boolean, consent: Boolean,
+        guard: () -> Unit = {}) {
+        guard()
         require(parentAuthorized && consent) { "Fresh parent authorization and explicit cloud consent are required." }
         val credentials = SupabaseCloudCredentials(project, session).validate()
         if (isEnabled()) read() // Never silently replace damage or a missing device key.
         val envelope = encode(credentials)
-        check(preferences.edit().putString(RECORD, envelope).putBoolean(CONSENT, true)
-            .remove(LAST_SYNC).remove(LAST_REVISION).commit()) { "Cloud session did not commit." }
+        val edit = preferences.edit().putString(RECORD, envelope).putBoolean(CONSENT, true)
+            .remove(LAST_SYNC).remove(LAST_REVISION)
+        guard() // Encryption can outlast the parent's authorization or operation epoch.
+        check(edit.commit()) { "Cloud session did not commit." }
     }
 
     /** Refresh-token rotation must be persisted before another request reuses the session. */
     @SuppressLint("UseKtx") // Refresh durability must be observed by the caller.
     @Synchronized
-    fun replaceSession(expected: SupabaseCloudCredentials, session: SupabaseSession, parentAuthorized: Boolean) {
+    fun replaceSession(expected: SupabaseCloudCredentials, session: SupabaseSession, parentAuthorized: Boolean,
+        guard: () -> Unit = {}) {
+        guard()
         require(parentAuthorized) { "Fresh parent authorization is required." }
         check(read() == expected) { "Cloud consent or account changed during token refresh." }
         require(session.userId == expected.session.userId) { "Cloud account changed during token refresh." }
         val envelope = encode(SupabaseCloudCredentials(expected.project, session).validate())
-        check(preferences.edit().putString(RECORD, envelope).commit()) { "Refreshed cloud session did not commit." }
+        check(read() == expected) { "Cloud consent or account changed during token refresh." }
+        val edit = preferences.edit().putString(RECORD, envelope)
+        guard()
+        check(edit.commit()) { "Refreshed cloud session did not commit." }
     }
 
     @SuppressLint("UseKtx") // A sync receipt cannot outlive changed account or consent.
     @Synchronized
-    fun markSuccessful(expected: SupabaseCloudCredentials, receipt: CloudSyncReceipt) {
+    fun markSuccessful(expected: SupabaseCloudCredentials, receipt: CloudSyncReceipt, guard: () -> Unit = {}) {
+        guard()
         require(receipt.completedAtMillis >= 0 && receipt.remoteRevision.matches(Regex("\"[1-9][0-9]{0,18}\"")))
         check(read() == expected) { "Cloud consent or account changed during synchronization." }
-        check(preferences.edit().putLong(LAST_SYNC, receipt.completedAtMillis)
-            .putString(LAST_REVISION, receipt.remoteRevision).commit()) { "Cloud sync receipt did not commit." }
+        val edit = preferences.edit().putLong(LAST_SYNC, receipt.completedAtMillis)
+            .putString(LAST_REVISION, receipt.remoteRevision)
+        guard()
+        check(edit.commit()) { "Cloud sync receipt did not commit." }
     }
 
     @Synchronized fun receipt(): CloudSyncReceipt? {
@@ -95,9 +108,12 @@ class SupabaseSessionVault(context: Context, private val keys: SupabaseVaultKeys
 
     /** This revokes this device's consent and tokens; it does not erase the remote family backup. */
     @SuppressLint("UseKtx") // Consent must be durably removed before deleting its device-bound key.
-    @Synchronized fun revoke(parentAuthorized: Boolean) {
+    @Synchronized fun revoke(parentAuthorized: Boolean, guard: () -> Unit = {}) {
+        guard()
         require(parentAuthorized) { "Fresh parent authorization is required." }
-        check(preferences.edit().clear().commit()) { "Cloud revocation did not commit." }
+        val edit = preferences.edit().clear()
+        guard()
+        check(edit.commit()) { "Cloud revocation did not commit." }
         keys.delete()
     }
 

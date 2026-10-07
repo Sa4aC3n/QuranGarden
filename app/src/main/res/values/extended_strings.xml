@@ -185,4 +185,7 @@
     <string name="x_sync_account_required">سجّل الدخول بحساب أحد الوالدين في قسم الحساب لبدء المزامنة الاختيارية.</string>
     <string name="x_read_source_meaning">اقرأ معنى هذه الآية من المصدر</string>
     <string name="x_close_meaning">ارجع إلى الآيات</string>
+    <string name="x_auth_local_settings_unavailable">تعذّر فتح إعدادات الحساب على هذا الجهاز. يمكنك إزالتها محليًا ثم تسجيل الدخول مجددًا مع بقاء بيانات تعلم الأسرة.</string>
+    <string name="x_auth_clear_local_settings">أزل إعدادات الحساب من هذا الجهاز</string>
+    <string name="x_auth_clear_local_settings_body">تُزال موافقة المزامنة ورموز الوصول من هذا الجهاز. تبقى ملفات الأطفال وتقدمهم وحساب الخدمة ونسخته السحابية وجلسات الأجهزة الأخرى. لا يرسل هذا الإجراء طلب تسجيل خروج أو حذف إلى الخدمة.</string>
 </resources>

@@ -42,6 +42,42 @@ class SupabaseSessionVaultTest {
         assertEquals(SupabaseCloudCredentials(project, session), SupabaseSessionVault(context, keys).read())
     }
 
+    @Test fun authorizationLostDuringEncryptionCannotSaveTokensOrEnableConsent() {
+        val vault = SupabaseSessionVault(context, keys)
+        var authorized = true
+        keys.onEncrypt = { authorized = false }
+        try {
+            vault.configure(project, session, parentAuthorized = true, consent = true,
+                guard = { check(authorized) { "Parent operation expired." } })
+            fail("A stale Boolean authorized the post-encryption commit")
+        } catch (_: IllegalStateException) { }
+        assertFalse(vault.isEnabled())
+        assertNull(vault.read())
+        assertFalse(preferences.contains(SupabaseSessionVault.RECORD))
+    }
+
+    @Test fun finalOperationGuardProtectsRefreshReceiptsAndRevocation() {
+        val vault = SupabaseSessionVault(context, keys)
+        vault.configure(project, session, true, true)
+        val expected = vault.read()!!
+        val original = preferences.all.toMap()
+        val rotated = session.copy(accessToken = "new-private-access-token-value", refreshToken = "new-refresh-token-value")
+        fun expireBeforeCommit(mutation: (() -> Unit) -> Unit) {
+            var checks = 0
+            try {
+                mutation { check(++checks == 1) { "Parent operation epoch changed." } }
+                fail("Expired operation committed private storage")
+            } catch (_: IllegalStateException) { }
+            assertEquals(2, checks)
+            assertEquals(original, preferences.all)
+            assertEquals(expected, vault.read())
+            assertNotNull(keys.existing())
+        }
+        expireBeforeCommit { guard -> vault.replaceSession(expected, rotated, true, guard = guard) }
+        expireBeforeCommit { guard -> vault.markSuccessful(expected, CloudSyncReceipt(1000, "\"2\""), guard = guard) }
+        expireBeforeCommit { guard -> vault.revoke(true, guard = guard) }
+    }
+
     @Test fun ciphertextDamageAndMissingKeysFailWithoutReplacingData() {
         val vault = SupabaseSessionVault(context, keys)
         vault.configure(project, session, true, true)
@@ -54,6 +90,20 @@ class SupabaseSessionVaultTest {
         assertTrue(preferences.edit().putString(SupabaseSessionVault.RECORD, original).commit())
         keys.delete()
         try { vault.read(); fail("Missing key silently recreated") } catch (_: IllegalStateException) { }
+    }
+
+    @Test fun malformedStoredRecordCannotLeakPrivateMaterialThroughExceptionCauses() {
+        val vault = SupabaseSessionVault(context, keys)
+        vault.configure(project, session, true, true)
+        val malformed = "private-refresh-token-value invalid JSON private-access-token-value"
+        assertTrue(preferences.edit().putString(SupabaseSessionVault.RECORD, malformed).commit())
+        try { vault.read(); fail("Malformed record accepted") }
+        catch (failure: IllegalStateException) {
+            assertNull(failure.cause)
+            assertFalse(failure.toString().contains(session.accessToken))
+            assertFalse(failure.toString().contains(session.refreshToken))
+        }
+        assertEquals(malformed, preferences.getString(SupabaseSessionVault.RECORD, null))
     }
 
     @Test fun rotationPersistsNewTokenButCannotReassignOwnerOrUseChangedConsent() {
@@ -85,8 +135,12 @@ class SupabaseSessionVaultTest {
 
     private class TestKeys : SupabaseVaultKeys {
         private var key: SecretKey? = null
+        var onEncrypt: () -> Unit = {}
         override fun existing() = key
-        override fun existingOrCreate(): SecretKey = key ?: SecretKeySpec(ByteArray(32) { (it + 1).toByte() }, "AES").also { key = it }
+        override fun existingOrCreate(): SecretKey {
+            onEncrypt()
+            return key ?: SecretKeySpec(ByteArray(32) { (it + 1).toByte() }, "AES").also { key = it }
+        }
         override fun delete() { key = null }
     }
 }

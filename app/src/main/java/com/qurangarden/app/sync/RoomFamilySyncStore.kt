@@ -10,6 +10,8 @@ import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.quran.QuranCatalog
 import com.qurangarden.core.sync.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 
@@ -19,7 +21,14 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
 
     override suspend fun snapshot(): FamilySnapshot = withContext(Dispatchers.IO) {
         authorized()
-        database.withTransaction { authorized(); snapshotInside().validateCanonicalAyahs(catalog) }
+        database.withTransaction {
+            currentCoroutineContext().ensureActive()
+            authorized()
+            snapshotInside().validateCanonicalAyahs(catalog).also {
+                currentCoroutineContext().ensureActive()
+                authorized()
+            }
+        }
     }
 
     override suspend fun mergeAtomically(incoming: FamilySnapshot): FamilySnapshot = restore(incoming)
@@ -29,6 +38,7 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
         authorized()
         incoming.validateCanonicalAyahs(catalog) // All parsing/ownership checks precede mutation.
         database.withTransaction {
+            currentCoroutineContext().ensureActive()
             authorized()
             val local = snapshotInside().validateCanonicalAyahs(catalog)
             val merged = when {
@@ -46,6 +56,7 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             }.validateCanonicalAyahs(catalog)
             authorized()
             applyInside(merged)
+            currentCoroutineContext().ensureActive()
             authorized() // Expiry/revocation before commit rolls back the complete import.
             merged
         }

@@ -29,6 +29,8 @@ import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.coroutineContext
 import org.json.JSONArray
 
 /**
@@ -39,6 +41,7 @@ class JourneyRepository(
     private val database: QuranGardenDatabase,
     private val clock: Clock = Clock.systemUTC(),
     private val zoneId: ZoneId = ZoneId.systemDefault(),
+    private val parentIsAuthorized: () -> Boolean = { true },
 ) {
     private val dao = database.journeyDao()
 
@@ -89,8 +92,12 @@ class JourneyRepository(
         val child = ChildId.parse(childId)
         require(anchor.childId == child) { "Habit anchor belongs to another child." }
         database.withTransaction {
+            coroutineContext.ensureActive()
+            check(parentIsAuthorized()) { "Fresh parent authorization is required." }
             check(database.dao().getChild(childId) != null) { "Child no longer exists." }
             dao.upsertAnchor(anchor.entity())
+            coroutineContext.ensureActive()
+            check(parentIsAuthorized()) { "Parent authorization expired before commit." }
         }
     }
 
@@ -101,7 +108,13 @@ class JourneyRepository(
 
     suspend fun deleteAnchor(childId: String, anchorId: UUID) = withContext(Dispatchers.IO) {
         ChildId.parse(childId)
-        dao.deleteAnchor(childId, anchorId.toString())
+        database.withTransaction {
+            coroutineContext.ensureActive()
+            check(parentIsAuthorized()) { "Fresh parent authorization is required." }
+            dao.deleteAnchor(childId, anchorId.toString())
+            coroutineContext.ensureActive()
+            check(parentIsAuthorized()) { "Parent authorization expired before commit." }
+        }
         Unit
     }
 

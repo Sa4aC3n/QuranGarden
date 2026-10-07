@@ -33,7 +33,10 @@ class ContentFeatureController(
     private val mutable = MutableStateFlow(ContentFeatureState())
     val state: StateFlow<ContentFeatureState> = mutable.asStateFlow()
     private val mutex = Mutex()
-    private val journeys = JourneyRepository(database)
+    @Volatile private var operationEpoch: Int? = null
+    private val journeys = JourneyRepository(database, parentIsAuthorized = {
+        isParentAuthorized() && operationEpoch == appState().securityEpoch
+    })
     private val downloads = AudioDownloads(context, isParentAuthorized)
     private val meanings = mutableMapOf<MeaningLanguage, MeaningLoadResult>()
     private var catalog: QuranCatalog? = null
@@ -42,6 +45,7 @@ class ContentFeatureController(
     private var companion: com.qurangarden.core.journey.CompanionState? = null
     private var companionChild: String? = null
     private var continuePlayback = false
+    private var playbackEpoch = 0L
     private var listeningJourney: Pair<JourneyKey, Int>? = null
 
     init {
@@ -49,10 +53,11 @@ class ContentFeatureController(
         scope.launch { audio.state.collect { playback ->
             renderCompanion()
             if (playback.phase == AudioPlaybackPhase.ENDED && continuePlayback) {
+                val expectedPlaybackEpoch = playbackEpoch
                 continuePlayback = false
                 mutate {
                     val current = companion ?: return@mutate
-                    if (!mayPlay() || playback.key != current.currentAyah) return@mutate
+                    if (expectedPlaybackEpoch != playbackEpoch || !mayPlay() || playback.key != current.currentAyah) return@mutate
                     val next = current.next()
                     if (next == null) {
                         listeningJourney?.let { (key, index) ->
@@ -63,7 +68,9 @@ class ContentFeatureController(
                     } else {
                         companion = next
                         journeys.saveCompanion(next.session.childId.toString(), next)
-                        if (mayPlay()) { continuePlayback = true; audio.play(next.currentAyah) }
+                        if (expectedPlaybackEpoch == playbackEpoch && mayPlay()) {
+                            continuePlayback = true; audio.play(next.currentAyah)
+                        }
                         renderCompanion()
                     }
                 }
@@ -164,8 +171,8 @@ class ContentFeatureController(
             if (appState().selectedChildId != child.id) return@mutate
             if (missing != null) startSession(missing) else { journeys.completeFromStoredRecall(key, index); refreshChild() }
         } else if (item.kind == JourneyStepKind.LISTEN) {
-            listeningJourney = key to index
-            startCompanion(CompanionMode.DAY_COMPANION, item.targetAyahs)
+            listeningJourney = null
+            if (startCompanion(CompanionMode.DAY_COMPANION, item.targetAyahs)) listeningJourney = key to index
         } else {
             if (item.kind == JourneyStepKind.MEANING) selectedMeaning = item.targetAyahs.firstOrNull()
             journeys.acknowledge(key, index); refreshChild()
@@ -191,6 +198,7 @@ class ContentFeatureController(
     }
 
     override fun openCompanion(mode: CompanionMode) = mutate {
+        listeningJourney = null
         val current = appState(); val child = current.child ?: return@mutate
         val saved = journeys.companion(child.id)
         val targets = (current.progress.map { it.ayah } + checkNotNull(catalog)
@@ -199,22 +207,25 @@ class ContentFeatureController(
             stop(); companion = saved; companionChild = child.id; renderCompanion()
         } else startCompanion(mode, targets)
     }
-    private suspend fun startCompanion(mode: CompanionMode, targets: List<AyahKey>) {
-        val child = appState().child ?: return
-        if (targets.isEmpty() || targets.any { catalog?.verse(it) == null }) return
+    private suspend fun startCompanion(mode: CompanionMode, targets: List<AyahKey>): Boolean {
+        val child = appState().child ?: return false
+        if (targets.isEmpty() || targets.any { catalog?.verse(it) == null }) return false
         stop()
         companion = com.qurangarden.core.journey.CompanionState(CompanionSession(ChildId.parse(child.id), mode, targets.take(20)))
         companionChild = child.id
         journeys.saveCompanion(child.id, checkNotNull(companion)); renderCompanion()
+        return appState().selectedChildId == child.id
     }
     override fun selectCompanionAyah(index: Int) = mutate {
         val current = companion ?: return@mutate
         if (index !in current.session.ayahs.indices || appState().selectedChildId != companionChild) return@mutate
+        listeningJourney = null
         stop(); companion = current.copy(currentAyahIndex = index, currentRepeatIndex = 0)
         journeys.saveCompanion(checkNotNull(companionChild), checkNotNull(companion)); renderCompanion()
     }
     override fun setCompanionRepeatCount(count: Int) = mutate {
         val current = companion ?: return@mutate
+        listeningJourney = null
         require(count in 1..10); stop()
         companion = current.copy(session = current.session.copy(repeatCount = count), currentRepeatIndex = 0)
         journeys.saveCompanion(checkNotNull(companionChild), checkNotNull(companion)); renderCompanion()
@@ -223,11 +234,11 @@ class ContentFeatureController(
         !appState().parentOpen && appState().gateAction == null && mutable.value.companion != null
     override fun playCompanion() {
         val current = companion ?: return
-        if (mayPlay()) { continuePlayback = true; audio.play(current.currentAyah) }
+        if (mayPlay()) { playbackEpoch++; continuePlayback = true; audio.play(current.currentAyah) }
     }
-    override fun pauseCompanion() { continuePlayback = false; audio.pause(); renderCompanion() }
+    override fun pauseCompanion() { playbackEpoch++; continuePlayback = false; audio.pause(); renderCompanion() }
     override fun closeCompanion() { stop(); companion = null; listeningJourney = null; mutable.update { it.copy(companion = null) } }
-    fun stop() { continuePlayback = false; audio.stop() }
+    fun stop() { playbackEpoch++; continuePlayback = false; audio.stop() }
     private fun renderCompanion() {
         val current = companion ?: return
         if (appState().selectedChildId != companionChild) return
@@ -264,12 +275,17 @@ class ContentFeatureController(
     override fun setWifiOnly(id: String, wifiOnly: Boolean) = mutate { downloads.setWifiOnly(id, wifiOnly) }
 
     private fun mutate(block: suspend () -> Unit) {
+        val expectedEpoch = appState().securityEpoch
+        val expectedChild = appState().selectedChildId
         scope.launch {
             mutex.withLock {
+                if (!isForeground() || expectedEpoch != appState().securityEpoch ||
+                    expectedChild != appState().selectedChildId) return@withLock
+                operationEpoch = expectedEpoch
                 try { block() }
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: Exception) { onError() }
-                finally { refreshDownloads() }
+                finally { operationEpoch = null; refreshDownloads() }
             }
         }
     }

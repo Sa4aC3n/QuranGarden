@@ -6,13 +6,18 @@ import androidx.test.core.app.ApplicationProvider
 import com.qurangarden.app.data.QuranGardenDatabase
 import com.qurangarden.app.data.QuranGardenRepository
 import com.qurangarden.app.data.SessionRecord
+import com.qurangarden.app.journey.JourneyRepository
 import com.qurangarden.app.quran.AndroidQuranProvider
 import com.qurangarden.app.quran.QuranLoadResult
 import com.qurangarden.core.learning.RecallEvidence
+import com.qurangarden.core.journey.*
 import com.qurangarden.core.model.*
 import com.qurangarden.core.quran.QuranCatalog
 import com.qurangarden.core.sync.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -22,6 +27,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
 import java.time.Instant
+import java.time.Clock
+import java.time.LocalTime
+import java.time.ZoneId
 import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
@@ -81,6 +89,61 @@ class RoomFamilySyncStoreTest {
         rejects { store.restore(foreign, approvedForeignImport = true) }
         rejects { store.restore(foreign, approvedForeignImport = true, adoptForeignFamily = true) }
         assertEquals(snapshot.children, store.snapshot().children)
+    }
+
+    @Test fun typedJourneyEvidenceHabitAndBedtimeCursorSurviveFullRoomRestoreWithoutExtraCredit() = runBlocking {
+        val child = repository.createChild("رحلة", AgeBand.AGES_7_TO_9, 1)
+        val at = Instant.now()
+        val zone = ZoneId.of("Africa/Cairo")
+        val sourceJourneys = JourneyRepository(database, Clock.fixed(at, zone), zone)
+        var journey = sourceJourneys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 1)))
+        journey = sourceJourneys.acknowledge(journey.key, checkNotNull(journey.currentItem).index)
+        repository.recordRecall(RecallEvidence("${child.id}:journey-recall",
+            ProgressKey(ChildId.parse(child.id), AyahKey(1, 1)), true, true, true, at))
+        while (journey.currentItem != null) {
+            val item = checkNotNull(journey.currentItem)
+            journey = if (item.kind.requiresVerifiedRecall) sourceJourneys.completeFromStoredRecall(journey.key, item.index)
+                else sourceJourneys.acknowledge(journey.key, item.index)
+        }
+        val anchor = HabitAnchor(UUID.randomUUID(), ChildId.parse(child.id), HabitAnchorType.AFTER_BREAKFAST,
+            "بعد الفطور", "After breakfast", LocalTime.of(8, 0), true, JourneyType.MORNING)
+        val companion = CompanionState(CompanionSession(ChildId.parse(child.id), CompanionMode.BEDTIME,
+            listOf(AyahKey(1, 1), AyahKey(1, 2)), 3), 1, 2)
+        sourceJourneys.saveAnchor(child.id, anchor)
+        sourceJourneys.saveCompanion(child.id, companion)
+        val original = store.snapshot()
+        assertEquals(1, original.journeys.size)
+        assertEquals(journey.items.size, original.journeyItems.size)
+        val second = newDatabase()
+        try {
+            val destination = RoomFamilySyncStore(second, catalog) { true }
+            destination.restore(original, approvedForeignImport = true, adoptForeignFamily = true)
+            val restoredJourneys = JourneyRepository(second, Clock.fixed(at, zone), zone)
+            assertEquals(journey, restoredJourneys.get(journey.key))
+            assertEquals(listOf(anchor), restoredJourneys.anchors(child.id))
+            assertEquals(companion, restoredJourneys.companion(child.id))
+            assertFalse(checkNotNull(restoredJourneys.companion(child.id)).autoPlayOnRestore)
+            assertEquals(original.progress, destination.snapshot().progress)
+            assertEquals(1, second.dao().countAttempts(child.id))
+            assertEquals(1, QuranGardenRepository(second).getProgress(child.id).single().successfulRecallCount)
+        } finally { second.close() }
+    }
+
+    @Test fun conflictingImmutableEvidenceAbortsProfileAndRevisionChangesTogether() = runBlocking {
+        val child = repository.createChild("طفل", AgeBand.AGES_7_TO_9, 3)
+        repository.recordRecall(RecallEvidence("durable-event", ProgressKey(ChildId.parse(child.id), AyahKey(1, 1)),
+            true, true, true, Instant.now()))
+        val before = store.snapshot()
+        val conflicting = before.copy(sequence = before.sequence + 1, progress = emptyList(),
+            attempts = before.attempts.map { it.copy(parentConfirmed = false) },
+            children = before.children.map { it.copy(dailyAyahs = 5,
+                stamp = SyncStamp(before.sequence + 1, before.deviceId, it.stamp.updatedAtMillis + 1)) })
+        rejects { store.restore(conflicting) }
+        val after = store.snapshot()
+        assertEquals(before.children, after.children)
+        assertEquals(before.progress, after.progress)
+        assertEquals(before.attempts, after.attempts)
+        assertEquals(before.sequence, after.sequence)
     }
 
     @Test fun invalidCanonicalAyahOrOrphanRowDoesNotMutateAnyTable() = runBlocking {
@@ -164,6 +227,29 @@ class RoomFamilySyncStoreTest {
         rejects { store.restore(snapshot) }
         authorized = true
         assertEquals(snapshot.children, store.snapshot().children)
+    }
+
+    @Test fun canceledImportCannotCommitEvenIfParentAuthorizationRemainsTrue() = runBlocking {
+        repository.createChild("طفل", AgeBand.AGES_7_TO_9, 3)
+        val before = store.snapshot()
+        val incoming = before.copy(sequence = before.sequence + 10, children = before.children.map {
+            it.copy(dailyAyahs = 5, stamp = SyncStamp(before.sequence + 10, before.deviceId, it.stamp.updatedAtMillis + 1))
+        })
+        lateinit var operation: Job
+        var checks = 0
+        val canceling = RoomFamilySyncStore(database, catalog) {
+            if (++checks == 3) operation.cancel()
+            true
+        }
+        operation = launch(start = CoroutineStart.LAZY) { canceling.restore(incoming) }
+        operation.start()
+        operation.join()
+        assertTrue(operation.isCancelled)
+        val after = store.snapshot()
+        assertEquals(before.children, after.children)
+        assertEquals(before.sequence, after.sequence)
+        assertEquals(before.familyId, after.familyId)
+        assertFalse(database.syncDao().identity().suppressTracking)
     }
 
     private suspend fun rejects(block: suspend () -> Any?) {

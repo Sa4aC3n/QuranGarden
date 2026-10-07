@@ -109,6 +109,19 @@ class AndroidMeaningProviderTest {
     }
 
     @Test
+    fun originalArabicExplicitNullFootnotesRemainNullWithoutFabricatedText() = runBlocking {
+        val fixture = Fixture()
+        fixture.chapter(MeaningLanguage.AR, 1) { rows ->
+            rows.getJSONObject(0).put("footnotes", JSONObject.NULL)
+        }
+        val arabic = fixture.provider().load(fixture.quran, MeaningLanguage.AR) as MeaningLoadResult.Available
+        assertEquals(null, arabic.catalog.meaning(AyahKey(1, 1))!!.footnotes)
+        fixture.chapter(MeaningLanguage.AR, 1) { rows -> rows.getJSONObject(0).remove("footnotes") }
+        assertEquals(MeaningLoadResult.Unavailable(MeaningUnavailableReason.INVALID_DATA),
+            fixture.provider().load(fixture.quran, MeaningLanguage.AR))
+    }
+
+    @Test
     fun corruptOriginalPayloadReturnsNoPartialCatalog() = runBlocking {
         val fixture = Fixture()
         fixture.assets["meanings/arabic_mokhtasar/114.json"] =
@@ -178,5 +191,30 @@ class AndroidMeaningProviderTest {
         fixture.writeManifest()
         assertEquals(MeaningLoadResult.Unavailable(MeaningUnavailableReason.INVALID_MANIFEST),
             fixture.provider().load(fixture.quran, MeaningLanguage.EN))
+    }
+
+    @Test
+    fun packagedOriginalSourcesAreCompleteAndEveryDisplayedStringMatchesPublisherBytes() = runBlocking {
+        val assets = RuntimeEnvironment.getApplication().assets
+        val quran = (AndroidQuranProvider(assets).load() as QuranLoadResult.Available).catalog
+        val provider = AndroidMeaningProvider(assets)
+        MeaningLanguage.entries.forEach { language ->
+            val loaded = provider.load(quran, language) as MeaningLoadResult.Available
+            assertEquals(6_236, loaded.catalog.verseCount)
+            assertFalse(loaded.provenance.childAdaptationReviewed)
+            quran.surahs.forEach { surah ->
+                val source = assets.open("meanings/${language.sourceKey}/${surah.number.toString().padStart(3, '0')}.json")
+                    .bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText().removePrefix("\uFEFF")) }
+                val rows = source.getJSONArray("result")
+                assertEquals(surah.ayahCount, rows.length())
+                for (index in 0 until rows.length()) {
+                    val row = rows.getJSONObject(index)
+                    val meaning = loaded.catalog.meaning(AyahKey(surah.number, index + 1))!!
+                    assertEquals(row.getString("translation"), meaning.text)
+                    assertEquals(if (row.get("footnotes") === JSONObject.NULL) null else row.getString("footnotes"),
+                        meaning.footnotes)
+                }
+            }
+        }
     }
 }

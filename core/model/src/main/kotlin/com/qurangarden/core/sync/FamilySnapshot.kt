@@ -1,9 +1,14 @@
 package com.qurangarden.core.sync
 
 import com.qurangarden.core.learning.QgmmStep
+import com.qurangarden.core.learning.RecallEvidence
+import com.qurangarden.core.learning.ReviewEngine
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.model.AyahProgress
+import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.model.MemorizationStatus
+import com.qurangarden.core.model.ProgressKey
 import com.qurangarden.core.journey.*
 import com.qurangarden.core.quran.QuranCatalog
 import java.time.Instant
@@ -142,14 +147,24 @@ data class FamilySnapshot(val schemaVersion: Int = 1, val familyId: String, val 
         require(unlocks.map { "${it.childId}:${it.ruleId}" }.distinct().size == unlocks.size)
         val allowedRules = setOf("verified-ayahs-1", "verified-ayahs-3", "verified-ayahs-5",
             "verified-ayahs-10", "verified-ayahs-25")
-        unlocks.forEach { owner(it.childId); require(it.ruleId in allowedRules)
-            require(it.eventId.isNotBlank() && it.eventId.length <= 128) }
+        val attemptsById = attempts.associateBy { it.eventId }
+        val earnedAyahCounts = if (unlocks.isEmpty()) emptyMap() else historicalEarnedAyahCounts(historyByAyah)
+        unlocks.forEach {
+            owner(it.childId); require(it.ruleId in allowedRules)
+            require(it.eventId.isNotBlank() && it.eventId.length <= 128)
+            val evidence = requireNotNull(attemptsById[it.eventId]) { "Garden unlock evidence is missing." }
+            require(evidence.childId == it.childId && evidence.recalledWithoutText &&
+                evidence.connectedRecall && evidence.parentConfirmed) { "Garden unlock lacks owned verified evidence." }
+            val threshold = it.ruleId.substringAfterLast('-').toInt()
+            require(earnedAyahCounts.getOrDefault(it.childId, 0) >= threshold) {
+                "Garden unlock exceeds historically earned recall evidence."
+            }
+        }
         val journeyMap = journeys.associateBy { journeyKey(it.childId, it.localDate, it.journeyType) }
         val itemsByJourney = journeyItems.groupBy { journeyKey(it.childId, it.localDate, it.journeyType) }
         require(journeyMap.size == journeys.size)
         require(journeyItems.map { "${journeyKey(it.childId, it.localDate, it.journeyType)}:${it.stepIndex}" }
             .distinct().size == journeyItems.size)
-        val attemptsById = attempts.associateBy { it.eventId }
         journeyItems.forEach {
             owner(it.childId)
             require(journeyKey(it.childId, it.localDate, it.journeyType) in journeyMap)
@@ -225,6 +240,26 @@ data class FamilySnapshot(val schemaVersion: Int = 1, val familyId: String, val 
         journeys.map { it.stamp } + journeyItems.map { it.stamp } + habits.map { it.stamp } + companions.map { it.stamp }
 
     companion object { const val MAX_CHILDREN = 100; const val MAX_RECORDS = 100_000 }
+}
+
+/** Validation only: these historical assessments never become restored progress or new rewards. */
+private fun historicalEarnedAyahCounts(historyByAyah: Map<String, List<BackupAttempt>>): Map<String, Int> {
+    val earned = mutableMapOf<String, Int>()
+    historyByAyah.values.forEach { history ->
+        val ordered = history.sortedWith(compareBy<BackupAttempt> { it.occurredAtMillis }.thenBy { it.eventId })
+        val first = ordered.first()
+        val child = ChildId.parse(first.childId)
+        val ayah = AyahKey(first.surah, first.ayah)
+        var assessment = AyahProgress(child, ayah, MemorizationStatus.NEW,
+            null, null, null, 0, 0, 0.0, null, Instant.ofEpochMilli(first.occurredAtMillis))
+        ordered.forEach { attempt ->
+            assessment = ReviewEngine.apply(assessment, RecallEvidence(attempt.eventId,
+                ProgressKey(child, ayah), attempt.recalledWithoutText, attempt.connectedRecall,
+                attempt.parentConfirmed, Instant.ofEpochMilli(attempt.occurredAtMillis))).progress
+        }
+        if (assessment.successfulRecallCount >= 3) earned[first.childId] = earned.getOrDefault(first.childId, 0) + 1
+    }
+    return earned
 }
 
 private fun BackupJourneyItem.domainItem() = JourneyItem(stepIndex, JourneyStepKind.valueOf(kind), targetAyahs,

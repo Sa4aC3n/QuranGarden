@@ -2,7 +2,9 @@
 
 The application stays usable without a cloud account. Export, restore, account setup and
 synchronization are parent actions. The parent gate is checked again before committing a
-restore; expiry or revocation rolls back the complete transaction.
+restore; expiry, revocation or coroutine cancellation rolls back the complete transaction.
+Cancellation is checked inside the transaction and immediately before it can commit, even
+if the parent has already unlocked the screen again.
 
 ## Portable encrypted backup
 
@@ -48,6 +50,12 @@ are never added together. Incoming credit is conservatively bounded by its own v
 evidence, and timestamps/status/failure counts must be coherent. Concurrent event union does
 not automatically award additional due-review credit.
 
+An imported garden unlock must reference the same child's verified recall event and enough
+historically credited ayahs for that milestone. Historical assessments use the existing
+review rules to validate the claimed reward; they never replace imported progress, add
+recall counts or create a new reward. Previously earned unlocks remain valid after later
+review failures. Three repeated taps before a due date do not prove three earned credits.
+
 A deleted child UUID is permanent: its deletion marker wins against all live copies and
 cascades only its owned data. Creating a new profile requires a new UUID. Ordinary record
 deletions use timestamp/revision conflict resolution; a newer explicitly started session may
@@ -61,7 +69,8 @@ public client configuration; the app must never contain a service-role or secret
 Email confirmation can leave signup without a session, and that state must be displayed
 truthfully. Device-bound Android Keystore encryption protects access and refresh tokens.
 Passwords and backup passphrases are not stored. Refresh-token rotation must be persisted
-before another request uses the new session.
+before another request uses the new session. Malformed vault records fail without retaining
+the underlying exception text or private JSON as an exception cause.
 
 Synchronization is an explicit manual action with cloud consent off by default. It asks for
 the backup passphrase each time. HTTPS requests reject redirects and bound all responses.
@@ -91,3 +100,9 @@ adoption, commit-time authorization expiry and cloud revision conflicts. Supabas
 RLS/live-session checks, advisories and actual remote round trips must be recorded separately
 after deployment. These source changes do not authorize generating an APK; packaging remains
 blocked until the user explicitly asks for it.
+
+The hosted SQL verification is rollback-only. It checks anonymous access on every RPC,
+ownership across two parent accounts, direct table access, stale revision writes, and reuse
+of the same fixture JWT claims after deleting its previously working Auth session. The
+second parent's data remains accessible. Passing this SQL fixture does not establish that
+real hosted email confirmation, login, logout or a second Android device has been tested.

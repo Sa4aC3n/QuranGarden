@@ -24,11 +24,42 @@ class FamilyBackupTest {
     }
 
     @Test fun binaryRoundTripPreservesUUIDsAndEveryEvidenceField() {
-        val original = snapshot().copy(progress = listOf(progress(100)), attempts = listOf(attempt()),
+        val thirdRecall = 86_400_100L
+        val original = snapshot().copy(progress = listOf(progress(thirdRecall).copy(status = "STABLE",
+            successfulRecallCount = 3, firstLearnedAtMillis = 100, lastReviewedAtMillis = thirdRecall,
+            nextReviewAtMillis = thirdRecall + 3 * 86_400_000L)),
+            attempts = listOf(attempt("first", 100), attempt("second", 100), attempt("third", thirdRecall)),
             sessions = listOf(BackupSession(child, 1, 1, 1, "COMPLETE", 2, true, true, true,
                 10, 100, false, stamp())),
-            unlocks = listOf(BackupUnlock(child, "verified-ayahs-1", "$child:event", stamp())))
+            unlocks = listOf(BackupUnlock(child, "verified-ayahs-1", "third", stamp(thirdRecall))))
         assertEquals(original, FamilySnapshotCodec.decode(FamilySnapshotCodec.encode(original)))
+    }
+
+    @Test fun gardenUnlockNeedsOwnedEvidenceAndEnoughHistoricallyCreditedAyahs() {
+        val reward = BackupUnlock(child, "verified-ayahs-1", "third", stamp())
+        refuses { snapshot().copy(unlocks = listOf(reward)).validate() }
+        // Three successful taps before the next due date still represent only two credits.
+        val early = listOf(attempt("first", 100), attempt("second", 100), attempt("third", 101))
+        refuses { snapshot().copy(attempts = early, unlocks = listOf(reward)).validate() }
+        val historical = early.dropLast(1) + attempt("third", 86_400_100L)
+        snapshot().copy(attempts = historical, unlocks = listOf(reward)).validate()
+        refuses { snapshot().copy(attempts = historical,
+            unlocks = listOf(reward.copy(ruleId = "verified-ayahs-3"))).validate() }
+        refuses { snapshot().copy(attempts = historical + attempt("unconfirmed", 86_400_101L).copy(parentConfirmed = false),
+            unlocks = listOf(reward.copy(eventId = "unconfirmed"))).validate() }
+    }
+
+    @Test fun laterReviewFailurePreservesPreviouslyEarnedGardenUnlock() {
+        val earnedAt = 86_400_100L
+        val failedAt = earnedAt + 1
+        val history = listOf(attempt("first", 100), attempt("second", 100), attempt("third", earnedAt),
+            attempt("failure", failedAt).copy(recalledWithoutText = false, connectedRecall = false, parentConfirmed = false))
+        val reviewed = progress(failedAt).copy(status = "NEEDS_REVIEW", successfulRecallCount = 3,
+            firstLearnedAtMillis = 100, lastRecallAtMillis = earnedAt, lastReviewedAtMillis = failedAt,
+            recentFailureCount = 1, difficultyScore = 1.0, nextReviewAtMillis = failedAt)
+        val value = snapshot().copy(progress = listOf(reviewed), attempts = history,
+            unlocks = listOf(BackupUnlock(child, "verified-ayahs-1", "third", stamp(earnedAt))))
+        assertEquals(value, FamilySnapshotCodec.decode(FamilySnapshotCodec.encode(value)))
     }
 
     @Test fun journeysHabitsAndPassiveListeningCursorRoundTripWithoutSourceContent() {
