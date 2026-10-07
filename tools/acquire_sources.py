@@ -8,6 +8,7 @@ Only Python's standard library is used. No Quran text is written to stdout.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import hashlib
 from html.parser import HTMLParser
@@ -29,7 +30,7 @@ TANZIL_METADATA = "https://tanzil.net/res/text/metadata/quran-data.xml"
 MP3_TERMS = "https://www.mp3quran.net/ar/privacy"
 MP3_RECITERS = "https://www.mp3quran.net/api/v3/reciters?language=ar&rewaya=1"
 MP3_TIMED_READS = "https://www.mp3quran.net/api/v3/ayat_timing/reads"
-SOURCE_HOSTS = {"tanzil.net", "www.tanzil.net", "mp3quran.net", "www.mp3quran.net"}
+SOURCE_HOSTS = {"tanzil.net", "www.tanzil.net", "mp3quran.net", "www.mp3quran.net", "cdn.mp3quran.net"}
 MAX_BYTES = 6 * 1024 * 1024
 TIMEOUT_SECONDS = 40
 
@@ -108,12 +109,15 @@ class PublisherHTML(HTMLParser):
         self.select = None
         self.option = None
         self.text = []
+        self.links = []
         self.hidden_depth = 0
         self.feed(document.decode("utf-8-sig"))
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "a" and attrs.get("href"):
+            self.links.append(attrs["href"])
         if tag in {"script", "style"}:
             self.hidden_depth += 1
         if tag == "form":
@@ -337,6 +341,106 @@ def audio_selection(document: bytes, timed_document: bytes):
             "scope": "publisher permission and reciter metadata only; no audio payload verified"}
 
 
+def validate_timing(document: bytes, expected_count: int):
+    rows = parse_json(document)
+    if not isinstance(rows, list):
+        raise AcquisitionError("publisher timing response must be an array")
+    expected = 1
+    previous_end = 0
+    intro_count = 0
+    for row in rows:
+        if not isinstance(row, dict) or type(row.get("ayah")) is not int:
+            raise AcquisitionError("publisher timing verse number must be an integer")
+        if row["ayah"] == 0:
+            intro_count += 1
+            if intro_count > 1 or expected != 1:
+                raise AcquisitionError("unexpected introductory timing record")
+            continue
+        start, end = row.get("start_time"), row.get("end_time")
+        if (row["ayah"] != expected or type(start) is not int or type(end) is not int
+                or not 0 <= start < end <= 2**63 - 1 or start < previous_end):
+            raise AcquisitionError("publisher timings have missing/duplicate keys, invalid milliseconds or overlapping ranges")
+        expected += 1
+        previous_end = end
+    if expected != expected_count + 1:
+        raise AcquisitionError("publisher timings do not cover the canonical chapter verse count")
+    return {"canonicalVerses": expected_count, "introductoryRowsExcluded": intro_count,
+            "lastEndMilliseconds": previous_end}
+
+
+def acquire_audio_timings(fetcher, selection, counts, save):
+    chosen = selection["selection"]
+    matches = chosen["timedReadsMatchingServer"]
+    if not matches or type(matches[0].get("id")) is not int or matches[0]["id"] <= 0:
+        raise AcquisitionError("no exact publisher timed-read/server match is available")
+    read = matches[0]
+    read_id = read["id"]
+    server = checked_url(chosen["moshaf"]["server"])
+    # Obtain exact publisher MP3 links from its actual directory listing.
+    # No audio bytes are downloaded and no unverified filename is invented.
+    directory, request = fetcher.fetch(server)
+    save("mp3quran-audio-directory.html", directory, request)
+    audio_urls = {}
+    for href in PublisherHTML(directory).links:
+        url = urllib.parse.urljoin(server, href)
+        parsed = urllib.parse.urlsplit(url)
+        filename = parsed.path.rsplit("/", 1)[-1]
+        if not re.fullmatch(r"\d{3}\.mp3", filename):
+            continue
+        chapter = int(filename[:3])
+        if 1 <= chapter <= 114:
+            checked_url(url)
+            if not url.startswith(server) or parsed.query or chapter in audio_urls:
+                raise AcquisitionError("publisher directory has conflicting or external chapter audio links")
+            audio_urls[chapter] = url
+    if set(audio_urls) != set(range(1, 115)):
+        raise AcquisitionError("publisher directory does not expose all 114 exact MP3 links")
+    available, request = fetcher.fetch(
+        f"https://www.mp3quran.net/api/v3/ayat_timing/soar?read={read_id}")
+    save("mp3quran-timed-chapters.json", available, request)
+    rows = parse_json(available)
+    if (not isinstance(rows, list) or any(not isinstance(row, dict) or type(row.get("id")) is not int for row in rows)
+            or [row["id"] for row in rows] != list(range(1, 115))):
+        raise AcquisitionError("publisher timed-read chapter list is incomplete or unordered")
+    chapters = {}
+    errors = []
+
+    def fetch_chapter(chapter):
+        url = f"https://www.mp3quran.net/api/v3/ayat_timing?surah={chapter}&read={read_id}"
+        document, request = Fetcher().fetch(url)
+        return chapter, document, request
+
+    # Bounded concurrency keeps source acquisition practical and avoids an
+    # unbounded burst. Each response has the same timeout and byte ceiling.
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = {executor.submit(fetch_chapter, chapter): chapter for chapter in range(1, 115)}
+        for future in as_completed(futures):
+            chapter = futures[future]
+            try:
+                _, document, request = future.result()
+                record = save(f"audio/timings/{chapter:03}.json", document, request)
+                checked = validate_timing(document, counts[chapter - 1])
+                chapters[str(chapter)] = {"url": audio_urls[chapter],
+                                          "payloadFile": f"timings/{chapter:03}.json",
+                                          "sha256": record["sha256"],
+                                          "validation": checked}
+            except AcquisitionError as error:
+                errors.append({"chapter": chapter, "reason": str(error)})
+    if errors:
+        save("mp3quran-timing-errors.json", json.dumps(errors, indent=2).encode("utf-8") + b"\n",
+             {"purpose": "source failures; never replace absent timing with generated values"})
+        raise AcquisitionError(f"canonical timing validation failed for {len(errors)} chapters; inspect evidence artifact")
+    runtime = {"schemaVersion": 1, "sourceUrl": "https://www.mp3quran.net",
+               "reciter": {"id": chosen["reciter"]["id"], "name": chosen["reciter"]["name"],
+                           "rewaya": chosen["moshaf"]["name"], "readId": read_id},
+               "chapters": {str(chapter): chapters[str(chapter)] for chapter in range(1, 115)}}
+    save("audio/mp3quran-manifest.json", json.dumps(runtime, ensure_ascii=False, indent=2).encode("utf-8") + b"\n",
+         {"derivedFrom": ["mp3quran-selection.json", "mp3quran-audio-directory.html", "mp3quran-timed-chapters.json"],
+          "purpose": "publisher URLs and canonical source timing integrity; not recording byte verification"})
+    return {"status": "ALL_114_CHAPTER_TIMINGS_VALIDATED", "chapters": 114, "canonicalVerses": sum(counts),
+            "recordingsDownloaded": False, "scope": "streaming URLs and source timing metadata; no offline recordings verified"}
+
+
 def acquire(output: Path):
     output.mkdir(parents=True, exist_ok=True)
     if output.is_symlink() or any(output.iterdir()):
@@ -396,8 +500,7 @@ def acquire(output: Path):
         selection = audio_selection(reciters, timed)
         selected = json.dumps(selection, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
         save("mp3quran-selection.json", selected, {"derivedFrom": ["mp3quran-reciters-hafs.json", "mp3quran-timed-reads.json"]})
-        manifest["audioEvidence"] = {"status": selection["status"], "recordingsDownloaded": False,
-                                     "scope": selection["scope"]}
+        manifest["audioEvidence"] = acquire_audio_timings(fetcher, selection, counts, save)
     except AcquisitionError as error:
         manifest["audioEvidence"] = {"status": "INCOMPLETE", "recordingsDownloaded": False,
                                      "reason": str(error)}
