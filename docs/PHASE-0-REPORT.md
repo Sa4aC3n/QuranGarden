@@ -2,6 +2,8 @@
 
 Historical report: this records the Phase 0 working-tree state before the subsequent GitHub source publication request. See [GITHUB-SNAPSHOT.md](GITHUB-SNAPSHOT.md) for that separate delivery; source publication does not complete the blocked Android build gate.
 
+Current engineering evidence supersedes that initial blockage: native compile,75 tests, actual packaged-source integrity, merged-manifest startup, debug assembly and lint now pass, and the API35 functional device flow passed. The verified wrapper and fresh Room schema1 are included. See [FUNCTIONAL-PREVIEW-REPORT.md](FUNCTIONAL-PREVIEW-REPORT.md) for the exact latest source/run, artifact hashes and remaining product/release scope. This does not mark every later phase complete.
+
 PHASE: 0 — native project and engineering baseline
 
 Starting SHA: `44fa65cdbf58e5e8954c00868bc63bf7d73a3419`

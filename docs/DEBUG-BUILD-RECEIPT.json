@@ -1,0 +1,56 @@
+{
+  "sourceSha": "7d2d7701e288677cd22663e4b0b32edb9f15d2e6",
+  "runId": 37627372145,
+  "apkBytes": 17035327,
+  "apkSha256": "9f31140c3d1d21c20bede578feeb8d05d5d6ac8700ff4e4ee023a2a5dfe54791",
+  "apkArtifactId": 11485620292,
+  "apkArtifactZipSha256": "ad886f002e9414932986a02a5183be58fdf80dde4603b9c74da2dafd8a35809e",
+  "verificationArtifactId": 11484319703,
+  "verificationArtifactZipSha256": "a280f073326d7102246a0178ef6760a96574c463b5ed829a00f59969bb325e46",
+  "tests": 75,
+  "testSuites": 15,
+  "testFailures": 0,
+  "testErrors": 0,
+  "lint": {
+    "Hint": 14
+  },
+  "safetyGateTests": 28,
+  "device": {
+    "api": 35,
+    "arch": "x86_64",
+    "target": "google_apis",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "status": "passed",
+    "artifactId": 11484967532,
+    "artifactZipSha256": "f4818ced87ceaa36fee7ed0212dc03e6265d53db84513347bc5126fad53740ad",
+    "screenshots": [
+      {
+        "name": "functional-garden-ar.png",
+        "bytes": 30351,
+        "sha256": "fc010b45889ec718e5f43ef49c799b78a548a24de8a610da4b690275e22b3ee4",
+        "artifactPath": "app/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/emulator-5554 - 15/functional-garden-ar.png"
+      },
+      {
+        "name": "functional-garden-en.png",
+        "bytes": 31291,
+        "sha256": "aebad44c86ea7366e28af7d49cb36a439e837ffd654fca4877496803d6aa46d3",
+        "artifactPath": "app/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/emulator-5554 - 15/functional-garden-en.png"
+      },
+      {
+        "name": "functional-surah-ar.png",
+        "bytes": 29600,
+        "sha256": "6ccfbecbf80512493c62d2ebc20581e042a4e5ac8c89d612c7c64ca0bf5af4a5",
+        "artifactPath": "app/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/emulator-5554 - 15/functional-surah-ar.png"
+      },
+      {
+        "name": "functional-listen-ar.png",
+        "bytes": 40017,
+        "sha256": "ab77493e7f822701c270697ab211e692964f55fc96e07490b1f3984a1e249c8f",
+        "artifactPath": "app/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/emulator-5554 - 15/functional-listen-ar.png"
+      }
+    ],
+    "screenshotsReviewed": true
+  }
+}

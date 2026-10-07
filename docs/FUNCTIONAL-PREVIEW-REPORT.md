@@ -1,35 +1,60 @@
-# Functional preview integration report
+# Functional preview delivery report
 
-Date: 2026-10-07. Status: Android native build,75 tests and lint passed at e302abf3683e81e78a80407ba8a8a91121620a71; real device verification pending.
+Date: 2026-10-07. Status: **PASS for the functional debug checkpoint; PARTIAL for the complete product.**
 
-The informational Phase0 screen is replaced by native onboarding, encrypted PIN setup, child profiles, an actual Quran library and garden/learn/review/achievements/bag tabs. Immutable official Tanzil text is packaged offline; profiles/plans/progress/session checkpoints use scoped Room storage; selected child/language use non-secret DataStore preferences. Parent authorization expires after5min and revokes on background; failed PIN attempts persist before access grants. Reopening/restoring data never seeds or resets a database.
+Starting remote checkpoint: `58463df43c1e6ff442092ee7d60291dd1730fcf2`. Tested ending source: `7d2d7701e288677cd22663e4b0b32edb9f15d2e6`. Later documentation-only commits do not change this tested app/test source.
 
-Sessions guide listening, source reading/repetition/practice, hidden recall, adjacent-ayah linking and explicit parent observation+freshPIN. Assisted recall stays blocked across recreation until a fresh retry. Completion and failure events commit atomically with progress/checkpoints; replay cannot duplicate credit/rewards. Earliest review timing and no passive-listening mastery are deterministic. One active session per child is retained; selecting another ayah resumes an unfinished session instead of silently overwriting it. Source-confirmed meanings and purpose cards remain unavailable; general learning prompts do not impersonate religious source material.
+The informational Phase 0 screen is replaced by a native Kotlin/Compose Android application with offline Quran browsing, parent/child setup, resumable learning and persisted progress. This is version 0.1.0-functional-preview-debug, not the complete 77-state product or a signed store release. The original REQUIREMENTS.md, SPEC-KIT.md and MASTER-PROMPT.md remain unchanged. The Arabic phase-by-phase status is in [STATUS-AR.md](STATUS-AR.md).
 
-## Evidence
+## Implemented behavior
 
-[First functional Android run37616804186](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37616804186) compiled native Kotlin/Java and generated Room implementations, passed AAR metadata/startup and assembled debug. Its XML reports contain74 tests in15 suites, zero failures/errors, covering pure domains, encrypted vault, actual Room persistence/transactions/ownership, source fixtures and the actual packaged Quran. Device job was correctly skipped afterlint failed; this is not device verification.
+- Arabic default and explicit English/RTL/LTR switching; garden, library, review, growth and bag tabs; real library/lesson buttons. Header respects status-bar/display-cutout insets, including the initial session screen.
+- Six-digit parent PIN: salted PBKDF2-SHA256 hash, encrypted AndroidKeyStore-backed vault, durable failed attempts/lockout, five-minute foreground authorization and revocation on background. No plaintext PIN or recovery bypass is persisted.
+- Local UUID child profiles and daily plans 1–10, parent-gated changes/deletion, child-scoped Room progress/attempts/session/unlocks and non-secret DataStore selected-child/language preferences. Quran content is immutable outside the mutable database.
+- Single-ayah WHY→LISTEN→SEE→REPEAT→PRACTICE→RECALL→CONNECT→VERIFY→COMPLETE flow. UNDERSTAND is skipped until reviewed meanings exist. Assisted recall remains blocked across Activity recreation until an explicit new attempt. General coaching is not a sourced religious purpose card.
+- Adjacent source ayah linking, explicit parent-observation confirmation plus fresh PIN, atomic/idempotent completion/failure/progress and saved-session resumption. Starting another ayah preserves an unfinished session. Listening alone cannot grant mastery.
+- Deterministic review algorithm v1 with 0/1/3/7/14/30-day intervals, due-time credit boundaries and durable milestones. This is a foundation, not the full adaptive review/reward/report system.
+- Media3 source-mapped Mishary/Hafs per-ayah streaming on explicit play, with availability/buffering/pause/error states and stop-on-background/hidden stages. No recording bytes or offline downloads are bundled.
 
-Lint produced23 findings: dynamic language splitting and reactive configuration read; Arabic typo; five English quantity/plural candidates; two KTX style suggestions;13 target/dependency-upgrade advisories. Fixes disable bundle language splitting for offline switching, use LocalConfiguration, correct the Arabic phrase and introduce AR/EN quantity resources. PIN writes deliberately retain checked synchronous Boolean commit results; UseKtx is suppressed only on those two methods. Upgrade advisories remain visible at informational severity because the explicit API36 preview matrix is tested and installing SDK37 failed in the available CI inventory. Correctness/security/AAR compatibility checks, warningsAsErrors and release content gates remain enabled. Production target/dependency readiness must be rechecked before release.
+## Executed evidence
 
-[Official source acquisition37616804150](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37616804150) validated MP3Quran Mishary/Hafs timed read123:114 chapters/6236 source intervals, with no key or boundary repair. Runtime payload hashes were checked before import. Player uses per-ayah streaming only upon an explicit user action, and stops when backgrounded or leaving listening/source-reading stages. Recording bytes/offline downloads/full playback review are not completed. Package tests now also check every runtime clip against the exact publisher JSON.
+[Final workflow run](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37627372145) uses JDK 17, checked-in checksum-pinned Gradle 9.3.1 wrapper, AGP 9.1.1 and compile/target SDK 36. The device is API 35 google_apis/x86_64 with KVM.
 
-Prepared API35 device flow tests cover realAndroidKeyStore/PIN, actual source loading, assisted recall restoration, unaided linked recall, explicit parent observation rejection/acceptance, durable Room credit, wrongPIN/direct handler authorization rejection, two-child isolation, saved-session switching and background lock. It also exercises real Compose library/lesson buttons and saves AR/EN garden screenshots. These tests must actually pass before this report states device verification.
+| Check | Actual result |
+| --- | --- |
+| Python safety-gate fixtures | 28 passed |
+| Source/localization and merged-manifest startup gates |PASS; one default WorkManager initializer |
+| Native Kotlin/Java compilation and generated Room adapters |PASS |
+| `./gradlew clean testDebugUnitTest assembleDebug lintDebug` |PASS; 75 tests in 15 suites, zero failures/errors |
+| Actual packaged Quran/audio integrity |PASS;114 chapters/6236 ayahs and original timing intervals |
+| Lint |Zero errors/warnings; 14 retained informational target/dependency upgrade hints |
+| `./gradlew connectedDebugAndroidTest` |PASS; 1 cohesive real-device integration test, zero failures/errors |
+| Official wrapper generation/checksums and execution |PASS; Unix executable mode and distribution checksum pinned |
+| Production-content check |Expected rejection; no release promotion |
 
-## Remaining product scope
+Device assertions cover original Quran load, real AndroidKeyStore enrollment, assisted-recall protection across recreation, unaided recall/linking, rejection of missing parent observation, parent-confirmed durable completion, wrong-PIN/direct-handler plan denial, two-child isolation, restored unfinished session and background lock. Actual Compose library/lesson actions and rendered Arabic/English screen text are checked. Screenshot capture waits for Compose layout/draw and AGP collects additional output before uninstalling the debug test installation. Manual review confirms the expected Arabic listening/Quran/garden and English garden screens; it is not a full accessibility audit. AndroidTest-only reset helpers enforce the isolated .debug package and never run in production startup.
 
-This checkpoint is a functional debug preview, not the complete77-state product or a store release. Later work includes reviewed religious purpose/meaning collections, full journeys and modes, expanded audio controls/reciters/offline download management, richer review/rewards/parent reports, optional sync/backup/challenges and final accessibility/performance/privacy/migration/release audits. Production content remains blocked with Quran/audio source metadata PENDING_REVIEW and meanings/cards MISSING; no review identity is invented.
+## Artifacts
 
-## Successful functional build and official wrapper
+- [Debug APK artifact](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37627372145/artifacts/11485620292): `17,035,327` bytes; APK SHA256 `9f31140c3d1d21c20bede578feeb8d05d5d6ac8700ff4e4ee023a2a5dfe54791`.
+- [Device XML, diagnostics and four real screenshots](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37627372145/artifacts/11484967532). Verification reports and wrapper are also archived in the same run. Connected GitHub authentication is required for this private repository.
+- [Machine-readable build receipt](DEBUG-BUILD-RECEIPT.json) records source/run identity, artifact ZIP digests and screenshot hashes. Downloaded ZIP digests and every source-acquisition manifest hash were checked before extraction/import.
+- Portable source archive preserves project-root folder QuranGarden and wrapper modes; excludes Git metadata, build caches, local SDK paths, signing keys and credentials. On a phone, extract it inside ai to obtain ai/QuranGarden. Source access from another device does not sync child progress.
 
-[Run37618429990](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37618429990), SHAe302abf3683e81e78a80407ba8a8a91121620a71, passed native compile,75 tests in15 suites (zero errors/failures), actual packaged Quran/audio mapping integrity, startup/assembly and lint. Lint XML reports zero errors/warnings and13 informational upgrade hints; these are retained, not claimed resolved. Production content remains blocked as intended.
+## Source integrity, privacy and migrations
 
-The debug APK is17,035,327 bytes, SHA2567e38ce9f50cd32c81722ac5a40eb3b6c10db70c613f594ea0df22603f8629598. Official generated9.3.1 wrapper files were downloaded from artifact11480814916, with ZIP/hash manifest checked and executable mode restored. Wrapper JAR SHA256b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13 and pinned binary distribution SHA256b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06 match official values. CI now builds using the checked-in ./gradlew; generated fresh Room schema1 is included. Device evidence remains pending until the job completes.
+Tanzil Uthmaniv1.1 publisher bytes are unchanged, including its copyright notice, with CC BY3.0 attribution/link and verbatim-text restriction retained. Canonical keys/counts/order/strict UTF-8/checksums are validated. Official [acquisition37616804150](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37616804150) selected MP3Quran Mishary/Hafs timed read 123 after rejecting incompatible read 1 intervals and read 118 Fatihah numbering without repairing source values. All 114 publisher timing JSON files and usage-policy evidence are preserved; recordings stream from original publisher links.
 
-## Device infrastructure failure and repair
+Room uses fresh schema 1, exported in source control, with no seed/reset/destructive fallback. Repository tests include actual generated adapters, file-backed reopen, atomic rollback, ownership and event deduplication. Future schema upgrades require explicit tested migrations; schema 1 is not migration evidence. Android backup is disabled. No accounts, cloud child-data transmission, microphone, location or analytics are implemented.
 
-The first API35 device job112784204513 in run37618429990 failed before testing/launching the application. Emulator log: FATAL Not enough space to create userdata partition; available7109.69MB, required7372.80MB. This is neither a passing device test nor an application assertion failure. The disposable runner now frees unused .NET/NDK packages and reserves a bounded2GiB userdata partition, with a180sec boot timeout so an infrastructure failure does not burn10minutes. Kotlin/Java compilation needs no NDK. Re-run device evidence is required before completion.
+Production provenance retains Quran/audio as PENDING_REVIEW and meanings/purpose cards as MISSING. Mechanical integrity and publisher usage permission do not invent a human review identity. Release/R8/signing/Play readiness remains unverified and gated.
 
-## First actual device execution
+## Remaining scope and next safe work
 
-The repaired API35 emulator booted and ran the application in run37621672624. Initial real source load, realAndroidKeyStore PIN setup, profile creation, assisted-recall recreation protection, parent observation requirement and durable parent-confirmed completion passed before an automation failure at FunctionalFlowTest line144. The test attempted performScrollTo() directly on an offscreen LazyColumn item that had not yet been composed. The test now scrolls the actual list by its target text, then activates the real button. Assertions were not removed or bypassed. Source-audio readiness and listening/Quran-screen screenshots are added to the same functional flow. Full device completion still requires the corrected run.
+Not completed: all77 product states; reviewed meanings/vocabulary/purpose collections; full memorization ranges/modes and expanded audio controls/reciters; complete adaptive review/rewards/garden evolution/parent reporting; morning/evening/bedtime journeys; offline recording download/cache/resume management; optional sync/backup/private challenges; physical-device/API26/API36, large-font, screen-reader, actual streamed playback/focus/error-recovery and full process-death restoration matrices; future migrations and signed release audits.
+
+Next safe implementation: finish Phase 4 audio/session requirements and passage evidence, retain existing integrity/parent/isolation gates, then expand Phase 5–6 acceptance. Later sourced content still requires licensing and human review. No phase is marked complete solely because source files or a screenshot exist.
+
+## Fixed verification defects
+
+Earlier API 35 boot failed for runner disk capacity; disposable unused packages were removed and userdata bounded to 2 GiB. A later automation failure tried to find an uncomposed LazyColumn item; the test now scrolls the real list before clicking, preserving all assertions. Initial screenshot capture did not advance the Compose test clock; displayed-screen assertions and layout/draw waits now prevent stale images. Screenshot review identified the initial custom header's status-bar overlap, which this tested source fixes using safe-drawing insets. Prior failed/passed runs remain visible in Actions history; none is presented as final passing evidence.

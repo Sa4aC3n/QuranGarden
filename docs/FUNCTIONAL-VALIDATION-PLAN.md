@@ -158,8 +158,10 @@ Run on an isolated fresh debug installation:
 
 Its reset operations exist only inside `androidTest` and enforce the `.debug`
 package. They clear that test installation's database, preferences and PIN key
-before the single flow, never production startup. Screenshot artifacts are
-`functional-garden-ar.png` and `functional-garden-en.png` under the app's external
-files `screenshots/` directory. Execution, device/API, results and actual images
-must be recorded by the device workflow; preparing this test is not a passed
-instrumentation run or evidence of real-device acceptance.
+before the single flow, never production startup. Screenshot artifacts include
+Arabic listening, Arabic Quran browsing and Arabic/English garden views. They
+use AGP's `additionalTestOutputDir` instrumentation argument so AGP collects them
+before uninstalling the test application; the app's external-files directory is
+only a fallback. Execution, device/API, results and actual images must be
+recorded in `FUNCTIONAL-PREVIEW-REPORT.md`; preparing this test is not a passed
+instrumentation run or evidence of the full acceptance matrix above.
