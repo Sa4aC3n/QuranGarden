@@ -6,7 +6,7 @@ plugins {
 }
 android {
     namespace = "com.qurangarden.app"
-    compileSdk = 37
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.qurangarden.app"
         minSdk = 26

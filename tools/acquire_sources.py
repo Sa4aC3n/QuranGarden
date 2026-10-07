@@ -61,13 +61,20 @@ class Fetcher:
         self.opener = urllib.request.build_opener(
             SafeRedirect(), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
-    def fetch(self, url: str, fields: dict[str, str] | None = None):
+    def fetch(self, url: str, fields: dict[str, str] | None = None, method: str = "POST"):
         checked_url(url)
         headers = {"User-Agent": "QuranGarden-source-audit/1.0", "Accept-Encoding": "identity"}
         data = None
         if fields is not None:
-            data = urllib.parse.urlencode(fields).encode("ascii")
-            headers["Content-Type"] = "application/x-www-form-urlencoded"
+            encoded = urllib.parse.urlencode(fields)
+            if method == "GET":
+                separator = "&" if urllib.parse.urlsplit(url).query else "?"
+                url += separator + encoded
+            elif method == "POST":
+                data = encoded.encode("ascii")
+                headers["Content-Type"] = "application/x-www-form-urlencoded"
+            else:
+                raise AcquisitionError("publisher form HTTP method is unsupported")
         request = urllib.request.Request(url, data=data, headers=headers)
         try:
             with self.opener.open(request, timeout=TIMEOUT_SECONDS) as response:
@@ -157,12 +164,14 @@ def download_form(document: bytes, page_url: str):
     if len(candidates) != 1:
         raise AcquisitionError("official download form was not uniquely identified; inspect saved HTML")
     form = candidates[0]
-    method = form["attrs"].get("method", "get").lower()
-    if method != "post":
-        raise AcquisitionError("official Quran download form must declare POST")
+    # HTML forms with no method submit by GET. Honor the freshly retrieved
+    # publisher form instead of the obsolete unofficial POST downloader.
+    method = form["attrs"].get("method", "get").upper()
+    if method not in {"GET", "POST"}:
+        raise AcquisitionError("official Quran download form uses an unsupported method")
     action = checked_url(urllib.parse.urljoin(page_url, form["attrs"].get("action", "")),
                          {"tanzil.net", "www.tanzil.net"})
-    if not urllib.parse.urlsplit(action).path.endswith("/download.php"):
+    if urllib.parse.urlsplit(action).path not in {"/pub/download/index.php", "/pub/download/download.php"}:
         raise AcquisitionError("unexpected official download form action")
     fields = {}
     for field in form["inputs"]:
@@ -193,7 +202,7 @@ def download_form(document: bytes, page_url: str):
     # alternate, font-specific tanween encoding or silently normalize text.
     if "me_quran" in fields:
         del fields["me_quran"]
-    return action, fields
+    return action, fields, method
 
 
 def validate_text_terms(document: bytes):
@@ -339,6 +348,7 @@ def acquire(output: Path):
 
     def save(name, body, request):
         destination = output / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(body)
         record = {"path": name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(), **request}
         manifest["artifacts"].append(record)
@@ -346,20 +356,27 @@ def acquire(output: Path):
 
     document, request = fetcher.fetch(TANZIL_DOWNLOAD)
     save("tanzil-download.html", document, request)
-    action, fields = download_form(document, request["finalUrl"])
-    manifest["downloadForm"] = {"action": action, "method": "POST", "fields": fields,
+    action, fields, method = download_form(document, request["finalUrl"])
+    manifest["downloadForm"] = {"action": action, "method": method, "fields": fields,
                                 "selection": "publisher Uthmani option; numbered plain text; source defaults"}
     terms, request = fetcher.fetch(TANZIL_TERMS)
     save("tanzil-text-license.html", terms, request)
     validate_text_terms(terms)
     metadata, request = fetcher.fetch(TANZIL_METADATA)
-    save("quran-data.xml", metadata, request)
+    metadata_record = save("quran/quran-data.xml", metadata, request)
     metadata_attributes, counts = parse_metadata(metadata)
-    quran, request = fetcher.fetch(action, fields)
-    record = save("quran-uthmani.txt", quran, request)
+    quran, request = fetcher.fetch(action, fields, method=method)
+    record = save("quran/tanzil-uthmani.txt", quran, request)
     notice, total = validate_quran_text(quran, counts)
-    save("tanzil-text-notice.txt", notice, {"derivedFrom": "quran-uthmani.txt",
+    save("tanzil-text-notice.txt", notice, {"derivedFrom": "quran/tanzil-uthmani.txt",
                                          "purpose": "publisher copyright lines extracted without editing"})
+    runtime_manifest = {"schemaVersion": 1, "contentVersion": "1.1", "sourceUrl": "https://tanzil.net",
+                        "verseCount": total,
+                        "files": {"tanzil-uthmani.txt": {"sha256": record["sha256"]},
+                                  "quran-data.xml": {"sha256": metadata_record["sha256"]}}}
+    save("quran/manifest.json", json.dumps(runtime_manifest, indent=2).encode("utf-8") + b"\n",
+         {"derivedFrom": ["quran/tanzil-uthmani.txt", "quran/quran-data.xml"],
+          "purpose": "runtime byte identity; not editorial approval"})
     manifest["quran"] = {"source": "Tanzil Project", "textVersion": "1.1", "script": "Uthmani",
                          "metadataAttributes": metadata_attributes, "chapters": len(counts), "verses": total,
                          "chapterCountsFromOfficialXML": counts, "textSHA256": record["sha256"],
