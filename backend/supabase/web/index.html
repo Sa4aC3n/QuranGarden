@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://*.supabase.co; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="description" content="QuranGarden — parent account and encrypted cloud backup deletion.">
+  <title>حذف الحساب — حديقة القرآن</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span aria-hidden="true">🌱</span> <span data-i18n="brand">حديقة القرآن</span></a>
+    <nav class="language-switch" aria-label="لغة الصفحة / Page language">
+      <button type="button" id="language-ar" lang="ar" aria-pressed="true">العربية</button>
+      <button type="button" id="language-en" lang="en" aria-pressed="false">English</button>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="intro">
+      <p class="eyebrow" data-i18n="eyebrow">إدارة حساب وليّ الأمر</p>
+      <h1 data-i18n="title">حذف حساب حديقة القرآن</h1>
+      <p data-i18n="intro">يمكنك حذف حساب المزامنة والنسخة العائلية المشفّرة المحفوظة في السحابة. لا تحتاج إلى تثبيت التطبيق لاستخدام هذه الصفحة.</p>
+    </div>
+    <section class="card scope-card" aria-labelledby="scope-title">
+      <h2 id="scope-title" data-i18n="scopeTitle">ما الذي يُحذف؟</h2>
+      <ul>
+        <li data-i18n="scopeCloud">حساب وليّ الأمر في خدمة المزامنة، وبيانات تسجيل الدخول وجلساته، والنسخة العائلية المشفّرة المرتبطة به.</li>
+        <li data-i18n="scopePermanent">لا يمكن استعادة الحساب أو النسخة السحابية من هذه الصفحة بعد نجاح الحذف.</li>
+      </ul>
+      <h3 data-i18n="localTitle">بيانات الهاتف والملفات المحلية</h3>
+      <p data-i18n="localScope">تبقى ملفات الأطفال والتقدّم والتلاوات المحمّلة داخل التطبيق على كل جهاز، وكذلك أي نسخ احتياطية صدّرتها إلى ملفات. لحذف بيانات جهاز أندرويد: الإعدادات ← التطبيقات ← حديقة القرآن ← التخزين ← محو البيانات. احذف النسخ المصدّرة بنفسك من مكان حفظها.</p>
+      <p class="small" data-i18n="retention">الحذف يزيل الحساب والنسخة السحابية من قاعدة الخدمة النشطة. قد تخضع نسخ البنية التحتية وسجلات الأمان لسياسة الاحتفاظ الخاصة بمزوّد الاستضافة؛ يجب على الناشر توثيقها في سياسة الخصوصية المنشورة.</p>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" data-state="pending">إعداد خدمة الحذف لم يكتمل بعد. تسجيل الدخول والحذف غير متاحين حاليًا.</p>
+
+    <section id="login-section" class="card" aria-labelledby="login-title">
+      <h2 id="login-title" data-i18n="loginTitle">١. سجّل دخول وليّ الأمر</h2>
+      <p class="small" data-i18n="loginHelp">استخدم البريد وكلمة مرور حساب المزامنة، وليس رمز وليّ الأمر داخل التطبيق.</p>
+      <form id="login-form" autocomplete="off">
+        <fieldset id="login-fields" disabled>
+          <legend class="sr-only" data-i18n="loginLegend">بيانات تسجيل دخول وليّ الأمر</legend>
+          <label for="email" data-i18n="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" dir="ltr" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required>
+          <label for="password" data-i18n="password">كلمة مرور الحساب</label>
+          <input id="password" name="password" type="password" dir="ltr" autocomplete="off" maxlength="1024" required>
+          <button class="primary" type="submit" data-i18n="loginButton">تسجيل الدخول</button>
+        </fieldset>
+      </form>
+      <p class="small" data-i18n="sessionHelp">الجلسة مؤقتة لهذه الصفحة. لا تحفظ الصفحة كلمة المرور أو الجلسة في ملفات المتصفح، وتُمسح من الصفحة عند إخفائها أو مغادرتها. قد يختار مدير كلمات المرور في متصفحك حفظ ما تكتبه.</p>
+    </section>
+
+    <section id="delete-section" class="card danger-card" aria-labelledby="delete-title" hidden>
+      <h2 id="delete-title" data-i18n="deleteTitle">٢. أكّد الحذف النهائي</h2>
+      <dl class="account-details">
+        <dt data-i18n="signedAccount">حساب وليّ الأمر</dt><dd id="account-email" dir="ltr"></dd>
+        <dt data-i18n="familyLabel">معرّف النسخة العائلية السحابية</dt><dd id="account-family" class="identifier" dir="ltr"></dd>
+      </dl>
+      <p id="no-family-note" class="small" data-i18n="noFamily" hidden>لا توجد نسخة عائلية سحابية لهذا الحساب. سيُحذف حساب تسجيل الدخول وجلساته فقط؛ بيانات الأجهزة تبقى محلية.</p>
+      <form id="delete-form" autocomplete="off">
+        <fieldset id="delete-fields">
+          <legend class="sr-only" data-i18n="deleteLegend">تأكيد حذف الحساب والنسخة السحابية</legend>
+          <label for="delete-intent" data-i18n="intentLabel">اكتب «حذف» لتأكيد رغبتك في حذف الحساب</label>
+          <input id="delete-intent" name="intent" type="text" autocomplete="off" spellcheck="false" maxlength="6" aria-describedby="intent-help" required>
+          <p id="intent-help" class="small" data-i18n="intentHelp">هذه عملية نهائية. لا تستمر إذا كنت تريد فقط تسجيل الخروج أو إيقاف المزامنة.</p>
+          <div id="family-confirmation">
+            <label for="family-confirm" data-i18n="familyConfirmLabel">اكتب معرّف النسخة العائلية الظاهر أعلاه كاملًا</label>
+            <input id="family-confirm" name="family" type="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="36" aria-describedby="family-help" required>
+            <p id="family-help" class="small" data-i18n="familyHelp">نتحقق مرة أخرى من أن هذه النسخة ما زالت مرتبطة بالحساب قبل الحذف.</p>
+          </div>
+          <label class="checkbox-label" for="acknowledge"><input id="acknowledge" type="checkbox" required><span data-i18n="acknowledge">أفهم أن الحساب والنسخة السحابية سيُحذفان، وأن عليّ حذف بيانات الأجهزة والملفات المحلية بشكل منفصل.</span></label>
+          <div class="actions">
+            <button id="delete-button" class="danger" type="submit" disabled data-i18n="deleteButton">احذف الحساب والنسخة السحابية نهائيًا</button>
+            <button id="signout-button" class="secondary" type="button" data-i18n="signout">تسجيل الخروج من هذه الصفحة</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+    <noscript><p class="status" data-state="error">هذه الصفحة تحتاج إلى JavaScript لتسجيل الدخول وإرسال طلب الحذف. / JavaScript is required to sign in and submit a deletion request.</p></noscript>
+  </main>
+  <footer><a href="privacy.html" data-i18n="privacy">الخصوصية</a><p data-i18n="footer">حديقة القرآن · صفحة مخصّصة لوليّ الأمر</p></footer>
+</body>
+</html>

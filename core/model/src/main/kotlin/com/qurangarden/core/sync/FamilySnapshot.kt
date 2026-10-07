@@ -153,8 +153,10 @@ data class FamilySnapshot(val schemaVersion: Int = 1, val familyId: String, val 
             owner(it.childId); require(it.ruleId in allowedRules)
             require(it.eventId.isNotBlank() && it.eventId.length <= 128)
             val evidence = requireNotNull(attemptsById[it.eventId]) { "Garden unlock evidence is missing." }
-            require(evidence.childId == it.childId && evidence.recalledWithoutText &&
-                evidence.connectedRecall && evidence.parentConfirmed) { "Garden unlock lacks owned verified evidence." }
+            require(evidence.childId == it.childId) { "Garden unlock lacks an owned attempt." }
+            // The repository can fill a missing, already-earned unlock on a later failed or
+            // unconfirmed attempt. That trigger is not new credit; historical assessment below
+            // must independently prove every required verified ayah.
             val threshold = it.ruleId.substringAfterLast('-').toInt()
             require(earnedAyahCounts.getOrDefault(it.childId, 0) >= threshold) {
                 "Garden unlock exceeds historically earned recall evidence."

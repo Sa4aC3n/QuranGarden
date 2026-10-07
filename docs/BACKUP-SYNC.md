@@ -50,11 +50,13 @@ are never added together. Incoming credit is conservatively bounded by its own v
 evidence, and timestamps/status/failure counts must be coherent. Concurrent event union does
 not automatically award additional due-review credit.
 
-An imported garden unlock must reference the same child's verified recall event and enough
+An imported garden unlock must reference the same child's stored attempt and enough
 historically credited ayahs for that milestone. Historical assessments use the existing
 review rules to validate the claimed reward; they never replace imported progress, add
 recall counts or create a new reward. Previously earned unlocks remain valid after later
 review failures. Three repeated taps before a due date do not prove three earned credits.
+An already-earned unlock can be persisted by a later attempt without that later attempt
+receiving recall credit.
 
 A deleted child UUID is permanent: its deletion marker wins against all live copies and
 cascades only its owned data. Creating a new profile requires a new UUID. Ordinary record
@@ -85,6 +87,15 @@ the existing remote encrypted backup or another device's local data. Child delet
 reach the other device only after both devices synchronize successfully. Offline backups
 remain under the parent's control.
 
+Deleting the parent cloud account is a separate permanently confirmed action. The server
+requires the authenticated owner, a still-live Auth session and the original stored family
+UUID. It removes that parent's Auth account, its Auth sessions and encrypted cloud snapshot.
+It preserves local Android learning data, downloaded audio, exported backups and other
+devices' offline copies. The Android REST adapter requires a strict successful deletion
+response before reporting completion. The static web flow can also delete a parent account
+that never uploaded a snapshot. Neither source implementation implies that an account was
+deleted or that a public deletion/privacy endpoint has been hosted.
+
 The optional `backend/encrypted-sync` Python endpoint is a separate protocol reference and
 is not deployed or used by the normal Supabase account UI. Its five local fixtures execute
 the real HTTP parser/handler using bounded in-memory socket IO and real SQLite transactions,
@@ -106,3 +117,6 @@ ownership across two parent accounts, direct table access, stale revision writes
 of the same fixture JWT claims after deleting its previously working Auth session. The
 second parent's data remains accessible. Passing this SQL fixture does not establish that
 real hosted email confirmation, login, logout or a second Android device has been tested.
+Account-deletion fixtures additionally check family confirmation, anonymous/revoked-session
+refusal, owned-user/session/snapshot cascade, a no-snapshot account and preservation of the
+other parent. All temporary Auth identities and deletion effects roll back.

@@ -112,6 +112,39 @@ $$;
 revoke all on function qg_private.put_snapshot(uuid, bytea, bigint) from public, anon, authenticated;
 grant execute on function qg_private.put_snapshot(uuid, bytea, bigint) to authenticated;
 
+-- Account deletion is a separately confirmed parent action, never ordinary sign-out or sync.
+create or replace function qg_private.delete_parent_account(p_family_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_owner uuid := qg_private.current_parent_owner(); v_family uuid;
+begin
+    -- Serialize account deletion with first uploads and Auth/user deletion. A snapshot inserted
+    -- after a no-backup confirmation cannot race past this user-row lock through its FK.
+    perform 1 from auth.users as u where u.id = v_owner and u.is_anonymous is false for update;
+    if not found then
+        raise exception 'The parent account is no longer active' using errcode = '42501';
+    end if;
+    perform 1 from auth.sessions as s
+        where s.user_id = v_owner and s.id::text = auth.jwt()->>'session_id' for update;
+    if not found then
+        raise exception 'The parent session is no longer active' using errcode = '42501';
+    end if;
+    select s.family_id into v_family from qg_private.encrypted_family_snapshots as s
+        where s.owner_id = v_owner for update;
+    if v_family is not null and (p_family_id is null or v_family <> p_family_id) then
+        raise exception 'Confirm the original family before deleting this account' using errcode = '42501';
+    end if;
+    -- Both private snapshots and Auth sessions reference this exact user with ON DELETE CASCADE.
+    -- This operation has no authority over another parent's account or local device data.
+    delete from auth.users as u where u.id = v_owner;
+    if not found then
+        raise exception 'The parent account is no longer active' using errcode = '42501';
+    end if;
+    return jsonb_build_object('deleted', true);
+end;
+$$;
+revoke all on function qg_private.delete_parent_account(uuid) from public, anon, authenticated;
+grant execute on function qg_private.delete_parent_account(uuid) to authenticated;
+
 -- Exposed entry points are invokers; authenticated callers still cannot write the table directly.
 create or replace function public.qg_read_snapshot()
 returns jsonb language sql stable security invoker set search_path = '' as $$
@@ -125,12 +158,18 @@ create or replace function public.qg_put_snapshot(p_family_id uuid, p_payload by
 returns jsonb language sql security invoker set search_path = '' as $$
     select qg_private.put_snapshot(p_family_id, p_payload, p_expected_revision);
 $$;
+create or replace function public.qg_delete_parent_account(p_family_id uuid)
+returns jsonb language sql security invoker set search_path = '' as $$
+    select qg_private.delete_parent_account(p_family_id);
+$$;
 revoke all on function public.qg_read_snapshot() from public, anon, authenticated;
 revoke all on function public.qg_remote_family() from public, anon, authenticated;
 revoke all on function public.qg_put_snapshot(uuid, bytea, bigint) from public, anon, authenticated;
+revoke all on function public.qg_delete_parent_account(uuid) from public, anon, authenticated;
 grant execute on function public.qg_read_snapshot() to authenticated;
 grant execute on function public.qg_remote_family() to authenticated;
 grant execute on function public.qg_put_snapshot(uuid, bytea, bigint) to authenticated;
+grant execute on function public.qg_delete_parent_account(uuid) to authenticated;
 
 comment on table qg_private.encrypted_family_snapshots is
     'One opaque AES-GCM family backup per permanent parent account. No PIN, tokens or scripture content.';

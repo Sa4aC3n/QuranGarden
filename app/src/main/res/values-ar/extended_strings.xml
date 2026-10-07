@@ -188,4 +188,9 @@
     <string name="x_auth_local_settings_unavailable">تعذّر فتح إعدادات الحساب على هذا الجهاز. يمكنك إزالتها محليًا ثم تسجيل الدخول مجددًا مع بقاء بيانات تعلم الأسرة.</string>
     <string name="x_auth_clear_local_settings">أزل إعدادات الحساب من هذا الجهاز</string>
     <string name="x_auth_clear_local_settings_body">تُزال موافقة المزامنة ورموز الوصول من هذا الجهاز. تبقى ملفات الأطفال وتقدمهم وحساب الخدمة ونسخته السحابية وجلسات الأجهزة الأخرى. لا يرسل هذا الإجراء طلب تسجيل خروج أو حذف إلى الخدمة.</string>
+    <string name="x_auth_delete_account">احذف حساب الوالد</string>
+    <string name="x_auth_delete_account_body">يحذف هذا الإجراء حساب الوالد ونسخة الأسرة المشفرة من خدمة الحساب نهائيًا. تبقى ملفات الأطفال وتقدمهم على هذا الجهاز. تبقى ملفات النسخ التي صدّرتها وبيانات التعلم المحلية على الأجهزة الأخرى تحت إدارتك.</string>
+    <string name="x_auth_delete_account_email_body">اكتب بريد حساب الوالد هذا لتأكيد الحذف: %1$s</string>
+    <string name="x_auth_delete_account_confirm">أفهم أن حساب الخدمة ونسخة الأسرة المشفرة سيُحذفان نهائيًا.</string>
+    <string name="x_auth_delete_account_submit">أكّد حذف الحساب</string>
 </resources>

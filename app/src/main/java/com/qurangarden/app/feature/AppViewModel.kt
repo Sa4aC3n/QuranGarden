@@ -491,7 +491,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         gateRequest = null
         mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null) }
         backups.onParentUnlocked()
-        viewModelScope.launch { contentFeatures.refreshChild() }
+        refreshContentSoon()
     }
 
     private fun expireParent() {
@@ -507,7 +507,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null,
             securityEpoch = it.securityEpoch + 1) }
         backups.onBackground()
-        viewModelScope.launch { contentFeatures.refreshChild() }
+        refreshContentSoon()
     }
 
     private fun requestGate(request: GateRequest) {
@@ -517,6 +517,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     private fun canNavigate() = !mutableState.value.loading && !mutableState.value.busy && !mutableState.value.fatalStorageError
+    private fun refreshContentSoon() {
+        viewModelScope.launch {
+            if (mutableState.value.loading || mutableState.value.fatalStorageError) return@launch
+            try { contentFeatures.refreshChild() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                if (!mutableState.value.fatalStorageError) notice(UiNotice.SOURCE_ERROR)
+            }
+        }
+    }
     private fun notice(notice: UiNotice) { mutableState.update { it.copy(notice = notice) } }
 
     private fun failStorage() {
@@ -596,5 +606,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun signIn(email: String, password: CharArray, consent: Boolean) = backups.signIn(email, password, consent)
     override fun signOut() = backups.signOut()
     override fun clearLocalCloudSettings() = backups.clearLocalCloudSettings()
+    override fun deleteParentAccount(confirmationEmail: String) = backups.deleteParentAccount(confirmationEmail)
     fun onDocumentResult(id: String, uri: android.net.Uri?) = backups.onDocumentResult(id, uri)
 }

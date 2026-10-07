@@ -10,17 +10,22 @@ begin
     assert not has_function_privilege('anon', 'public.qg_read_snapshot()', 'EXECUTE');
     assert not has_function_privilege('anon', 'public.qg_remote_family()', 'EXECUTE');
     assert not has_function_privilege('anon', 'public.qg_put_snapshot(uuid,bytea,bigint)', 'EXECUTE');
+    assert not has_function_privilege('anon', 'public.qg_delete_parent_account(uuid)', 'EXECUTE');
     assert has_function_privilege('authenticated', 'public.qg_read_snapshot()', 'EXECUTE');
     assert has_function_privilege('authenticated', 'public.qg_remote_family()', 'EXECUTE');
     assert has_function_privilege('authenticated', 'public.qg_put_snapshot(uuid,bytea,bigint)', 'EXECUTE');
+    assert has_function_privilege('authenticated', 'public.qg_delete_parent_account(uuid)', 'EXECUTE');
     assert (select relrowsecurity from pg_class where oid = 'qg_private.encrypted_family_snapshots'::regclass);
     assert not (select prosecdef from pg_proc where oid = 'public.qg_read_snapshot()'::regprocedure);
     assert not (select prosecdef from pg_proc where oid = 'public.qg_put_snapshot(uuid,bytea,bigint)'::regprocedure);
+    assert not (select prosecdef from pg_proc where oid = 'public.qg_delete_parent_account(uuid)'::regprocedure);
 end;
 $$;
 
 create temporary table qg_sync_test_ids as select gen_random_uuid() as parent_a, gen_random_uuid() as parent_b,
+    gen_random_uuid() as parent_c,
     gen_random_uuid() as anonymous_user, gen_random_uuid() as session_a, gen_random_uuid() as session_b,
+    gen_random_uuid() as session_c, gen_random_uuid() as session_a_other,
     gen_random_uuid() as session_anonymous, gen_random_uuid() as family_a, gen_random_uuid() as family_b;
 grant select on qg_sync_test_ids to authenticated;
 
@@ -31,11 +36,16 @@ union all
 select parent_b, 'authenticated', 'authenticated', parent_b::text || '@qg-rollback.invalid', false, now(), now(), now()
     from qg_sync_test_ids
 union all
+select parent_c, 'authenticated', 'authenticated', parent_c::text || '@qg-rollback.invalid', false, now(), now(), now()
+    from qg_sync_test_ids
+union all
 select anonymous_user, 'authenticated', 'authenticated', null, true, null, now(), now()
     from qg_sync_test_ids;
 insert into auth.sessions(id, user_id, created_at, updated_at)
 select session_a, parent_a, now(), now() from qg_sync_test_ids
 union all select session_b, parent_b, now(), now() from qg_sync_test_ids
+union all select session_c, parent_c, now(), now() from qg_sync_test_ids
+union all select session_a_other, parent_a, now(), now() from qg_sync_test_ids
 union all select session_anonymous, anonymous_user, now(), now() from qg_sync_test_ids;
 
 set local role authenticated;
@@ -82,6 +92,11 @@ begin
         raise exception 'Direct write bypassed CAS';
     exception when insufficient_privilege then null;
     end;
+    begin
+        delete from auth.users where id = (select parent_a from qg_sync_test_ids);
+        raise exception 'Direct Auth account deletion was authorized';
+    exception when insufficient_privilege then null;
+    end;
 end;
 $$;
 
@@ -122,6 +137,11 @@ begin
         raise exception 'Anonymous account wrote an encrypted backup';
     exception when insufficient_privilege then null;
     end;
+    begin
+        perform public.qg_delete_parent_account(null);
+        raise exception 'Anonymous account deletion was authorized';
+    exception when insufficient_privilege then null;
+    end;
 end;
 $$;
 
@@ -133,6 +153,11 @@ begin
     begin
         perform public.qg_read_snapshot();
         raise exception 'Anonymous Auth user bypassed the database identity check';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        perform public.qg_delete_parent_account(null);
+        raise exception 'Anonymous Auth user bypassed account deletion checks';
     exception when insufficient_privilege then null;
     end;
 end;
@@ -163,6 +188,11 @@ begin
         raise exception 'Revoked session wrote an encrypted backup';
     exception when insufficient_privilege then null;
     end;
+    begin
+        perform public.qg_delete_parent_account((select family_a from qg_sync_test_ids));
+        raise exception 'Revoked session deleted the parent account';
+    exception when insufficient_privilege then null;
+    end;
 end;
 $$;
 
@@ -176,4 +206,74 @@ begin
 end;
 $$;
 reset role;
+
+-- Deletion is separately authorized with the original immutable family UUID. Restore only
+-- this rollback fixture's revoked session so the destructive RPC can be checked as its owner.
+insert into auth.sessions(id, user_id, created_at, updated_at)
+select session_a, parent_a, now(), now() from qg_sync_test_ids;
+set local role authenticated;
+select set_config('request.jwt.claims', jsonb_build_object('sub', parent_a, 'role', 'authenticated',
+    'is_anonymous', false, 'session_id', session_a)::text, true) from qg_sync_test_ids;
+do $$
+begin
+    begin
+        perform public.qg_delete_parent_account((select family_b from qg_sync_test_ids));
+        raise exception 'Different family confirmation deleted the account';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        perform public.qg_delete_parent_account(null);
+        raise exception 'Missing family confirmation deleted an uploaded family';
+    exception when insufficient_privilege then null;
+    end;
+    assert public.qg_read_snapshot()->>'family_id' = (select family_a::text from qg_sync_test_ids);
+    assert public.qg_delete_parent_account((select family_a from qg_sync_test_ids)) = '{"deleted":true}'::jsonb;
+    begin
+        perform public.qg_read_snapshot();
+        raise exception 'Deleted account retained backup access';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        perform public.qg_delete_parent_account((select family_a from qg_sync_test_ids));
+        raise exception 'Deleted account retained its session authority';
+    exception when insufficient_privilege then null;
+    end;
+end;
+$$;
+reset role;
+do $$
+begin
+    assert not exists (select 1 from auth.users where id = (select parent_a from qg_sync_test_ids));
+    assert not exists (select 1 from auth.sessions where user_id = (select parent_a from qg_sync_test_ids));
+    assert not exists (select 1 from qg_private.encrypted_family_snapshots where owner_id = (select parent_a from qg_sync_test_ids));
+    assert exists (select 1 from auth.users where id = (select parent_b from qg_sync_test_ids));
+    assert exists (select 1 from auth.sessions where id = (select session_b from qg_sync_test_ids));
+    assert exists (select 1 from qg_private.encrypted_family_snapshots where owner_id = (select parent_b from qg_sync_test_ids));
+end;
+$$;
+set local role authenticated;
+select set_config('request.jwt.claims', jsonb_build_object('sub', parent_b, 'role', 'authenticated',
+    'is_anonymous', false, 'session_id', session_b)::text, true) from qg_sync_test_ids;
+do $$
+begin
+    assert public.qg_read_snapshot()->>'family_id' = (select family_b::text from qg_sync_test_ids);
+end;
+$$;
+
+-- A permanent parent who never uploaded a snapshot must also be able to delete their account.
+select set_config('request.jwt.claims', jsonb_build_object('sub', parent_c, 'role', 'authenticated',
+    'is_anonymous', false, 'session_id', session_c)::text, true) from qg_sync_test_ids;
+do $$
+begin
+    assert public.qg_remote_family() is null;
+    assert public.qg_delete_parent_account(null) = '{"deleted":true}'::jsonb;
+end;
+$$;
+reset role;
+do $$
+begin
+    assert not exists (select 1 from auth.users where id = (select parent_c from qg_sync_test_ids));
+    assert not exists (select 1 from auth.sessions where user_id = (select parent_c from qg_sync_test_ids));
+end;
+$$;
 rollback;

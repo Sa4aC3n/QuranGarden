@@ -142,6 +142,8 @@ interface SupabaseAuthPanelActions {
     fun signOut()
     /** Removes this device's cloud credentials only, including a damaged local record. */
     fun clearLocalCloudSettings()
+    /** Deletes the signed-in parent's cloud account after typed confirmation and renewed authorization. */
+    fun deleteParentAccount(confirmationEmail: String)
 }
 
 /** An account is optional and belongs to a parent. No child identity is used to create it. */
@@ -152,6 +154,7 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
     var signingUp by remember(securityEpoch) { mutableStateOf(false) }
     var signingOut by remember(securityEpoch) { mutableStateOf(false) }
     var clearingLocalSettings by remember(securityEpoch) { mutableStateOf(false) }
+    var deletingAccount by remember(securityEpoch, model.accountEmail) { mutableStateOf(false) }
     ExtendedCard {
         ExtendedTitle(stringResource(R.string.x_auth_title))
         Text(stringResource(R.string.x_auth_body))
@@ -167,6 +170,9 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
             if (model.status == SupabaseAuthPanelStatus.SIGNED_IN && model.accountEmail != null) {
                 Text(stringResource(R.string.x_auth_signed_in, model.accountEmail))
                 ExtendedAction(stringResource(R.string.x_auth_sign_out), !model.busy) { signingOut = true }
+                TextButton({ deletingAccount = true }, Modifier.heightIn(min = 56.dp), enabled = !model.busy) {
+                    Text(stringResource(R.string.x_auth_delete_account), color = MaterialTheme.colorScheme.error)
+                }
             } else {
                 Text(stringResource(R.string.x_auth_signed_out))
                 ExtendedAction(stringResource(R.string.x_auth_sign_in), !model.busy) { signingIn = true }
@@ -238,6 +244,44 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
                 Text(stringResource(R.string.x_auth_clear_local_settings))
             } },
             dismissButton = { TextButton({ clearingLocalSettings = false }, Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.f_cancel))
+            } })
+    }
+    model.accountEmail?.takeIf { deletingAccount && model.parentAuthorized &&
+        model.status == SupabaseAuthPanelStatus.SIGNED_IN }?.let { accountEmail ->
+        var confirmationEmail by remember(securityEpoch, accountEmail) { mutableStateOf("") }
+        var deletionConfirmed by remember(securityEpoch, accountEmail) { mutableStateOf(false) }
+        fun clearAndClose() {
+            confirmationEmail = ""
+            deletionConfirmed = false
+            deletingAccount = false
+        }
+        AlertDialog(onDismissRequest = { clearAndClose() },
+            title = { Text(stringResource(R.string.x_auth_delete_account)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.x_auth_delete_account_body))
+                    Text(stringResource(R.string.x_auth_delete_account_email_body, accountEmail))
+                    OutlinedTextField(confirmationEmail, { if (it.length <= 254) confirmationEmail = it },
+                        label = { Text(stringResource(R.string.x_auth_email)) }, modifier = Modifier.fillMaxWidth(),
+                        singleLine = true, enabled = !model.busy,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+                    LabelledCheckbox(deletionConfirmed, { deletionConfirmed = it },
+                        stringResource(R.string.x_auth_delete_account_confirm), !model.busy)
+                }
+            },
+            confirmButton = {
+                TextButton({
+                    val confirmedEmail = confirmationEmail.trim()
+                    clearAndClose()
+                    actions.deleteParentAccount(confirmedEmail)
+                }, Modifier.heightIn(min = 56.dp), enabled = !model.busy && deletionConfirmed &&
+                    confirmationEmail.trim().equals(accountEmail.trim(), ignoreCase = true),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                    Text(stringResource(R.string.x_auth_delete_account_submit))
+                }
+            },
+            dismissButton = { TextButton({ clearAndClose() }, Modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.f_cancel))
             } })
     }

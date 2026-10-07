@@ -206,6 +206,31 @@ class JourneyRepositoryTest {
         assertNull(journeys.companion(a.id))
     }
 
+    @Test fun deniedParentCannotCreateAHabit() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9)
+        val guarded = JourneyRepository(database, parentIsAuthorized = { false })
+        reject { guarded.saveAnchor(child.id, anchor(child.id)) }
+        assertTrue(journeys.anchors(child.id).isEmpty())
+    }
+
+    @Test fun authorizationLostBeforeHabitCommitRollsBackTheWrite() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9)
+        var checks = 0
+        val guarded = JourneyRepository(database, parentIsAuthorized = { ++checks == 1 })
+        reject { guarded.saveAnchor(child.id, anchor(child.id)) }
+        assertTrue(journeys.anchors(child.id).isEmpty())
+    }
+
+    @Test fun authorizationLostBeforeHabitDeletionCommitKeepsTheExistingAnchor() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9)
+        val saved = anchor(child.id)
+        journeys.saveAnchor(child.id, saved)
+        var checks = 0
+        val guarded = JourneyRepository(database, parentIsAuthorized = { ++checks == 1 })
+        reject { guarded.deleteAnchor(child.id, saved.id) }
+        assertEquals(listOf(saved), journeys.anchors(child.id))
+    }
+
     private fun repository(db: QuranGardenDatabase, time: Instant = at) =
         JourneyRepository(db, Clock.fixed(time, ZoneId.of("UTC")), zone)
 

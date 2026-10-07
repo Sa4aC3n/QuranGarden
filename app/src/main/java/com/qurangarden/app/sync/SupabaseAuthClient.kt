@@ -97,6 +97,19 @@ class SupabaseAuthClient(private val project: SupabaseProject,
         requireSupabaseSuccess(response)
     }
 
+    /** Explicit parent confirmation belongs to the caller; server ownership is never client input. */
+    suspend fun deleteAccount(session: SupabaseSession, familyId: String): Boolean {
+        session.validate()
+        require(UUID.fromString(familyId).toString() == familyId) { "A canonical family UUID is required." }
+        val response = http.post(project, "/rest/v1/rpc/qg_delete_parent_account", session.accessToken,
+            JSONObject().put("p_family_id", familyId).toString(), MAX_AUTH_BYTES)
+        requireSupabaseSuccess(response)
+        return supabaseJsonContract {
+            check(JSONObject(response.body).get("deleted") == true) { "Cloud account deletion was not confirmed." }
+            true
+        }
+    }
+
     private suspend fun auth(path: String, email: String, password: CharArray): JSONObject {
         val normalizedEmail = email.trim()
         require(validSupabaseEmail(normalizedEmail)) { "Enter a valid parent email address." }

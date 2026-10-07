@@ -45,8 +45,13 @@ class FamilyBackupTest {
         snapshot().copy(attempts = historical, unlocks = listOf(reward)).validate()
         refuses { snapshot().copy(attempts = historical,
             unlocks = listOf(reward.copy(ruleId = "verified-ayahs-3"))).validate() }
-        refuses { snapshot().copy(attempts = historical + attempt("unconfirmed", 86_400_101L).copy(parentConfirmed = false),
-            unlocks = listOf(reward.copy(eventId = "unconfirmed"))).validate() }
+        snapshot().copy(attempts = historical + attempt("unconfirmed", 86_400_101L).copy(parentConfirmed = false),
+            unlocks = listOf(reward.copy(eventId = "unconfirmed"))).validate()
+        val sibling = "00000000-0000-4000-8000-000000000004"
+        val siblingEvent = attempt("sibling-event", 100).copy(childId = sibling)
+        refuses { snapshot().copy(children = snapshot().children + snapshot(sibling).children,
+            attempts = historical + siblingEvent,
+            unlocks = listOf(reward.copy(eventId = siblingEvent.eventId))).validate() }
     }
 
     @Test fun laterReviewFailurePreservesPreviouslyEarnedGardenUnlock() {
@@ -58,7 +63,7 @@ class FamilyBackupTest {
             firstLearnedAtMillis = 100, lastRecallAtMillis = earnedAt, lastReviewedAtMillis = failedAt,
             recentFailureCount = 1, difficultyScore = 1.0, nextReviewAtMillis = failedAt)
         val value = snapshot().copy(progress = listOf(reviewed), attempts = history,
-            unlocks = listOf(BackupUnlock(child, "verified-ayahs-1", "third", stamp(earnedAt))))
+            unlocks = listOf(BackupUnlock(child, "verified-ayahs-1", "failure", stamp(failedAt))))
         assertEquals(value, FamilySnapshotCodec.decode(FamilySnapshotCodec.encode(value)))
     }
 

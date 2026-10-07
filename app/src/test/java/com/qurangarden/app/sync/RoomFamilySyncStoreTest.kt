@@ -47,7 +47,7 @@ class RoomFamilySyncStoreTest {
         context = ApplicationProvider.getApplicationContext()
         database = newDatabase()
         repository = QuranGardenRepository(database)
-        catalog = (AndroidQuranProvider(context).load() as QuranLoadResult.Available).catalog
+        catalog = (AndroidQuranProvider(context.assets).load() as QuranLoadResult.Available).catalog
         store = RoomFamilySyncStore(database, catalog) { authorized }
     }
     @After fun teardown() { database.close() }

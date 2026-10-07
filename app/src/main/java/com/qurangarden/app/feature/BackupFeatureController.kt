@@ -220,13 +220,7 @@ class BackupFeatureController(
         runOperation {
             try {
                 EncryptedFamilyBackup.checkPassphrase(passphrase)
-                var credentials = checkNotNull(vault.read()) { "Parent account required." }
-                if (credentials.session.expiresAtMillis <= System.currentTimeMillis() + 60_000) {
-                    val refreshed = SupabaseAuthClient(credentials.project).refresh(credentials.session)
-                    requireAuthorized()
-                    vault.replaceSession(credentials, refreshed, authorized(), guard = ::commitGuard)
-                    credentials = checkNotNull(vault.read())
-                }
+                val credentials = currentCredentials()
                 val local = store().snapshot()
                 requireAuthorized()
                 var transport = EncryptedSupabaseCloudTransport(credentials.project, credentials.session, local.familyId)
@@ -262,6 +256,33 @@ class BackupFeatureController(
         requireAuthorized(); vault.revoke(authorized(), guard = ::commitGuard); cancelRestore()
     }
     override fun clearLocalCloudSettings() = disconnectCloud()
+    override fun deleteParentAccount(confirmationEmail: String) = runOperation {
+        val credentials = currentCredentials()
+        require(confirmationEmail.trim().equals(credentials.session.email, ignoreCase = true)) {
+            "Confirm the currently signed-in parent account."
+        }
+        val local = store().snapshot()
+        requireAuthorized()
+        val remote = EncryptedSupabaseCloudTransport(credentials.project, credentials.session, local.familyId)
+        val familyId = remote.peekRemoteFamily() ?: local.familyId
+        requireAuthorized()
+        SupabaseAuthClient(credentials.project).deleteAccount(credentials.session, familyId)
+        requireAuthorized()
+        vault.revoke(authorized(), guard = ::commitGuard)
+        cancelRestore()
+    }
+
+    private suspend fun currentCredentials(): SupabaseCloudCredentials {
+        var credentials = withContext(Dispatchers.IO) { checkNotNull(vault.read()) { "Parent account required." } }
+        requireAuthorized()
+        if (credentials.session.needsRefresh()) {
+            val refreshed = SupabaseAuthClient(credentials.project).refresh(credentials.session)
+            requireAuthorized()
+            vault.replaceSession(credentials, refreshed, authorized(), guard = ::commitGuard)
+            credentials = checkNotNull(vault.read())
+        }
+        return credentials
+    }
     override fun configureCloud(endpoint: String, bearerToken: CharArray, consent: Boolean) {
         bearerToken.fill('\u0000'); authError(SupabaseAuthPanelError.CONFIGURATION)
     }
