@@ -12,7 +12,7 @@ Functional preview source under integration, not a completed production applicat
 - Hidden recall and linking require explicit parent confirmation before durable credit; assisted recall cannot pass; completion/failure events commit atomically.
 - Media3 player uses source-confirmed per-ayah intervals only. Official Mishary/Hafs links and canonical intervals are included; playback requires Internet and never uses fabricated timings. Offline recordings are not bundled.
 
-**Verification status: first functional compile and74 tests passed; lint repair and device checks pending.** Official source acquisition and28 safety-gate fixtures also passed. See docs/FUNCTIONAL-PREVIEW-REPORT.md for exact evidence and remaining scope. See docs/RESUMPTION-AUDIT-2026-10-07.md and the latest Actions run for current evidence. Production remains blocked for required unreviewed/missing content.
+**Verification status: native debug build,75 tests and lint passed; device checks pending.** Official source acquisition and28 safety-gate fixtures also passed. See docs/FUNCTIONAL-PREVIEW-REPORT.md for exact evidence and remaining scope. See docs/RESUMPTION-AUDIT-2026-10-07.md and the latest Actions run for current evidence. Production remains blocked for required unreviewed/missing content.
 
 ## Open from another device
 
@@ -29,14 +29,11 @@ You can also use GitHub's **Code → Download ZIP**. On a phone, extract it insi
 
 Python 3.10+, JDK 17 or 21, Android SDK platform 36 and build-tools 36.0.0, Gradle 9.3.1. Android SDK licenses must be accepted by the developer using the tools. Dependency versions are pinned in gradle/libs.versions.toml and explained in docs/BUILD-BASELINE.md.
 
-Create ignored local.properties with `sdk.dir` pointing to your installed SDK, or set ANDROID_HOME. Use installed Gradle 9.3.1 to generate the official wrapper:
+Create ignored local.properties with `sdk.dir` pointing to your installed SDK, or set ANDROID_HOME. The official checksum-pinned Gradle9.3.1 wrapper is included and was generated/verified by CI. Build with:
 
 ```bash
-gradle wrapper --gradle-version 9.3.1 --distribution-type bin
 ./gradlew clean testDebugUnitTest assembleDebug lintDebug
 ```
-
-The official wrapper has not been generated in this session. After successful generation, preserve gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar and checksum-pinned gradle-wrapper.properties in the next source snapshot. Do not substitute an unverified handwritten wrapper.
 
 Standalone checks that require no Android downloads:
 

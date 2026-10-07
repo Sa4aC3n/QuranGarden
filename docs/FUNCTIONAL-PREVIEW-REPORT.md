@@ -1,6 +1,6 @@
 # Functional preview integration report
 
-Date: 2026-10-07. Status: Android compilation and74 tests passed at a030a37d758c0189135e45d459dd475eaee0f91e; lint fixes and real device verification pending.
+Date: 2026-10-07. Status: Android native build,75 tests and lint passed at e302abf3683e81e78a80407ba8a8a91121620a71; real device verification pending.
 
 The informational Phase0 screen is replaced by native onboarding, encrypted PIN setup, child profiles, an actual Quran library and garden/learn/review/achievements/bag tabs. Immutable official Tanzil text is packaged offline; profiles/plans/progress/session checkpoints use scoped Room storage; selected child/language use non-secret DataStore preferences. Parent authorization expires after5min and revokes on background; failed PIN attempts persist before access grants. Reopening/restoring data never seeds or resets a database.
 
@@ -19,3 +19,9 @@ Prepared API35 device flow tests cover realAndroidKeyStore/PIN, actual source lo
 ## Remaining product scope
 
 This checkpoint is a functional debug preview, not the complete77-state product or a store release. Later work includes reviewed religious purpose/meaning collections, full journeys and modes, expanded audio controls/reciters/offline download management, richer review/rewards/parent reports, optional sync/backup/challenges and final accessibility/performance/privacy/migration/release audits. Production content remains blocked with Quran/audio source metadata PENDING_REVIEW and meanings/cards MISSING; no review identity is invented.
+
+## Successful functional build and official wrapper
+
+[Run37618429990](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37618429990), SHAe302abf3683e81e78a80407ba8a8a91121620a71, passed native compile,75 tests in15 suites (zero errors/failures), actual packaged Quran/audio mapping integrity, startup/assembly and lint. Lint XML reports zero errors/warnings and13 informational upgrade hints; these are retained, not claimed resolved. Production content remains blocked as intended.
+
+The debug APK is17,035,327 bytes, SHA2567e38ce9f50cd32c81722ac5a40eb3b6c10db70c613f594ea0df22603f8629598. Official generated9.3.1 wrapper files were downloaded from artifact11480814916, with ZIP/hash manifest checked and executable mode restored. Wrapper JAR SHA256b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13 and pinned binary distribution SHA256b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06 match official values. CI now builds using the checked-in ./gradlew; generated fresh Room schema1 is included. Device evidence remains pending until the job completes.

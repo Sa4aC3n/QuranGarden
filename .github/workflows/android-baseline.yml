@@ -7,6 +7,8 @@ on:
       - 'gradle/**'
       - '**.gradle.kts'
       - 'gradle.properties'
+      - 'gradlew'
+      - 'gradlew.bat'
       - '.github/workflows/android-baseline.yml'
       - 'tools/verify*.py'
       - 'tools/tests/**'
@@ -18,6 +20,8 @@ on:
       - 'gradle/**'
       - '**.gradle.kts'
       - 'gradle.properties'
+      - 'gradlew'
+      - 'gradlew.bat'
       - '.github/workflows/android-baseline.yml'
       - 'tools/verify*.py'
       - 'tools/tests/**'
@@ -54,7 +58,7 @@ jobs:
       - name: Debug tests, build and lint
         shell: bash
         run: |
-          if ! gradle --no-daemon clean testDebugUnitTest assembleDebug lintDebug; then
+          if ! ./gradlew --no-daemon clean testDebugUnitTest assembleDebug lintDebug; then
             lint_text=app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
             if test -f "$lint_text"; then
               cat "$lint_text"
@@ -75,7 +79,7 @@ jobs:
           wrapper_jar_sha256=b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13
           downloaded_distribution_sha256="$(curl --fail --silent --show-error --location --retry 3 https://services.gradle.org/distributions/gradle-9.3.1-bin.zip.sha256)"
           test "$downloaded_distribution_sha256" = "$wrapper_distribution_sha256"
-          gradle --no-daemon wrapper --gradle-version 9.3.1 --distribution-type bin --gradle-distribution-sha256-sum "$wrapper_distribution_sha256"
+          ./gradlew --no-daemon wrapper --gradle-version 9.3.1 --distribution-type bin --gradle-distribution-sha256-sum "$wrapper_distribution_sha256"
           printf '%s  %s\n' "$wrapper_jar_sha256" gradle/wrapper/gradle-wrapper.jar | sha256sum --check --strict
           ./gradlew --no-daemon --version
           mkdir -p artifacts/wrapper
@@ -146,7 +150,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: >-
-            bash -c 'gradle --no-daemon connectedDebugAndroidTest; device_test_exit=$?; mkdir -p artifacts/device; adb pull /sdcard/Android/data/com.qurangarden.app.debug/files/screenshots artifacts/device/flow-screenshots || true; adb exec-out screencap -p > artifacts/device/final-screen.png || true; adb logcat -d > artifacts/device/logcat.txt || true; exit "$device_test_exit"'
+            bash -c './gradlew --no-daemon connectedDebugAndroidTest; device_test_exit=$?; mkdir -p artifacts/device; adb pull /sdcard/Android/data/com.qurangarden.app.debug/files/screenshots artifacts/device/flow-screenshots || true; adb exec-out screencap -p > artifacts/device/final-screen.png || true; adb logcat -d > artifacts/device/logcat.txt || true; exit "$device_test_exit"'
       - name: Preserve device reports and screenshots
         uses: actions/upload-artifact@v4
         if: always()
