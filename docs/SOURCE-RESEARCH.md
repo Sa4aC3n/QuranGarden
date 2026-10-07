@@ -36,3 +36,15 @@ No verified child-appropriate meanings, daily purpose cards, translator permissi
 Default artifact output is `/tmp/source-artifacts`. Partial publisher evidence may be retained for diagnosis, but any nonzero acquisition result must be treated as blocked. If optional audio evidence fails, the manifest labels it `INCOMPLETE`; a successful Quran acquisition does not imply verified audio.
 
 The artifact's `quran/` directory contains `tanzil-uthmani.txt`, `quran-data.xml` and `manifest.json`, matching the future Android asset names. The small runtime manifest records schema/version/source URL, the actual verse count and both acquired-file SHA-256 values. It establishes runtime byte identity and contains no editorial approval fields. The separate acquisition manifest retains the full request, permission and pending-review evidence.
+
+## Completed Arabic acquisition
+
+The corrected acquisition completed successfully in [Actions run 37584652196](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37584652196) at commit `bf6ee51973896a53f6c4fcfc9014dc666f5e3032`. Artifact `11465607862` was downloaded through the authenticated GitHub connector. Its ZIP SHA-256, `d90b71e3bdc9b0e1ce6ef7dddd0c0de176d809f8cb8d1e28f19d74e54a8ff1e9`, matched the GitHub artifact digest, and every manifest-listed file hash was checked again locally before import.
+
+- Arabic text v1.1 SHA-256: `6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f`.
+- Official metadata v1.0 SHA-256: `8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a`.
+- Both source structure checks passed again locally: 114 chapters, 6,236 ordered nonempty verses, exact canonical per-chapter counts and offsets from the official XML.
+
+Byte-exact assets are in `app/src/main/assets/quran/`. Original form, permission and API snapshots, the publisher's copyright-notice extraction and acquisition manifest are preserved in `docs/source-evidence/2026-10-07/`. The raw Quran text retains the original complete publisher copyright block. Source acquisition and parser integrity are established; a project-specific human editorial approval remains pending.
+
+The official reciter and timed-read responses selected source read `1`, إبراهيم الأخضر, حفص عن عاصم, with the same exact publisher server `https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/`. A subsequent acquisition attempts all 114 timing arrays and obtains exact MP3 links from that publisher directory, without downloading recordings. It emits an audio runtime manifest only when every canonical ayah has a valid, ordered, non-overlapping source interval; introductory `ayah=0` records remain excluded. Any missing chapter, malformed interval or conflicting source identity blocks the complete audio mapping. Playback, recording byte integrity and offline downloads are separate checks.

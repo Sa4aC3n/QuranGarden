@@ -294,7 +294,7 @@ def parse_json(document: bytes):
         raise AcquisitionError("publisher API did not return valid JSON") from None
 
 
-def audio_selection(document: bytes, timed_document: bytes):
+def audio_selection(document: bytes, timed_document: bytes, preferred_read_id: int = 118):
     parsed = parse_json(document)
     reads = parse_json(timed_document)
     reciters = parsed.get("reciters") if isinstance(parsed, dict) else None
@@ -331,11 +331,17 @@ def audio_selection(document: bytes, timed_document: bytes):
                              "timedReadsMatchingServer": matched})
     if not eligible:
         raise AcquisitionError("no complete official HTTPS Hafs recitation metadata was identified")
-    # Prefer source rows that have an exact timed-read server match. All names,
-    # IDs, editions and URLs below are copied from the publisher JSON.
-    eligible.sort(key=lambda row: not bool(row["timedReadsMatchingServer"]))
-    return {"status": "SOURCE_PERMISSION_EVIDENCE_ACQUIRED", "selection": eligible[0],
-            "selectionMethod": "first complete HTTPS Hafs source row, preferring exact timed-read server match",
+    # The preferred ID was observed in the official response; it is still
+    # required to exist in today's source and match the complete Hafs server.
+    # Names/editions/URLs are always copied from the fresh publisher JSON.
+    preferred = [row for row in eligible
+                 if any(read.get("id") == preferred_read_id for read in row["timedReadsMatchingServer"])]
+    if len(preferred) != 1:
+        raise AcquisitionError("preferred official timed read lacks a unique complete Hafs server match")
+    preferred[0]["timedReadsMatchingServer"] = [read for read in preferred[0]["timedReadsMatchingServer"]
+                                                if read.get("id") == preferred_read_id]
+    return {"status": "SOURCE_PERMISSION_EVIDENCE_ACQUIRED", "selection": preferred[0],
+            "selectionMethod": "explicit preferred publisher read ID, complete HTTPS Hafs source and exact timed-read server match",
             "recordingsDownloaded": False, "recordingChecksums": [],
             "editorialReview": {"status": "PENDING", "reviewer": None, "approvedAt": None},
             "scope": "publisher permission and reciter metadata only; no audio payload verified"}
@@ -441,7 +447,7 @@ def acquire_audio_timings(fetcher, selection, counts, save):
             "recordingsDownloaded": False, "scope": "streaming URLs and source timing metadata; no offline recordings verified"}
 
 
-def acquire(output: Path):
+def acquire(output: Path, audio_read_id: int = 118):
     output.mkdir(parents=True, exist_ok=True)
     if output.is_symlink() or any(output.iterdir()):
         raise AcquisitionError("artifact output must be an empty nonsymlink directory")
@@ -497,7 +503,7 @@ def acquire(output: Path):
         save("mp3quran-reciters-hafs.json", reciters, request)
         timed, request = fetcher.fetch(MP3_TIMED_READS)
         save("mp3quran-timed-reads.json", timed, request)
-        selection = audio_selection(reciters, timed)
+        selection = audio_selection(reciters, timed, preferred_read_id=audio_read_id)
         selected = json.dumps(selection, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
         save("mp3quran-selection.json", selected, {"derivedFrom": ["mp3quran-reciters-hafs.json", "mp3quran-timed-reads.json"]})
         manifest["audioEvidence"] = acquire_audio_timings(fetcher, selection, counts, save)
@@ -513,12 +519,16 @@ def acquire(output: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("/tmp/source-artifacts"))
+    parser.add_argument("--audio-read", type=int, default=118,
+                        help="preferred publisher timed-read ID; must match fresh complete Hafs metadata")
     args = parser.parse_args()
     if os.environ.get("GITHUB_ACTIONS") != "true":
         print("ACQUISITION BLOCKED: execute only in GitHub Actions", file=sys.stderr)
         return 2
     try:
-        acquire(args.output)
+        if args.audio_read <= 0:
+            raise AcquisitionError("preferred audio read ID must be positive")
+        acquire(args.output, audio_read_id=args.audio_read)
         return 0
     except (AcquisitionError, OSError, ValueError, TypeError) as error:
         detail = str(error) if isinstance(error, AcquisitionError) else type(error).__name__
