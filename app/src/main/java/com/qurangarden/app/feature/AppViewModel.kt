@@ -28,6 +28,9 @@ import com.qurangarden.core.learning.SessionState
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
+import com.qurangarden.core.journey.CompanionMode
+import com.qurangarden.core.journey.HabitAnchorType
+import com.qurangarden.core.journey.JourneyType
 import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
@@ -65,10 +68,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     private var credential: PinCredential? = null
     private var throttle = PinThrottleState()
     private var securityGeneration = 0L
-    private var parentAuthorizedUntil = 0L
+    @Volatile private var parentAuthorizedUntil = 0L
     private var gateRequest: GateRequest? = null
-    private var foreground = false
+    @Volatile private var foreground = false
     private var parentExpiryJob: Job? = null
+    private val contentFeatures = ContentFeatureController(application, database, viewModelScope,
+        { mutableState.value }, audio, ::extendedParentAuthorized, { foreground }, ::startSession,
+        { notice(UiNotice.SOURCE_ERROR) }, ::openParent)
+    private val backups = BackupFeatureController(application, database, viewModelScope,
+        { mutableState.value.catalog }, ::extendedParentAuthorized, ::openParent,
+        { actionMutex.withLock {
+            val profiles = repository.listChildren()
+            val selected = mutableState.value.selectedChildId?.takeIf { id -> profiles.any { it.id == id } }
+                ?: profiles.firstOrNull()?.id
+            preferences.selectChild(selected)
+            refreshSelected(profiles, selected, false)
+        } })
+    val documentRequests = backups.documentRequests
 
     init {
         viewModelScope.launch {
@@ -90,12 +106,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                         sourceUnavailable = source is QuranLoadResult.Unavailable,
                     ) }
                     if (source is QuranLoadResult.Available) {
+                        contentFeatures.initialize(source.catalog)
                         viewModelScope.launch {
                             try { audio.initialize(source.catalog) }
                             catch (cancelled: CancellationException) { throw cancelled }
                             catch (_: Exception) { mutableState.update { it.copy(audio = unavailableAudio()) } }
                         }
                     }
+                    backups.initialize()
                     val selected = preference.selectedChildId?.takeIf { id -> profiles.any { it.id == id } }
                         ?: profiles.firstOrNull()?.id
                     if (selected != preference.selectedChildId) preferences.selectChild(selected)
@@ -107,6 +125,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                     failStorage()
                 }
             }
+        }
+        viewModelScope.launch {
+            contentFeatures.state.collect { content -> mutableState.update { it.copy(content = content) } }
+        }
+        viewModelScope.launch {
+            backups.state.collect { backup -> mutableState.update { it.copy(backup = backup) } }
+        }
+        viewModelScope.launch {
+            backups.authState.collect { auth -> mutableState.update { it.copy(cloudAuth = auth) } }
         }
         viewModelScope.launch {
             audio.state.collect { playback -> mutableState.update {
@@ -125,6 +152,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         if (language != "ar" && language != "en") return@action
         preferences.setLanguage(language)
         mutableState.update { it.copy(language = language) }
+        contentFeatures.refreshChild()
     }
 
     override fun setupPin(pin: String, confirmation: String) = action {
@@ -166,6 +194,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     override fun selectTab(tab: ChildTab) {
         if (!canNavigate()) return
+        contentFeatures.closeCompanion()
         audio.stop()
         mutableState.update { it.copy(tab = tab, selectedSurah = null, sessionVisible = false) }
     }
@@ -236,6 +265,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     override fun startSession(key: AyahKey) = action {
+        contentFeatures.closeCompanion()
         audio.stop()
         val childId = mutableState.value.selectedChildId ?: return@action
         if (mutableState.value.catalog?.verse(key) == null) { notice(UiNotice.SOURCE_ERROR); return@action }
@@ -302,8 +332,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                 return@action
             }
         }
+        val hasMeaning = contentFeatures.hasMeaning(AyahKey(current.surah, current.rangeStart))
+        if (step == QgmmStep.UNDERSTAND && !hasMeaning) {
+            repository.saveSession(current.childId, current.copy(step = QgmmStep.REPEAT.name))
+            refreshSelected(visible = true)
+            notice(UiNotice.SOURCE_ERROR)
+            return@action
+        }
         val domain = SessionState(ChildId.parse(current.childId), AyahKey(current.surah, current.rangeStart),
-            step, false, current.recallSuccess, current.linked, current.parentConfirmed)
+            step, hasMeaning, current.recallSuccess, current.linked, current.parentConfirmed)
         val next = SessionMachine.advance(domain, SessionEvidence(recallSuccess = success,
             connectedRecall = success, parentConfirmed = false))
         repository.saveSession(current.childId, current.copy(step = next.step.name,
@@ -327,6 +364,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         when {
             mutableState.value.gateAction != null -> closeGate()
             mutableState.value.parentOpen -> invalidateParent()
+            mutableState.value.content.companion != null -> contentFeatures.closeCompanion()
             mutableState.value.sessionVisible -> mutableState.update { it.copy(sessionVisible = false) }
             mutableState.value.selectedSurah != null -> mutableState.update { it.copy(selectedSurah = null) }
             else -> mutableState.update { it.copy(tab = ChildTab.GARDEN) }
@@ -378,7 +416,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     fun onBackground() {
         foreground = false
-        audio.stop()
+        contentFeatures.stop()
         invalidateParent()
     }
 
@@ -412,6 +450,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         mutableState.update { it.copy(profiles = currentProfiles, selectedChildId = selected, progress = progress,
             gardenUnlocks = unlocks, session = session, sessionVisible = visible && session != null,
             now = clock.instant()) }
+        contentFeatures.refreshChild()
     }
 
     private suspend fun currentSession(): SessionRecord? {
@@ -428,6 +467,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     private fun validPin(pin: String) = pin.length == ParentPinHasher.PIN_LENGTH && pin.all { it in '0'..'9' }
 
     private fun parentAuthorized(): Boolean = parentAuthorizedUntil > SystemClock.elapsedRealtime()
+    private fun extendedParentAuthorized(): Boolean = foreground && parentAuthorized() && mutableState.value.parentOpen
 
     private fun guardParent(): Boolean {
         expireParent()
@@ -450,6 +490,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         }
         gateRequest = null
         mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null) }
+        backups.onParentUnlocked()
+        viewModelScope.launch { contentFeatures.refreshChild() }
     }
 
     private fun expireParent() {
@@ -464,6 +506,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         gateRequest = null
         mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null,
             securityEpoch = it.securityEpoch + 1) }
+        backups.onBackground()
+        viewModelScope.launch { contentFeatures.refreshChild() }
     }
 
     private fun requestGate(request: GateRequest) {
@@ -498,6 +542,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     override fun onCleared() {
         foreground = false
+        backups.close()
         audio.release()
         repository.close()
         database.close()
@@ -511,4 +556,44 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     private fun unavailableAudio() = AyahAudioState(availability = AudioAvailability.UNAVAILABLE,
         error = AudioPlaybackError.IO_ERROR)
+
+    override fun requestParentAccess() = openParent()
+    override fun reloadMeanings() = contentFeatures.reloadMeanings()
+    override fun showMeaning(key: AyahKey) = contentFeatures.showMeaning(key)
+    override fun openJourney(type: JourneyType) = contentFeatures.openJourney(type)
+    override fun runJourneyStep(type: JourneyType, index: Int) = contentFeatures.runJourneyStep(type, index)
+    override fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String) {
+        if (guardParent()) contentFeatures.saveHabit(type, journeyType, labelAr, labelEn)
+    }
+    override fun setHabitEnabled(id: String, enabled: Boolean) {
+        if (guardParent()) contentFeatures.setHabitEnabled(id, enabled)
+    }
+    override fun deleteHabit(id: String) { if (guardParent()) contentFeatures.deleteHabit(id) }
+    override fun openCompanion(mode: CompanionMode) {
+        if (!canNavigate() || mutableState.value.parentOpen || mutableState.value.gateAction != null) return
+        mutableState.update { it.copy(sessionVisible = false) }
+        contentFeatures.openCompanion(mode)
+    }
+    override fun selectCompanionAyah(index: Int) = contentFeatures.selectCompanionAyah(index)
+    override fun setCompanionRepeatCount(count: Int) = contentFeatures.setCompanionRepeatCount(count)
+    override fun playCompanion() = contentFeatures.playCompanion()
+    override fun pauseCompanion() = contentFeatures.pauseCompanion()
+    override fun closeCompanion() = contentFeatures.closeCompanion()
+    override fun requestDownload(surah: Int, wifiOnly: Boolean) { if (guardParent()) contentFeatures.requestDownload(surah, wifiOnly) }
+    override fun pauseDownload(id: String) { if (guardParent()) contentFeatures.pauseDownload(id) }
+    override fun resumeDownload(id: String) { if (guardParent()) contentFeatures.resumeDownload(id) }
+    override fun retryDownload(id: String) { if (guardParent()) contentFeatures.retryDownload(id) }
+    override fun deleteDownload(id: String) { if (guardParent()) contentFeatures.deleteDownload(id) }
+    override fun setWifiOnly(id: String, wifiOnly: Boolean) { if (guardParent()) contentFeatures.setWifiOnly(id, wifiOnly) }
+    override fun exportEncryptedBackup(passphrase: CharArray) = backups.exportEncryptedBackup(passphrase)
+    override fun selectEncryptedBackup(passphrase: CharArray) = backups.selectEncryptedBackup(passphrase)
+    override fun confirmRestore(previewId: String, approvedForeignImport: Boolean) = backups.confirmRestore(previewId, approvedForeignImport)
+    override fun cancelRestore() = backups.cancelRestore()
+    override fun configureCloud(endpoint: String, bearerToken: CharArray, consent: Boolean) = backups.configureCloud(endpoint, bearerToken, consent)
+    override fun syncNow(passphrase: CharArray) = backups.syncNow(passphrase)
+    override fun disconnectCloud() = backups.disconnectCloud()
+    override fun signUp(email: String, password: CharArray, consent: Boolean) = backups.signUp(email, password, consent)
+    override fun signIn(email: String, password: CharArray, consent: Boolean) = backups.signIn(email, password, consent)
+    override fun signOut() = backups.signOut()
+    fun onDocumentResult(id: String, uri: android.net.Uri?) = backups.onDocumentResult(id, uri)
 }

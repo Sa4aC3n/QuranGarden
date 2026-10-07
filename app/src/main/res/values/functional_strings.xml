@@ -29,7 +29,7 @@
     <string name="f_pin_confirm">أدخل الرمز مرة ثانية</string>
     <string name="f_setup_save">احفظ رمز الأسرة</string>
     <string name="f_profile_title">حديقة لطفلك</string>
-    <string name="f_profile_body">اختر اسمًا مستعارًا وفئة عمرية. لا نحتاج اسمًا حقيقيًا أو تاريخ ميلاد أو صورة. تُحفظ البيانات على هذا الجهاز.</string>
+    <string name="f_profile_body">اختر اسمًا مستعارًا وفئة عمرية. لا نحتاج اسمًا حقيقيًا أو تاريخ ميلاد أو صورة. تُحفظ البيانات محليًا، والمزامنة اختيارية من مساحة الأسرة.</string>
     <string name="f_alias">اسم الطفل المستعار</string>
     <string name="f_age">الفئة العمرية</string>
     <string name="f_age_4_6">٤–٦ سنوات</string>
@@ -38,7 +38,7 @@
     <string name="f_age_13">١٣ سنة فأكثر</string>
     <string name="f_add_child">أنشئ هذه الحديقة</string>
     <string name="f_parent_gate">لأحد الوالدين</string>
-    <string name="f_parent_gate_body">أدخل رمزك لإدارة الملفات والخطة اليومية.</string>
+    <string name="f_parent_gate_body">تُقفل مساحة الأسرة عند ترك التطبيق. أدخل رمزك لإدارة الملفات والخطة والتلاوة المنزلة والنسخ المشفر والمزامنة الاختيارية.</string>
     <string name="f_verify_parent_body">استمع إلى استرجاع الطفل دون نظر أو تلقين، ثم راجع النص من المصدر. أكّد فقط بعد أن تتحقق بنفسك. التطبيق لا يقيّم النطق أو التجويد.</string>
     <string name="f_parent_checked">استمعت إلى الاسترجاع دون مساعدة وراجعته مع النص من المصدر.</string>
     <string name="f_confirm_parent_check">أؤكّد تحققي بالرمز</string>
@@ -127,13 +127,13 @@
         <item quantity="other">إنجاز مكتسب: %1$d آيات مستقرة</item>
     </plurals>
     <string name="f_bag_title">حقيبتي · محلية وخاصة</string>
-    <string name="f_privacy_body">تبقى الأسماء المستعارة والخطط والتقدم على هذا الجهاز. هذه النسخة بلا حساب أو مزامنة سحابية أو تسجيل بالميكروفون أو إعلانات. يمكن للأسرة حذف ملف من مساحة الأسرة.</string>
+    <string name="f_privacy_body">تُحفظ الأسماء المستعارة والخطط والتقدم والرحلات على الجهاز. تنشئ الأسرة حساب والد وتفعّل المزامنة الاختيارية بموافقتها فقط؛ تُرسل نسخة تعلم مشفرة دون رمز الأسرة أو ملفات الصوت. التلاوة المتصلة تطلب التسجيل من الناشر الذي يرى عنوان الاتصال. لا تسجيل بالميكروفون أو إعلانات. تدير الأسرة النسخ والتنزيل والحذف من مساحتها.</string>
     <string name="f_text_source_title">مصدر نص القرآن</string>
     <string name="f_text_source_body">نص القرآن من Tanzil · بالرسم العثماني · الإصدار 1.1 (2021). بيانات السور: Tanzil الإصدار 1.0. يُعرض نص الآيات كما ورد في المصدر دون تغيير.</string>
     <string name="f_tanzil_link">الناشر والتحديثات: https://tanzil.net</string>
     <string name="f_tanzil_license">Tanzil Project © 2007–2021. ترخيص المشاع الإبداعي النسب 3.0؛ توزيع النص كما هو فقط، مع نسبته ورابط الناشر. الترخيص: https://tanzil.net/docs/Text_License</string>
     <string name="f_content_scope_title">المتاح في هذه النسخة</string>
-    <string name="f_content_scope_body">قراءة القرآن محليًا، وتدريب موجّه، وتلاوة من المصدر عند الاتصال، وتقييم ذاتي للاسترجاع، وتحقق الأسرة، ومراجعة متباعدة. المعاني الموثّقة والبطاقات اليومية المراجعة غير متاحة بعد.</string>
+    <string name="f_content_scope_body">قراءة القرآن محليًا، وتدريب واسترجاع بتأكيد الأسرة، ومراجعة متباعدة، ورحلات صباحية ومسائية وعادات، ومعانٍ أصلية من مصادرها بمشاركة الأسرة. التلاوة تعمل دون اتصال بعد تنزيلها بموافقة الوالد. النسخ المشفر محلي، ومزامنة حساب الأسرة اختيارية عند تهيئة خدمتها. تظهر أي مادة غير موثقة بوضوح على أنها غير متاحة.</string>
     <string name="f_dismiss">إغلاق</string>
     <string name="f_notice_invalid_pin">استخدم ستة أرقام بالضبط للرمز.</string>
     <string name="f_notice_pin_mismatch">الرمزان غير متطابقين.</string>
@@ -158,7 +158,7 @@
     <string name="f_why_body">اختر وقتًا هادئًا مع أسرتك. سنتدرب على آية ثم نسترجعها دون نظر.</string>
     <string name="f_listen_body">استمع إلى التلاوة من المصدر حين تتاح، أو اطلب من أسرتك التلاوة من قراءة موثوقة. يمكنك أيضًا قراءة النص معهم.</string>
     <string name="f_see_body">اقرأ الآية بتأنٍ مع أسرتك. انظر إلى حروفها ومواضع الوقف دون استعجال.</string>
-    <string name="f_understand_body">المعاني الموثّقة غير متاحة بعد. اسأل معلمًا موثوقًا؛ التطبيق لا يؤلف تفسيرات.</string>
+    <string name="f_understand_body">اقرأ شرح المعنى أو ترجمته الأصلية مع أسرتك. هذا مصدر عام كما نشره صاحبه، وليس شرحًا مختصرًا للأطفال. اسأل معلمًا موثوقًا عما يحتاج توضيحًا.</string>
     <string name="f_repeat_body">كرّر الآية بصوتك عدة مرات بالسرعة المناسبة لك مع أسرتك. أكمل حين تكون مستعدًا.</string>
     <string name="f_practice_body">جرّب تلاوة الآية ثم قارنها بالنص. هذه خطوة تدريب؛ يمكنك النظر وطلب المساعدة.</string>
     <string name="f_recall_body">قل الآية دون نظر أو تلقين. اختر الإجابة التي تصف محاولتك.</string>
@@ -172,18 +172,18 @@
     <string name="f_audio_preparing">نجهّز مصدر التلاوة…</string>
     <string name="f_audio_unavailable">مصدر الصوت غير متاح. يمكنك القراءة مع أسرتك.</string>
     <string name="f_audio_reciter">القارئ: %1$s</string>
-    <string name="f_audio_network">الصوت يحتاج اتصالًا بالإنترنت ويُبث من MP3Quran. يبقى نص القرآن وتقدمك متاحين محليًا.</string>
+    <string name="f_audio_network">التسجيل المنزّل المتحقق منه يعمل دون اتصال. إن لم يكن متاحًا محليًا، يُبث الصوت من MP3Quran باستخدام الإنترنت. يبقى القرآن وتقدمك محليين.</string>
     <string name="f_audio_buffering">جارٍ تحميل التلاوة…</string>
     <string name="f_audio_playing">التلاوة تعمل الآن</string>
     <string name="f_audio_paused">التلاوة متوقفة مؤقتًا؛ التشغيل يبدأ الآية من جديد</string>
     <string name="f_audio_ended">انتهت تلاوة هذه الآية</string>
     <string name="f_audio_ready">هذه الآية جاهزة للاستماع</string>
-    <string name="f_audio_offline">اتصل بالإنترنت ثم جرّب التشغيل مجددًا.</string>
+    <string name="f_audio_offline">التسجيل غير متاح محليًا الآن. اتصل بالإنترنت للتشغيل، أو اطلب من الأسرة تنزيل السورة.</string>
     <string name="f_audio_error">تعذّر تشغيل التلاوة. جرّب مجددًا أو اقرأ مع أسرتك.</string>
     <string name="f_audio_pause">أوقف التلاوة مؤقتًا</string>
     <string name="f_audio_play">شغّل هذه الآية من بدايتها</string>
     <string name="f_audio_source_title">مصدر التلاوة</string>
-    <string name="f_audio_source_body">يوفر MP3Quran بيانات القارئ والتوقيت للآيات من المصدر. البث الصوتي يحتاج الإنترنت وقد يستهلك بيانات الهاتف. لا يُحفظ تسجيل أو تنزيل صوتي في هذه النسخة. إذن الاستخدام: https://www.mp3quran.net/ar/privacy</string>
+    <string name="f_audio_source_body">يوفر MP3Quran القارئ والتسجيل الأصلي وتوقيتات الآيات. البث يستخدم الإنترنت، والتنزيل اختياري بموافقة الأسرة عبر Wi-Fi افتراضيًا. يعمل التسجيل المتحقق منه دون اتصال، وحذفه لا يحذف تقدم الأطفال. يتلقى الناشر عنوان الاتصال عند طلب الصوت. إذن الاستخدام: https://www.mp3quran.net/ar/privacy</string>
     <string name="f_visit_audio_source">زيارة MP3Quran</string>
     <string name="f_choose_garden">اختر حديقة أخرى</string>
     <string name="f_notice_session_in_progress">أكمل جلستك المحفوظة قبل بدء آية أخرى. فتحناها لك لتكملها.</string>

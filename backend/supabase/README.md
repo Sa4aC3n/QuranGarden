@@ -1,0 +1,35 @@
+# Supabase encrypted family synchronization
+
+The Android implementation uses the current Supabase Auth REST API and three RPC endpoints (owner metadata, encrypted read, atomic write). The metadata request avoids downloading the encrypted payload twice on a mobile connection. Only an HTTPS `*.supabase.co` project URL and modern `sb_publishable_...` application key enter the client. Account passwords are sent to Auth, never retained; access and rotated refresh tokens are encrypted with a device-bound AES-GCM AndroidKeyStore key. A separate family backup passphrase encrypts the snapshot before upload. Neither the server nor this device vault stores that passphrase.
+
+The snapshot includes child/progress/session/journey records defined by the portable family schema. It excludes parent PIN material, account tokens, downloaded audio, and packaged Quran/meaning content. New-device login reads the owner's family UUID; restoring and adopting that original UUID requires the parent action and successful decryption. An existing different local family is not silently overwritten or uploaded to that account.
+
+## Activation and verification
+
+1. On the explicitly selected Supabase project, apply `schema.sql` with `execute_sql`; keep `qg_private` out of the Data API exposed schema list. The public RPC wrappers are security invokers, private functions perform explicit owner/session checks, and no client receives direct table write privileges.
+2. Run `verification.sql`. It checks grants/RLS, authenticates two rollback-only parent fixtures, verifies isolation and immutable family UUIDs, tests missing/stale expected-revision conflicts, refuses anonymous/revoked sessions and direct table writes, and rolls back all fixtures.
+3. Run Supabase security and performance advisors and resolve applicable findings. Use `supabase db pull <descriptive-name> --local --yes`, then `supabase migration list --local` to generate and verify a migration after the schema has been tested. `schema.sql` is source DDL, not a fabricated migration history entry.
+4. Provide `app/src/main/assets/sync/supabase.json` containing `{"url":"https://PROJECT.supabase.co","publishableKey":"sb_publishable_..."}`. This is public project configuration. Do not add secret keys, service-role keys, parent email/password, or tokens. Without configuration the UI reports cloud setup is unavailable while local backup remains usable.
+5. Confirm sign-up → email confirmation → password login with a real parent test account, explicit opt-in, encrypted sync, a second device restore, and sign-out/consent revocation. No authenticated end-to-end success is claimed before these checks are actually run.
+
+Server ownership comes only from `auth.uid()` and the still-live `auth.sessions` record, never client input or `user_metadata`. Every first upload uses expected revision `null`; updates match the exact current revision and original family UUID atomically. A conflict returns `conflict` and the client re-reads/merges instead of blind replacement. Encrypted payloads are bounded to 16 MiB plus the portable encryption envelope's 128-byte budget. Both the RPC and table constraint require the first 12 bytes `514745310000000100033450`, matching QGE1, format version 1 and PBKDF2 210,000 iterations; arbitrary plaintext and unsupported/weak-KDF headers are rejected. The server checks the envelope structure; AES-GCM authentication and actual snapshot parsing happen only on the device after the separate passphrase unlocks it.
+
+Sign-out calls Auth with `scope=local`; consent revocation erases this device's encrypted session and receipts. Other devices' sessions and the encrypted cloud backup remain. Local revocation can succeed offline; server session revocation requires a successful network logout. Access to these RPCs additionally rejects an Auth session once it has been removed server-side.
+
+The current official Auth implementation was checked directly on 2026-10-07: [the Logout handler](https://github.com/supabase/auth/blob/master/internal/api/logout.go) chooses `models.LogoutSession` for local scope inside a database transaction and sends HTTP 204 after that transaction succeeds. [The session model](https://github.com/supabase/auth/blob/master/internal/models/sessions.go) implements `LogoutSession` by deleting the matching session row. This supports the additional `auth.sessions` existence check used by these RPCs. General Data API policies without that check still accept unexpired access JWTs after logout, as explained in [the sign-out documentation](https://supabase.com/docs/guides/auth/signout). An actual hosted-project login/logout/stale-JWT check remains part of activation verification; a manually missing session fixture alone is not claimed as end-to-end logout verification.
+
+HTTP response bytes are bounded and decoded as strict UTF-8. Invalid JSON, invalid encoding and network exceptions produce generic errors without response payloads or nested server/network causes. Credential and HTTP-response `toString()` methods redact private fields.
+
+## Documentation checked
+
+Supabase skills and official documentation were read on 2026-10-07. The markdown changelog endpoint was requested but the web reader rejected its content type; the official HTML changelog was reviewed instead. The native adapter does not depend on the deprecated framework adapters or legacy JWT application keys.
+
+- [Official changelog](https://supabase.com/changelog)
+- [Publishable and secret API keys](https://supabase.com/docs/guides/getting-started/api-keys)
+- [Password authentication and confirmation](https://supabase.com/docs/guides/auth/passwords)
+- [Official Auth OpenAPI: signup, token grants, scoped logout](https://github.com/supabase/auth/blob/master/openapi.yaml)
+- [RLS and ownership](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Explicit grants and exposed API objects](https://supabase.com/docs/guides/api/securing-your-api)
+- [Anonymous sign-ins use the authenticated role](https://supabase.com/docs/guides/auth/auth-anonymous)
+
+No Android package is generated by this backend work. Backend provisioning/deployment and cloud verification must be recorded separately from local source tests.

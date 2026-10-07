@@ -39,6 +39,17 @@ class MeaningAcquisitionTests(unittest.TestCase):
             with self.assertRaises(IMPORTER.AcquisitionError):
                 IMPORTER.validate_chapter(self.payload([row]), 1, 1)
 
+    def test_original_arabic_null_notes_are_preserved_and_missing_field_is_rejected(self):
+        row = {**self.row(), "footnotes": None}
+        body = self.payload([row])
+        self.assertEqual(1, IMPORTER.validate_chapter(body, 1, 1, nullable_footnotes=True))
+        self.assertIsNone(IMPORTER.strict_json(body)["result"][0]["footnotes"])
+        with self.assertRaises(IMPORTER.AcquisitionError):
+            IMPORTER.validate_chapter(body, 1, 1)
+        row.pop("footnotes")
+        with self.assertRaises(IMPORTER.AcquisitionError):
+            IMPORTER.validate_chapter(self.payload([row]), 1, 1, nullable_footnotes=True)
+
     def test_numeric_aliases_float_bool_and_foreign_surah_are_rejected(self):
         for bad in ("01", "١", "1.0", 1.0, True, "-1", 0, None):
             with self.subTest(bad=bad), self.assertRaises(IMPORTER.AcquisitionError):
@@ -76,6 +87,36 @@ class MeaningAcquisitionTests(unittest.TestCase):
             file.write_bytes(b'<!DOCTYPE quran [<!ENTITY x SYSTEM "file:///tmp/private">]><quran/>')
             with self.assertRaises(IMPORTER.AcquisitionError):
                 IMPORTER.canonical_counts(file)
+
+    def directory(self, key="arabic_mokhtasar", language="ar", version="1.0.0"):
+        return f'''<div data-lang="{language}|Secular language fixture"><div class="tab_card">
+        <div class="tab_card_header"><div>15/02/2017 - V{version}<img src="fixture" /></div></div>
+        <div class="tab_card_body"><h2>Secular source metadata fixture</h2><span><small>Secular publisher attribution.</small></span></div>
+        <div class="tab_card_footer"><a href="https://quranenc.com/en/browse/{key}">Browse</a></div>
+        </div></div>'''.encode()
+
+    def test_original_directory_card_supplies_metadata_when_api_omits_tafsir(self):
+        record = IMPORTER.PublisherDirectory(self.directory()).record("arabic_mokhtasar", "ar")
+        self.assertEqual("1.0.0", record["version"])
+        self.assertEqual("15/02/2017", record["publicationDate"])
+        self.assertEqual("OFFICIAL_SOURCE_CARD", record["metadataFormat"])
+
+    def test_directory_source_key_language_version_and_uniqueness_must_match(self):
+        for body in (self.directory(key="another_source"), self.directory(language="en"),
+                     self.directory(version="unknown"), self.directory() + self.directory()):
+            with self.assertRaises(IMPORTER.AcquisitionError):
+                IMPORTER.PublisherDirectory(body).record("arabic_mokhtasar", "ar")
+
+    def test_arabic_directory_metadata_is_exactly_bound_to_original_directory(self):
+        body = self.directory().replace(b"/en/browse/", b"/ar/browse/")
+        record = IMPORTER.PublisherDirectory(body).record("arabic_mokhtasar", "ar", "https://quranenc.com/ar/home")
+        self.assertEqual("https://quranenc.com/ar/home", record["metadataSource"])
+        self.assertEqual("1.0.0", record["version"])
+        with self.assertRaises(IMPORTER.AcquisitionError):
+            IMPORTER.PublisherDirectory(body).record("arabic_mokhtasar", "ar")
+        for source in ("https://evil.test/ar/home", "https://quranenc.com/ar/home?fixture=1"):
+            with self.assertRaises(IMPORTER.AcquisitionError):
+                IMPORTER.PublisherDirectory(body).record("arabic_mokhtasar", "ar", source)
 
 
 if __name__ == "__main__":

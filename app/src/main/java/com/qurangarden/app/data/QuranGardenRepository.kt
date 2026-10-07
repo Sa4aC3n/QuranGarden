@@ -51,7 +51,7 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         validateChildId(childId)
         require(dailyAyahs in 1..10) { "Daily quantity must be 1 to 10 ayahs." }
         childMutation.withLock {
-            check(dao.updatePlan(childId, dailyAyahs) == 1) { "Child no longer exists." }
+            check(dao.updatePlan(childId, dailyAyahs, System.currentTimeMillis()) == 1) { "Child no longer exists." }
             refreshChildren()
         }
         Unit
@@ -210,7 +210,7 @@ private fun emptyProgress(evidence: RecallEvidence) = AyahProgress(
 
 private fun ChildRecord.toEntity() = ChildEntity().also {
     it.id = id; it.name = name; it.ageBand = ageBand.name
-    it.createdAtMillis = createdAtMillis; it.dailyAyahs = dailyAyahs
+    it.createdAtMillis = createdAtMillis; it.updatedAtMillis = createdAtMillis; it.dailyAyahs = dailyAyahs
 }
 
 private fun ChildEntity.toRecord() = ChildRecord(id, name, AgeBand.valueOf(ageBand),

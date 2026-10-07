@@ -29,7 +29,7 @@
     <string name="f_pin_confirm">Enter the PIN again</string>
     <string name="f_setup_save">Save parent PIN</string>
     <string name="f_profile_title">A garden for your child</string>
-    <string name="f_profile_body">Choose a nickname and age group. A real name, birthday and photo are not needed. Everything stays on this device.</string>
+    <string name="f_profile_body">Choose a nickname and an age group. No real name, birthday or photo is needed. Data is saved locally; sync is optional in the parent area.</string>
     <string name="f_alias">Child’s nickname</string>
     <string name="f_age">Age group</string>
     <string name="f_age_4_6">4–6 years</string>
@@ -38,7 +38,7 @@
     <string name="f_age_13">13 years and up</string>
     <string name="f_add_child">Create this garden</string>
     <string name="f_parent_gate">For a parent</string>
-    <string name="f_parent_gate_body">Enter your PIN to manage profiles and the daily plan.</string>
+    <string name="f_parent_gate_body">The parent area locks when you leave the app. Enter your PIN to manage profiles, plans, downloaded recitation, encrypted backups and optional sync.</string>
     <string name="f_verify_parent_body">Listen to the child recall without looking or prompting, then check against the source text. Only confirm when you have checked it yourself. The app does not judge pronunciation or tajweed.</string>
     <string name="f_parent_checked">I listened to unaided recall and checked it against the source.</string>
     <string name="f_confirm_parent_check">Confirm my check with PIN</string>
@@ -107,13 +107,13 @@
         <item quantity="other">Growth earned: %1$d stable ayahs</item>
     </plurals>
     <string name="f_bag_title">My bag · local and private</string>
-    <string name="f_privacy_body">Nicknames, plans and progress stay on this device. This version has no account, cloud sync, microphone recording or advertising. A parent can delete a profile in the parent area.</string>
+    <string name="f_privacy_body">Nicknames, plans, progress and journeys are saved on the device. A parent account and optional sync require family consent; an encrypted learning backup is sent without the family PIN or audio files. Online recitation requests a recording from its publisher, which sees the network address. There is no microphone recording or advertising. Parents manage backup, downloads and profile deletion in their area.</string>
     <string name="f_text_source_title">Quran text source</string>
     <string name="f_text_source_body">Tanzil Quran Text · Uthmani · version 1.1 (2021). Surah metadata: Tanzil version 1.0. The source verse text is displayed unchanged.</string>
     <string name="f_tanzil_link">Tanzil publisher and updates: https://tanzil.net</string>
     <string name="f_tanzil_license">Tanzil Project © 2007–2021. Creative Commons Attribution 3.0; verbatim text distribution only, with attribution and publisher link. License: https://tanzil.net/docs/Text_License</string>
     <string name="f_content_scope_title">Available in this version</string>
-    <string name="f_content_scope_body">Local Quran reading, guided practice, sourced audio when connected, self-reported recall, parent confirmation and spaced reviews. Verified meanings and reviewed daily cards are not available yet.</string>
+    <string name="f_content_scope_body">Local Quran reading, practice and parent-verified recall, spaced reviews, morning and evening journeys, habits, and original sourced meanings for reading with family. Recitation works offline after a parent-approved download. Encrypted local backup is available; parent account sync is optional when its service is configured. Content without a verified source is shown as unavailable.</string>
     <string name="f_dismiss">Dismiss</string>
     <string name="f_notice_invalid_pin">Use exactly six digits for the PIN.</string>
     <string name="f_notice_pin_mismatch">The two PIN entries do not match.</string>
@@ -138,7 +138,7 @@
     <string name="f_why_body">Choose a quiet moment with your family. We will practice one ayah, then recall it without looking.</string>
     <string name="f_listen_body">Listen to the sourced recitation when audio is available, or ask your family to read from a trusted reading. You can also read the text together.</string>
     <string name="f_see_body">Read the ayah carefully with your family. Look at its letters and pauses without rushing.</string>
-    <string name="f_understand_body">Verified explanations are not available yet. Ask a trusted teacher; the app does not create explanations.</string>
+    <string name="f_understand_body">Read the original explanation or translation of meanings with your family. This is a general source as published, not an adapted explanation for children. Ask a trusted teacher about anything that needs clarification.</string>
     <string name="f_repeat_body">Repeat the ayah aloud a few times at a comfortable pace with your family. Continue when you are ready.</string>
     <string name="f_practice_body">Try saying the ayah, then compare with the text. This is practice, so looking and asking for help are welcome.</string>
     <string name="f_recall_body">Say the ayah without looking or being prompted. Choose the answer that matches your attempt.</string>
@@ -152,18 +152,18 @@
     <string name="f_audio_preparing">Preparing the recitation source…</string>
     <string name="f_audio_unavailable">The audio source is unavailable. You can read together with your family.</string>
     <string name="f_audio_reciter">Reciter: %1$s</string>
-    <string name="f_audio_network">Audio needs an internet connection; it is streamed from MP3Quran. Quran text and your progress remain available locally.</string>
+    <string name="f_audio_network">A verified downloaded recording works offline. If it is not available locally, audio streams from MP3Quran using the internet. Quran text and progress remain local.</string>
     <string name="f_audio_buffering">Getting the recitation…</string>
     <string name="f_audio_playing">Recitation is playing</string>
     <string name="f_audio_paused">Recitation paused; play starts this ayah again</string>
     <string name="f_audio_ended">This ayah’s recitation has finished</string>
     <string name="f_audio_ready">This ayah is ready to listen to</string>
-    <string name="f_audio_offline">Connect to the internet, then try playing again.</string>
+    <string name="f_audio_offline">The recording is not available locally now. Connect to play it, or ask a parent to download the surah.</string>
     <string name="f_audio_error">The recitation could not be played. Try again or read with your family.</string>
     <string name="f_audio_pause">Pause recitation</string>
     <string name="f_audio_play">Play this ayah from the start</string>
     <string name="f_audio_source_title">Recitation source</string>
-    <string name="f_audio_source_body">MP3Quran provides the sourced reciter and ayah timing data. Audio streams need internet and may use mobile data. No recording or audio download is stored in this version. Permission: https://www.mp3quran.net/ar/privacy</string>
+    <string name="f_audio_source_body">MP3Quran provides the reciter, original recording and ayah timings. Streaming uses internet; downloads are optional with parent consent and use Wi-Fi by default. Verified recordings work offline, and deleting one does not delete child progress. The publisher receives the network address when audio is requested. Permission: https://www.mp3quran.net/ar/privacy</string>
     <string name="f_visit_audio_source">Visit MP3Quran</string>
     <string name="f_choose_garden">Choose another garden</string>
     <string name="f_notice_session_in_progress">Finish your saved session before starting another ayah. We have opened it for you.</string>

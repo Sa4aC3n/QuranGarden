@@ -5,6 +5,7 @@ import com.qurangarden.core.model.AyahKey
 enum class AudioAvailability { LOADING, AVAILABLE, UNAVAILABLE }
 enum class AudioPlaybackPhase { STOPPED, BUFFERING, PLAYING, PAUSED, ENDED, ERROR }
 enum class AudioConnection { UNKNOWN, ONLINE, OFFLINE }
+enum class AudioPlaybackSource { STREAM, DOWNLOADED }
 enum class AudioPlaybackError {
     MISSING_ASSET,
     INVALID_MANIFEST,
@@ -26,6 +27,8 @@ data class AyahAudioState(
     val rewaya: String? = null,
     val sourceUrl: String = "https://www.mp3quran.net",
     val requiresNetwork: Boolean = true,
+    val playbackSource: AudioPlaybackSource = AudioPlaybackSource.STREAM,
+    val downloadedSurahs: Set<Int> = emptySet(),
     val connection: AudioConnection = AudioConnection.UNKNOWN,
     val error: AudioPlaybackError? = null,
 )

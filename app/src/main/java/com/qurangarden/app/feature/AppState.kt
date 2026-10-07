@@ -32,6 +32,9 @@ data class AppState(
     val securityEpoch: Int = 0,
     val now: Instant = Instant.now(),
     val audio: AyahAudioState = AyahAudioState(),
+    val content: ContentFeatureState = ContentFeatureState(),
+    val backup: BackupSyncPanelModel = BackupSyncPanelModel(),
+    val cloudAuth: SupabaseAuthPanelModel = SupabaseAuthPanelModel(),
     val parentOpen: Boolean = false,
     val gateAction: GateAction? = null,
     val deleteChildId: String? = null,
@@ -40,7 +43,7 @@ data class AppState(
     val child: ChildRecord? get() = profiles.firstOrNull { it.id == selectedChildId }
 }
 
-interface AppActions {
+interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAuthPanelActions {
     fun setLanguage(language: String)
     fun setupPin(pin: String, confirmation: String)
     fun addChild(name: String, age: AgeBand)

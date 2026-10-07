@@ -1,0 +1,182 @@
+package com.qurangarden.core.sync
+
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.InputStream
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import com.qurangarden.core.model.AyahKey
+
+/** Length-prefixed, strictly bounded schema; no Java serialization, compression or executable data. */
+object FamilySnapshotCodec {
+    const val MAX_PLAINTEXT_BYTES = 16 * 1024 * 1024
+    private const val MAGIC = 0x51474631 // QGF1
+    private const val MAX_STRING_BYTES = 768
+
+    fun encode(snapshot: FamilySnapshot): ByteArray {
+        snapshot.validate()
+        val bytes = BoundedOutput(MAX_PLAINTEXT_BYTES)
+        DataOutputStream(bytes).use { out ->
+            out.writeInt(MAGIC); out.writeInt(snapshot.schemaVersion)
+            out.text(snapshot.familyId); out.text(snapshot.deviceId)
+            out.writeLong(snapshot.sequence); out.writeLong(snapshot.createdAtMillis)
+            out.records(snapshot.children) { c ->
+                text(c.id); text(c.name); text(c.ageBand); writeLong(c.createdAtMillis)
+                writeInt(c.dailyAyahs); stamp(c.stamp)
+            }
+            out.records(snapshot.progress) { p ->
+                text(p.childId); writeInt(p.surah); writeInt(p.ayah); text(p.status)
+                nullableLong(p.firstLearnedAtMillis); nullableLong(p.lastRecallAtMillis)
+                nullableLong(p.lastReviewedAtMillis); writeInt(p.successfulRecallCount)
+                writeInt(p.recentFailureCount); writeDouble(p.difficultyScore)
+                nullableLong(p.nextReviewAtMillis); writeLong(p.updatedAtMillis)
+                writeInt(p.reviewAlgorithmVersion); stamp(p.stamp)
+            }
+            out.records(snapshot.attempts) { a ->
+                text(a.eventId); text(a.childId); writeInt(a.surah); writeInt(a.ayah)
+                writeBoolean(a.recalledWithoutText); writeBoolean(a.connectedRecall)
+                writeBoolean(a.parentConfirmed); writeLong(a.occurredAtMillis); stamp(a.stamp)
+            }
+            out.records(snapshot.sessions) { s ->
+                text(s.childId); writeInt(s.surah); writeInt(s.rangeStart); writeInt(s.rangeEnd)
+                text(s.step); writeInt(s.repeatIndex); writeBoolean(s.recallSuccess)
+                writeBoolean(s.linked); writeBoolean(s.parentConfirmed); writeLong(s.startedAtMillis)
+                nullableLong(s.completedAtMillis); writeBoolean(s.textRevealed); stamp(s.stamp)
+            }
+            out.records(snapshot.unlocks) { u -> text(u.childId); text(u.ruleId); text(u.eventId); stamp(u.stamp) }
+            out.records(snapshot.tombstones) { t ->
+                writeInt(t.kind.ordinal); text(t.childId); text(t.recordKey); stamp(t.stamp)
+            }
+            out.records(snapshot.journeys) { j ->
+                text(j.childId); text(j.localDate); text(j.journeyType); text(j.zoneId)
+                writeLong(j.generatedAtMillis); writeBoolean(j.reviewOnly); writeInt(j.generationAlgorithmVersion)
+                writeInt(j.reviewAlgorithmVersion); nullableLong(j.completedAtMillis); stamp(j.stamp)
+            }
+            out.records(snapshot.journeyItems) { j ->
+                text(j.childId); text(j.localDate); text(j.journeyType); writeInt(j.stepIndex); text(j.kind)
+                ayahs(j.targetAyahs); text(j.status); nullableText(j.unavailableReason); nullableText(j.contentId)
+                nullableLong(j.completedAtMillis); records(j.evidenceEventIds) { text(it) }; stamp(j.stamp)
+            }
+            out.records(snapshot.habits) { h ->
+                text(h.childId); text(h.id); text(h.anchorType); text(h.labelAr); text(h.labelEn)
+                writeBoolean(h.clockMinutes != null); h.clockMinutes?.let { writeInt(it) }
+                writeBoolean(h.enabled); text(h.journeyType); stamp(h.stamp)
+            }
+            out.records(snapshot.companions) { c ->
+                text(c.childId); text(c.mode); ayahs(c.ayahs); writeInt(c.repeatCount)
+                writeInt(c.currentAyahIndex); writeInt(c.currentRepeatIndex); stamp(c.stamp)
+            }
+        }
+        return bytes.toByteArray()
+    }
+
+    fun decode(bytes: ByteArray): FamilySnapshot {
+        require(bytes.size in 8..MAX_PLAINTEXT_BYTES) { "Invalid family backup size." }
+        DataInputStream(ByteArrayInputStream(bytes)).use { input ->
+            require(input.readInt() == MAGIC) { "Invalid family payload." }
+            val version = input.readInt()
+            require(version == 1) { "Unsupported family payload version." }
+            val familyId = input.text(); val deviceId = input.text()
+            val sequence = input.readLong(); val createdAt = input.readLong()
+            val children = input.records(FamilySnapshot.MAX_CHILDREN) {
+                BackupChild(text(), text(), text(), readLong(), readInt(), stamp())
+            }
+            val progress = input.records {
+                BackupProgress(text(), readInt(), readInt(), text(), nullableLong(), nullableLong(),
+                    nullableLong(), readInt(), readInt(), readDouble(), nullableLong(), readLong(), readInt(), stamp())
+            }
+            val attempts = input.records {
+                BackupAttempt(text(), text(), readInt(), readInt(), bool(), bool(), bool(), readLong(), stamp())
+            }
+            val sessions = input.records(FamilySnapshot.MAX_CHILDREN) {
+                BackupSession(text(), readInt(), readInt(), readInt(), text(), readInt(), bool(), bool(),
+                    bool(), readLong(), nullableLong(), bool(), stamp())
+            }
+            val unlocks = input.records { BackupUnlock(text(), text(), text(), stamp()) }
+            val tombstones = input.records {
+                val ordinal = readInt()
+                require(ordinal in SyncRecordKind.entries.indices) { "Unknown deletion type." }
+                SyncTombstone(SyncRecordKind.entries[ordinal], text(), text(), stamp())
+            }
+            val journeys = input.records {
+                BackupJourney(text(), text(), text(), text(), readLong(), bool(), readInt(), readInt(), nullableLong(), stamp())
+            }
+            val journeyItems = input.records {
+                BackupJourneyItem(text(), text(), text(), readInt(), text(), ayahs(), text(), nullableText(),
+                    nullableText(), nullableLong(), records(20) { text() }, stamp())
+            }
+            val habits = input.records {
+                BackupHabit(text(), text(), text(), text(), text(), if (bool()) readInt() else null,
+                    bool(), text(), stamp())
+            }
+            val companions = input.records {
+                BackupCompanion(text(), text(), ayahs(), readInt(), readInt(), readInt(), stamp())
+            }
+            require(input.read() == -1) { "Trailing data in family payload." }
+            return FamilySnapshot(version, familyId, deviceId, sequence, createdAt, children,
+                progress, attempts, sessions, unlocks, tombstones, journeys, journeyItems, habits, companions).validate()
+        }
+    }
+
+    /** Bound reads before allocating: works for SAF, HTTP and malicious provider streams. */
+    fun readBounded(input: InputStream, maximum: Int = MAX_PLAINTEXT_BYTES): ByteArray {
+        require(maximum > 0 && maximum <= MAX_PLAINTEXT_BYTES + 1024)
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        while (true) {
+            val count = input.read(buffer)
+            if (count == -1) break
+            require(count > 0) { "Backup stream made no progress." }
+            require(output.size() <= maximum - count) { "Backup exceeds its size limit." }
+            output.write(buffer, 0, count)
+        }
+        return output.toByteArray()
+    }
+
+    private fun DataOutputStream.text(value: String) {
+        val bytes = value.toByteArray(Charsets.UTF_8)
+        require(bytes.size <= MAX_STRING_BYTES)
+        writeInt(bytes.size); write(bytes)
+    }
+    private fun DataInputStream.text(): String {
+        val size = readInt(); require(size in 0..MAX_STRING_BYTES && size <= available())
+        val bytes = ByteArray(size); readFully(bytes)
+        return Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
+    }
+    private fun DataOutputStream.stamp(value: SyncStamp) {
+        writeLong(value.counter); text(value.deviceId); writeLong(value.updatedAtMillis)
+    }
+    private fun DataInputStream.stamp() = SyncStamp(readLong(), text(), readLong())
+    private fun DataOutputStream.nullableText(value: String?) { writeBoolean(value != null); if (value != null) text(value) }
+    private fun DataInputStream.nullableText(): String? = if (bool()) text() else null
+    private fun DataOutputStream.ayahs(values: List<AyahKey>) = records(values) { writeInt(it.surah); writeInt(it.ayah) }
+    private fun DataInputStream.ayahs(): List<AyahKey> = records(20) { AyahKey(readInt(), readInt()) }
+    private fun DataOutputStream.nullableLong(value: Long?) { writeBoolean(value != null); if (value != null) writeLong(value) }
+    private fun DataInputStream.nullableLong(): Long? = if (bool()) readLong() else null
+    private fun DataInputStream.bool(): Boolean = when (readUnsignedByte()) {
+        0 -> false; 1 -> true; else -> throw IllegalArgumentException("Invalid boolean in backup.")
+    }
+    private fun <T> DataOutputStream.records(values: List<T>, writeRecord: DataOutputStream.(T) -> Unit) {
+        writeInt(values.size); values.forEach { writeRecord.invoke(this, it) }
+    }
+    private fun <T> DataInputStream.records(max: Int = FamilySnapshot.MAX_RECORDS,
+        readRecord: DataInputStream.() -> T): List<T> {
+        val count = readInt()
+        require(count in 0..max && count <= available()) { "Invalid record count." }
+        return List(count) { readRecord.invoke(this) }
+    }
+
+    private class BoundedOutput(private val maximum: Int) : ByteArrayOutputStream() {
+        override fun write(value: Int) {
+            require(size() < maximum) { "Family backup exceeds its size limit." }
+            super.write(value)
+        }
+        override fun write(bytes: ByteArray, offset: Int, length: Int) {
+            require(length >= 0 && size() <= maximum - length) { "Family backup exceeds its size limit." }
+            super.write(bytes, offset, length)
+        }
+    }
+}

@@ -1,0 +1,220 @@
+package com.qurangarden.app.journey
+
+import androidx.room.withTransaction
+import com.qurangarden.app.data.ProgressEntity
+import com.qurangarden.app.data.QuranGardenDatabase
+import com.qurangarden.core.journey.CompanionMode
+import com.qurangarden.core.journey.CompanionSession
+import com.qurangarden.core.journey.CompanionState
+import com.qurangarden.core.journey.DailyJourney
+import com.qurangarden.core.journey.HabitAnchor
+import com.qurangarden.core.journey.HabitAnchorType
+import com.qurangarden.core.journey.JourneyContentAvailability
+import com.qurangarden.core.journey.JourneyGenerator
+import com.qurangarden.core.journey.JourneyItem
+import com.qurangarden.core.journey.JourneyItemStatus
+import com.qurangarden.core.journey.JourneyKey
+import com.qurangarden.core.journey.JourneyStepKind
+import com.qurangarden.core.journey.JourneyType
+import com.qurangarden.core.journey.JourneyUnavailableReason
+import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.model.AyahProgress
+import com.qurangarden.core.model.ChildId
+import com.qurangarden.core.model.MemorizationStatus
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+
+/**
+ * The same authoritative Room database owns the plan, item cursor and preferences.
+ * This store grants no parent authorization and writes no memorization/mastery progress.
+ */
+class JourneyRepository(
+    private val database: QuranGardenDatabase,
+    private val clock: Clock = Clock.systemUTC(),
+    private val zoneId: ZoneId = ZoneId.systemDefault(),
+) {
+    private val dao = database.journeyDao()
+
+    suspend fun today(
+        childId: String,
+        type: JourneyType,
+        proposedNewAyahs: List<AyahKey> = emptyList(),
+        content: JourneyContentAvailability = JourneyContentAvailability(),
+        backlogThreshold: Int = JourneyGenerator.DEFAULT_BACKLOG_THRESHOLD,
+    ): DailyJourney = withContext(Dispatchers.IO) {
+        val child = ChildId.parse(childId)
+        val now = clock.instant()
+        val key = JourneyKey(child, now.atZone(zoneId).toLocalDate(), type)
+        database.withTransaction {
+            read(key)?.let { return@withTransaction it }
+            val profile = checkNotNull(database.dao().getChild(childId)) { "Child no longer exists." }
+            val generated = JourneyGenerator.generate(key, now, zoneId,
+                database.dao().listProgress(childId).map { it.progress() }, proposedNewAyahs,
+                profile.dailyAyahs, content, backlogThreshold)
+            val inserted = dao.insertJourney(generated.entity())
+            if (inserted != -1L) dao.insertItems(generated.items.map { it.entity(key) })
+            checkNotNull(read(key)) { "Daily journey could not be persisted." }
+        }
+    }
+
+    suspend fun get(key: JourneyKey): DailyJourney? = withContext(Dispatchers.IO) {
+        database.withTransaction { read(key) }
+    }
+
+    suspend fun list(childId: String): List<DailyJourney> = withContext(Dispatchers.IO) {
+        ChildId.parse(childId)
+        database.withTransaction {
+            dao.listJourneys(childId).map { entity -> entity.record(dao.listItems(childId,
+                entity.localDate, entity.journeyType)) }
+        }
+    }
+
+    /** Audio/repetition/card acknowledgement completes an activity, never a recall or mastery. */
+    suspend fun acknowledge(key: JourneyKey, itemIndex: Int): DailyJourney =
+        complete(key, itemIndex, useStoredRecall = false)
+
+    /** All target ayahs must have persisted, fresh, unaided, connected, parent-confirmed evidence. */
+    suspend fun completeFromStoredRecall(key: JourneyKey, itemIndex: Int): DailyJourney =
+        complete(key, itemIndex, useStoredRecall = true)
+
+    /** Parent authorization is required at the UI boundary, including enabling/disabling anchors. */
+    suspend fun saveAnchor(childId: String, anchor: HabitAnchor) = withContext(Dispatchers.IO) {
+        val child = ChildId.parse(childId)
+        require(anchor.childId == child) { "Habit anchor belongs to another child." }
+        database.withTransaction {
+            check(database.dao().getChild(childId) != null) { "Child no longer exists." }
+            dao.upsertAnchor(anchor.entity())
+        }
+    }
+
+    suspend fun anchors(childId: String): List<HabitAnchor> = withContext(Dispatchers.IO) {
+        ChildId.parse(childId)
+        dao.listAnchors(childId).map { it.record() }
+    }
+
+    suspend fun deleteAnchor(childId: String, anchorId: UUID) = withContext(Dispatchers.IO) {
+        ChildId.parse(childId)
+        dao.deleteAnchor(childId, anchorId.toString())
+        Unit
+    }
+
+    /** Playback must be started explicitly by the child/parent after restoring this cursor. */
+    suspend fun saveCompanion(childId: String, state: CompanionState) = withContext(Dispatchers.IO) {
+        val child = ChildId.parse(childId)
+        require(state.session.childId == child) { "Companion session belongs to another child." }
+        database.withTransaction {
+            check(database.dao().getChild(childId) != null) { "Child no longer exists." }
+            dao.upsertCompanion(state.entity())
+        }
+    }
+
+    suspend fun companion(childId: String): CompanionState? = withContext(Dispatchers.IO) {
+        ChildId.parse(childId)
+        dao.getCompanion(childId)?.record()
+    }
+
+    suspend fun clearCompanion(childId: String) = withContext(Dispatchers.IO) {
+        ChildId.parse(childId)
+        dao.deleteCompanion(childId)
+    }
+
+    private suspend fun complete(key: JourneyKey, itemIndex: Int, useStoredRecall: Boolean): DailyJourney =
+        withContext(Dispatchers.IO) {
+            database.withTransaction {
+                val current = checkNotNull(read(key)) { "Journey no longer exists." }
+                val item = current.items.getOrNull(itemIndex)
+                    ?: throw IllegalArgumentException("Journey step does not exist.")
+                if (item.status == JourneyItemStatus.COMPLETED) return@withTransaction current
+                check(item.status == JourneyItemStatus.PENDING) { "Unavailable source/empty queue cannot be completed." }
+                check(current.currentItem?.index == itemIndex) { "Complete the current journey step first." }
+                check(item.kind.requiresVerifiedRecall == useStoredRecall) {
+                    "Recall activities require persisted parent-verified recall; listening is only an activity."
+                }
+                val at = clock.instant()
+                require(!at.isBefore(current.generatedAt)) { "Journey completion cannot precede generation." }
+                val evidenceIds = if (useStoredRecall) item.targetAyahs.map { ayah ->
+                    checkNotNull(dao.latestVerifiedRecall(key.childId.toString(), ayah.surah, ayah.ayah,
+                        current.generatedAt.toEpochMilli(), at.toEpochMilli())) { "Fresh verified recall is still required." }
+                }.toSet() else emptySet()
+                val updated = item.copy(status = JourneyItemStatus.COMPLETED, completedAt = at,
+                    evidenceEventIds = evidenceIds)
+                dao.upsertItem(updated.entity(key))
+                val items = current.items.map { if (it.index == itemIndex) updated else it }
+                if (items.none { it.status == JourneyItemStatus.PENDING }) dao.completeJourney(
+                    key.childId.toString(), key.localDate.toString(), key.type.name, at.toEpochMilli())
+                checkNotNull(read(key))
+            }
+        }
+
+    private fun read(key: JourneyKey): DailyJourney? {
+        val entity = dao.getJourney(key.childId.toString(), key.localDate.toString(), key.type.name)
+            ?: return null
+        return entity.record(dao.listItems(entity.childId, entity.localDate, entity.journeyType))
+    }
+}
+
+private fun DailyJourney.entity() = JourneyEntity().also {
+    it.childId = key.childId.toString(); it.localDate = key.localDate.toString(); it.journeyType = key.type.name
+    it.zoneId = zoneId; it.generatedAtMillis = generatedAt.toEpochMilli(); it.reviewOnly = reviewOnly
+    it.generationAlgorithmVersion = generationAlgorithmVersion; it.reviewAlgorithmVersion = reviewAlgorithmVersion
+    it.completedAtMillis = completedAt?.toEpochMilli()
+}
+
+private fun JourneyEntity.record(items: List<JourneyItemEntity>) = DailyJourney(
+    JourneyKey(ChildId.parse(childId), LocalDate.parse(localDate), JourneyType.valueOf(journeyType)),
+    zoneId, Instant.ofEpochMilli(generatedAtMillis), reviewOnly, items.map { it.record() },
+    generationAlgorithmVersion, reviewAlgorithmVersion, completedAtMillis?.let(Instant::ofEpochMilli))
+
+private fun JourneyItem.entity(key: JourneyKey) = JourneyItemEntity().also {
+    it.childId = key.childId.toString(); it.localDate = key.localDate.toString(); it.journeyType = key.type.name
+    it.stepIndex = index; it.kind = kind.name; it.targetAyahs = encodeAyahs(targetAyahs); it.status = status.name
+    it.unavailableReason = unavailableReason?.name; it.contentId = contentId
+    it.completedAtMillis = completedAt?.toEpochMilli(); it.evidenceEventIds = JSONArray(evidenceEventIds.sorted()).toString()
+}
+
+private fun JourneyItemEntity.record(): JourneyItem {
+    val evidence = JSONArray(evidenceEventIds)
+    return JourneyItem(stepIndex, JourneyStepKind.valueOf(kind), decodeAyahs(targetAyahs),
+        JourneyItemStatus.valueOf(status), unavailableReason?.let(JourneyUnavailableReason::valueOf),
+        contentId, completedAtMillis?.let(Instant::ofEpochMilli),
+        (0 until evidence.length()).map { evidence.getString(it) }.toSet())
+}
+
+private fun HabitAnchor.entity() = HabitAnchorEntity().also {
+    it.childId = childId.toString(); it.id = id.toString(); it.anchorType = type.name
+    it.labelAr = labelAr; it.labelEn = labelEn; it.clockMinutes = optionalClockTime?.let { time -> time.hour * 60 + time.minute }
+    it.enabled = enabled; it.journeyType = journeyType.name
+}
+
+private fun HabitAnchorEntity.record() = HabitAnchor(UUID.fromString(id), ChildId.parse(childId),
+    HabitAnchorType.valueOf(anchorType), labelAr, labelEn,
+    clockMinutes?.let { minutes -> LocalTime.of(minutes / 60, minutes % 60) }, enabled, JourneyType.valueOf(journeyType))
+
+private fun CompanionState.entity() = CompanionEntity().also {
+    it.childId = session.childId.toString(); it.mode = session.mode.name; it.ayahs = encodeAyahs(session.ayahs)
+    it.repeatCount = session.repeatCount; it.currentAyahIndex = currentAyahIndex; it.currentRepeatIndex = currentRepeatIndex
+}
+
+private fun CompanionEntity.record() = CompanionState(CompanionSession(ChildId.parse(childId),
+    CompanionMode.valueOf(mode), decodeAyahs(ayahs), repeatCount), currentAyahIndex, currentRepeatIndex)
+
+private fun encodeAyahs(ayahs: List<AyahKey>): String = JSONArray().apply {
+    ayahs.forEach { put(JSONArray().put(it.surah).put(it.ayah)) }
+}.toString()
+
+private fun decodeAyahs(value: String): List<AyahKey> = JSONArray(value).let { array ->
+    (0 until array.length()).map { index -> array.getJSONArray(index).let { AyahKey(it.getInt(0), it.getInt(1)) } }
+}
+
+private fun ProgressEntity.progress() = AyahProgress(ChildId.parse(childId), AyahKey(surah, ayah),
+    MemorizationStatus.valueOf(status), firstLearnedAtMillis?.let(Instant::ofEpochMilli),
+    lastRecallAtMillis?.let(Instant::ofEpochMilli), lastReviewedAtMillis?.let(Instant::ofEpochMilli),
+    successfulRecallCount, recentFailureCount, difficultyScore, nextReviewAtMillis?.let(Instant::ofEpochMilli),
+    Instant.ofEpochMilli(updatedAtMillis))

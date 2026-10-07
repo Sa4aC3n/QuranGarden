@@ -1,18 +1,57 @@
 package com.qurangarden.app.data;
 
 import android.content.Context;
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
+import com.qurangarden.app.journey.CompanionEntity;
+import com.qurangarden.app.journey.HabitAnchorEntity;
+import com.qurangarden.app.journey.JourneyDao;
+import com.qurangarden.app.journey.JourneyEntity;
+import com.qurangarden.app.journey.JourneyItemEntity;
+import com.qurangarden.app.journey.JourneySchema;
+import com.qurangarden.app.sync.SyncDao;
+import com.qurangarden.app.sync.SyncIdentityEntity;
+import com.qurangarden.app.sync.SyncRevisionEntity;
+import com.qurangarden.app.sync.SyncSchema;
 
 /** Mutable local family data only; Quran source assets have an independent lifecycle. */
 @Database(entities = {ChildEntity.class, ProgressEntity.class, RecallAttemptEntity.class,
-        SessionEntity.class, GardenUnlockEntity.class}, version = 1, exportSchema = true)
+        SessionEntity.class, GardenUnlockEntity.class, JourneyEntity.class, JourneyItemEntity.class,
+        HabitAnchorEntity.class, CompanionEntity.class, SyncIdentityEntity.class,
+        SyncRevisionEntity.class}, version = 2, exportSchema = true)
 public abstract class QuranGardenDatabase extends RoomDatabase {
     public abstract QuranGardenDao dao();
+    public abstract JourneyDao journeyDao();
+    public abstract SyncDao syncDao();
+
+    /** Adds new owned-data tables while retaining the original children and all recall history. */
+    public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE child_profiles ADD COLUMN updatedAtMillis INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("UPDATE child_profiles SET updatedAtMillis = createdAtMillis");
+            JourneySchema.create(database);
+            SyncSchema.INSTANCE.createTables(database);
+            SyncSchema.INSTANCE.initialize(database);
+        }
+    };
+
+    /** Family/device identity and tracking are local metadata, never a cloud opt-in or login. */
+    public static final Callback CALLBACK = new Callback() {
+        @Override public void onCreate(@NonNull SupportSQLiteDatabase database) {
+            SyncSchema.INSTANCE.initialize(database);
+        }
+
+        @Override public void onOpen(@NonNull SupportSQLiteDatabase database) {
+            SyncSchema.INSTANCE.initialize(database);
+        }
+    };
 
     public static QuranGardenDatabase open(Context context) {
         return Room.databaseBuilder(context.getApplicationContext(), QuranGardenDatabase.class,
-                "quran-garden.db").build();
+                "quran-garden.db").addMigrations(MIGRATION_1_2).addCallback(CALLBACK).build();
     }
 }

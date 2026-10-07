@@ -64,7 +64,7 @@ fun AppScreen(state: AppState, actions: AppActions) {
     Scaffold(
         topBar = { Header(state, actions) },
         bottomBar = {
-            if (state.child != null && !state.parentOpen && !state.sessionVisible) {
+            if (state.child != null && !state.parentOpen && !state.sessionVisible && state.content.companion == null) {
                 NavigationBar(Modifier.heightIn(min = (88 * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp)) {
                     ChildTab.entries.forEach { tab ->
                         NavigationBarItem(selected = state.tab == tab, onClick = { actions.selectTab(tab) },
@@ -86,6 +86,7 @@ fun AppScreen(state: AppState, actions: AppActions) {
                         Panel(R.string.f_profile_title, R.string.f_profile_body)
                         Action(stringResource(R.string.f_unlock), !state.busy, actions::openParent)
                     } }
+                    state.content.companion != null -> CompanionPage(state, actions)
                     state.session != null && state.sessionVisible -> SessionPage(state, actions)
                     state.child == null -> Page { items(state.profiles, key = { it.id }) { child ->
                         Action(stringResource(R.string.f_open_child, child.name), !state.busy) { actions.selectChild(child.id) }
@@ -257,10 +258,19 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
         } }
     }
     item { ChildForm(state.busy, actions) }
+    if (state.child != null) item {
+        HabitAnchorsPanel(state.content.habits, state.securityEpoch, actions::openParent,
+            actions::saveHabit, actions::setHabitEnabled, actions::deleteHabit)
+    }
+    item { AudioDownloadsPanel(state.content.downloads, state.securityEpoch, actions) }
+    item { SupabaseAuthPanel(state.cloudAuth, state.securityEpoch, actions, actions::openParent) }
+    item { FamilyBackupSyncPanel(state.backup, state.securityEpoch, actions) }
 }
 
 @Composable
-private fun GardenPage(state: AppState, actions: AppActions) = Page {
+private fun GardenPage(state: AppState, actions: AppActions) {
+    var meaningKey by remember(state.selectedChildId, state.language) { mutableStateOf<AyahKey?>(null) }
+    Page {
     item {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -279,6 +289,15 @@ private fun GardenPage(state: AppState, actions: AppActions) = Page {
             }
         }
     }
+    item {
+        JourneysPanel(state.content.journeys, actions::openJourney, { type, index ->
+            actions.runJourneyStep(type, index)
+            val step = state.content.journeys.selected?.steps?.firstOrNull { it.index == index }
+            if (step?.kind == com.qurangarden.core.journey.JourneyStepKind.MEANING) {
+                step.targets.firstOrNull()?.let { key -> actions.showMeaning(key); meaningKey = key }
+            }
+        }, actions::openCompanion)
+    }
     if (state.profiles.size > 1) {
         item { Title(stringResource(R.string.f_choose_garden)) }
         items(state.profiles.filter { it.id != state.selectedChildId }, key = { it.id }) { child ->
@@ -286,32 +305,67 @@ private fun GardenPage(state: AppState, actions: AppActions) = Page {
         }
     }
     item { Panel(R.string.f_family_help_title, R.string.f_family_help_body) }
+    }
+    meaningKey?.let { key -> SourceMeaningDialog(key, state, actions) { meaningKey = null } }
 }
 
 @Composable
-private fun LearnPage(state: AppState, actions: AppActions) = Page {
-    val catalog = state.catalog
-    if (catalog == null) { item { Panel(R.string.f_source_unavailable_title, R.string.f_source_unavailable_body) }; return@Page }
-    val selected = state.selectedSurah?.let(catalog::surah)
-    if (selected == null) {
-        item { Title(stringResource(R.string.f_learn_title)); Text(stringResource(R.string.f_learn_body)) }
-        items(catalog.surahs, key = { it.number }) { surah ->
-            OutlinedButton({ actions.openSurah(surah.number) }, enabled = !state.busy,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
-                Column(Modifier.fillMaxWidth()) {
-                    Text(if (state.language == "ar") surah.nameAr else surah.nameEn, style = MaterialTheme.typography.titleMedium)
-                    Text(pluralStringResource(R.plurals.f_surah_count, surah.ayahCount, surah.number, surah.ayahCount))
+private fun LearnPage(state: AppState, actions: AppActions) {
+    var meaningKey by remember(state.selectedSurah, state.selectedChildId, state.language) { mutableStateOf<AyahKey?>(null) }
+    Page {
+        val catalog = state.catalog
+        if (catalog == null) { item { Panel(R.string.f_source_unavailable_title, R.string.f_source_unavailable_body) }; return@Page }
+        val selected = state.selectedSurah?.let(catalog::surah)
+        if (selected == null) {
+            item { Title(stringResource(R.string.f_learn_title)); Text(stringResource(R.string.f_learn_body)) }
+            items(catalog.surahs, key = { it.number }) { surah ->
+                OutlinedButton({ actions.openSurah(surah.number) }, enabled = !state.busy,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(if (state.language == "ar") surah.nameAr else surah.nameEn, style = MaterialTheme.typography.titleMedium)
+                        Text(pluralStringResource(R.plurals.f_surah_count, surah.ayahCount, surah.number, surah.ayahCount))
+                    }
+                }
+            }
+        } else {
+            item { Title(if (state.language == "ar") selected.nameAr else selected.nameEn)
+                Action(stringResource(R.string.f_all_surahs)) { actions.goBack() } }
+            items(catalog.verses(selected.number), key = { it.key.ayah }) { verse ->
+                VerseCard(verse)
+                Action(stringResource(R.string.f_learn_ayah, verse.key.ayah), !state.busy) { actions.startSession(verse.key) }
+                OutlinedButton({ actions.showMeaning(verse.key); meaningKey = verse.key },
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !state.busy) {
+                    Text(stringResource(R.string.x_read_source_meaning))
                 }
             }
         }
-    } else {
-        item { Title(if (state.language == "ar") selected.nameAr else selected.nameEn)
-            Action(stringResource(R.string.f_all_surahs)) { actions.goBack() } }
-        items(catalog.verses(selected.number), key = { it.key.ayah }) { verse ->
-            VerseCard(verse)
-            Action(stringResource(R.string.f_learn_ayah, verse.key.ayah), !state.busy) { actions.startSession(verse.key) }
-        }
     }
+    meaningKey?.let { key -> SourceMeaningDialog(key, state, actions) { meaningKey = null } }
+}
+
+@Composable
+private fun SourceMeaningDialog(key: AyahKey, state: AppState, actions: AppActions, onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    val source = state.content.meaning
+    val model = if (source.key == key || source.availability != MeaningPanelAvailability.AVAILABLE) source
+        else MeaningPanelModel(availability = MeaningPanelAvailability.LOADING, key = key)
+    AlertDialog(onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.f_ayah_reference, key.surah, key.ayah)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            MeaningsPanel(model, actions::reloadMeanings) { uriHandler.openUri(it) }
+        } },
+        confirmButton = { TextButton(onDismiss, Modifier.heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.x_close_meaning))
+        } })
+}
+
+@Composable
+private fun CompanionPage(state: AppState, actions: AppActions) {
+    val companion = state.content.companion ?: return
+    Page { item {
+        CompanionPanel(companion, actions::playCompanion, actions::pauseCompanion,
+            actions::selectCompanionAyah, actions::setCompanionRepeatCount, actions::closeCompanion)
+    } }
 }
 
 @Composable
@@ -336,6 +390,11 @@ private fun SessionPage(state: AppState, actions: AppActions) {
         return
     }
     val step = QgmmStep.valueOf(session.step)
+    val sourceKey = AyahKey(session.surah, session.rangeStart)
+    val uriHandler = LocalUriHandler.current
+    LaunchedEffect(session.childId, sourceKey, step, state.language) {
+        if (step == QgmmStep.UNDERSTAND) actions.showMeaning(sourceKey)
+    }
     val revealed = session.textRevealed
     val adjacent = if (session.rangeStart > 1) state.catalog.verse(AyahKey(session.surah, session.rangeStart - 1))
         else state.catalog.verses(session.surah).firstOrNull { it.key.ayah == session.rangeEnd + 1 }
@@ -347,6 +406,12 @@ private fun SessionPage(state: AppState, actions: AppActions) {
             Text(stringResource(R.string.f_self_assessment), style = MaterialTheme.typography.bodySmall)
         }
         if (step != QgmmStep.COMPLETE) {
+            if (step == QgmmStep.UNDERSTAND) item {
+                val meaning = state.content.meaning
+                val model = if (meaning.key == sourceKey || meaning.availability != MeaningPanelAvailability.AVAILABLE) meaning
+                    else MeaningPanelModel(availability = MeaningPanelAvailability.LOADING, key = sourceKey)
+                MeaningsPanel(model, actions::reloadMeanings) { uriHandler.openUri(it) }
+            }
             if (step == QgmmStep.LISTEN || step == QgmmStep.SEE) item {
                 AudioControls(state, actions, AyahKey(session.surah, session.rangeStart))
             }

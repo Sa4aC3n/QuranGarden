@@ -2,6 +2,7 @@ package com.qurangarden.app.data;
 
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
+import androidx.room.ColumnInfo;
 import androidx.room.PrimaryKey;
 
 /** An alias and age band only; no real-name or birth-date requirement. */
@@ -11,5 +12,6 @@ public final class ChildEntity {
     @NonNull public String name = "";
     @NonNull public String ageBand = "";
     public long createdAtMillis;
+    @ColumnInfo(defaultValue = "0") public long updatedAtMillis;
     public int dailyAyahs;
 }

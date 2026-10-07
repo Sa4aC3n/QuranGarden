@@ -1,0 +1,181 @@
+package com.qurangarden.core.sync
+
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.util.UUID
+import com.qurangarden.core.model.AyahKey
+
+class FamilyBackupTest {
+    private val family = "00000000-0000-4000-8000-000000000001"
+    private val device = "00000000-0000-4000-8000-000000000002"
+    private val child = "00000000-0000-4000-8000-000000000003"
+    private fun stamp(time: Long = 100, counter: Long = 1) = SyncStamp(counter, device, time)
+    private fun snapshot(id: String = child) = FamilySnapshot(familyId = family, deviceId = device,
+        sequence = 10, createdAtMillis = 100,
+        children = listOf(BackupChild(id, "نور", "AGES_7_TO_9", 10, 3, stamp())),
+        progress = emptyList(), attempts = emptyList(), sessions = emptyList(), unlocks = emptyList())
+    private fun progress(time: Long, counter: Long = 1) = BackupProgress(child, 1, 1, "MEMORIZED",
+        time, time, null, 1, 0, 0.0, time + 86_400_000, time, 1, stamp(time, counter))
+    private fun attempt(eventId: String = "$child:event", time: Long = 100) =
+        BackupAttempt(eventId, child, 1, 1, true, true, true, time, stamp(time))
+    private inline fun refuses(block: () -> Unit) {
+        try { block(); fail("Expected invalid backup to be rejected.") } catch (_: IllegalArgumentException) { }
+    }
+
+    @Test fun binaryRoundTripPreservesUUIDsAndEveryEvidenceField() {
+        val original = snapshot().copy(progress = listOf(progress(100)), attempts = listOf(attempt()),
+            sessions = listOf(BackupSession(child, 1, 1, 1, "COMPLETE", 2, true, true, true,
+                10, 100, false, stamp())),
+            unlocks = listOf(BackupUnlock(child, "verified-ayahs-1", "$child:event", stamp())))
+        assertEquals(original, FamilySnapshotCodec.decode(FamilySnapshotCodec.encode(original)))
+    }
+
+    @Test fun journeysHabitsAndPassiveListeningCursorRoundTripWithoutSourceContent() {
+        val journey = BackupJourney(child, "2026-10-07", "MORNING", "Africa/Cairo", 10, false, 1, 1, 100, stamp())
+        val item = BackupJourneyItem(child, "2026-10-07", "MORNING", 0, "RECALL", listOf(AyahKey(1, 1)),
+            "COMPLETED", null, null, 100, listOf("$child:event"), stamp())
+        val original = snapshot().copy(attempts = listOf(attempt()), journeys = listOf(journey), journeyItems = listOf(item),
+            habits = listOf(BackupHabit(child, UUID.randomUUID().toString(), "AFTER_BREAKFAST", "بعد الفطور",
+                "After breakfast", 480, true, "MORNING", stamp())),
+            companions = listOf(BackupCompanion(child, "BEDTIME", listOf(AyahKey(1, 1)), 2, 0, 1, stamp())))
+        assertEquals(original, FamilySnapshotCodec.decode(FamilySnapshotCodec.encode(original)))
+        refuses { original.copy(journeyItems = listOf(item.copy(targetAyahs = listOf(AyahKey(1, 2))))).validate() }
+        refuses { original.copy(journeyItems = listOf(item.copy(completedAtMillis = 99))).validate() }
+        refuses { original.copy(journeys = listOf(journey.copy(generationAlgorithmVersion = 99))).validate() }
+    }
+
+    @Test fun backupIsAuthenticatedAndDecryptsWithSeparatePassphrase() {
+        val password = "family phrase 2026".toCharArray()
+        val encrypted = EncryptedFamilyBackup.encrypt(snapshot(), password)
+        assertFalse(String(encrypted, Charsets.ISO_8859_1).contains(child))
+        assertEquals(snapshot(), EncryptedFamilyBackup.decrypt(encrypted, password))
+        password.fill('\u0000')
+    }
+
+    @Test fun freshSaltAndIvPreventRepeatedCiphertext() {
+        val password = "separate phrase 2026".toCharArray()
+        assertFalse(EncryptedFamilyBackup.encrypt(snapshot(), password)
+            .contentEquals(EncryptedFamilyBackup.encrypt(snapshot(), password)))
+    }
+
+    @Test fun wrongPasswordAndCiphertextTamperingFailAuthentication() {
+        val encrypted = EncryptedFamilyBackup.encrypt(snapshot(), "correct phrase 2026".toCharArray())
+        var failures = 0
+        try { EncryptedFamilyBackup.decrypt(encrypted, "wrong phrase 2026".toCharArray()) }
+        catch (_: javax.crypto.AEADBadTagException) { failures++ }
+        encrypted[encrypted.lastIndex] = (encrypted.last().toInt() xor 1).toByte()
+        try { EncryptedFamilyBackup.decrypt(encrypted, "correct phrase 2026".toCharArray()) }
+        catch (_: javax.crypto.AEADBadTagException) { failures++ }
+        assertEquals(2, failures)
+    }
+
+    @Test fun parentPinIsNotAnAcceptedBackupPassphrase() {
+        refuses { EncryptedFamilyBackup.encrypt(snapshot(), "123456".toCharArray()) }
+        refuses { EncryptedFamilyBackup.encrypt(snapshot(), "            ".toCharArray()) }
+    }
+
+    @Test fun unboundedKdfParametersAreRejectedBeforeDerivation() {
+        val encrypted = EncryptedFamilyBackup.encrypt(snapshot(), "family phrase 2026".toCharArray())
+        encrypted[8] = 127
+        refuses { EncryptedFamilyBackup.decrypt(encrypted, "family phrase 2026".toCharArray()) }
+    }
+
+    @Test fun unsupportedSchemaTrailingBytesAndHugeStringLengthFailClosed() {
+        val bytes = FamilySnapshotCodec.encode(snapshot())
+        refuses { FamilySnapshotCodec.decode(bytes + byteArrayOf(1)) }
+        val unsupported = bytes.copyOf().also { it[7] = 2 }
+        refuses { FamilySnapshotCodec.decode(unsupported) }
+        val hugeString = bytes.copyOf().also { it[8] = 127; it[9] = -1; it[10] = -1; it[11] = -1 }
+        refuses { FamilySnapshotCodec.decode(hugeString) }
+    }
+
+    @Test fun boundedStreamRejectsBeforeReturningAnOversizedFile() {
+        refuses { FamilySnapshotCodec.readBounded(ByteArrayInputStream(ByteArray(1025)), 1024) }
+        assertEquals(1024, FamilySnapshotCodec.readBounded(ByteArrayInputStream(ByteArray(1024)), 1024).size)
+    }
+
+    @Test fun oversizeExportFailsWhileWritingInsteadOfGrowingAnUnboundedBuffer() {
+        val records = List(FamilySnapshot.MAX_RECORDS) { index ->
+            attempt(index.toString().padEnd(128, 'x'))
+        }
+        refuses { FamilySnapshotCodec.encode(snapshot().copy(attempts = records)) }
+    }
+
+    @Test fun ownershipAndDuplicateUUIDsAreValidatedBeforeImport() {
+        refuses { snapshot().copy(progress = listOf(progress(100).copy(childId = UUID.randomUUID().toString()))).validate() }
+        refuses { snapshot().copy(children = snapshot().children + snapshot().children).validate() }
+        refuses { snapshot().copy(attempts = listOf(attempt(), attempt())).validate() }
+    }
+
+    @Test fun unsupportedCreditAndUnrelatedRecallTimestampsAreRejected() {
+        refuses { snapshot().copy(progress = listOf(progress(100))).validate() }
+        refuses { snapshot().copy(progress = listOf(progress(100).copy(successfulRecallCount = 6, status = "MASTERED")),
+            attempts = listOf(attempt())).validate() }
+        refuses { snapshot().copy(progress = listOf(progress(100).copy(firstLearnedAtMillis = 50)),
+            attempts = listOf(attempt())).validate() }
+    }
+
+    @Test fun invalidCompletionAndAssistedRecallCannotEnterStorage() {
+        val base = BackupSession(child, 1, 1, 1, "RECALL", 0, false, false, false, 10, null, false, stamp())
+        refuses { snapshot().copy(sessions = listOf(base.copy(step = "CONNECT"))).validate() }
+        refuses { snapshot().copy(sessions = listOf(base.copy(step = "VERIFY", recallSuccess = true))).validate() }
+        refuses { snapshot().copy(sessions = listOf(base.copy(step = "COMPLETE", recallSuccess = true,
+            linked = true, parentConfirmed = true, completedAtMillis = 100, textRevealed = true))).validate() }
+    }
+
+    @Test fun replayingBackupIsIdempotentAndDoesNotDoubleCountRecalls() {
+        val original = snapshot().copy(progress = listOf(progress(100)), attempts = listOf(attempt()))
+        val merged = FamilySnapshotMerger.merge(original, original)
+        assertEquals(original, merged)
+        assertEquals(1, merged.progress.single().successfulRecallCount)
+        assertEquals(1, merged.attempts.size)
+    }
+
+    @Test fun olderProgressCannotOverwriteNewerProgressEvenWithHigherRevision() {
+        val local = snapshot().copy(progress = listOf(progress(200, 1)), attempts = listOf(attempt("newer", 200)))
+        val old = snapshot().copy(progress = listOf(progress(100, 9)), attempts = listOf(attempt("older", 100)))
+        assertEquals(200L, FamilySnapshotMerger.merge(local, old).progress.single().updatedAtMillis)
+        assertEquals(200L, FamilySnapshotMerger.merge(old, local).progress.single().updatedAtMillis)
+    }
+
+    @Test fun immutableEvidenceCollisionAbortsTheWholeMerge() {
+        val local = snapshot().copy(attempts = listOf(attempt()))
+        val collision = snapshot().copy(attempts = listOf(attempt(time = 101)))
+        refuses { FamilySnapshotMerger.merge(local, collision) }
+    }
+
+    @Test fun mergingDistinctEventsRetainsEvidenceWithoutSummingSnapshotCredit() {
+        val local = snapshot().copy(progress = listOf(progress(100)), attempts = listOf(attempt("a")))
+        val incoming = snapshot().copy(progress = listOf(progress(200)), attempts = listOf(attempt("b", 200)))
+        val result = FamilySnapshotMerger.merge(local, incoming)
+        assertEquals(2, result.attempts.size)
+        assertEquals(1, result.progress.single().successfulRecallCount)
+    }
+
+    @Test fun deletedChildCannotResurrectFromAnOldOrNewerDeviceSnapshot() {
+        val tombstone = SyncTombstone(SyncRecordKind.CHILD, child, child, stamp(200, 5))
+        val local = snapshot().copy(children = emptyList(), tombstones = listOf(tombstone))
+        val incoming = snapshot().copy(progress = listOf(progress(300, 9)), attempts = listOf(attempt(time = 300)))
+        val result = FamilySnapshotMerger.merge(local, incoming)
+        assertTrue(result.children.isEmpty()); assertTrue(result.progress.isEmpty()); assertTrue(result.attempts.isEmpty())
+        assertEquals(listOf(tombstone), result.tombstones)
+    }
+
+    @Test fun sessionDeletionWinsAnOlderCheckpointButNotANewerExplicitSession() {
+        val deletion = SyncTombstone(SyncRecordKind.SESSION, child, child, stamp(200, 5))
+        val local = snapshot().copy(tombstones = listOf(deletion))
+        val oldSession = BackupSession(child, 1, 1, 1, "LISTEN", 0, false, false, false, 10, null, false, stamp(100))
+        assertTrue(FamilySnapshotMerger.merge(local, snapshot().copy(sessions = listOf(oldSession))).sessions.isEmpty())
+        assertEquals(1, FamilySnapshotMerger.merge(local,
+            snapshot().copy(sessions = listOf(oldSession.copy(startedAtMillis = 300, stamp = stamp(300, 9))))).sessions.size)
+    }
+
+    @Test fun foreignFamilyRequiresSeparateExplicitImportAndRejectsUUIDCollision() {
+        val unrelated = snapshot(UUID.randomUUID().toString()).copy(familyId = UUID.randomUUID().toString())
+        refuses { FamilySnapshotMerger.merge(snapshot(), unrelated) }
+        refuses { FamilySnapshotMerger.importForeign(snapshot(), unrelated, false) }
+        assertEquals(2, FamilySnapshotMerger.importForeign(snapshot(), unrelated, true).children.size)
+        refuses { FamilySnapshotMerger.importForeign(snapshot(), unrelated.copy(children = snapshot().children), true) }
+    }
+}

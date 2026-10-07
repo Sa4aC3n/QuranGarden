@@ -22,8 +22,12 @@ public interface QuranGardenDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     void insertChild(ChildEntity child);
 
-    @Query("UPDATE child_profiles SET dailyAyahs = :dailyAyahs WHERE id = :childId")
-    int updatePlan(String childId, int dailyAyahs);
+    /** SQLite UPDATE preserves child-owned foreign keys; replacing a parent row would cascade. */
+    @Upsert
+    void upsertChild(ChildEntity child);
+
+    @Query("UPDATE child_profiles SET dailyAyahs = :dailyAyahs, updatedAtMillis = MAX(updatedAtMillis, :updatedAtMillis) WHERE id = :childId")
+    int updatePlan(String childId, int dailyAyahs, long updatedAtMillis);
 
     @Query("DELETE FROM child_profiles WHERE id = :childId")
     int deleteChild(String childId);
@@ -44,6 +48,9 @@ public interface QuranGardenDao {
 
     @Query("SELECT COUNT(*) FROM recall_attempts WHERE childId = :childId")
     int countAttempts(String childId);
+
+    @Query("SELECT * FROM recall_attempts WHERE childId = :childId ORDER BY occurredAtMillis, eventId")
+    List<RecallAttemptEntity> listAttempts(String childId);
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     long insertAttempt(RecallAttemptEntity attempt);

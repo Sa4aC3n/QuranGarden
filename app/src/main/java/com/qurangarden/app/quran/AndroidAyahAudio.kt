@@ -3,6 +3,7 @@ package com.qurangarden.app.quran
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.Uri
 import android.os.Looper
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -12,8 +13,16 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.app.downloads.VerifiedAudioFiles
 import com.qurangarden.core.quran.QuranCatalog
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +36,10 @@ class AndroidAyahAudio(context: Context) {
     private val appContext = context.applicationContext
     private val loader = AndroidAudioCatalogLoader(appContext.assets)
     private val initializeMutex = Mutex()
+    private val localFiles = VerifiedAudioFiles(appContext)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var playbackRequest: Job? = null
+    private var generation = 0L
     private val mutableState = MutableStateFlow(AyahAudioState())
     val state: StateFlow<AyahAudioState> = mutableState.asStateFlow()
     private var catalog: MappedAudioCatalog? = null
@@ -72,18 +85,43 @@ class AndroidAyahAudio(context: Context) {
             playbackFailure(AudioPlaybackError.UNMAPPED_AYAH, key)
             return
         }
-        val connectivity = connection()
-        if (connectivity != AudioConnection.ONLINE) {
-            playbackFailure(AudioPlaybackError.NETWORK_REQUIRED, key, connectivity)
-            return
-        }
-        val active = player ?: createPlayer().also { player = it }
+        val loaded = catalog ?: return
+        playbackRequest?.cancel()
+        val requestGeneration = ++generation
+        player?.stop()
+        player?.clearMediaItems()
         mutableState.value = mutableState.value.copy(
-            phase = AudioPlaybackPhase.BUFFERING, key = key, connection = connectivity, error = null,
+            phase = AudioPlaybackPhase.BUFFERING, key = key, connection = connection(), error = null,
         )
+        playbackRequest = scope.launch {
+            val local = try { localFiles.resolve(loaded, key.surah) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: IOException) { null }
+            if (released || generation != requestGeneration) return@launch
+            val connectivity = connection()
+            if (local == null && connectivity != AudioConnection.ONLINE) {
+                playbackFailure(AudioPlaybackError.NETWORK_REQUIRED, key, connectivity)
+                return@launch
+            }
+            val downloaded = try { localFiles.availableSurahs(loaded) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: IOException) { emptySet() }
+            if (released || generation != requestGeneration) return@launch
+            mutableState.value = mutableState.value.copy(
+                connection = connectivity, requiresNetwork = local == null,
+                playbackSource = if (local == null) AudioPlaybackSource.STREAM else AudioPlaybackSource.DOWNLOADED,
+                downloadedSurahs = downloaded,
+            )
+            if (released || generation != requestGeneration) return@launch
+            beginPlayback(clip, local?.let(Uri::fromFile) ?: Uri.parse(clip.url))
+        }
+    }
+
+    private fun beginPlayback(clip: AyahAudioClip, uri: Uri) {
+        val active = player ?: createPlayer().also { player = it }
         val item = MediaItem.Builder()
-            .setUri(clip.url)
-            .setMediaId("${key.surah}:${key.ayah}")
+            .setUri(uri)
+            .setMediaId("${clip.key.surah}:${clip.key.ayah}")
             .setClippingConfiguration(MediaItem.ClippingConfiguration.Builder()
                 .setStartPositionMs(clip.startMs).setEndPositionMs(clip.endMs).build())
             .build()
@@ -95,6 +133,8 @@ class AndroidAyahAudio(context: Context) {
     fun pause() {
         requireMainThread()
         if (released) return
+        generation++
+        playbackRequest?.cancel()
         player?.pause()
         if (mutableState.value.key != null && mutableState.value.phase != AudioPlaybackPhase.ERROR) {
             mutableState.value = mutableState.value.copy(phase = AudioPlaybackPhase.PAUSED)
@@ -104,6 +144,8 @@ class AndroidAyahAudio(context: Context) {
     fun stop() {
         requireMainThread()
         if (released) return
+        generation++
+        playbackRequest?.cancel()
         player?.stop()
         player?.clearMediaItems()
         mutableState.value = mutableState.value.copy(phase = AudioPlaybackPhase.STOPPED, key = null, error = null)
@@ -113,6 +155,8 @@ class AndroidAyahAudio(context: Context) {
         requireMainThread()
         if (released) return
         released = true
+        generation++
+        scope.cancel()
         player?.release()
         player = null
         catalog = null
@@ -147,7 +191,25 @@ class AndroidAyahAudio(context: Context) {
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                if (!released) playbackFailure(AudioPlaybackError.PLAYBACK_ERROR, mutableState.value.key, connection())
+                if (released) return
+                val key = mutableState.value.key
+                val loaded = catalog
+                val localFailed = mutableState.value.playbackSource == AudioPlaybackSource.DOWNLOADED
+                val failedGeneration = generation
+                playbackFailure(AudioPlaybackError.PLAYBACK_ERROR, key, connection())
+                if (localFailed && key != null && loaded != null) {
+                    playbackRequest = scope.launch {
+                        try { localFiles.invalidate(loaded, key.surah) }
+                        catch (cancelled: CancellationException) { throw cancelled }
+                        catch (_: IOException) { /* A metadata failure does not grant a new download. */ }
+                        if (released || generation != failedGeneration || connection() != AudioConnection.ONLINE) return@launch
+                        val clip = loaded.clip(key) ?: return@launch
+                        mutableState.value = mutableState.value.copy(phase = AudioPlaybackPhase.BUFFERING,
+                            error = null, requiresNetwork = true, playbackSource = AudioPlaybackSource.STREAM,
+                            connection = AudioConnection.ONLINE, downloadedSurahs = mutableState.value.downloadedSurahs - key.surah)
+                        beginPlayback(clip, Uri.parse(clip.url))
+                    }
+                }
             }
         })
     }

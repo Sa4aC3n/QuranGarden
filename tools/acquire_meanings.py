@@ -121,6 +121,88 @@ class VisibleText(HTMLParser):
         return re.sub(r"\s+", " ", " ".join(self.parts)).strip()
 
 
+class PublisherNode:
+    def __init__(self, tag, attrs=None, parent=None):
+        self.tag, self.attrs, self.parent = tag, dict(attrs or []), parent
+        self.children = []
+
+    def walk(self):
+        yield self
+        for child in self.children:
+            if isinstance(child, PublisherNode):
+                yield from child.walk()
+
+    def text(self):
+        parts = [child.text() if isinstance(child, PublisherNode) else child for child in self.children]
+        return re.sub(r"\s+", " ", " ".join(parts)).strip()
+
+
+class PublisherDirectory(HTMLParser):
+    """Parse only observed publisher source-card metadata when Arabic tafsir is omitted from API lists."""
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, body: bytes):
+        super().__init__(convert_charrefs=True)
+        self.root = PublisherNode("root")
+        self.stack = [self.root]
+        self.feed(body.decode("utf-8-sig"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        node = PublisherNode(tag, attrs, self.stack[-1])
+        self.stack[-1].children.append(node)
+        if tag not in self.VOID_TAGS:
+            self.stack.append(node)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, 0, -1):
+            if self.stack[index].tag == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data):
+        self.stack[-1].children.append(data)
+
+    @staticmethod
+    def has_class(node, name):
+        return name in node.attrs.get("class", "").split()
+
+    def record(self, key: str, language: str, metadata_url: str = "https://quranenc.com/en/home"):
+        # Arabic tafsir is intentionally absent from the translations-only API directory.
+        # Its official, versioned card remains available in the publisher's Arabic directory.
+        if metadata_url not in ("https://quranenc.com/en/home", "https://quranenc.com/ar/home"):
+            raise AcquisitionError("Only observed official publisher directories are permitted")
+        interface_language = urllib.parse.urlsplit(metadata_url).path.split("/")[1]
+        cards = []
+        for card in self.root.walk():
+            if not self.has_class(card, "tab_card"):
+                continue
+            links = [node for node in card.walk() if node.tag == "a" and
+                     node.attrs.get("href") == f"https://quranenc.com/{interface_language}/browse/{key}"]
+            if links:
+                cards.append(card)
+        if len(cards) != 1:
+            raise AcquisitionError("Official directory source card not uniquely identified")
+        card = cards[0]
+        ancestor = card.parent
+        while ancestor is not None and "data-lang" not in ancestor.attrs:
+            ancestor = ancestor.parent
+        if ancestor is None or ancestor.attrs["data-lang"].split("|")[0] != language:
+            raise AcquisitionError("Official directory source language does not match")
+        bodies = [node for node in card.walk() if self.has_class(node, "tab_card_body")]
+        headers = [node for node in card.walk() if self.has_class(node, "tab_card_header")]
+        if len(bodies) != 1 or len(headers) != 1:
+            raise AcquisitionError("Official directory metadata structure changed")
+        titles = [node.text() for node in bodies[0].walk() if node.tag == "h2"]
+        descriptions = [node.text() for node in bodies[0].walk() if node.tag == "small"]
+        versions = re.findall(r"\b([0-9]{2}/[0-9]{2}/[0-9]{4})\s+-\s+V([0-9]+(?:\.[0-9]+){1,3})\b", headers[0].text())
+        if len(titles) != 1 or not titles[0] or len(descriptions) != 1 or not descriptions[0] or len(versions) != 1:
+            raise AcquisitionError("Official directory source title/version incomplete")
+        return {"key": key, "language_iso_code": language, "title": titles[0], "description": descriptions[0],
+                "version": versions[0][1], "publicationDate": versions[0][0],
+                "metadataSource": metadata_url, "metadataFormat": "OFFICIAL_SOURCE_CARD"}
+
+
 def strict_json(body: bytes):
     def pairs(rows):
         result = {}
@@ -179,7 +261,7 @@ def publisher_number(value):
     raise AcquisitionError("Non-canonical source reference")
 
 
-def validate_chapter(payload: bytes, surah: int, count: int):
+def validate_chapter(payload: bytes, surah: int, count: int, nullable_footnotes: bool = False):
     root = strict_json(payload)
     rows = root.get("result") if isinstance(root, dict) else None
     if not isinstance(rows, list) or len(rows) != count:
@@ -189,9 +271,10 @@ def validate_chapter(payload: bytes, surah: int, count: int):
                 publisher_number(row.get("aya")) != index + 1):
             raise AcquisitionError("Duplicated, reordered, or invalid source ayah reference")
         text, notes = row.get("translation"), row.get("footnotes")
-        if not isinstance(text, str) or not text.strip() or not isinstance(notes, str):
+        if (not isinstance(text, str) or not text.strip() or "footnotes" not in row or
+                not (isinstance(notes, str) or nullable_footnotes and notes is None)):
             raise AcquisitionError("Missing meaning text or footnotes")
-        if any(ord(c) < 32 and c not in "\n\r\t" for c in text + notes):
+        if any(ord(c) < 32 and c not in "\n\r\t" for c in text + (notes or "")):
             raise AcquisitionError("Invalid control character in source text")
     return len(rows)
 
@@ -277,9 +360,14 @@ def acquire(output: Path, metadata: Path):
     manifest = {"schemaVersion": 1, "sourceUrl": "https://quranenc.com", "verseCount": 6236,
                 "acquiredAt": datetime.now(timezone.utc).isoformat(), "translations": {}}
     for language, source in SOURCES.items():
-        url = f"https://quranenc.com/api/v1/translations/list/{language}?localization=en"
-        catalog = save(url, evidence / f"catalog-{language}-before.json")
-        record = catalog_record(catalog, source["key"], language)
+        if language == "ar":
+            url = "https://quranenc.com/ar/home"
+            catalog = save(url, evidence / "catalog-ar-before.html")
+            record = PublisherDirectory(catalog).record(source["key"], language, url)
+        else:
+            url = f"https://quranenc.com/api/v1/translations/list/{language}?localization=en"
+            catalog = save(url, evidence / f"catalog-{language}-before.json")
+            record = catalog_record(catalog, source["key"], language)
         if language == "ar" and not any(term in record["description"] for term in ("Tafsir", "تفسير")):
             raise AcquisitionError("Arabic publisher identity changed")
         if language == "en" and "Rowwad" not in record["description"] + record["title"]:
@@ -289,11 +377,16 @@ def acquire(output: Path, metadata: Path):
             chapter_url = f"https://quranenc.com/api/v1/translation/sura/{source['key']}/{surah}"
             payload_file = f"{source['key']}/{surah:03}.json"
             body = save(chapter_url, asset / payload_file)
-            total += validate_chapter(body, surah, count)
+            # The observed original Arabic tafsir JSON explicitly uses null for absent notes.
+            # Keep those bytes and that null value intact; never synthesize an empty footnote.
+            total += validate_chapter(body, surah, count, nullable_footnotes=language == "ar")
             chapters[str(surah)] = {"url": chapter_url, "payloadFile": payload_file, "sha256": sha256(body),
                                     "ayahCount": count}
             time.sleep(0.2)
-        after = catalog_record(save(url, evidence / f"catalog-{language}-after.json"), source["key"], language)
+        if language == "ar":
+            after = PublisherDirectory(save(url, evidence / "catalog-ar-after.html")).record(source["key"], language, url)
+        else:
+            after = catalog_record(save(url, evidence / f"catalog-{language}-after.json"), source["key"], language)
         if after != record or total != 6236:
             raise AcquisitionError("Publisher metadata changed during acquisition; retry as one complete version")
         manifest["translations"][language] = {

@@ -21,14 +21,27 @@ import org.json.JSONTokener
 
 internal data class AyahAudioClip(val key: AyahKey, val url: String, val startMs: Long, val endMs: Long)
 
+internal data class AudioChapterSource(
+    val surah: Int,
+    val url: String,
+    val timingSha256: String,
+    val lastCanonicalEndMs: Long,
+)
+
 internal class MappedAudioCatalog(
     val reciterName: String,
     val rewaya: String,
     val sourceUrl: String,
     clips: Map<AyahKey, AyahAudioClip>,
+    val sourceIdentity: String,
+    val reciterId: Long,
+    val readId: Long,
+    chapters: Map<Int, AudioChapterSource>,
 ) {
     private val byKey = Collections.unmodifiableMap(LinkedHashMap(clips))
+    private val byChapter = Collections.unmodifiableMap(LinkedHashMap(chapters))
     fun clip(key: AyahKey): AyahAudioClip? = byKey[key]
+    fun chapter(number: Int): AudioChapterSource? = byChapter[number]
 }
 
 internal class AudioSourceException(val reason: AudioPlaybackError) : Exception("Audio source unavailable.")
@@ -39,7 +52,8 @@ internal class AndroidAudioCatalogLoader(private val openAsset: (String) -> Inpu
 
     fun load(quran: QuranCatalog): MappedAudioCatalog {
         try {
-            val manifest = parseJson(readAsset("audio/mp3quran-manifest.json", 131_072)) as? JSONObject
+            val manifestBytes = readAsset("audio/mp3quran-manifest.json", 131_072)
+            val manifest = parseJson(manifestBytes) as? JSONObject
                 ?: fail(AudioPlaybackError.INVALID_MANIFEST)
             requireSource(integer(manifest, "schemaVersion", AudioPlaybackError.INVALID_MANIFEST) == 1L, AudioPlaybackError.INVALID_MANIFEST)
             requireSource(manifest.getString("sourceUrl") == "https://www.mp3quran.net", AudioPlaybackError.INVALID_MANIFEST)
@@ -52,6 +66,7 @@ internal class AndroidAudioCatalogLoader(private val openAsset: (String) -> Inpu
             val chapters = manifest.getJSONObject("chapters")
             requireSource(chapters.length() == 114, AudioPlaybackError.INVALID_MANIFEST)
             val clips = LinkedHashMap<AyahKey, AyahAudioClip>()
+            val sources = LinkedHashMap<Int, AudioChapterSource>()
             quran.surahs.forEach { surah ->
                 val chapter = chapters.getJSONObject(surah.number.toString())
                 val url = chapter.getString("url")
@@ -78,9 +93,12 @@ internal class AndroidAudioCatalogLoader(private val openAsset: (String) -> Inpu
                     val key = AyahKey(surah.number, timing.ayah)
                     clips[key] = AyahAudioClip(key, url, timing.startTimeMs, timing.endTimeMs)
                 }
+                sources[surah.number] = AudioChapterSource(surah.number, url, checksum,
+                    canonical.maxOf { it.endTimeMs })
             }
             requireSource(clips.size == quran.verseCount, AudioPlaybackError.INVALID_TIMINGS)
-            return MappedAudioCatalog(name, rewaya, "https://www.mp3quran.net", clips)
+            return MappedAudioCatalog(name, rewaya, "https://www.mp3quran.net", clips,
+                sha256(manifestBytes), integer(reciter, "id"), integer(reciter, "readId"), sources)
         } catch (exception: AudioSourceException) {
             throw exception
         } catch (_: FileNotFoundException) {
