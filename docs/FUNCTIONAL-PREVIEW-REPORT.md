@@ -29,3 +29,7 @@ The debug APK is17,035,327 bytes, SHA2567e38ce9f50cd32c81722ac5a40eb3b6c10db70c6
 ## Device infrastructure failure and repair
 
 The first API35 device job112784204513 in run37618429990 failed before testing/launching the application. Emulator log: FATAL Not enough space to create userdata partition; available7109.69MB, required7372.80MB. This is neither a passing device test nor an application assertion failure. The disposable runner now frees unused .NET/NDK packages and reserves a bounded2GiB userdata partition, with a180sec boot timeout so an infrastructure failure does not burn10minutes. Kotlin/Java compilation needs no NDK. Re-run device evidence is required before completion.
+
+## First actual device execution
+
+The repaired API35 emulator booted and ran the application in run37621672624. Initial real source load, realAndroidKeyStore PIN setup, profile creation, assisted-recall recreation protection, parent observation requirement and durable parent-confirmed completion passed before an automation failure at FunctionalFlowTest line144. The test attempted performScrollTo() directly on an offscreen LazyColumn item that had not yet been composed. The test now scrolls the actual list by its target text, then activates the real button. Assertions were not removed or bypassed. Source-audio readiness and listening/Quran-screen screenshots are added to the same functional flow. Full device completion still requires the corrected run.

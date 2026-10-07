@@ -7,10 +7,13 @@ import android.os.SystemClock
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -19,6 +22,7 @@ import com.qurangarden.app.feature.AppState
 import com.qurangarden.app.feature.AppViewModel
 import com.qurangarden.app.feature.ChildTab
 import com.qurangarden.app.feature.GateAction
+import com.qurangarden.app.quran.AudioAvailability
 import com.qurangarden.core.learning.QgmmStep
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
@@ -81,6 +85,9 @@ class FunctionalFlowTest {
             act { model.lockParent(); model.selectTab(ChildTab.LEARN); model.openSurah(1) }
             act { model.startSession(AyahKey(1, 1)) }
             awaitState("session start") { it.sessionVisible && it.session?.step == QgmmStep.WHY.name && !it.busy }
+            reachStep(QgmmStep.LISTEN)
+            awaitState("actual source audio metadata ready") { it.audio.availability == AudioAvailability.AVAILABLE && !it.busy }
+            captureScreenshot("functional-listen-ar.png")
             reachStep(QgmmStep.RECALL)
 
             act { model.revealSessionText() }
@@ -140,8 +147,12 @@ class FunctionalFlowTest {
             awaitState("library navigation from garden button") { !it.busy && it.tab == ChildTab.LEARN }
             compose.onNodeWithText(checkNotNull(catalog.surah(1)).nameAr).performClick()
             awaitState("surah selected from library") { it.selectedSurah == 1 && !it.busy }
-            compose.onNodeWithText(localizedString("ar", R.string.f_learn_ayah, 2))
-                .performScrollTo().performClick()
+            val lessonLabel = localizedString("ar", R.string.f_learn_ayah, 2)
+            // Lazy items outside the viewport do not exist in the semantics tree yet.
+            // Scroll the list until the real button is composed, then activate it.
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(lessonLabel))
+            captureScreenshot("functional-surah-ar.png")
+            compose.onNodeWithText(lessonLabel).performClick()
             awaitState("unfinished lesson persisted") { !it.busy && it.session?.rangeStart == 2 && it.session?.step == QgmmStep.WHY.name }
             act { model.advanceSession() }
             awaitState("unfinished listening step") { !it.busy && it.session?.step == QgmmStep.LISTEN.name }
@@ -233,7 +244,9 @@ class FunctionalFlowTest {
         instrumentation.waitForIdleSync()
         instrumentation.uiAutomation.waitForIdle(250, 5_000)
         val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot()) { "Device screenshot unavailable." }
-        val directory = checkNotNull(context.getExternalFilesDir("screenshots"))
+        // AGP pulls its additional-output directory before uninstalling the tested package.
+        val additionalOutput = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
+        val directory = additionalOutput?.let(::File) ?: checkNotNull(context.getExternalFilesDir("screenshots"))
         check(directory.exists() || directory.mkdirs())
         val output = File(directory, name)
         try { output.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) } }
