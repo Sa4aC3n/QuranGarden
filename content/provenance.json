@@ -532,30 +532,954 @@
       ]
     },
     {
-      "id": "reviewed-religious-meanings",
+      "id": "trusted-original-meanings",
       "category": "religious_meanings",
-      "status": "MISSING",
+      "status": "PENDING_REVIEW",
       "source": {
-        "name": null,
-        "reference": null
+        "name": "QuranEnc: Al-Mukhtasar (Tafsir Center) and English Rowwad Translation Center",
+        "reference": "https://quranenc.com/en/home/api"
       },
-      "version": null,
-      "importedAt": null,
+      "version": "arabic_mokhtasar-1.0.0+english_rwwad-1.0.19",
+      "importedAt": "2026-10-07T20:09:33.960234+00:00",
       "rights": {
-        "status": "MISSING",
-        "documentPath": null,
-        "allowedUses": []
+        "status": "VERIFIED",
+        "documentPath": "docs/source-evidence/meanings/quranenc-api-and-permission.html",
+        "allowedUses": [
+          "app_distribution"
+        ]
       },
       "reviewer": {
         "name": null,
         "approvedAt": null
       },
       "integrity": {
-        "status": "MISSING",
-        "method": null,
-        "evidencePath": null
+        "status": "VERIFIED",
+        "method": "Pinned original publisher responses; 114 chapters and 6236 canonical meanings per language; unchanged original text/footnotes, including Arabic null notes; before/after version equality; SHA-256 receipts. Original publisher editorial evidence does not approve a child adaptation. Local named/dated source approval remains pending.",
+        "evidencePath": "docs/source-evidence/meanings/acquisition-receipt.json"
       },
-      "payloads": []
+      "payloads": [
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/001.json",
+          "sha256": "a879df5f0862cdf3ea474578a6a51f895db370b48d8533f8435c7db81dfab81e"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/002.json",
+          "sha256": "0b33977a6ddceb9c6c9fdce7c89d4deb1f614ddfb7f58bc610b591e8b21b50fa"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/003.json",
+          "sha256": "1d688a3e014a8c194e7fb94176d7b5f18f616bb48a000f098f8ce5724ee6ba80"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/004.json",
+          "sha256": "d2816c4fa323997ab858c8b523db244f0236cd44663fdae1493cd80afb198fa7"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/005.json",
+          "sha256": "20e2c523d753d7220eb19ef9b108470b9367a96495b867494a89bf2c69e8cf8e"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/006.json",
+          "sha256": "a3d34da36661caefaafbd1d3c8dc23f89b516329bf62f415af6133e34de002c3"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/007.json",
+          "sha256": "e738aab4bf1d21ff275ff13ea4e341b33a2f41d63b7e7a36a58039c7ea50cb0c"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/008.json",
+          "sha256": "045e08b08c5a001d8ea18f12a614b96742aaf7e34a056cebceb0222b92b94f75"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/009.json",
+          "sha256": "e2f0e67a3673388031cdc514a712b4fdd0064d680a0c5dda9f4aff3f252f7d8c"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/010.json",
+          "sha256": "37088c8e69d98ff661f37890e672382d271beebfebc204a52c91dfdc7b4d73bf"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/011.json",
+          "sha256": "337597c7eb98679b7e690bbbfae269a4717515a6262af1fe3722016d54c2df7b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/012.json",
+          "sha256": "cdb1808e7e9b8e74058127b620a65732ed7d3414e9daea2e6efd9c8ef6d3a70e"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/013.json",
+          "sha256": "3f8d96a6680e75981ff3af39983024fed412b67a5900b70947754234e959d4f3"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/014.json",
+          "sha256": "651bab4a8345d2db61cfe1639f14356a5914060df471e4da873894900d8303b3"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/015.json",
+          "sha256": "86a930d2f43f76eed90d99ecde67bf08b5c104a619fd5a0a19071e7727562d38"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/016.json",
+          "sha256": "adcaef571783031d7fe3418b2d8abfbe7139441ee6501c414a9774f5c158b657"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/017.json",
+          "sha256": "82ad1370248945152a212c67ba9d744fe867209d55ab0959bcd52481a25c50b6"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/018.json",
+          "sha256": "d389efb2b06759d8c6478cbc2dea4c2687fc5771e7dd96f692df74e9e282a6a2"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/019.json",
+          "sha256": "8f405a236725587bcc3b6e040bb6e33f68ab15840aaa2e4b06a266046c67d5ac"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/020.json",
+          "sha256": "1156ef514c7a91fe726a0a678878cd497b48957c44e87cd6bcc346faaf86d203"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/021.json",
+          "sha256": "e8629598a2c8be8da8eba4584458cc3e9465941768e775e7cb80c64bbb58a242"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/022.json",
+          "sha256": "43cbc41dfa79dfda469cfed6caa5fe6797a1dece4e755a59d83dda5950c6f0f4"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/023.json",
+          "sha256": "a0a1cdc5c7f17d432cf1c19a6ea02291e62933e7d730bc4d512efee7dce00bae"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/024.json",
+          "sha256": "f00bf56b1710b0f46c690fe8394a793342f244fde740cb8ec4b071bf472a1dea"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/025.json",
+          "sha256": "5b3533dee196475554a31e0843a6c1e45444134574c05449d81fa63a34342d68"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/026.json",
+          "sha256": "56bc17c5803d9deba6255df184ce0faeafdd32d82af23b386ddb9524c0aa2ed8"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/027.json",
+          "sha256": "4e853b5e86e4b6069a2dd08384164146a23f200bf295eca794805a2ceab3ad64"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/028.json",
+          "sha256": "2c0cf0dbeacd57e49e25d26a9862bc4062ab7f401a1e7ecec43d91b21b6217aa"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/029.json",
+          "sha256": "1496911df8473923b2ed544c22af39afbb9a26ec4d85c9dabddc845f2839f252"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/030.json",
+          "sha256": "a2a8a5cd0e5e4331def301dffb51d1a7490938a9f09ceb58eaaf02a48c4789c1"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/031.json",
+          "sha256": "5f1a506d39e1aea4db95575a21bce974cd85448ad903b0965b43674862149e0b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/032.json",
+          "sha256": "5eefffc1e07ed41023c1ff1fd803e59e24530671442e22f7802fd82967f918c8"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/033.json",
+          "sha256": "7eb7113167d0e21005990d8017b120d2bf21e6e59a769f945fc9a5be3859bdfb"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/034.json",
+          "sha256": "ee65aa5bd881e307405b97e6f31af72cbbe328c2af5e567ff02bb9e04afbe644"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/035.json",
+          "sha256": "0a62888b33863f5d6a3e6183efd8e4f8a5408d2db589df7f3da55117bd15e4ea"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/036.json",
+          "sha256": "07c406ba27b7635216494dee30fe4a6b5863d9d8952c49c3fc439b45d8053f35"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/037.json",
+          "sha256": "56876f1d9755d18cffe144d50ff5d424fd3a62914f3a4656aaf3344004f41fd1"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/038.json",
+          "sha256": "33ff70ec80469441aaeeaab8e4c3386b91feb1a0b94a4178aa6002087ffc2920"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/039.json",
+          "sha256": "8ecbc8d6cc6b5c6a455293cae2854a5739ce4d3fcb844c5a9d59900205eb0827"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/040.json",
+          "sha256": "7c6d87ef66a91af70c7bd8ce8c0ba9a61b481dd1034d49d57f619e0f1135737d"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/041.json",
+          "sha256": "a99e3739a89065753341b98e5da2d2f361409422d1c837f2f22216d55ab9ced4"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/042.json",
+          "sha256": "3154127b97948e7402252535803c3fd4ce55006d115cf5c420d59ede57d6b210"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/043.json",
+          "sha256": "cfc5d94da498a843150d2aaeb9d797a7071240214dd6313421db958ead43a615"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/044.json",
+          "sha256": "8ffe72f32d48b22f8538ce2b1d2ffb531646bccaa7ea68ff0e3916a50436e615"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/045.json",
+          "sha256": "27f611ef5ca6dd4aa6dc4b9d591453597142cb16b93f0c39bdab0f7b834d3736"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/046.json",
+          "sha256": "45ab5dc579f24da751e04d420444705282218d74b9df42144dd2e675fc921f7e"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/047.json",
+          "sha256": "d4f324f53bfe58fdef51f99328247d7c4a054e05e94a44e45ba30918a41526c1"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/048.json",
+          "sha256": "bcc84fc9b98be56bfa949454a282cd049b38f01ca87f29073cfb063c302bacef"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/049.json",
+          "sha256": "a5b595d7e95f370d4c78b67ba558618c85bad6a0c40ff3b3fb19319bcb4c98e3"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/050.json",
+          "sha256": "2591aa894dfb1a2963ae88ff05bcbc91795e05457b27b4513578217ff7ba7444"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/051.json",
+          "sha256": "80d6bc6dcc73346c3ea4777e556cd9bc6a8fb2269f0bddb94fcee5d913038bb5"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/052.json",
+          "sha256": "f61ff75f57699f2839f900e31b4c4ebda253ce29b486b332c711586e06ec2b00"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/053.json",
+          "sha256": "5173b436cbd9157845c1d2bb4b33c836ebe4f04e34e37cb8261331268f3cb132"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/054.json",
+          "sha256": "fb771158bad31db61f038b2277ba563052d2dc1ce98e313b9bd17f07bd0aae6a"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/055.json",
+          "sha256": "95f73a7216dd0684e9c67e11602d1136568f47141eacfd765c0b57f22b7a9b98"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/056.json",
+          "sha256": "ff32f9f93f040948d1eb4ca799e5ad72dc0ee5ade6c663337810e05b9cdc7900"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/057.json",
+          "sha256": "f8a9ca4fa69e8ca4f6219f8b7624eed903b14b99f024f1d87b4755e525505675"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/058.json",
+          "sha256": "3e23b239436614cae790797e01b203db17b5e2565cb012f8a6c022919d007922"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/059.json",
+          "sha256": "475ae82f532a47a7edeedddff4cf1718b1b5bad2afe3c5916b3d5e32d8aadffe"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/060.json",
+          "sha256": "07afd576336839edab81eaaa9a909785bd819dc7ca5871fe77e3b875f68bb28c"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/061.json",
+          "sha256": "f95cb5bf2c76c9ee662ed1509d1b2b939fbd88ddb3228913148de585f581637d"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/062.json",
+          "sha256": "1bcaebeff0fb38238c643f351aa49e7039e3a757c1f793e44f63d5420e308b31"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/063.json",
+          "sha256": "b8f4dfde38e0155b6031307bb2efd817b4c69554121ee57a82a961cfd4002fbc"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/064.json",
+          "sha256": "38b4d179b4db16f4c5720d66024f7dec95c370af9f65b1dd09716515981e490a"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/065.json",
+          "sha256": "fd599a94ec0405a0d7867206780ec9868af92eda6554b670621f4bfe29b59b46"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/066.json",
+          "sha256": "8d99987a6338a3ed29c3db80a839877b8071f63716ab29fe884168ecf7353444"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/067.json",
+          "sha256": "4d3eb24ad6a9d165aaa960d8ccd07699fcebf1ffac87a87e1bf82c2335589bc2"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/068.json",
+          "sha256": "ba03c87de6a36b605269fff01c56d54820dbc7af11322ee872d1169eb4e6c90b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/069.json",
+          "sha256": "749d5af1d337afa257503055b5ea8127985b0afc4d645ca10e57eed4b381bbdd"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/070.json",
+          "sha256": "4c6eee51847d1958ade560cc9707526d4c7f3c4338ca6844272780ce84e8d08c"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/071.json",
+          "sha256": "08502b0e0f3d6f9a36eab518d0f0bde3ea93ae5109cbf446ec9daa3159dbed0c"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/072.json",
+          "sha256": "144795086cbf3506c451a5e06714fc439e660e617c03ec8245348a86805b36e8"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/073.json",
+          "sha256": "63ad3257b531fed23eb74bd75d94eb1ce706c58c66b853798a3634283ad51366"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/074.json",
+          "sha256": "80adf78a171a6d81f41d31237b763bbcabb85c10b05b8e026c343813b3a8cd65"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/075.json",
+          "sha256": "5da2aafb52792de1c50d3c90def44dc6629ec367d491b6cad0e399a7e91ad202"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/076.json",
+          "sha256": "1afa67683bccdb20a2a069e1ac9264fcee370c71e0066c93a0308a5c39bb5b96"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/077.json",
+          "sha256": "53e3943a7e9a02a1d1209d339800ccbd06de0e80ccff3eeb734d9e0eca64d4a8"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/078.json",
+          "sha256": "933e05b6488c5fa1ae96cefecfc4d62d33779650504aeeef2cb1edf4a97c8b24"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/079.json",
+          "sha256": "3138ecfc4c0e15d5b84833cdab01cf56244e7fbe25c598273516376facdd2589"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/080.json",
+          "sha256": "d8e6e0fe00062d1fa7299fb1c9588d0f4f2697d7b3a80dcc4a43be2ae2c5114a"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/081.json",
+          "sha256": "fe2c8f4ee8f4a9ffe88219dcd477d0c126787a2bb538945c34475226de9f510f"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/082.json",
+          "sha256": "1acc07c9ed1f343861e58125b05714293b4241ad0a30c8611b05ec5a3d7ea722"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/083.json",
+          "sha256": "f61132f693e2c56c2b4daff7deea7ad456cd3d418cb1f43694a51ac476f32138"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/084.json",
+          "sha256": "12d299b2efe80620b4e556adb9f7e2d869354cb9671b30824957ff30470f4707"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/085.json",
+          "sha256": "641568fd41bb9367831347c220199f14ff78b6d20085a1356339a51eaf6303b8"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/086.json",
+          "sha256": "2c0073f1be11897bc7f0c16f5500b15f8c1018bb8fbdf39558f47dae92700603"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/087.json",
+          "sha256": "53260c9a063ad924c4bc233601a0ea483cb4ae4b24b7ca61f1b71bffb5982ff0"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/088.json",
+          "sha256": "8a73b3f6c3625d833123b17b41cb32e538d7175cdd9a2ef64d2623164a533356"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/089.json",
+          "sha256": "023dcbf3440a9220cb7e3ecc183da79880274f1371e827b78fd29b6aaa602c04"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/090.json",
+          "sha256": "3a898c9c3cc5422d5a8f25544c96900bbad4314a71c1960994bbeddbf81009de"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/091.json",
+          "sha256": "cfa14a1a0b48b4dd38e1fe1857366be293d4d98623c94aa74c71eedeb4b40f86"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/092.json",
+          "sha256": "dfba3c8341007f2ad0a279b64039554fd3866e1512a121c5937cbb096c6b4268"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/093.json",
+          "sha256": "c9ff46dfd71d444e9ce3ae9b1e45f0fc83386062f333b53a605c955b2c426925"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/094.json",
+          "sha256": "84a3acb1a67b7b5cc6e6fd742a052ef1bb868e752082f25771938f1786827faf"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/095.json",
+          "sha256": "64ab35b00a149e4e8feaf8dd43c8828e2cd34796436cc6fdb71fea12b5af982e"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/096.json",
+          "sha256": "25c1a03dd73bca7743dad6f5950f414d6d71f70ea4b03d8eacb569b78d14212e"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/097.json",
+          "sha256": "1121e1d6a4a77e8941f0958cd0577d6d7257ac41f8cb4b193896a7ca3b947017"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/098.json",
+          "sha256": "e661e0afff3c2c2bf96dff0e1dd714f95a28369c4bf48c72fc3ec25d89552d66"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/099.json",
+          "sha256": "e35a56c4e9c379e53ca468d1cb9721c36e344e180eef6f74a5efd6f94ebf9616"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/100.json",
+          "sha256": "a0408016ae0dbd8bee3399de82892fe702075870b8f7579434aae831b3fe5a5f"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/101.json",
+          "sha256": "de40a7c3b63b6f6074927713f05a11b1e1c9ade5d6949e0f6cd8a424cfdfc0a5"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/102.json",
+          "sha256": "b27bcf56d2a1a45e9fb3566a18d1f9bbffc552ff86282a2c4acd66e79b101a57"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/103.json",
+          "sha256": "827eda27ef97bb63b7284a0e904012e9c1ce273a51dbffa6115af715a4634c4b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/104.json",
+          "sha256": "dbe364be3a2306bb3f786c380624b4adc3298e4efb7b3cca7e707dbc46438351"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/105.json",
+          "sha256": "2e45ca117d5f8edc5a800a44c52b155beff8c1c9b8e21b63ed3baa2980439676"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/106.json",
+          "sha256": "9fceb151532c957b651a631f2f4d6184ff93bd180e63e937a173c36e06044732"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/107.json",
+          "sha256": "81886d370586447c458549d890a69a2b339189b124684071b3e749394a52de39"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/108.json",
+          "sha256": "f3fc0a81dcbeb218102b23de111a7fc46974656ebb87d96590f9de4caf7dffd5"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/109.json",
+          "sha256": "efb7594e8dc617818c97bc47c388e7a2b4826ccdc7da8d77517e50ba8f141899"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/110.json",
+          "sha256": "8c9274e64c3bae99d53b690d604e6daec0f986fec4c30c1f6ae584b052dfff1c"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/111.json",
+          "sha256": "e748648a84399fbda38da57cd6d76bbe25e782386514b0b03a0b16ec838f86b9"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/112.json",
+          "sha256": "e83358601678f60f63c11d6354c3427b8779940f41561e80cd530b96cd3264c4"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/113.json",
+          "sha256": "183f6f9d53dd150931965d3ebcdf73e74a9e22028be3e34d63fb207bc934ac38"
+        },
+        {
+          "path": "app/src/main/assets/meanings/arabic_mokhtasar/114.json",
+          "sha256": "3d8d8cb5e3557ddeb3dfe2253c787c4de6b3689a19d05c4fec61db9eee4a1ecb"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/001.json",
+          "sha256": "bccd8aee1cc7059a59676033dc589d9fd6f06b4664e2780e72dbda4487bacf17"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/002.json",
+          "sha256": "654b4f611120be401e5bbd27af5506326fe36c67b788a3d6847ba9cf3a8e83ed"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/003.json",
+          "sha256": "12ac2bd79ee986aac7e761179aa94e3f8131c028633130f5fb89234a56a5c727"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/004.json",
+          "sha256": "9f93e80a2c991ca588c631613153bbb4ac6df574a35d5d776bf1e80a7525c284"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/005.json",
+          "sha256": "32de415d1e10870843ab15f35b09e277fe567fbb973dc0b1bc26a0e0eff06bdc"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/006.json",
+          "sha256": "a04e9ebc86616559f47fa3911db5484a4b240e1a4b3a217f89ba5e2323b7c7ce"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/007.json",
+          "sha256": "0a2a99d533f0fa959108fd94f8c7ca52830c4323388132f7a8dd95565801d169"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/008.json",
+          "sha256": "5bd9a8eb20d866611d03b0493eff69f42ebbcbbd8110b9313d9c36b134abf1d7"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/009.json",
+          "sha256": "18af7cb01c5d24f99a21d41aa926726eb177c0f6dcd057bae3014393808d4113"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/010.json",
+          "sha256": "eb8761669da4849c21c873dfeb0a2b2833257888014092632e6aff8cb56dfaec"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/011.json",
+          "sha256": "099ec29cd28be2aa519c714e698bcfa8768df7cf1579e39cb35d93b438c32165"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/012.json",
+          "sha256": "236daf630738a90292318afd3b95dbff2300dbb2d7e294cac27aff7a88213442"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/013.json",
+          "sha256": "0eb1597c845673ed301405126908cd39049190e5a94d4cfd547d263835e040c0"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/014.json",
+          "sha256": "0cb2173612bd3dfec2cb725689a8532074ce6d59ef082b4435f28569d76d862f"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/015.json",
+          "sha256": "8e077e96dc02a14b406a6e509245fbdbac35f9ba6fd6e9cea49921bf0957fc7b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/016.json",
+          "sha256": "2151c929382b12c2f2c4572483c04474faa11a3f1fc1f9184b41d587b26d05c7"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/017.json",
+          "sha256": "b6af85be88a74065fe37ba3466f6207a8d1c34a926e7ce93abedd75a42934a7f"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/018.json",
+          "sha256": "30444a0791e2f6f7711f1147262d11ea2ea01b271a13655baf51dd0c9a021e44"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/019.json",
+          "sha256": "9ca424dffe06878d41daceac0edc0229a8d65ff24196ffdb15f5219a007741c2"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/020.json",
+          "sha256": "3b1b755a26c395af6ed5cc16bbf5631a80867c877671f97c2aaf4eb26f950105"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/021.json",
+          "sha256": "ebe2a51f933cdcb02e9849e632ca8cf133c23788aa888b3d39e99e77ecd3f18a"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/022.json",
+          "sha256": "7e977efe5fb29c26cf280844d675d3cc570162855c4d4e3231690f88f31debca"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/023.json",
+          "sha256": "acf3140498b74200ab9691a24ee58352b55a1d87cf93cb5874588fb1e0f49c35"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/024.json",
+          "sha256": "e6881f55606c3f8e7302d2a94b1668514a5533779366186e64e09bb07e24da1d"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/025.json",
+          "sha256": "53cc727544ecc8ee0c007538c8049883bdb1478ba2c997c2c88e15b8cc08960b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/026.json",
+          "sha256": "83483934c731f4cedd3fa357d58493e7b94ade338ec0b9593e85f111044b79e9"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/027.json",
+          "sha256": "eaaf43418fbf43d76c104ae64343af150cf8d7c30c373eafee5567abf715249d"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/028.json",
+          "sha256": "51b13c40a0a47bffa474993e319a0912fc68fa97c104bf0db8f1e9a582db3c4d"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/029.json",
+          "sha256": "8abf1b01cb980fd81eb88d07e78bad8c015226514cdd1bb338b05a658f89e98e"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/030.json",
+          "sha256": "c3d3cd5ee4ea1eaaf58ed1ec0fd5755981e1c70eeb7225714698cfb6c8d64eb3"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/031.json",
+          "sha256": "29f452f60f67c2062e3cfec7116894934def6d81c12b4fdf04f1cf925cebd1ae"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/032.json",
+          "sha256": "66910c780e559656c743860dd2fa662d6dd7becad83143c7d54211716172584a"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/033.json",
+          "sha256": "3d2de074993aa42bd47576a1f0c8aba6a1ec10809cd61f1106dde78cd400a562"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/034.json",
+          "sha256": "c5a4e31f396adb1f1c420f4fe6adb31f8b16e9218f7b36541c2bc30abeb0aac3"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/035.json",
+          "sha256": "7d839569a9f3a32078e08a54a69aeb500702bc1378682698852de9e1e4bc5cf4"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/036.json",
+          "sha256": "9d4a08a5e2117e435ad21b74519559812ce186aa20657dc997aaa764413b4081"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/037.json",
+          "sha256": "af1edb258f6fa65cbfb00e417a43a445cb43a2d36741de9fc902cfa1493ea117"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/038.json",
+          "sha256": "5f3b7d748ae53e201dca33408edb2d1d92304af28b05c09960aa3d02ae6a21d0"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/039.json",
+          "sha256": "3d32fa91aba0d94cf493db60417b1bf737c2e26530c4092dc93072c0c8bdebd0"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/040.json",
+          "sha256": "f1cb992ce1290bd7ee5bf8fb28c96f5570c68759a302f22951a5def8f0fe6862"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/041.json",
+          "sha256": "7bb900a466a53928de12d9730833765c7e572b1d567fd4622544d2b08f2e3939"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/042.json",
+          "sha256": "a4c466b1acf9d6d72a4ef9023a0217c8632bd10cd9e80585a873e867cf3f1a03"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/043.json",
+          "sha256": "22fa986718f1ba675402928866f461718acff5a7fd570eaf5f2356373e149775"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/044.json",
+          "sha256": "4b443f85246606bd4c7cd4d91a071b2db078ba227128ddf52e539857ea35dbbc"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/045.json",
+          "sha256": "e5b1baa63ff2e214e9fb9b940b30e36d4e6e59f543f3601870e802c69d3a1204"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/046.json",
+          "sha256": "7fb7489fb98c296603b676457c6697c95c864240fd6bee2c32d05dc614a3ca3e"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/047.json",
+          "sha256": "0d37ab14d56cbc3f6c26fdc49da4f69f330c0d5686bb61c30247c1cded9ccb4f"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/048.json",
+          "sha256": "f0229e9bb364476a4f96e34d71c7812aea01e2e688b1a4d21a2697ffba73ee58"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/049.json",
+          "sha256": "bddcad4dad11673ff4303dcb97958d94bc3122ce932cb007634cdd91597e5f70"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/050.json",
+          "sha256": "5beae08d745f2510d2173c1a0db2b854cedff9c0e60b238935f6a96e15bd428f"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/051.json",
+          "sha256": "1e124cb2ebaabe54d2c1ef56bcfd24f5e24fb639c5bd027fc1142b76e5b91c82"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/052.json",
+          "sha256": "1cf733dd6f4525dbde0db968fca61856470b16d978329273babfa986a5f898f6"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/053.json",
+          "sha256": "9ece2b98b74df19fa01d7117281aaebdf3701e264e3c7942ec615123ed054ef6"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/054.json",
+          "sha256": "2f3ce6e6718b59ad75ceb6a391739687d4e351cfb22c83c107acbbbaf1a1520a"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/055.json",
+          "sha256": "e3ccfff3426d20fbf93f4b0190383ec1a9e0e926fecfbc64428ec5d45fb079af"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/056.json",
+          "sha256": "6a3394b04533ff24622832e35f81128b2f6b0afb7025dd1c517fb5df4d0beef7"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/057.json",
+          "sha256": "dcfa6a94d2cd1913f437ef43b6baa49120aa81727fa428f3421b4e8588e890ce"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/058.json",
+          "sha256": "3857e6860780c6b2d76fd759ae2dd2c2aa138da120de80948e3d7aa1c8591c94"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/059.json",
+          "sha256": "144960f9c1f941d47e82649c99c9bed50b000f1a508633238050077a5a9a8f69"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/060.json",
+          "sha256": "0ff9de6ed34f271f0809c4f9042d6d1d62de18d01e951f0a193223e66414fc61"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/061.json",
+          "sha256": "ba19a63a888b488b9676a70d24ccf3d29a4c7e4fe51603beb5b24b2d7e5b02ab"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/062.json",
+          "sha256": "8e35b2b5f74b0a0db2074b60adbe93b317a5e605507d34ec3fa7148bdf083a25"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/063.json",
+          "sha256": "268e07c388ec7857f01761076f01aa488f0ce2d0957f645f3623181baf6051b6"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/064.json",
+          "sha256": "a29cdb6cbcae4c07abd20983e00c9a624fbcaf2cb4f7f6647fa62a4025c4d820"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/065.json",
+          "sha256": "424007473144b1ee2f1011073eb24e73e6367735c1463006a09d9e61ce1e7409"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/066.json",
+          "sha256": "b2e400a4bff4a17d81ca7e030cc28d31ce77ecf5009f91b8475d31c115ecba49"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/067.json",
+          "sha256": "3f206c814fd4674e079d57f71db172d43db4bc5339af7c4016158eca1743f248"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/068.json",
+          "sha256": "cdcda3e7217923e74a2167553de88152883fc4bb621bc306264f0cf55d3326e8"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/069.json",
+          "sha256": "9a12220dfb0ea4f42492466b61f7b45e8d5fe3193885ec1254c81e3fef39a498"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/070.json",
+          "sha256": "4eba4a0fe1240bf3e4ebb1e9d69f8e85aecb92f97a117d8d6bcc9a151473feef"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/071.json",
+          "sha256": "e5b60ea7a12254dc106744518732c246b129c4b213f68c0a1c6ef91f4338256c"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/072.json",
+          "sha256": "07235bf3b2ab5046a086890159be4850c9fb30e499c8bf283081f70ce8935483"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/073.json",
+          "sha256": "885f97196372aec558ffc54ac637c827a638d63aeaabd2d69efd29d235e96ce7"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/074.json",
+          "sha256": "f3e1bbb1877c15f67d3866563b54f5fbfaf8fb79af785c5753467ebf6f99fb35"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/075.json",
+          "sha256": "701cac2166cfb9a5b7bea43c5af3f0de73d7b4ef7cda8e96f77d7a3db80194e9"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/076.json",
+          "sha256": "4af7d45e71309064445ed019f2d146a455d79892086d3bfc6c84b493655eb20b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/077.json",
+          "sha256": "92f11e42d09ba00c9f5b818bca512580419e403bbb32adc55049a5a1bbd82109"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/078.json",
+          "sha256": "21af889a4c6db46a0b2d397ccf3808f490c23dedbc70595dc1544ab8c0c6577b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/079.json",
+          "sha256": "e30b435e9536369a55dd0c189ce7f4b54b0cb2587a0e6e885607a8c57eaeea6d"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/080.json",
+          "sha256": "94404e345602b6332a3e3b493e7c8bfb8a6a0d1820c58f5b77ee38bc2ff8831d"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/081.json",
+          "sha256": "d8bcfd6845693f4fa217d71828b08b5f0c12fba79285b7316fa26730da01fb91"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/082.json",
+          "sha256": "d26618f65b5c5de12033fc8cb4857c7558c3ac2760044fba845a091daf1a86e4"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/083.json",
+          "sha256": "6f402ffcce51f06d7255f5385e6dc238d4dfd1fae0d9409a9469db15fb4352d8"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/084.json",
+          "sha256": "63c618c19c7a13cbb357a1f7057dcbb3a42e5a4c3de706f6e04d7ec97181d41f"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/085.json",
+          "sha256": "1cd1e383bb94bbca9ad306a4d8f5b10fbc8e9a30c891a6ad42769e00e2d11565"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/086.json",
+          "sha256": "4d9682160984a0f91ec92077ba558061e4394c3fa0a38f31e57381e1d5539b26"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/087.json",
+          "sha256": "1033b550a8987f1d9701a36aadecc14b3fad340648792922581c06b5c16433af"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/088.json",
+          "sha256": "704e8564c22346a418791dd2ac0cf2ecae0ef98621570c1fa593df02b3cbcea9"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/089.json",
+          "sha256": "663afbcfa84801282b5ec8fe35f5d55c75e2465017f1e1cca5101547862064f7"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/090.json",
+          "sha256": "d6fd8a6dcb24dd4db08f12a0c8b9afaa127f3c598b8126db4e271069d85cd29b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/091.json",
+          "sha256": "92a2c73eff3f1fc4cb5b6cf6d54e5802a4a0923813fa38284d37699c61dcb434"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/092.json",
+          "sha256": "41cc40fd6d974ce25d6754769779293e4a9accfc06fb9a80fc2ac851bc21552a"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/093.json",
+          "sha256": "27ad8966a8b3120b329f4034edf5b8794cf3e59b9db21892b8d6c28c14b86239"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/094.json",
+          "sha256": "ec91e483933c76e3f363f4d47484e2e1b3de7687b0b1313ae1aded1d87f9b0a9"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/095.json",
+          "sha256": "7bb3d663c44a35d906bc15f5f47ef751124a2f149b850eee58e1c82a0d9093b5"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/096.json",
+          "sha256": "8fdfb0c26bcd6af100ef049d3311be8d872e68e026a0a0d5d37dd9026cf6418f"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/097.json",
+          "sha256": "141fe01c4abd6fd546ccaec4dadd3d96f4442db646e3b0f79a2a3b4ff4897188"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/098.json",
+          "sha256": "9454c8c0afad1365c6f0323a30e0ba6ae504d52fe363b49dee6e3f032d8c6faf"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/099.json",
+          "sha256": "5155bfaa2ef53be2ba0839ec6ab6f4bfbeea77b185c0c798e7a1a04cc554b915"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/100.json",
+          "sha256": "9c13495215938d16111af0cca9d844eda68992e44310ec8aa4f9abb869942641"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/101.json",
+          "sha256": "899c13dd0fcc0ebbe84d4970d52168d6444198dcbb4dcfa2ff8a61c39f54e24b"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/102.json",
+          "sha256": "079d7d907d590da7708af7912532bc02eb0e6107657a232a0a02a3a5b69c32fe"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/103.json",
+          "sha256": "664d6d74cbb9bffe159438a77360430cec2adb0ffd8b000328a3eb3b836bd40e"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/104.json",
+          "sha256": "906bc46ab21c593c980fd1fd355b105549f0bf25d43df43e9e3864df71bed9c2"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/105.json",
+          "sha256": "f547bfb05a880a20ca124dc89b9b1cc0730e55217f8fe30515803f6bb40f1ae9"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/106.json",
+          "sha256": "2e215f79e60dcd060021f0ebf94397f7667ff6ea867258698fd67738b7dc5b81"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/107.json",
+          "sha256": "f13250b851a28b3a35dc1b2eb26edf0611617e35e57cdbbcc3bc06783b869d71"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/108.json",
+          "sha256": "82cd3a1d0d19213892dd832aad826c8c7ee115620369e2abfac7efc608efe9bb"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/109.json",
+          "sha256": "1e046be0063d034c73e35e8fb646b6f2d78c6276a2a5fc3a4640a0b94d962c8c"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/110.json",
+          "sha256": "90421d47ffadeb9f0a366d4f0e4ac7556a84a6e960b62eae3c88119f5f038b96"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/111.json",
+          "sha256": "783c5dc24cae7f6faadc62c5a365506f89ed839dcc8524aa18a2a7862d058bad"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/112.json",
+          "sha256": "36e56c4fd66238ff94599d350cfd7a4c338b1b568ee4627aef3c3b8def3e9fa0"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/113.json",
+          "sha256": "9fdfa316d89f4087a071a1047b58404226bfae7b227585108f79c2a1abf8d1e5"
+        },
+        {
+          "path": "app/src/main/assets/meanings/english_rwwad/114.json",
+          "sha256": "3ec40052f3b2ed425460ff359e4cca36627460a7512109e7c475e09673383f34"
+        },
+        {
+          "path": "app/src/main/assets/meanings/manifest.json",
+          "sha256": "a3de6839fbcc54056c3c2cc528fa865fb7569846d2a59c2f4f2f4e9f9b7dd7e1"
+        }
+      ],
+      "displayScope": {
+        "reviewScope": "ORIGINAL_PUBLISHER_CONTENT",
+        "childReviewStatus": "NOT_CHILD_ADAPTED",
+        "ageGuidance": "PARENT_GUIDED_GENERAL_SOURCE"
+      }
     },
     {
       "id": "reviewed-daily-purpose-cards",
