@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Acquire licensed publisher-reviewed Arabic and English meanings
-        run: python3 tools/acquire_meanings.py --output /tmp/meanings-artifacts
+        run: python3 tools/acquire_meanings.py --diagnose --output /tmp/meanings-artifacts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

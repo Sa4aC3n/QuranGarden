@@ -49,6 +49,15 @@ class NoApkCiTests(unittest.TestCase):
         self.assertEqual([], task_graph_errors(":app:compileReleaseKotlin SKIPPED\n:app:minifyReleaseWithR8 SKIPPED\n"))
         self.assertTrue(task_graph_errors("BUILD SUCCESSFUL in 1s"))
 
+    def test_known_resource_and_class_jar_intermediates_are_allowed(self):
+        for task in ("packageDebugResources", "packageReleaseResources", "packageDebugAndroidTestResources", "packageDebugUnitTestForUnitTest", "packageReleaseUnitTestForUnitTest", "bundleLibCompileToJarDebug", "bundleLibRuntimeToDirRelease", "bundleDebugClassesToCompileJar", "bundleReleaseClassesToRuntimeJar"):
+            with self.subTest(task=task):
+                self.assertFalse(forbidden_task(":app:" + task))
+                self.assertEqual([], task_graph_errors(":app:" + task + " SKIPPED"))
+        for task in ("packageDebug", "packageDebugAndroidTest", "packageDebugUnitTest", "packageReleaseBundle", "bundleRelease", "bundleDebugClassesToCompileApk", "packageUnrecognizedResources"):
+            with self.subTest(task=task):
+                self.assertTrue(forbidden_task(":app:" + task))
+
     def test_emulator_install_action_and_comments(self):
         self.assertTrue(workflow_errors("uses: reactivecircus/android-emulator-runner@v2"))
         self.assertTrue(workflow_errors("run: adb install-multiple file.apk"))

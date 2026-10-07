@@ -18,12 +18,24 @@ import sys
 
 FORBIDDEN_PREFIXES = ("assemble", "package", "bundle", "install", "uninstall", "connected", "device")
 FORBIDDEN_AGGREGATES = {"build", "buildneeded", "builddependents", "check", "connectedcheck", "devicecheck"}
+# AGP compile dependencies with misleading package/bundle names. These write
+# resource intermediates or class JARs, not installable application artifacts.
+# Keep exceptions narrow; never allow packageDebug, bundleRelease or APK tasks.
+NON_APPLICATION_TASKS = re.compile(
+    r"(?:package(?:Debug|Release)(?:AndroidTest)?Resources|"
+    r"package(?:Debug|Release)UnitTestForUnitTest|"
+    r"bundleLib(?:Compile|Runtime)To(?:Jar|Dir)(?:Debug|Release)|"
+    r"bundle(?:Debug|Release)ClassesTo(?:Compile|Runtime)Jar)"
+)
 TASK_TOKEN = re.compile(r"(?<![\w/.-])(?::[A-Za-z0-9_.-]+:)*[A-Za-z][A-Za-z0-9]*(?![\w/.-])")
 TASK_GRAPH = re.compile(r"^\s*((?::[A-Za-z0-9_.-]+)+)\s+(?:SKIPPED|UP-TO-DATE|FROM-CACHE|NO-SOURCE)?\s*$")
 
 
 def forbidden_task(value: str) -> bool:
-    task = value.rsplit(":", 1)[-1].lower()
+    name = value.rsplit(":", 1)[-1]
+    if NON_APPLICATION_TASKS.fullmatch(name):
+        return False
+    task = name.lower()
     return task in FORBIDDEN_AGGREGATES or task.startswith(FORBIDDEN_PREFIXES)
 
 

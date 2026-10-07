@@ -201,6 +201,43 @@ def json_write(path: Path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def diagnose(output: Path):
+    """Read actual publisher responses to resolve empty/changed catalogs without inventing keys."""
+    if output.exists() and any(output.iterdir()):
+        raise AcquisitionError("Diagnostic output must be empty")
+    output.mkdir(parents=True, exist_ok=True)
+    fetcher = Fetcher()
+    targets = {
+        "catalog-all.json": "https://quranenc.com/api/v1/translations/list?localization=en",
+        "catalog-ar-slash.json": "https://quranenc.com/api/v1/translations/list/ar/?localization=en",
+        "catalog-en.json": "https://quranenc.com/api/v1/translations/list/en?localization=en",
+        "languages.json": "https://quranenc.com/api/v1/translations/languages",
+        "isocodes.json": "https://quranenc.com/api/v1/translations/isocodes",
+        "arabic-mokhtasar-001.json": "https://quranenc.com/api/v1/translation/sura/arabic_mokhtasar/1",
+        "english-rwwad-001.json": "https://quranenc.com/api/v1/translation/sura/english_rwwad/1",
+        "arabic-mokhtasar-browse.html": "https://quranenc.com/ar/browse/arabic_mokhtasar/1",
+        "arabic-directory.html": "https://quranenc.com/ar/home",
+    }
+    receipts = {}
+    for filename, url in targets.items():
+        try:
+            body, receipt = fetcher.get(url)
+            (output / filename).write_bytes(body)
+            receipts[filename] = receipt
+            if filename.endswith(".json"):
+                value = strict_json(body)
+                shape = {key: len(item) if isinstance(item, (list, dict)) else type(item).__name__
+                         for key, item in value.items()} if isinstance(value, dict) else type(value).__name__
+                print(f"Publisher diagnostic {filename}: {shape}", flush=True)
+            else:
+                print(f"Publisher diagnostic {filename}: {len(body)} original bytes", flush=True)
+        except AcquisitionError as error:
+            receipts[filename] = {"requestedUrl": url, "error": str(error)}
+            print(f"Publisher diagnostic {filename}: {error}", flush=True)
+        time.sleep(0.2)
+    json_write(output / "diagnostic-receipt.json", receipts)
+
+
 def acquire(output: Path, metadata: Path):
     if output.exists() and any(output.iterdir()):
         raise AcquisitionError("Output must be an empty directory; existing evidence is immutable")
@@ -283,11 +320,15 @@ def acquire(output: Path, metadata: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--diagnose", action="store_true", help="Save bounded original publisher responses only")
     parser.add_argument("--quran-metadata", type=Path,
                         default=Path(__file__).resolve().parents[1] / "app/src/main/assets/quran/quran-data.xml")
     args = parser.parse_args()
     try:
-        acquire(args.output, args.quran_metadata)
+        if args.diagnose:
+            diagnose(args.output)
+        else:
+            acquire(args.output, args.quran_metadata)
     except AcquisitionError as error:
         print(f"Meaning acquisition blocked: {error}", flush=True)
         return 1
