@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'tools/acquire_sources.py'
+      - 'tools/acquire_meanings.py'
       - '.github/workflows/source-acquisition.yml'
   workflow_dispatch:
 permissions:
@@ -23,4 +24,20 @@ jobs:
         with:
           name: official-source-evidence
           path: /tmp/source-artifacts/
+          if-no-files-found: error
+  meanings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire licensed publisher-reviewed Arabic and English meanings
+        run: python3 tools/acquire_meanings.py --output /tmp/meanings-artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-meanings-evidence
+          path: /tmp/meanings-artifacts/
           if-no-files-found: error

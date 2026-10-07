@@ -101,7 +101,7 @@ tasks.configureEach {
         dependsOn(rootProject.tasks.named("verifyBaseline"), rootProject.tasks.named("baselineGateTests"), ":core:model:test")
     }
     // This prerequisite also covers packageRelease and installRelease, not just assemble/bundle.
-    if (name == "preReleaseBuild" || name.matches(Regex("(?:package|bundle).*Release.*"))) {
+    if (name.matches(Regex("(?:assemble|package|bundle|install).*Release.*"))) {
         dependsOn(rootProject.tasks.named("verifyProductionContent"))
     }
 }
