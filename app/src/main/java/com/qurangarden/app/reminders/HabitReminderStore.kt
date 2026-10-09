@@ -1,5 +1,6 @@
 package com.qurangarden.app.reminders
 
+import android.annotation.SuppressLint
 import android.content.Context
 import java.time.LocalDate
 import java.util.UUID
@@ -34,11 +35,15 @@ internal class HabitReminderStore(context: Context) {
         } else null
     }
 
+    // KTX edit(commit = true) returns Unit; consent needs the checked durable commit result.
+    @SuppressLint("UseKtx")
     fun save(record: DeviceHabitReminder): Boolean = preferences.edit().putString(key(record.childId, record.anchorId),
         JSONObject().put("version", 1).put("anchor", record.anchorId).put("child", record.childId)
             .put("minutes", record.clockMinutes).put("generation", record.generation)
             .put("lastDate", record.lastNotifiedDate?.toString() ?: JSONObject.NULL).toString()).commit()
 
+    // Retain commit's Boolean so a failed durable opt-out cannot be reported as saved.
+    @SuppressLint("UseKtx")
     fun remove(childId: String, anchorId: String): Boolean = preferences.edit().remove(key(childId, anchorId)).commit()
 
     private fun decode(value: String?, childId: String, anchorId: String): DeviceHabitReminder? = try {
