@@ -1,16 +1,20 @@
 package com.qurangarden.app.feature
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.core.app.ApplicationProvider
 import com.qurangarden.core.settings.ReadingPreferences
+import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
@@ -20,6 +24,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,20 +36,38 @@ import org.robolectric.annotation.Config
 @Config(manifest = Config.NONE, sdk = [35])
 class AppPreferencesTest {
     private lateinit var context: Context
+    private lateinit var store: DataStore<Preferences>
+    private lateinit var storeJob: Job
+    private lateinit var committedFile: File
     private lateinit var preferences: AppPreferences
     private val childId = "12345678-abcd-4abc-8def-123456789abc"
 
     @Before
     fun prepare() = runBlocking {
         context = ApplicationProvider.getApplicationContext()
-        // The application delegate owns one DataStore instance. Reset through its API,
-        // rather than deleting an active file or opening a second store on that path.
-        preferences = AppPreferences(context)
+        // Robolectric replaces the Application between tests. Own a unique real
+        // DataStore here instead of retaining the production delegate's first path.
+        committedFile = context.preferencesDataStoreFile("test-app-preferences-${UUID.randomUUID()}")
+        storeJob = SupervisorJob()
+        store = PreferenceDataStoreFactory.create(
+            scope = CoroutineScope(storeJob + Dispatchers.IO),
+            produceFile = { committedFile },
+        )
+        preferences = AppPreferences(store)
         withTimeout(10_000) {
             preferences.setLanguage("ar")
             preferences.selectChild(null)
             preferences.setReadingPreferences(ReadingPreferences())
         }
+    }
+
+    @After
+    fun closeStore() = runBlocking {
+        withContext(NonCancellable) {
+            storeJob.cancelAndJoin()
+            committedFile.delete()
+        }
+        Unit
     }
 
     @Test
@@ -55,7 +78,7 @@ class AppPreferencesTest {
             preferences.selectChild(childId)
             preferences.setReadingPreferences(reading)
 
-            val recreated = AppPreferences(context)
+            val recreated = AppPreferences(store)
             val expected = AppPreferenceSnapshot("en", childId, reading)
             assertEquals(expected, recreated.read())
             assertEquals(reading, recreated.readingPreferences.first())
@@ -74,13 +97,12 @@ class AppPreferencesTest {
             preferences.setReadingPreferences(ReadingPreferences())
 
             val expected = AppPreferenceSnapshot("en", childId, ReadingPreferences())
-            assertEquals(expected, AppPreferences(context).read())
+            assertEquals(expected, AppPreferences(store).read())
             assertCommittedFile(expected)
         }
     }
 
     private suspend fun assertCommittedFile(expected: AppPreferenceSnapshot) {
-        val committedFile = context.preferencesDataStoreFile("app-preferences")
         assertTrue("DataStore must commit a disk file", committedFile.isFile && committedFile.length() > 0)
         val copiedFile = context.preferencesDataStoreFile("reading-test-${UUID.randomUUID()}")
         committedFile.copyTo(copiedFile)

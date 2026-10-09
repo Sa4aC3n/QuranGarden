@@ -1,6 +1,7 @@
 package com.qurangarden.app.feature
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -24,8 +25,9 @@ data class AppPreferenceSnapshot(
 )
 
 /** Non-secret UI preferences only; progress is in Room and credentials are in PinVault. */
-class AppPreferences(context: Context) {
-    private val store = context.applicationContext.quranPreferencesDataStore
+class AppPreferences internal constructor(private val store: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.applicationContext.quranPreferencesDataStore)
+
     private val writeMutex = Mutex()
     private val languageKey = stringPreferencesKey("language")
     private val selectedChildKey = stringPreferencesKey("selected-child")
