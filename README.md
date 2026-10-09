@@ -4,7 +4,7 @@ Native Kotlin/Compose Android project. The supplied REQUIREMENTS.md, SPEC-KIT.md
 
 ## Current delivery
 
-The current source prepares version 0.2.0. Production readiness and the actual verification evidence are tracked in [the Arabic status report](docs/STATUS-AR.md) and [release readiness](docs/RELEASE-READINESS-2026-10-07.md).
+The current source prepares version 0.2.0. Production readiness and the actual verification evidence are tracked in [the Arabic status report](docs/STATUS-AR.md) and [release readiness](docs/RELEASE-READINESS-2026-10-07.md). The [three-contract coverage audit](docs/CONTRACT-COVERAGE-2026-10-09.md) maps implemented foundations and remaining product work against REQUIREMENTS, SPEC-KIT, and MASTER-PROMPT; the complete product is still partial.
 
 - Original Tanzil Uthmani v1.1 Quran assets: all 114 surahs and 6,236 ayahs, immutable text and canonical/checksum validation.
 - Arabic/English Compose onboarding, parent gate, child profiles, Quran browsing, garden/reviews/achievements and session resume.
