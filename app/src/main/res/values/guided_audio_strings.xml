@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g_audio_open">Repeat / teacher mode</string>
+    <string name="g_audio_title">Guided listening</string>
+    <string name="g_audio_no_credit">Listening and pressing Continue do not verify memorization. Recall and parent confirmation remain separate.</string>
+    <string name="g_audio_round">Repetition %1$d of %2$d</string>
+    <string name="g_audio_ready">Ready. Press Play when you are ready.</string>
+    <string name="g_audio_interval">A quiet pause before the next step.</string>
+    <string name="g_audio_child_prompt">Your turn. Repeat what you heard, then press Continue when you are ready.</string>
+    <string name="g_audio_paused">Paused. The current listening step is kept. Resuming a paused recording starts that ayah again.</string>
+    <string name="g_audio_complete">This listening exercise has ended.</string>
+    <string name="g_audio_show_text">Show the ayah</string>
+    <string name="g_audio_hide_text">Hide the ayah</string>
+    <string name="g_audio_child_continue">Continue</string>
+    <string name="g_audio_child_replay">Listen to this ayah again</string>
+    <string name="g_audio_pause">Pause</string>
+    <string name="g_audio_play">Play / resume</string>
+    <string name="g_audio_downloaded">Playing the verified downloaded recording.</string>
+    <string name="g_audio_offline_hint">A matching completed download plays offline. Other recordings need a connection.</string>
+    <string name="g_audio_settings">Listening settings</string>
+    <string name="g_audio_settings_hint">Apply changes, then press Play. Your mode, repeats, pause and speed are kept on this device. Opening another ayah starts a fresh exercise. Previous and Next pause playback. Teacher mode waits for your Continue after each ayah. Slower playback preserves pitch.</string>
+    <string name="g_audio_single">Repeat one ayah</string>
+    <string name="g_audio_range">Repeat the whole range</string>
+    <string name="g_audio_continuous">Continuous passage</string>
+    <string name="g_audio_verse">Repeat ayah by ayah</string>
+    <string name="g_audio_teacher">Teacher: listen, pause, your turn</string>
+    <string name="g_audio_immersion">Immersion: repeat the connected passage</string>
+    <string name="g_audio_connected">Connected passage with hidden text</string>
+    <string name="g_audio_start">First ayah</string>
+    <string name="g_audio_end">Last ayah</string>
+    <string name="g_audio_repeats">Custom repetitions (1–10)</string>
+    <string name="g_audio_pause_seconds">Pause in seconds (0–15)</string>
+    <string name="g_audio_speed">Playback speed</string>
+    <string name="g_audio_speed_percent">%1$d%% of original speed</string>
+    <string name="g_audio_apply">Apply settings</string>
+    <string name="g_audio_close">Close listening</string>
+</resources>

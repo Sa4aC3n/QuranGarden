@@ -6,6 +6,7 @@ import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.quran.QuranCatalog
+import com.qurangarden.core.settings.ReadingPreferences
 import com.qurangarden.app.quran.AyahAudioState
 import java.time.Instant
 
@@ -18,6 +19,8 @@ data class AppState(
     val busy: Boolean = false,
     val fatalStorageError: Boolean = false,
     val language: String = "ar",
+    val readingPreferences: ReadingPreferences = ReadingPreferences(),
+    val settingsOpen: Boolean = false,
     val pinReady: Boolean = false,
     val profiles: List<ChildRecord> = emptyList(),
     val selectedChildId: String? = null,
@@ -45,6 +48,8 @@ data class AppState(
 
 interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAuthPanelActions {
     fun setLanguage(language: String)
+    fun openReadingSettings()
+    fun updateReadingPreferences(preferences: ReadingPreferences)
     fun setupPin(pin: String, confirmation: String)
     fun addChild(name: String, age: AgeBand)
     fun selectChild(id: String)

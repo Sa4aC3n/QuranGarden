@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.qurangarden.app.R
+import com.qurangarden.app.ui.LocalQuranTypography
 import com.qurangarden.core.downloads.AudioDownloadError
 import com.qurangarden.core.downloads.AudioDownloadStatus
 import com.qurangarden.core.journey.CompanionMode
@@ -33,6 +34,7 @@ import com.qurangarden.core.journey.JourneyStepKind
 import com.qurangarden.core.journey.JourneyType
 import com.qurangarden.core.journey.JourneyUnavailableReason
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.reminders.HabitReminderSchedule
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -67,9 +69,11 @@ data class JourneysPanelModel(val choices: List<JourneyChoicePanelModel> = empty
     val companionAvailable: Boolean = false)
 
 data class HabitAnchorPanelModel(val id: String, val type: HabitAnchorType,
-    val journeyType: JourneyType, val labelAr: String, val labelEn: String, val enabled: Boolean)
+    val journeyType: JourneyType, val labelAr: String, val labelEn: String, val enabled: Boolean,
+    val clockTime: String? = null, val reminderEnabled: Boolean = false, val notificationsAllowed: Boolean = false)
 data class HabitAnchorsPanelModel(val anchors: List<HabitAnchorPanelModel> = emptyList(),
-    val parentAuthorized: Boolean = false, val busy: Boolean = false, val language: String = "ar")
+    val parentAuthorized: Boolean = false, val busy: Boolean = false, val language: String = "ar",
+    val reminderNotice: HabitReminderNotice? = null, val permissionPending: Boolean = false)
 
 data class CompanionPanelModel(val mode: CompanionMode, val targets: List<AyahKey>,
     val selectedIndex: Int, val sourceText: String? = null, val canPlay: Boolean = false,
@@ -390,12 +394,16 @@ fun JourneysPanel(model: JourneysPanelModel, onOpenJourney: (JourneyType) -> Uni
 
 @Composable
 fun HabitAnchorsPanel(model: HabitAnchorsPanelModel, securityEpoch: Int,
-    onRequestParent: () -> Unit, onSaveAnchor: (HabitAnchorType, JourneyType, String, String) -> Unit,
-    onSetEnabled: (String, Boolean) -> Unit, onDeleteAnchor: (String) -> Unit) {
+    onRequestParent: () -> Unit, onSaveAnchor: (HabitAnchorType, JourneyType, String, String, String) -> Unit,
+    onSetEnabled: (String, Boolean) -> Unit, onDeleteAnchor: (String) -> Unit,
+    onSetClock: (String, String) -> Unit, onSetReminderEnabled: (String, Boolean) -> Unit) {
     var editing by remember(securityEpoch) { mutableStateOf(false) }
+    var editingClockId by remember(securityEpoch) { mutableStateOf<String?>(null) }
     ExtendedCard {
         ExtendedTitle(stringResource(R.string.x_habits_title))
         Text(stringResource(R.string.x_habits_body))
+        Text(stringResource(R.string.habit_reminder_device_only))
+        model.reminderNotice?.let { Text(stringResource(it.habitMessage())) }
         if (model.anchors.isEmpty()) Text(stringResource(R.string.x_habits_empty))
         model.anchors.forEach { anchor ->
             val label = if (anchor.type == HabitAnchorType.CUSTOM) {
@@ -404,12 +412,30 @@ fun HabitAnchorsPanel(model: HabitAnchorsPanelModel, securityEpoch: Int,
             Text(stringResource(R.string.x_habit_summary, label, stringResource(anchor.journeyType.title())),
                 style = MaterialTheme.typography.titleMedium)
             Text(stringResource(if (anchor.enabled) R.string.x_habit_enabled else R.string.x_habit_disabled))
+            anchor.clockTime?.let { Text(stringResource(R.string.habit_clock_summary, it)) }
             if (model.parentAuthorized) {
                 ExtendedAction(stringResource(if (anchor.enabled) R.string.x_habit_pause else R.string.x_habit_enable), !model.busy) {
                     onSetEnabled(anchor.id, !anchor.enabled)
                 }
                 TextButton({ onDeleteAnchor(anchor.id) }, Modifier.heightIn(min = 56.dp), enabled = !model.busy) {
                     Text(stringResource(R.string.x_habit_delete))
+                }
+                TextButton({ editingClockId = anchor.id }, Modifier.heightIn(min = 56.dp),
+                    enabled = !model.busy && !model.permissionPending) {
+                    Text(stringResource(R.string.habit_clock_change))
+                }
+                Text(stringResource(if (anchor.reminderEnabled) R.string.habit_reminder_active else R.string.habit_reminder_inactive))
+                if (anchor.reminderEnabled && !anchor.notificationsAllowed) {
+                    Text(stringResource(R.string.habit_reminder_permission_needed))
+                    ExtendedAction(stringResource(R.string.habit_reminder_allow),
+                        !model.busy && !model.permissionPending && anchor.enabled && anchor.clockTime != null) {
+                        onSetReminderEnabled(anchor.id, true)
+                    }
+                }
+                ExtendedAction(stringResource(if (anchor.reminderEnabled) R.string.habit_reminder_disable else R.string.habit_reminder_enable),
+                    !model.busy && !model.permissionPending &&
+                        (anchor.reminderEnabled || (anchor.enabled && anchor.clockTime != null))) {
+                    onSetReminderEnabled(anchor.id, !anchor.reminderEnabled)
                 }
             }
         }
@@ -421,6 +447,7 @@ fun HabitAnchorsPanel(model: HabitAnchorsPanelModel, securityEpoch: Int,
         var journey by remember(securityEpoch) { mutableStateOf(JourneyType.MORNING) }
         var customAr by remember(securityEpoch) { mutableStateOf("") }
         var customEn by remember(securityEpoch) { mutableStateOf("") }
+        var clockText by remember(securityEpoch) { mutableStateOf("") }
         AlertDialog(onDismissRequest = { editing = false }, title = { Text(stringResource(R.string.x_habit_add)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -438,15 +465,61 @@ fun HabitAnchorsPanel(model: HabitAnchorsPanelModel, securityEpoch: Int,
                         FilterChip(journey == option, { journey = option }, label = { Text(stringResource(option.title())) },
                             enabled = !model.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp))
                     }
+                    HabitClockField(clockText, { clockText = it }, !model.busy)
                 }
             },
             confirmButton = {
-                TextButton({ onSaveAnchor(type, journey, customAr, customEn); editing = false },
-                    enabled = !model.busy && (type != HabitAnchorType.CUSTOM || (customAr.isNotBlank() && customEn.isNotBlank())),
+                TextButton({ onSaveAnchor(type, journey, customAr, customEn, clockText); editing = false },
+                    enabled = !model.busy && isValidHabitClock(clockText) &&
+                        (type != HabitAnchorType.CUSTOM || (customAr.isNotBlank() && customEn.isNotBlank())),
                     modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.x_save)) }
             },
             dismissButton = { TextButton({ editing = false }, Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.f_cancel)) } })
     }
+    editingClockId?.let { id ->
+        val anchor = model.anchors.firstOrNull { it.id == id }
+        if (model.parentAuthorized && anchor != null) {
+            var clockText by remember(securityEpoch, id) { mutableStateOf(anchor.clockTime.orEmpty()) }
+            AlertDialog(onDismissRequest = { editingClockId = null },
+                title = { Text(stringResource(R.string.habit_clock_change)) },
+                text = { HabitClockField(clockText, { clockText = it }, !model.busy) },
+                confirmButton = {
+                    TextButton({ onSetClock(id, clockText); editingClockId = null },
+                        enabled = !model.busy && !model.permissionPending && isValidHabitClock(clockText),
+                        modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.x_save)) }
+                },
+                dismissButton = { TextButton({ editingClockId = null }, Modifier.heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.f_cancel))
+                } })
+        }
+    }
+}
+
+private fun isValidHabitClock(value: String) = runCatching { HabitReminderSchedule.parseOptionalClock(value) }.isSuccess
+
+@Composable
+private fun HabitClockField(value: String, onChange: (String) -> Unit, enabled: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(value, { input ->
+            if (input.length <= 5 && input.all { it.isDigit() || it == ':' }) onChange(input)
+        }, label = { Text(stringResource(R.string.habit_clock_time)) },
+            placeholder = { Text("HH:mm") },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
+            modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = enabled,
+            isError = !isValidHabitClock(value), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
+        Text(stringResource(if (isValidHabitClock(value)) R.string.habit_clock_optional else R.string.habit_clock_invalid))
+    }
+}
+
+private fun HabitReminderNotice.habitMessage() = when (this) {
+    HabitReminderNotice.ENABLED -> R.string.habit_reminder_enabled
+    HabitReminderNotice.DISABLED -> R.string.habit_reminder_disabled
+    HabitReminderNotice.PERMISSION_REQUIRED -> R.string.habit_reminder_permission_needed
+    HabitReminderNotice.SYSTEM_SETTINGS_REQUIRED -> R.string.habit_reminder_system_settings
+    HabitReminderNotice.CLOCK_REQUIRED -> R.string.habit_reminder_clock_needed
+    HabitReminderNotice.INVALID_CLOCK -> R.string.habit_clock_invalid
+    HabitReminderNotice.AUTHORIZATION_REQUIRED -> R.string.habit_reminder_parent_needed
+    HabitReminderNotice.UNAVAILABLE -> R.string.habit_reminder_unavailable
 }
 
 @Composable
@@ -458,7 +531,7 @@ fun CompanionPanel(model: CompanionPanelModel, onPlay: () -> Unit, onPause: () -
         model.targets.getOrNull(model.selectedIndex)?.let { Text(stringResource(R.string.f_ayah_reference, it.surah, it.ayah)) }
         // Scripture remains verbatim and RTL even when the surrounding interface is English.
         if (model.mode != CompanionMode.BEDTIME) model.sourceText?.let {
-            Text(it, style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Rtl),
+            Text(it, style = LocalQuranTypography.current,
                 textAlign = TextAlign.Right, modifier = Modifier.fillMaxWidth())
         }
         Text(stringResource(R.string.x_companion_repeats, model.repeatCount))

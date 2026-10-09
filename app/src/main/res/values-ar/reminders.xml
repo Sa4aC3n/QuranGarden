@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_reminders_channel">تذكيرات قرآنية لطيفة</string>
+    <string name="habit_reminders_channel_description">تذكيرات اختيارية في الوقت التقريبي الذي اختارته الأسرة.</string>
+    <string name="habit_reminder_title">رحلة قرآنية صغيرة</string>
+    <string name="habit_reminder_body">حديقتك تنتظر آية صغيرة 🌱</string>
+    <string name="habit_clock_time">وقت تذكير اختياري (HH:mm)</string>
+    <string name="habit_reminder_enable">تفعيل التذكير اللطيف على هذا الجهاز</string>
+    <string name="habit_reminder_disable">إيقاف تذكير هذا الجهاز</string>
+    <string name="habit_reminder_device_only">التذكيرات اختيارية وتبقى على هذا الجهاز. قد تصل قريبًا من الوقت المختار.</string>
+    <string name="habit_reminder_permission_needed">اسمح بالإشعارات لاستقبال التذكير اللطيف. يمكنك استخدام العادة دون إشعارات.</string>
+    <string name="habit_reminder_clock_needed">اختر وقتًا قبل تفعيل التذكير.</string>
+    <string name="habit_reminder_enabled">تم تفعيل التذكير اللطيف على هذا الجهاز.</string>
+    <string name="habit_reminder_disabled">تم إيقاف التذكير اللطيف على هذا الجهاز.</string>
+    <string name="habit_reminder_unavailable">تعذر حفظ التذكير. تقدم التعلم محفوظ.</string>
+    <string name="habit_clock_summary">وقت التذكير التقريبي: %1$s</string>
+    <string name="habit_clock_change">اختيار أو تغيير وقت التذكير</string>
+    <string name="habit_clock_optional">اتركه فارغًا لاستخدام العادة دون وقت تذكير. حفظ الوقت لا يفعّل الإشعارات.</string>
+    <string name="habit_clock_invalid">أدخل وقتًا صحيحًا من 00:00 إلى 23:59 بصيغة HH:mm، أو اتركه فارغًا.</string>
+    <string name="habit_reminder_active">تم اختيار التذكير على هذا الجهاز.</string>
+    <string name="habit_reminder_inactive">لا يوجد تذكير مفعّل على هذا الجهاز.</string>
+    <string name="habit_reminder_allow">السماح بالإشعارات لهذا التذكير</string>
+    <string name="habit_reminder_parent_needed">انتهت صلاحية دخول ولي الأمر. افتح الإعدادات واختر تفعيل التذكير من جديد.</string>
+    <string name="habit_reminder_system_settings">الإشعارات مغلقة في إعدادات أندرويد. اسمح للتطبيق وقناة التذكيرات اللطيفة هناك، ثم فعّل التذكير من جديد.</string>
+</resources>

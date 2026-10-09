@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g_audio_open">التكرار ووضع المعلّم</string>
+    <string name="g_audio_title">الاستماع الموجّه</string>
+    <string name="g_audio_no_credit">الاستماع والضغط على متابعة لا يثبتان الحفظ. الاستدعاء وتأكيد الوالد لهما خطوة مستقلة.</string>
+    <string name="g_audio_round">التكرار %1$d من %2$d</string>
+    <string name="g_audio_ready">جاهز. اضغط تشغيل عندما تكون مستعدًا.</string>
+    <string name="g_audio_interval">وقفة هادئة قبل الخطوة التالية.</string>
+    <string name="g_audio_child_prompt">دورك الآن. ردّد ما سمعته، ثم اضغط متابعة عندما تكون مستعدًا.</string>
+    <string name="g_audio_paused">متوقف مؤقتًا مع حفظ خطوة الاستماع الحالية. استئناف تسجيل توقف في منتصفه يبدأ تلك الآية من أولها.</string>
+    <string name="g_audio_complete">انتهى تدريب الاستماع هذا.</string>
+    <string name="g_audio_show_text">إظهار الآية</string>
+    <string name="g_audio_hide_text">إخفاء الآية</string>
+    <string name="g_audio_child_continue">متابعة</string>
+    <string name="g_audio_child_replay">الاستماع إلى هذه الآية مرة أخرى</string>
+    <string name="g_audio_pause">إيقاف مؤقت</string>
+    <string name="g_audio_play">تشغيل أو استئناف</string>
+    <string name="g_audio_downloaded">يعمل التسجيل المنزّل بعد التحقق منه.</string>
+    <string name="g_audio_offline_hint">التنزيل المكتمل والمطابق يعمل دون إنترنت. التسجيلات الأخرى تحتاج اتصالًا.</string>
+    <string name="g_audio_settings">إعدادات الاستماع</string>
+    <string name="g_audio_settings_hint">طبّق التغييرات، ثم اضغط تشغيل. يُحفظ الوضع والتكرار والوقفة والسرعة على هذا الجهاز. فتح آية أخرى يبدأ تدريبًا جديدًا. السابق والتالي يوقفان الصوت. وضع المعلّم ينتظر ضغطك على متابعة بعد كل آية. الإبطاء يحافظ على طبقة الصوت.</string>
+    <string name="g_audio_single">تكرار آية واحدة</string>
+    <string name="g_audio_range">تكرار النطاق كاملًا</string>
+    <string name="g_audio_continuous">استماع متصل للمقطع</string>
+    <string name="g_audio_verse">التكرار آيةً آيةً</string>
+    <string name="g_audio_teacher">المعلّم: استمع، وقفة، دورك</string>
+    <string name="g_audio_immersion">الانغماس: تكرار المقطع المتصل</string>
+    <string name="g_audio_connected">مقطع متصل مع إخفاء النص</string>
+    <string name="g_audio_start">الآية الأولى</string>
+    <string name="g_audio_end">الآية الأخيرة</string>
+    <string name="g_audio_repeats">عدد تكرارات مخصص من 1 إلى 10</string>
+    <string name="g_audio_pause_seconds">مدة الوقفة بالثواني من 0 إلى 15</string>
+    <string name="g_audio_speed">سرعة التشغيل</string>
+    <string name="g_audio_speed_percent">%1$d%% من السرعة الأصلية</string>
+    <string name="g_audio_apply">تطبيق الإعدادات</string>
+    <string name="g_audio_close">إغلاق الاستماع</string>
+</resources>

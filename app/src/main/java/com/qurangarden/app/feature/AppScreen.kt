@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qurangarden.app.R
+import com.qurangarden.app.ui.LocalQuranTypography
 import com.qurangarden.app.quran.AudioAvailability
 import com.qurangarden.app.quran.AudioPlaybackError
 import com.qurangarden.app.quran.AudioPlaybackPhase
@@ -64,7 +65,8 @@ fun AppScreen(state: AppState, actions: AppActions) {
     Scaffold(
         topBar = { Header(state, actions) },
         bottomBar = {
-            if (state.child != null && !state.parentOpen && !state.sessionVisible && state.content.companion == null) {
+            if (state.child != null && !state.parentOpen && !state.settingsOpen && !state.sessionVisible &&
+                state.content.companion == null && state.content.guidedAudio == null) {
                 NavigationBar(Modifier.heightIn(min = (88 * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp)) {
                     ChildTab.entries.forEach { tab ->
                         NavigationBarItem(selected = state.tab == tab, onClick = { actions.selectTab(tab) },
@@ -81,11 +83,18 @@ fun AppScreen(state: AppState, actions: AppActions) {
             Box(Modifier.weight(1f)) {
                 when {
                     !state.pinReady -> Page { item { PinSetup(state, actions) } }
+                    state.settingsOpen -> Box(Modifier.fillMaxSize().padding(20.dp)) {
+                        ReadingSettingsScreen(state.readingPreferences, state.language,
+                            actions::updateReadingPreferences, actions::goBack, state.busy,
+                            previewAyahText = if (state.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)) null
+                                else state.catalog?.verse(AyahKey(1, 1))?.arabic)
+                    }
                     state.parentOpen -> ParentPage(state, actions)
                     state.profiles.isEmpty() -> Page { item {
                         Panel(R.string.f_profile_title, R.string.f_profile_body)
                         Action(stringResource(R.string.f_unlock), !state.busy, actions::openParent)
                     } }
+                    state.content.guidedAudio != null -> GuidedAudioPanel(checkNotNull(state.content.guidedAudio), actions)
                     state.content.companion != null -> CompanionPage(state, actions)
                     state.session != null && state.sessionVisible -> SessionPage(state, actions)
                     state.child == null -> Page { items(state.profiles, key = { it.id }) { child ->
@@ -122,7 +131,7 @@ private fun Header(state: AppState, actions: AppActions) {
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Image(painterResource(R.drawable.ic_garden), null, Modifier.size(40.dp))
+                if (!state.readingPreferences.focusMode) Image(painterResource(R.drawable.ic_garden), null, Modifier.size(40.dp))
                 Text(stringResource(R.string.f_app_name), style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 if (state.pinReady) TextButton(onClick = { if (state.parentOpen) actions.lockParent() else actions.openParent() },
@@ -135,6 +144,11 @@ private fun Header(state: AppState, actions: AppActions) {
                     label = { Text(stringResource(R.string.f_arabic)) }, modifier = Modifier.heightIn(min = 56.dp), enabled = !state.busy)
                 FilterChip(state.language == "en", { actions.setLanguage("en") },
                     label = { Text(stringResource(R.string.f_english)) }, modifier = Modifier.heightIn(min = 56.dp), enabled = !state.busy)
+                TextButton(actions::openReadingSettings, enabled = !state.busy && state.gateAction == null &&
+                    !(state.sessionVisible && state.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)),
+                    modifier = Modifier.heightIn(min = 56.dp)) {
+                    Text(if (state.language == "ar") "إعدادات القراءة" else "Reading settings")
+                }
             }
         }
     }
@@ -260,7 +274,8 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
     item { ChildForm(state.busy, actions) }
     if (state.child != null) item {
         HabitAnchorsPanel(state.content.habits, state.securityEpoch, actions::openParent,
-            actions::saveHabit, actions::setHabitEnabled, actions::deleteHabit)
+            actions::saveHabit, actions::setHabitEnabled, actions::deleteHabit,
+            actions::setHabitClock, actions::setHabitReminderEnabled)
     }
     item { AudioDownloadsPanel(state.content.downloads, state.securityEpoch, actions) }
     item { SupabaseAuthPanel(state.cloudAuth, state.securityEpoch, actions, actions::openParent) }
@@ -273,7 +288,8 @@ private fun GardenPage(state: AppState, actions: AppActions) {
     item {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Image(painterResource(R.drawable.ic_garden), null, Modifier.size(88.dp).align(Alignment.CenterHorizontally))
+                if (!state.readingPreferences.focusMode) Image(painterResource(R.drawable.ic_garden), null,
+                    Modifier.size(88.dp).align(Alignment.CenterHorizontally))
                 Title(stringResource(R.string.f_garden_welcome, state.child?.name.orEmpty()))
                 Text(stringResource(R.string.f_garden_body))
                 Text(pluralStringResource(R.plurals.f_garden_progress, state.progress.size, state.progress.size,
@@ -359,6 +375,10 @@ private fun LearnPage(state: AppState, actions: AppActions) {
             items(catalog.verses(selected.number), key = { it.key.ayah }) { verse ->
                 VerseCard(verse)
                 Action(stringResource(R.string.f_learn_ayah, verse.key.ayah), !state.busy) { actions.startSession(verse.key) }
+                OutlinedButton({ actions.openGuidedAudio(verse.key) },
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !state.busy) {
+                    Text(stringResource(R.string.g_audio_open))
+                }
                 OutlinedButton({ actions.showMeaning(verse.key); meaningKey = verse.key },
                     Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !state.busy) {
                     Text(stringResource(R.string.x_read_source_meaning))
@@ -399,7 +419,7 @@ private fun VerseCard(verse: QuranVerse) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.f_ayah_reference, verse.key.surah, verse.key.ayah), style = MaterialTheme.typography.labelLarge)
-            Text(verse.arabic, style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Rtl),
+            Text(verse.arabic, style = LocalQuranTypography.current,
                 textAlign = TextAlign.Right, modifier = Modifier.fillMaxWidth())
         }
     }
@@ -440,6 +460,9 @@ private fun SessionPage(state: AppState, actions: AppActions) {
             }
             if (step == QgmmStep.LISTEN || step == QgmmStep.SEE) item {
                 AudioControls(state, actions, AyahKey(session.surah, session.rangeStart))
+            }
+            if (step in setOf(QgmmStep.LISTEN, QgmmStep.SEE, QgmmStep.REPEAT, QgmmStep.PRACTICE)) item {
+                Action(stringResource(R.string.g_audio_open), !state.busy) { actions.openGuidedAudio(sourceKey) }
             }
             val hidden = step == QgmmStep.RECALL || step == QgmmStep.CONNECT
             if (!hidden || revealed) {

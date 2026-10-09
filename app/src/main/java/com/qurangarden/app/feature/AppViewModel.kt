@@ -29,6 +29,8 @@ import com.qurangarden.core.learning.SessionState
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
+import com.qurangarden.core.audio.RepetitionMode
+import com.qurangarden.core.settings.ReadingPreferences
 import com.qurangarden.core.journey.CompanionMode
 import com.qurangarden.core.journey.HabitAnchorType
 import com.qurangarden.core.journey.JourneyType
@@ -84,6 +86,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                 ?: profiles.firstOrNull()?.id
             preferences.selectChild(selected)
             refreshSelected(profiles, selected, false)
+            contentFeatures.refreshReminderSchedules()
         } }, { mutableState.value.securityEpoch })
     val documentRequests = backups.documentRequests
 
@@ -102,6 +105,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                     val source = provider.load()
                     mutableState.update { current -> current.copy(
                         profiles = profiles, language = preference.language,
+                        readingPreferences = preference.readingPreferences,
                         pinReady = credential != null,
                         catalog = (source as? QuranLoadResult.Available)?.catalog,
                         sourceUnavailable = source is QuranLoadResult.Unavailable,
@@ -156,6 +160,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         contentFeatures.refreshChild()
     }
 
+    override fun openReadingSettings() {
+        if (!canNavigate() || !foreground || mutableState.value.gateAction != null) return
+        val current = mutableState.value
+        if (current.sessionVisible && current.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)) return
+        contentFeatures.closeGuidedAudio()
+        contentFeatures.closeCompanion()
+        audio.stop()
+        mutableState.update { it.copy(settingsOpen = true) }
+    }
+
+    override fun updateReadingPreferences(preferences: ReadingPreferences) = action {
+        if (!mutableState.value.settingsOpen || !foreground) return@action
+        this@AppViewModel.preferences.setReadingPreferences(preferences)
+        mutableState.update { it.copy(readingPreferences = preferences) }
+    }
+
     override fun setupPin(pin: String, confirmation: String) = action {
         if (credential != null || mutableState.value.pinReady) return@action
         if (!validPin(pin) || !validPin(confirmation)) { notice(UiNotice.INVALID_PIN); return@action }
@@ -195,9 +215,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     override fun selectTab(tab: ChildTab) {
         if (!canNavigate()) return
+        contentFeatures.closeGuidedAudio()
         contentFeatures.closeCompanion()
         audio.stop()
-        mutableState.update { it.copy(tab = tab, selectedSurah = null, sessionVisible = false) }
+        mutableState.update { it.copy(tab = tab, selectedSurah = null, sessionVisible = false, settingsOpen = false) }
     }
 
     override fun openParent() {
@@ -267,11 +288,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun openSurah(number: Int) {
         if (!canNavigate()) return
         if (mutableState.value.catalog?.surah(number) == null) { notice(UiNotice.SOURCE_ERROR); return }
+        contentFeatures.closeGuidedAudio()
         audio.stop()
         mutableState.update { it.copy(selectedSurah = number, tab = ChildTab.LEARN, sessionVisible = false) }
     }
 
     override fun startSession(key: AyahKey): Unit = action {
+        contentFeatures.closeGuidedAudio()
         contentFeatures.closeCompanion()
         audio.stop()
         val childId = mutableState.value.selectedChildId ?: return@action
@@ -292,6 +315,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     override fun resumeSession() = action {
+        contentFeatures.closeGuidedAudio()
+        contentFeatures.closeCompanion()
         audio.stop()
         val childId = mutableState.value.selectedChildId ?: return@action
         val session = repository.getSession(childId) ?: return@action
@@ -319,6 +344,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun pauseAudio() { audio.pause() }
 
     override fun advanceSession(success: Boolean) = action {
+        contentFeatures.closeGuidedAudio()
         audio.stop()
         val current = currentSession() ?: return@action
         val step = QgmmStep.valueOf(current.step)
@@ -357,6 +383,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     override fun finishSession() = action {
+        contentFeatures.closeGuidedAudio()
         audio.stop()
         val current = currentSession() ?: return@action
         if (current.step != QgmmStep.COMPLETE.name) return@action
@@ -370,7 +397,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         audio.stop()
         when {
             mutableState.value.gateAction != null -> closeGate()
+            mutableState.value.settingsOpen -> mutableState.update { it.copy(settingsOpen = false) }
             mutableState.value.parentOpen -> invalidateParent()
+            mutableState.value.content.guidedAudio != null -> contentFeatures.closeGuidedAudio()
             mutableState.value.content.companion != null -> contentFeatures.closeCompanion()
             mutableState.value.sessionVisible -> mutableState.update { it.copy(sessionVisible = false) }
             mutableState.value.selectedSurah != null -> mutableState.update { it.copy(selectedSurah = null) }
@@ -400,6 +429,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         val childId = mutableState.value.deleteChildId ?: return@action
         if (mutableState.value.profiles.none { it.id == childId }) return@action
         repository.deleteChild(childId, parentCommitGuard())
+        contentFeatures.cancelChildReminders(childId)
         val profiles = repository.listChildren()
         val selected = mutableState.value.selectedChildId?.takeIf { id -> profiles.any { it.id == id } }
             ?: profiles.firstOrNull()?.id
@@ -414,6 +444,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     fun onForeground() {
         foreground = true
         updateTime()
+        viewModelScope.launch {
+            if (mutableState.value.loading || mutableState.value.fatalStorageError) return@launch
+            try { contentFeatures.refreshReminderSchedules() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { notice(UiNotice.SOURCE_ERROR) }
+        }
     }
 
     private fun updateTime() {
@@ -516,6 +552,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     private fun invalidateParent() {
+        contentFeatures.stop()
         parentExpiryJob?.cancel()
         parentExpiryJob = null
         parentAuthorizedUntil = 0
@@ -528,6 +565,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     private fun requestGate(request: GateRequest) {
+        contentFeatures.stop()
         audio.stop()
         gateRequest = request
         mutableState.update { it.copy(gateAction = request.action, notice = null) }
@@ -591,15 +629,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun runJourneyStep(type: JourneyType, index: Int) = contentFeatures.runJourneyStep(type, index)
     override fun confirmJourneyMeanings(previewId: String) = contentFeatures.confirmJourneyMeanings(previewId)
     override fun closeJourneyMeanings() = contentFeatures.closeJourneyMeanings()
-    override fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String) {
-        if (guardParent()) contentFeatures.saveHabit(type, journeyType, labelAr, labelEn)
+    override fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String,
+        clockTime: String) {
+        if (guardParent()) contentFeatures.saveHabit(type, journeyType, labelAr, labelEn, clockTime)
     }
     override fun setHabitEnabled(id: String, enabled: Boolean) {
         if (guardParent()) contentFeatures.setHabitEnabled(id, enabled)
     }
     override fun deleteHabit(id: String) { if (guardParent()) contentFeatures.deleteHabit(id) }
+    override fun setHabitClock(id: String, clockTime: String) {
+        if (guardParent()) contentFeatures.setHabitClock(id, clockTime)
+    }
+    override fun setHabitReminderEnabled(id: String, enabled: Boolean) {
+        if (guardParent()) contentFeatures.setHabitReminderEnabled(id, enabled)
+    }
     override fun openCompanion(mode: CompanionMode) {
         if (!canNavigate() || mutableState.value.parentOpen || mutableState.value.gateAction != null) return
+        contentFeatures.closeGuidedAudio()
         mutableState.update { it.copy(sessionVisible = false) }
         contentFeatures.openCompanion(mode)
     }
@@ -608,6 +654,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun playCompanion() = contentFeatures.playCompanion()
     override fun pauseCompanion() = contentFeatures.pauseCompanion()
     override fun closeCompanion() = contentFeatures.closeCompanion()
+    override fun openGuidedAudio(key: AyahKey) {
+        val current = mutableState.value
+        if (!foreground || !canNavigate() || current.parentOpen || current.gateAction != null || current.settingsOpen) return
+        if (current.sessionVisible && current.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name,
+                QgmmStep.VERIFY.name, QgmmStep.COMPLETE.name)) return
+        contentFeatures.openGuidedAudio(key)
+    }
+    override fun configureGuidedAudio(startAyah: Int, endAyah: Int, mode: RepetitionMode,
+        repeatCount: Int, pauseMillis: Long, playbackRate: Float) =
+        contentFeatures.configureGuidedAudio(startAyah, endAyah, mode, repeatCount, pauseMillis, playbackRate)
+    override fun playGuidedAudio() = contentFeatures.playGuidedAudio()
+    override fun pauseGuidedAudio() = contentFeatures.pauseGuidedAudio()
+    override fun continueGuidedChild() = contentFeatures.continueGuidedChild()
+    override fun replayGuidedChild() = contentFeatures.replayGuidedChild()
+    override fun selectGuidedAyah(index: Int) = contentFeatures.selectGuidedAyah(index)
+    override fun closeGuidedAudio() = contentFeatures.closeGuidedAudio()
     override fun requestDownload(surah: Int, wifiOnly: Boolean) { if (guardParent()) contentFeatures.requestDownload(surah, wifiOnly) }
     override fun pauseDownload(id: String) { if (guardParent()) contentFeatures.pauseDownload(id) }
     override fun resumeDownload(id: String) { if (guardParent()) contentFeatures.resumeDownload(id) }
@@ -627,4 +689,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun clearLocalCloudSettings() = backups.clearLocalCloudSettings()
     override fun deleteParentAccount(confirmationEmail: String) = backups.deleteParentAccount(confirmationEmail)
     fun onDocumentResult(id: String, uri: android.net.Uri?) = backups.onDocumentResult(id, uri)
+    fun claimNotificationPermissionRequest(id: String): Boolean = contentFeatures.claimNotificationPermissionRequest(id)
+    fun onNotificationPermissionResult(id: String, granted: Boolean) = contentFeatures.onNotificationPermissionResult(id, granted)
 }

@@ -1,6 +1,8 @@
 package com.qurangarden.app
 
+import android.Manifest
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -56,6 +58,26 @@ private fun QuranGardenApp(model: AppViewModel) {
     // bounded controller request and are never written to saved instance state.
     var exportRequestId by rememberSaveable { mutableStateOf<String?>(null) }
     var importRequestId by rememberSaveable { mutableStateOf<String?>(null) }
+    var notificationRequestId by rememberSaveable { mutableStateOf<String?>(null) }
+    val requestNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationRequestId?.let { id ->
+            notificationRequestId = null
+            model.onNotificationPermissionResult(id, granted)
+        }
+    }
+    LaunchedEffect(state.content.notificationPermissionRequest?.id) {
+        val request = state.content.notificationPermissionRequest ?: return@LaunchedEffect
+        if (model.claimNotificationPermissionRequest(request.id)) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                notificationRequestId = request.id
+                try { requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                catch (_: RuntimeException) {
+                    notificationRequestId = null
+                    model.onNotificationPermissionResult(request.id, false)
+                }
+            } else model.onNotificationPermissionResult(request.id, false)
+        }
+    }
     val createBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         exportRequestId?.let { id -> exportRequestId = null; model.onDocumentResult(id, uri) }
     }
@@ -88,8 +110,8 @@ private fun QuranGardenApp(model: AppViewModel) {
     val localizedContext = remember(context, localizedConfiguration) {
         context.createConfigurationContext(localizedConfiguration)
     }
-    BackHandler(enabled = state.gateAction != null || state.parentOpen || state.sessionVisible ||
-        state.selectedSurah != null || state.content.companion != null) {
+    BackHandler(enabled = state.gateAction != null || state.settingsOpen || state.parentOpen || state.sessionVisible ||
+        state.selectedSurah != null || state.content.companion != null || state.content.guidedAudio != null) {
         model.goBack()
     }
     CompositionLocalProvider(
@@ -97,6 +119,6 @@ private fun QuranGardenApp(model: AppViewModel) {
         LocalConfiguration provides localizedConfiguration,
         LocalLayoutDirection provides if (state.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
     ) {
-        QuranGardenTheme { AppScreen(state, model) }
+        QuranGardenTheme(readingPreferences = state.readingPreferences) { AppScreen(state, model) }
     }
 }

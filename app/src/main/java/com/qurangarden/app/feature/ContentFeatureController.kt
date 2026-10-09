@@ -6,10 +6,15 @@ import com.qurangarden.app.downloads.AudioDownloads
 import com.qurangarden.app.journey.JourneyRepository
 import com.qurangarden.app.quran.*
 import com.qurangarden.app.quran.meanings.*
+import com.qurangarden.app.reminders.HabitReminderEnableResult
+import com.qurangarden.app.reminders.HabitReminderScheduler
 import com.qurangarden.core.journey.*
+import com.qurangarden.core.audio.*
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.quran.QuranCatalog
+import com.qurangarden.core.reminders.HabitReminderSchedule
+import java.time.format.DateTimeFormatter
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -37,6 +42,11 @@ class ContentFeatureController(
         isParentAuthorized() && operationEpoch == appState().securityEpoch
     })
     private val downloads = AudioDownloads(context, isParentAuthorized)
+    private val reminders = HabitReminderScheduler(context)
+    private var pendingNotificationPermission: HabitReminderPermissionRequest? = null
+    private var notificationPermissionClaimed = false
+    private var habitReminderNotice: HabitReminderNotice? = null
+    private var habitReminderNoticeChild: String? = null
     private val meanings = mutableMapOf<MeaningLanguage, MeaningLoadResult>()
     private var catalog: QuranCatalog? = null
     private var audioCatalog: MappedAudioCatalog? = null
@@ -44,20 +54,34 @@ class ContentFeatureController(
     private var companion: com.qurangarden.core.journey.CompanionState? = null
     private var companionChild: String? = null
     private var continuePlayback = false
+    private var companionRequestId: Long? = null
     private var playbackEpoch = 0L
     private var listeningJourney: Pair<JourneyKey, Int>? = null
     private var pendingMeaningReview: PendingMeaningReview? = null
+    private var guided: GuidedPlaybackState? = null
+    private var guidedChild: String? = null
+    private var guidedSecurityEpoch = 0
+    private var guidedIntervalJob: Job? = null
+    private var guidedRequestId: Long? = null
+    private var guidedWasPlaying = false
+    private var guidedOpeningId = 0L
+    private val guidedPreferences = GuidedAudioPreferencesStore(context)
 
     private data class PendingMeaningReview(val id: String, val key: JourneyKey, val index: Int,
         val targets: List<AyahKey>, val securityEpoch: Int)
+    private class HabitReminderAuthorizationException : IllegalStateException("Fresh parent authorization is required.")
 
     init {
         scope.launch { downloads.state.collect { refreshDownloads() } }
         scope.launch { audio.state.collect { playback ->
             renderCompanion()
-            if (playback.phase == AudioPlaybackPhase.ENDED && continuePlayback) {
+            renderGuidedAudio()
+            consumeGuidedPlayback(playback)
+            if (playback.phase == AudioPlaybackPhase.ENDED && continuePlayback &&
+                companionRequestId == playback.requestId) {
                 val expectedPlaybackEpoch = playbackEpoch
                 continuePlayback = false
+                companionRequestId = null
                 mutate {
                     val current = companion ?: return@mutate
                     if (expectedPlaybackEpoch != playbackEpoch || !mayPlay() || playback.key != current.currentAyah) return@mutate
@@ -73,6 +97,7 @@ class ContentFeatureController(
                         journeys.saveCompanion(next.session.childId.toString(), next)
                         if (expectedPlaybackEpoch == playbackEpoch && mayPlay()) {
                             continuePlayback = true; audio.play(next.currentAyah)
+                            companionRequestId = audio.state.value.requestId
                         }
                         renderCompanion()
                     }
@@ -116,6 +141,11 @@ class ContentFeatureController(
     suspend fun refreshChild() {
         val snapshot = appState()
         val child = snapshot.child
+        if (guided != null && hiddenRecallVisible(snapshot)) closeGuidedAudio()
+        if (pendingNotificationPermission?.let { it.childId != child?.id ||
+            it.securityEpoch != snapshot.securityEpoch || !isParentAuthorized() || !isForeground() } == true) {
+            discardNotificationPermission()
+        }
         if (pendingMeaningReview?.let { it.key.childId.toString() != child?.id || it.securityEpoch != snapshot.securityEpoch } == true) {
             closeJourneyMeanings()
         }
@@ -123,12 +153,14 @@ class ContentFeatureController(
         if (child == null || catalog == null) {
             stop()
             companion = null
+            clearGuidedAudio()
             mutable.update { it.copy(journeys = JourneysPanelModel(), habits = HabitAnchorsPanelModel(),
                 companion = null, meaning = meaningFor(null), selectedJourneyType = null) }
             return
         }
         if (companionChild != child.id) {
             stop(); companion = null; selectedMeaning = null; companionChild = child.id
+            clearGuidedAudio()
             mutable.update { it.copy(companion = null, selectedJourneyType = null) }
         }
         val quran = checkNotNull(catalog)
@@ -140,6 +172,7 @@ class ContentFeatureController(
             else journeys.today(child.id, type, proposed, content)
         }
         val anchors = journeys.anchors(child.id)
+        reminders.reconcileChild(child.id, anchors)
         if (appState().selectedChildId != child.id) return
         val selected = mutable.value.selectedJourneyType?.let { type -> plans.firstOrNull { it.key.type == type } }
         val key = snapshot.session?.takeIf { snapshot.sessionVisible }?.let { AyahKey(it.surah, it.rangeStart) } ?: selectedMeaning
@@ -148,8 +181,15 @@ class ContentFeatureController(
             journeys = JourneysPanelModel(plans.map { JourneyChoicePanelModel(it.key.type, it.key.localDate,
                 it.completedCount, it.items.size, it.completedAt != null) }, selected?.panel(),
                 companionAvailable = candidates.isNotEmpty()),
-            habits = HabitAnchorsPanelModel(anchors.map { HabitAnchorPanelModel(it.id.toString(), it.type,
-                it.journeyType, it.labelAr, it.labelEn, it.enabled) }, isParentAuthorized(), language = snapshot.language),
+            habits = HabitAnchorsPanelModel(anchors.map { anchor ->
+                val status = reminders.status(child.id, anchor.id.toString())
+                HabitAnchorPanelModel(anchor.id.toString(), anchor.type, anchor.journeyType,
+                    anchor.labelAr, anchor.labelEn, anchor.enabled,
+                    anchor.optionalClockTime?.format(DateTimeFormatter.ofPattern("HH:mm")),
+                    status.optedIn, status.notificationsAllowed)
+            }, isParentAuthorized(), language = snapshot.language,
+                reminderNotice = habitReminderNotice.takeIf { habitReminderNoticeChild == child.id },
+                permissionPending = pendingNotificationPermission != null),
         ) }
         renderCompanion()
         renderJourneyMeanings()
@@ -228,25 +268,140 @@ class ContentFeatureController(
         mutable.update { it.copy(journeyMeanings = null) }
     }
 
-    override fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String) = mutate {
-        check(isParentAuthorized())
-        val child = appState().child ?: return@mutate
+    override fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String,
+        clockTime: String) = mutate {
+        val snapshot = appState(); val child = snapshot.child ?: return@mutate
+        val guard = reminderParentGuard(child.id, snapshot.securityEpoch); guard()
+        val time = try { HabitReminderSchedule.parseOptionalClock(clockTime) }
+            catch (_: RuntimeException) { habitNotice(HabitReminderNotice.INVALID_CLOCK); return@mutate }
         val fallback = type.name.lowercase().replace('_', ' ')
         val anchor = HabitAnchor(UUID.randomUUID(), ChildId.parse(child.id), type,
-            labelAr.ifBlank { fallback }, labelEn.ifBlank { fallback }, journeyType = journeyType)
-        check(isParentAuthorized()); journeys.saveAnchor(child.id, anchor); refreshChild()
+            labelAr.ifBlank { fallback }, labelEn.ifBlank { fallback }, time, journeyType = journeyType)
+        habitNotice(null); guard(); journeys.saveAnchor(child.id, anchor); guard(); refreshChild()
     }
     override fun setHabitEnabled(id: String, enabled: Boolean) = mutate {
-        check(isParentAuthorized()); val child = appState().child ?: return@mutate
+        val snapshot = appState(); val child = snapshot.child ?: return@mutate
+        val guard = reminderParentGuard(child.id, snapshot.securityEpoch); guard()
         val anchor = journeys.anchors(child.id).firstOrNull { it.id.toString() == id } ?: return@mutate
-        check(isParentAuthorized()); journeys.saveAnchor(child.id, anchor.copy(enabled = enabled)); refreshChild()
+        habitNotice(null); guard(); journeys.saveAnchor(child.id, anchor.copy(enabled = enabled))
+        if (!enabled) reminders.disable(child.id, id)
+        guard(); refreshChild()
     }
     override fun deleteHabit(id: String) = mutate {
-        check(isParentAuthorized()); val child = appState().child ?: return@mutate
-        journeys.deleteAnchor(child.id, UUID.fromString(id)); refreshChild()
+        val snapshot = appState(); val child = snapshot.child ?: return@mutate
+        val guard = reminderParentGuard(child.id, snapshot.securityEpoch); guard()
+        journeys.deleteAnchor(child.id, UUID.fromString(id))
+        reminders.disable(child.id, id)
+        habitNotice(null); guard(); refreshChild()
     }
 
+    override fun setHabitClock(id: String, clockTime: String) = mutate {
+        val snapshot = appState(); val child = snapshot.child ?: return@mutate
+        val guard = reminderParentGuard(child.id, snapshot.securityEpoch); guard()
+        val time = try { HabitReminderSchedule.parseOptionalClock(clockTime) }
+            catch (_: RuntimeException) { habitNotice(HabitReminderNotice.INVALID_CLOCK); return@mutate }
+        val anchor = journeys.anchors(child.id).firstOrNull { it.id.toString() == id } ?: return@mutate
+        guard(); journeys.saveAnchor(child.id, anchor.copy(optionalClockTime = time))
+        if (time == null) reminders.disable(child.id, id)
+        habitNotice(null); guard(); refreshChild()
+    }
+
+    override fun setHabitReminderEnabled(id: String, enabled: Boolean) = mutate {
+        val snapshot = appState(); val child = snapshot.child ?: return@mutate
+        val guard = reminderParentGuard(child.id, snapshot.securityEpoch); guard()
+        if (pendingNotificationPermission != null) return@mutate
+        val anchor = journeys.anchors(child.id).firstOrNull { it.id.toString() == id } ?: return@mutate
+        guard()
+        if (!enabled) {
+            reminders.disable(child.id, id); guard(); habitNotice(HabitReminderNotice.DISABLED)
+        } else enableHabitReminder(anchor, guard, snapshot.securityEpoch)
+        refreshChild()
+    }
+
+    private suspend fun enableHabitReminder(anchor: HabitAnchor, guard: () -> Unit, securityEpoch: Int,
+        mayRequestPermission: Boolean = true) {
+        guard()
+        when (reminders.enable(anchor, guard)) {
+            HabitReminderEnableResult.ENABLED -> { guard(); habitNotice(HabitReminderNotice.ENABLED) }
+            HabitReminderEnableResult.PERMISSION_REQUIRED -> {
+                guard()
+                if (!reminders.runtimePermissionRequired()) {
+                    habitNotice(HabitReminderNotice.SYSTEM_SETTINGS_REQUIRED)
+                    return
+                }
+                habitNotice(HabitReminderNotice.PERMISSION_REQUIRED)
+                if (!mayRequestPermission) return
+                val request = HabitReminderPermissionRequest(UUID.randomUUID().toString(),
+                    anchor.childId.toString(), anchor.id.toString(), securityEpoch)
+                pendingNotificationPermission = request; notificationPermissionClaimed = false
+                mutable.update { it.copy(notificationPermissionRequest = request,
+                    habits = it.habits.copy(permissionPending = true)) }
+            }
+            HabitReminderEnableResult.CLOCK_REQUIRED -> habitNotice(HabitReminderNotice.CLOCK_REQUIRED)
+            else -> habitNotice(HabitReminderNotice.UNAVAILABLE)
+        }
+    }
+
+    private suspend fun reminderParentGuard(childId: String, securityEpoch: Int): () -> Unit {
+        val job = checkNotNull(currentCoroutineContext()[Job])
+        return {
+            if (!job.isActive || !isForeground() || !isParentAuthorized() ||
+                appState().selectedChildId != childId || appState().securityEpoch != securityEpoch ||
+                operationEpoch != securityEpoch) throw HabitReminderAuthorizationException()
+        }
+    }
+
+    /** MainActivity claims an explicit request once, immediately before launching Android's prompt. */
+    fun claimNotificationPermissionRequest(id: String): Boolean {
+        val request = pendingNotificationPermission?.takeIf { it.id == id && !notificationPermissionClaimed }
+            ?: return false
+        if (!notificationRequestAuthorized(request)) {
+            discardNotificationPermission(); habitNotice(HabitReminderNotice.AUTHORIZATION_REQUIRED)
+            return false
+        }
+        notificationPermissionClaimed = true
+        mutable.update { it.copy(notificationPermissionRequest = null) }
+        return true
+    }
+
+    /** Android permission grants are not parent grants. An expired request cannot enable anything. */
+    fun onNotificationPermissionResult(id: String, granted: Boolean) {
+        val request = pendingNotificationPermission?.takeIf { it.id == id && notificationPermissionClaimed }
+            ?: return
+        discardNotificationPermission()
+        if (!notificationRequestAuthorized(request)) {
+            habitNotice(HabitReminderNotice.AUTHORIZATION_REQUIRED)
+            return
+        }
+        if (!granted) { habitNotice(HabitReminderNotice.PERMISSION_REQUIRED); return }
+        mutate {
+            val guard = reminderParentGuard(request.childId, request.securityEpoch); guard()
+            val anchor = journeys.anchors(request.childId).firstOrNull { it.id.toString() == request.anchorId }
+                ?: return@mutate
+            guard(); enableHabitReminder(anchor, guard, request.securityEpoch, mayRequestPermission = false); refreshChild()
+        }
+    }
+
+    private fun notificationRequestAuthorized(request: HabitReminderPermissionRequest) =
+        isForeground() && isParentAuthorized() && appState().selectedChildId == request.childId &&
+            appState().securityEpoch == request.securityEpoch
+
+    private fun discardNotificationPermission() {
+        pendingNotificationPermission = null; notificationPermissionClaimed = false
+        mutable.update { it.copy(notificationPermissionRequest = null,
+            habits = it.habits.copy(permissionPending = false)) }
+    }
+
+    private fun habitNotice(notice: HabitReminderNotice?) {
+        habitReminderNotice = notice; habitReminderNoticeChild = appState().selectedChildId
+        mutable.update { it.copy(habits = it.habits.copy(reminderNotice = notice)) }
+    }
+
+    suspend fun refreshReminderSchedules() { reminders.refreshSchedules(); refreshChild() }
+    suspend fun cancelChildReminders(childId: String) { reminders.disableChild(childId) }
+
     override fun openCompanion(mode: CompanionMode) = mutate {
+        closeGuidedAudio()
         listeningJourney = null
         val current = appState(); val child = current.child ?: return@mutate
         val saved = journeys.companion(child.id)
@@ -260,6 +415,7 @@ class ContentFeatureController(
         val child = appState().child ?: return false
         if (targets.isEmpty() || targets.any { catalog?.verse(it) == null }) return false
         stop()
+        clearGuidedAudio()
         companion = com.qurangarden.core.journey.CompanionState(CompanionSession(ChildId.parse(child.id), mode, targets.take(20)))
         companionChild = child.id
         journeys.saveCompanion(child.id, checkNotNull(companion)); renderCompanion()
@@ -283,11 +439,20 @@ class ContentFeatureController(
         !appState().parentOpen && appState().gateAction == null && mutable.value.companion != null
     override fun playCompanion() {
         val current = companion ?: return
-        if (mayPlay()) { playbackEpoch++; continuePlayback = true; audio.play(current.currentAyah) }
+        if (mayPlay()) { playbackEpoch++; continuePlayback = true; audio.play(current.currentAyah)
+            companionRequestId = audio.state.value.requestId }
     }
-    override fun pauseCompanion() { playbackEpoch++; continuePlayback = false; audio.pause(); renderCompanion() }
+    override fun pauseCompanion() { playbackEpoch++; continuePlayback = false; companionRequestId = null
+        audio.pause(); renderCompanion() }
     override fun closeCompanion() { stop(); companion = null; listeningJourney = null; mutable.update { it.copy(companion = null) } }
-    fun stop() { playbackEpoch++; continuePlayback = false; audio.stop() }
+    fun stop() {
+        discardNotificationPermission()
+        guidedOpeningId++
+        playbackEpoch++; continuePlayback = false; companionRequestId = null
+        guidedIntervalJob?.cancel(); guidedIntervalJob = null; guidedRequestId = null; guidedWasPlaying = false
+        guided = guided?.let(GuidedRepetition::pause)
+        audio.stop(); renderGuidedAudio()
+    }
     private fun renderCompanion() {
         val current = companion ?: return
         if (appState().selectedChildId != companionChild) return
@@ -298,6 +463,182 @@ class ContentFeatureController(
             playback.key == current.currentAyah && playback.phase == AudioPlaybackPhase.PLAYING,
             playback.phase == AudioPlaybackPhase.BUFFERING, current.session.repeatCount,
             audioError = playback.error != null)) }
+    }
+
+    override fun openGuidedAudio(key: AyahKey) {
+        val requestedOpeningId = ++guidedOpeningId
+        mutate {
+            if (requestedOpeningId != guidedOpeningId) return@mutate
+            val current = appState()
+            val child = current.child ?: return@mutate
+            if (!mayOpenGuidedAudio(current) || catalog?.verse(key) == null) return@mutate
+            stop()
+            val openingId = guidedOpeningId
+            val ownerEpoch = playbackEpoch
+            val stoppedRequestId = audio.state.value.requestId
+            val defaults = guidedPreferences.read()
+            // A delayed preferences read may never reopen a screen after navigation/background/play.
+            val latest = appState()
+            if (guidedOpeningId != openingId || playbackEpoch != ownerEpoch ||
+                audio.state.value.requestId != stoppedRequestId || !isForeground() ||
+                latest.selectedChildId != child.id || latest.securityEpoch != current.securityEpoch ||
+                !mayOpenGuidedAudio(latest)) return@mutate
+            companion = null; listeningJourney = null
+            mutable.update { it.copy(companion = null) }
+            guidedChild = child.id; guidedSecurityEpoch = current.securityEpoch
+            guided = GuidedPlaybackState(defaults.forAyah(key))
+            renderGuidedAudio()
+        }
+    }
+
+    private fun mayOpenGuidedAudio(current: AppState): Boolean = isForeground() &&
+        !current.loading && !current.busy && !current.fatalStorageError && !current.sourceUnavailable &&
+        !current.parentOpen && !current.settingsOpen && current.gateAction == null && !hiddenRecallVisible(current)
+
+    private fun hiddenRecallVisible(current: AppState): Boolean =
+        current.sessionVisible && current.session?.step in setOf(
+            com.qurangarden.core.learning.QgmmStep.RECALL.name,
+            com.qurangarden.core.learning.QgmmStep.CONNECT.name,
+            com.qurangarden.core.learning.QgmmStep.VERIFY.name,
+            com.qurangarden.core.learning.QgmmStep.COMPLETE.name,
+        )
+
+    override fun configureGuidedAudio(startAyah: Int, endAyah: Int, mode: RepetitionMode,
+        repeatCount: Int, pauseMillis: Long, playbackRate: Float) {
+        val expectedSettings = guided?.settings ?: return
+        mutate {
+            val current = guided ?: return@mutate
+            if (current.settings !== expectedSettings || !mayUseGuidedAudio()) return@mutate
+            val surah = current.currentAyah.surah
+            val count = catalog?.surah(surah)?.ayahCount ?: return@mutate
+            if (startAyah !in 1..count || endAyah !in startAyah..count) return@mutate
+            val settings = RepetitionSettings((startAyah..endAyah).map { AyahKey(surah, it) },
+                mode, repeatCount, pauseMillis, playbackRate)
+            if (settings.targets.any { catalog?.verse(it) == null }) return@mutate
+            stop(); guided = GuidedPlaybackState(settings); guidedSecurityEpoch = appState().securityEpoch
+            renderGuidedAudio()
+            // Only convenience defaults persist. Saving cannot restore playback, a passage or progress.
+            guidedPreferences.save(GuidedAudioDefaults.from(settings))
+        }
+    }
+
+    private fun mayUseGuidedAudio(): Boolean {
+        val current = appState()
+        return current.selectedChildId == guidedChild && guided != null && mayOpenGuidedAudio(current)
+    }
+
+    private fun mayContinueGuidedAudio(epoch: Long): Boolean = epoch == playbackEpoch &&
+        guidedSecurityEpoch == appState().securityEpoch && mayUseGuidedAudio()
+
+    override fun playGuidedAudio() {
+        val current = guided ?: return
+        if (!mayUseGuidedAudio()) return
+        playbackEpoch++; continuePlayback = false; guidedIntervalJob?.cancel(); guidedRequestId = null
+        guidedSecurityEpoch = appState().securityEpoch
+        guided = GuidedRepetition.play(current); renderGuidedAudio(); dispatchGuidedPhase(playbackEpoch)
+    }
+
+    override fun pauseGuidedAudio() {
+        val current = guided ?: return
+        playbackEpoch++; guidedIntervalJob?.cancel(); guidedIntervalJob = null; guidedRequestId = null
+        guided = GuidedRepetition.pause(current); guidedWasPlaying = false
+        audio.pause(); renderGuidedAudio()
+    }
+
+    override fun continueGuidedChild() {
+        val current = guided ?: return
+        if (!mayContinueGuidedAudio(playbackEpoch) || current.phase != GuidedPlaybackPhase.WAITING_FOR_CHILD) return
+        guided = GuidedRepetition.childContinued(current); renderGuidedAudio(); dispatchGuidedPhase(playbackEpoch)
+    }
+
+    override fun replayGuidedChild() {
+        val current = guided ?: return
+        if (!mayContinueGuidedAudio(playbackEpoch) || current.phase != GuidedPlaybackPhase.WAITING_FOR_CHILD) return
+        guided = GuidedRepetition.replayForChild(current); renderGuidedAudio(); dispatchGuidedPhase(playbackEpoch)
+    }
+
+    override fun selectGuidedAyah(index: Int) {
+        val current = guided ?: return
+        if (!mayUseGuidedAudio() || index !in current.settings.targets.indices) return
+        stop(); guided = GuidedRepetition.selectAyah(current, index); renderGuidedAudio()
+    }
+
+    override fun closeGuidedAudio() {
+        if (guided != null) stop()
+        else guidedOpeningId++
+        clearGuidedAudio()
+    }
+
+    private fun clearGuidedAudio() {
+        guidedOpeningId++
+        guidedIntervalJob?.cancel(); guidedIntervalJob = null; guidedRequestId = null
+        guided = null; guidedChild = null; guidedWasPlaying = false
+        mutable.update { it.copy(guidedAudio = null) }
+    }
+
+    private fun dispatchGuidedPhase(epoch: Long) {
+        if (!mayContinueGuidedAudio(epoch)) return
+        val current = guided ?: return
+        when (current.phase) {
+            GuidedPlaybackPhase.PLAYING -> {
+                guidedWasPlaying = false
+                audio.play(current.currentAyah, current.settings.playbackRate)
+                guidedRequestId = audio.state.value.requestId
+                if (audio.state.value.phase == AudioPlaybackPhase.ERROR) {
+                    guidedRequestId = null; guided = GuidedRepetition.fail(current)
+                }
+                renderGuidedAudio()
+            }
+            GuidedPlaybackPhase.INTERVAL -> {
+                guidedIntervalJob?.cancel()
+                guidedIntervalJob = scope.launch {
+                    delay(current.settings.pauseMillis)
+                    if (!mayContinueGuidedAudio(epoch) || guided != current) return@launch
+                    guided = GuidedRepetition.intervalElapsed(current)
+                    renderGuidedAudio(); dispatchGuidedPhase(epoch)
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    private fun consumeGuidedPlayback(playback: AyahAudioState) {
+        val current = guided ?: return
+        if (!mayContinueGuidedAudio(playbackEpoch) || guidedRequestId != playback.requestId ||
+            current.currentAyah != playback.key || current.phase != GuidedPlaybackPhase.PLAYING) return
+        when (playback.phase) {
+            AudioPlaybackPhase.PLAYING -> guidedWasPlaying = true
+            AudioPlaybackPhase.ENDED -> {
+                guidedRequestId = null
+                guided = GuidedRepetition.audioEnded(current, current.currentAyah)
+                renderGuidedAudio(); dispatchGuidedPhase(playbackEpoch)
+            }
+            AudioPlaybackPhase.PAUSED -> if (guidedWasPlaying) pauseGuidedAudio()
+            AudioPlaybackPhase.ERROR -> {
+                guidedRequestId = null; guided = GuidedRepetition.fail(current); renderGuidedAudio()
+            }
+            else -> Unit
+        }
+        renderGuidedAudio()
+    }
+
+    private fun renderGuidedAudio() {
+        val current = guided ?: return
+        val owner = appState()
+        if (owner.selectedChildId != guidedChild) return
+        if (hiddenRecallVisible(owner) || owner.settingsOpen) {
+            mutable.update { it.copy(guidedAudio = null) }; return
+        }
+        val playback = audio.state.value
+        mutable.update { it.copy(guidedAudio = GuidedAudioPanelModel(current,
+            catalog?.surah(current.currentAyah.surah)?.ayahCount ?: 0,
+            catalog?.verse(current.currentAyah)?.arabic,
+            playback.availability == AudioAvailability.AVAILABLE,
+            playback.reciterName,
+            buffering = current.phase == GuidedPlaybackPhase.PLAYING && playback.phase == AudioPlaybackPhase.BUFFERING,
+            downloaded = playback.key == current.currentAyah && playback.playbackSource == AudioPlaybackSource.DOWNLOADED,
+            audioError = current.phase == GuidedPlaybackPhase.ERROR,
+        )) }
     }
 
     private fun refreshDownloads() {
@@ -333,6 +674,9 @@ class ContentFeatureController(
                 operationEpoch = expectedEpoch
                 try { block() }
                 catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: HabitReminderAuthorizationException) {
+                    discardNotificationPermission(); habitNotice(HabitReminderNotice.AUTHORIZATION_REQUIRED)
+                }
                 catch (_: Exception) { onError() }
                 finally { operationEpoch = null; refreshDownloads() }
             }

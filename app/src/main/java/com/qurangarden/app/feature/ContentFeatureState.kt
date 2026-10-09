@@ -2,6 +2,7 @@ package com.qurangarden.app.feature
 
 import com.qurangarden.core.journey.*
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.audio.RepetitionMode
 
 data class ContentFeatureState(
     val meaning: MeaningPanelModel = MeaningPanelModel(),
@@ -10,8 +11,19 @@ data class ContentFeatureState(
     val habits: HabitAnchorsPanelModel = HabitAnchorsPanelModel(),
     val downloads: AudioDownloadsPanelModel = AudioDownloadsPanelModel(),
     val companion: CompanionPanelModel? = null,
+    val guidedAudio: GuidedAudioPanelModel? = null,
     val selectedJourneyType: JourneyType? = null,
+    val notificationPermissionRequest: HabitReminderPermissionRequest? = null,
 )
+
+/** Transient, explicit parent intent. It never survives a revoked parent grant or app restart. */
+data class HabitReminderPermissionRequest(val id: String, val childId: String,
+    val anchorId: String, val securityEpoch: Int)
+
+enum class HabitReminderNotice {
+    ENABLED, DISABLED, PERMISSION_REQUIRED, SYSTEM_SETTINGS_REQUIRED, CLOCK_REQUIRED, INVALID_CLOCK,
+    AUTHORIZATION_REQUIRED, UNAVAILABLE
+}
 
 /** Original source records for every target of one uncompleted meaning activity. */
 data class JourneyMeaningsPanelModel(
@@ -28,13 +40,25 @@ interface ContentFeatureActions : AudioDownloadPanelActions {
     fun runJourneyStep(type: JourneyType, index: Int)
     fun confirmJourneyMeanings(previewId: String)
     fun closeJourneyMeanings()
-    fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String)
+    fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String,
+        clockTime: String = "")
     fun setHabitEnabled(id: String, enabled: Boolean)
     fun deleteHabit(id: String)
+    fun setHabitClock(id: String, clockTime: String)
+    fun setHabitReminderEnabled(id: String, enabled: Boolean)
     fun openCompanion(mode: CompanionMode)
     fun selectCompanionAyah(index: Int)
     fun setCompanionRepeatCount(count: Int)
     fun playCompanion()
     fun pauseCompanion()
     fun closeCompanion()
+    fun openGuidedAudio(key: AyahKey)
+    fun configureGuidedAudio(startAyah: Int, endAyah: Int, mode: RepetitionMode,
+        repeatCount: Int, pauseMillis: Long, playbackRate: Float)
+    fun playGuidedAudio()
+    fun pauseGuidedAudio()
+    fun continueGuidedChild()
+    fun replayGuidedChild()
+    fun selectGuidedAyah(index: Int)
+    fun closeGuidedAudio()
 }

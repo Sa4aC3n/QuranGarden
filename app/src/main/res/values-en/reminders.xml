@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_reminders_channel">Gentle Quran reminders</string>
+    <string name="habit_reminders_channel_description">Optional reminders at the approximate time chosen by a parent.</string>
+    <string name="habit_reminder_title">A small Quran journey</string>
+    <string name="habit_reminder_body">Your garden is waiting for a little ayah 🌱</string>
+    <string name="habit_clock_time">Optional reminder time (HH:mm)</string>
+    <string name="habit_reminder_enable">Enable gentle reminder on this device</string>
+    <string name="habit_reminder_disable">Turn off this device reminder</string>
+    <string name="habit_reminder_device_only">Reminders are optional and stay on this device. They may arrive near the selected time.</string>
+    <string name="habit_reminder_permission_needed">Allow notifications to receive gentle reminders. You can keep using your habit without them.</string>
+    <string name="habit_reminder_clock_needed">Choose a clock time before enabling a reminder.</string>
+    <string name="habit_reminder_enabled">Gentle reminder enabled on this device.</string>
+    <string name="habit_reminder_disabled">Gentle reminder turned off on this device.</string>
+    <string name="habit_reminder_unavailable">The reminder could not be saved. Your learning progress is safe.</string>
+    <string name="habit_clock_summary">Approximate reminder time: %1$s</string>
+    <string name="habit_clock_change">Choose or change the reminder time</string>
+    <string name="habit_clock_optional">Leave blank to keep this habit without a clock reminder. Saving a time does not enable notifications.</string>
+    <string name="habit_clock_invalid">Enter a valid time from 00:00 to 23:59 using HH:mm, or leave it blank.</string>
+    <string name="habit_reminder_active">Reminder opted in on this device.</string>
+    <string name="habit_reminder_inactive">No reminder enabled on this device.</string>
+    <string name="habit_reminder_allow">Allow notifications for this reminder</string>
+    <string name="habit_reminder_parent_needed">Parent access expired. Unlock and choose to enable the reminder again.</string>
+    <string name="habit_reminder_system_settings">Notifications are disabled in Android settings. Allow this app and its gentle reminder channel there, then enable the reminder again.</string>
+</resources>

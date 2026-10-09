@@ -31,4 +31,7 @@ data class AyahAudioState(
     val downloadedSurahs: Set<Int> = emptySet(),
     val connection: AudioConnection = AudioConnection.UNKNOWN,
     val error: AudioPlaybackError? = null,
+    /** Each explicit play receives a fresh ID; owners reject completion from older requests. */
+    val requestId: Long = 0,
+    val playbackRate: Float = 1f,
 )
