@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qurangarden.app.R
+import com.qurangarden.app.data.ChildRecord
 import com.qurangarden.app.ui.LocalQuranTypography
 import com.qurangarden.app.quran.AudioAvailability
 import com.qurangarden.app.quran.AudioPlaybackError
@@ -112,6 +113,11 @@ fun AppScreen(state: AppState, actions: AppActions) {
         }
     }
     if (state.gateAction != null) ParentGate(state, actions)
+    state.profileEdit?.takeIf { state.parentOpen && it.securityEpoch == state.securityEpoch }?.let { request ->
+        state.profiles.firstOrNull { it.id == request.childId }?.let { child ->
+            EditChildProfileDialog(child, request, state.busy, actions)
+        }
+    }
     state.deleteChildId?.let { id ->
         val name = state.profiles.firstOrNull { it.id == id }?.name.orEmpty()
         AlertDialog(onDismissRequest = actions::cancelDeleteChild,
@@ -144,10 +150,12 @@ private fun Header(state: AppState, actions: AppActions) {
                     label = { Text(stringResource(R.string.f_arabic)) }, modifier = Modifier.heightIn(min = 56.dp), enabled = !state.busy)
                 FilterChip(state.language == "en", { actions.setLanguage("en") },
                     label = { Text(stringResource(R.string.f_english)) }, modifier = Modifier.heightIn(min = 56.dp), enabled = !state.busy)
+            }
+            Row(Modifier.fillMaxWidth()) {
                 TextButton(actions::openReadingSettings, enabled = !state.busy && state.gateAction == null &&
                     !(state.sessionVisible && state.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)),
-                    modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(if (state.language == "ar") "إعدادات القراءة" else "Reading settings")
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.p_reading_settings))
                 }
             }
         }
@@ -258,6 +266,10 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
     items(state.profiles, key = { it.id }) { child ->
         Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Title(child.name); Text(stringResource(child.ageBand.title()))
+            OutlinedButton({ actions.requestEditChild(child.id) }, enabled = !state.busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.p_edit_profile))
+            }
             Action(stringResource(R.string.f_open_child, child.name), !state.busy) { actions.selectChild(child.id); actions.lockParent() }
             Text(stringResource(R.string.f_daily_plan, child.dailyAyahs))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -280,6 +292,43 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
     item { AudioDownloadsPanel(state.content.downloads, state.securityEpoch, actions) }
     item { SupabaseAuthPanel(state.cloudAuth, state.securityEpoch, actions, actions::openParent) }
     item { FamilyBackupSyncPanel(state.backup, state.securityEpoch, actions) }
+}
+
+@Composable
+private fun EditChildProfileDialog(child: ChildRecord, request: ChildProfileEditRequest,
+    busy: Boolean, actions: AppActions) {
+    var alias by remember(request.requestId) { mutableStateOf(child.name) }
+    var age by remember(request.requestId) { mutableStateOf(child.ageBand) }
+    val validAlias = alias.trim().isNotEmpty() && alias.trim().length <= 40
+    val changed = alias.trim() != child.name || age != child.ageBand
+    AlertDialog(onDismissRequest = { actions.cancelEditChild(request.requestId) },
+        title = { Text(stringResource(R.string.p_edit_profile_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.p_edit_profile_body))
+                OutlinedTextField(alias, { if (it.length <= 40) alias = it },
+                    label = { Text(stringResource(R.string.f_alias)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !busy,
+                    isError = !validAlias,
+                    supportingText = { Text(stringResource(R.string.p_alias_guidance)) })
+                Text(stringResource(R.string.f_age), style = MaterialTheme.typography.titleMedium)
+                AgeBand.entries.forEach { band ->
+                    FilterChip(age == band, { age = band }, label = { Text(stringResource(band.title())) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { actions.saveChildProfile(child.id, alias, age, request.securityEpoch, request.requestId) },
+                enabled = !busy && validAlias && changed, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.p_save_profile))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { actions.cancelEditChild(request.requestId) }, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.f_cancel))
+            }
+        })
 }
 
 @Composable

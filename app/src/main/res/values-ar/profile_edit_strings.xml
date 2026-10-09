@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p_edit_profile">تعديل الاسم المستعار والعمر</string>
+    <string name="p_edit_profile_title">تعديل ملف الطفل</string>
+    <string name="p_edit_profile_body">يمكن استخدام اسم مستعار. سيُحفظ تعديل الاسم أو الفئة العمرية مع الاحتفاظ بالحفظ والمراجعات والرحلات.</string>
+    <string name="p_alias_guidance">اسم مستعار من ١ إلى ٤٠ حرفًا، دون الحاجة إلى الاسم الحقيقي.</string>
+    <string name="p_save_profile">حفظ التعديل</string>
+    <string name="p_reading_settings">إعدادات القراءة</string>
+</resources>

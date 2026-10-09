@@ -1,0 +1,21 @@
+{
+  "checkedOn": "2026-10-09",
+  "organizationId": "pgwuakrbexvgdopixecw",
+  "organizationName": "Sa4aC3n's Org",
+  "observedPlan": "free",
+  "observedTier": "tier_free",
+  "userApprovedOrganization": true,
+  "userApprovedMonthlyBudgetUsd": 0,
+  "userRequestedAssistantProvisioning": true,
+  "observedProjects": [],
+  "projectCreated": false,
+  "projectCreationCostCheck": "UNAVAILABLE: MCP tool get_cost was not returned by tools/list",
+  "projectCostConfirmation": "UNAVAILABLE: MCP tool confirm_cost was not returned by tools/list",
+  "liveSchemaApplied": false,
+  "liveSqlVerificationExecuted": false,
+  "clientConfigured": false,
+  "paidResourcesCreated": false,
+  "billingReference": "https://supabase.com/docs/guides/platform/cost-control",
+  "budgetRule": "Use the Free plan only. No paid tiers, add-ons, paid branches or chargeable supporting services. A missing tool response cannot substitute for a provisioning confirmation.",
+  "note": "The remaining blocker is the unavailable project-provisioning prerequisites, not a missing user approval. Local learning and encrypted backups remain available. Public configuration must wait for a real project URL and publishable key."
+}

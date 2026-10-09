@@ -36,6 +36,7 @@ import com.qurangarden.core.journey.HabitAnchorType
 import com.qurangarden.core.journey.JourneyType
 import java.time.Clock
 import java.time.Instant
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -280,7 +281,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun closeGate() {
         gateRequest = null
         securityGeneration++
-        mutableState.update { it.copy(gateAction = null, notice = null, securityEpoch = it.securityEpoch + 1) }
+        mutableState.update { it.copy(gateAction = null, notice = null, profileEdit = null,
+            securityEpoch = it.securityEpoch + 1) }
     }
 
     override fun lockParent() { invalidateParent() }
@@ -419,9 +421,43 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         notice(UiNotice.SAVED)
     }
 
+    override fun requestEditChild(childId: String) {
+        if (!canNavigate() || !guardParent()) return
+        val current = mutableState.value
+        if (current.profiles.none { it.id == childId }) { notice(UiNotice.INVALID_PROFILE); return }
+        mutableState.update { it.copy(profileEdit = ChildProfileEditRequest(childId, current.securityEpoch,
+            UUID.randomUUID().toString()),
+            deleteChildId = null) }
+    }
+
+    override fun saveChildProfile(childId: String, name: String, age: AgeBand, securityEpoch: Int,
+        requestId: String) = action {
+        val request = mutableState.value.profileEdit ?: return@action
+        if (request.requestId != requestId || request.childId != childId || request.securityEpoch != securityEpoch ||
+            mutableState.value.securityEpoch != securityEpoch || !guardParent()) return@action
+        if (name.trim().isEmpty() || name.trim().length > 40 ||
+            mutableState.value.profiles.none { it.id == childId }) {
+            notice(UiNotice.INVALID_PROFILE); return@action
+        }
+        val liveGuard = parentCommitGuard()
+        repository.updateChildProfile(childId, name, age) {
+            liveGuard()
+            if (mutableState.value.profileEdit != request) throw ParentOperationRejectedException()
+        }
+        refreshSelected()
+        mutableState.update { it.copy(profileEdit = null) }
+        notice(UiNotice.SAVED)
+    }
+
+    override fun cancelEditChild(requestId: String) {
+        mutableState.update { if (it.profileEdit?.requestId == requestId) it.copy(profileEdit = null) else it }
+    }
+
     override fun requestDeleteChild(childId: String) {
         if (!canNavigate() || !guardParent()) return
-        if (mutableState.value.profiles.any { it.id == childId }) mutableState.update { it.copy(deleteChildId = childId) }
+        if (mutableState.value.profiles.any { it.id == childId }) {
+            mutableState.update { it.copy(deleteChildId = childId, profileEdit = null) }
+        }
     }
 
     override fun confirmDeleteChild() = action {
@@ -542,7 +578,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             }
         }
         gateRequest = null
-        mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null) }
+        mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null, profileEdit = null) }
         backups.onParentUnlocked()
         refreshContentSoon()
     }
@@ -558,7 +594,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         parentAuthorizedUntil = 0
         securityGeneration++
         gateRequest = null
-        mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null,
+        mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null, profileEdit = null,
             securityEpoch = it.securityEpoch + 1) }
         backups.onBackground()
         refreshContentSoon()
@@ -568,7 +604,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         contentFeatures.stop()
         audio.stop()
         gateRequest = request
-        mutableState.update { it.copy(gateAction = request.action, notice = null) }
+        mutableState.update { it.copy(gateAction = request.action, notice = null, profileEdit = null) }
     }
 
     private fun canNavigate() = !mutableState.value.loading && !mutableState.value.busy && !mutableState.value.fatalStorageError

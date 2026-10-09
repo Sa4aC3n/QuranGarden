@@ -14,6 +14,9 @@ enum class ChildTab { GARDEN, LEARN, REVIEW, ACHIEVEMENTS, BAG }
 enum class GateAction { OPEN_PARENT, VERIFY_SESSION }
 enum class UiNotice { INVALID_PIN, PIN_MISMATCH, WRONG_PIN, PIN_LOCKED, INVALID_PROFILE, STORAGE_ERROR, SOURCE_ERROR, SAVED, COMPLETED, REVIEW_FAILED, SESSION_IN_PROGRESS, PARENT_ACCESS_EXPIRED }
 
+/** A draft belongs to one live parent grant; a new grant cannot reuse it. */
+data class ChildProfileEditRequest(val childId: String, val securityEpoch: Int, val requestId: String)
+
 data class AppState(
     val loading: Boolean = true,
     val busy: Boolean = false,
@@ -41,6 +44,7 @@ data class AppState(
     val parentOpen: Boolean = false,
     val gateAction: GateAction? = null,
     val deleteChildId: String? = null,
+    val profileEdit: ChildProfileEditRequest? = null,
     val notice: UiNotice? = null,
 ) {
     val child: ChildRecord? get() = profiles.firstOrNull { it.id == selectedChildId }
@@ -69,6 +73,9 @@ interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAu
     fun goBack()
     fun dismissNotice()
     fun savePlan(childId: String, dailyAyahs: Int)
+    fun requestEditChild(childId: String)
+    fun saveChildProfile(childId: String, name: String, age: AgeBand, securityEpoch: Int, requestId: String)
+    fun cancelEditChild(requestId: String)
     fun requestDeleteChild(childId: String)
     fun confirmDeleteChild()
     fun cancelDeleteChild()

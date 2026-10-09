@@ -54,6 +54,31 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         dao.getChild(childId)?.toRecord()
     }
 
+    /** Edit only metadata: Room @Upsert updates this existing parent row without FK cascades. */
+    suspend fun updateChildProfile(childId: String, name: String, ageBand: AgeBand,
+        commitGuard: () -> Unit = {}): ChildRecord = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        val alias = name.trim()
+        require(alias.isNotEmpty() && alias.length <= 40) { "Alias must be 1 to 40 characters." }
+        childMutation.withLock {
+            val edited = database.withTransaction {
+                checkMutation(commitGuard)
+                val existing = checkNotNull(dao.getChild(childId)) { "Child no longer exists." }
+                if (existing.name != alias || existing.ageBand != ageBand.name) {
+                    val priorUpdate = maxOf(existing.createdAtMillis, existing.updatedAtMillis)
+                    existing.name = alias
+                    existing.ageBand = ageBand.name
+                    existing.updatedAtMillis = maxOf(System.currentTimeMillis(), Math.addExact(priorUpdate, 1L))
+                    dao.upsertChild(existing)
+                }
+                checkMutation(commitGuard)
+                existing.toRecord()
+            }
+            refreshChildren()
+            edited
+        }
+    }
+
     suspend fun savePlan(childId: String, dailyAyahs: Int,
         commitGuard: () -> Unit = {}) = withContext(Dispatchers.IO) {
         validateChildId(childId)

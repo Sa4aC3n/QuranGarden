@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p_edit_profile">Edit alias and age</string>
+    <string name="p_edit_profile_title">Edit child profile</string>
+    <string name="p_edit_profile_body">You can use a nickname. Changing the alias or age band keeps memorization, reviews and journeys.</string>
+    <string name="p_alias_guidance">Use an alias of 1–40 characters. A real name is not required.</string>
+    <string name="p_save_profile">Save changes</string>
+    <string name="p_reading_settings">Reading settings</string>
+</resources>
