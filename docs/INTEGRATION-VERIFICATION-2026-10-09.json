@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "evidenceReviewedOn": "2026-10-09",
+  "repository": "Sa4aC3n/QuranGarden",
+  "branch": "main",
+  "testedSourceSha": "ecb8f42db5e612928ce424892e913af7bdf799a3",
+  "workflow": {
+    "id": 37684793287,
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/37684793287",
+    "conclusion": "success",
+    "completedAt": "2026-10-07T20:57:39Z"
+  },
+  "verificationArtifact": {
+    "id": 11511790223,
+    "name": "quran-garden-verification-reports",
+    "zipSha256": "50ee271fc18598883bd6e018c1c9315cc9815fbea01e449e030a95a521da0f17"
+  },
+  "checks": {
+    "jvm": {
+      "tests": 195,
+      "suites": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pythonFixtures": {
+      "tests": 63,
+      "result": "passed"
+    },
+    "debugCompile": "passed",
+    "releaseCompile": "passed",
+    "androidTestSourceCompile": "passed",
+    "lintDebug": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 14
+    },
+    "lintRelease": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 14
+    },
+    "releaseR8": "passed",
+    "noApplicationPackaging": "passed"
+  },
+  "roomSchema": {
+    "version": 2,
+    "tables": 11,
+    "identityHash": "9387c6d8b05a462e11168996dc919071",
+    "sha256": "cf17123c2ff3f4c11246afa5acfb8ae09bbed4564cb27088f76a9d375e920616"
+  },
+  "scope": {
+    "deviceTests": "skipped; Android packaging deferred by user",
+    "apkOrAabCreated": false,
+    "liveSupabaseVerification": "not executed; project activation pending required cost confirmation",
+    "childAdaptedReligiousContentApproval": "not completed",
+    "fullProductComplete": false,
+    "productionReady": false
+  },
+  "note": "Evidence applies to the tested source above. Later documentation-only commits do not change the tested app source. Source tests do not establish device behavior, live cloud operation or production content approval."
+}
