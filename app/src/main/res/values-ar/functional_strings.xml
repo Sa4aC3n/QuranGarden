@@ -94,16 +94,6 @@
     <string name="f_saved_progress">حُفظ تقدمك المؤكد على هذا الجهاز.</string>
     <string name="f_finish_session">ارجع إلى حديقتي</string>
     <string name="f_review_title">خطة مراجعتي</string>
-    <plurals name="f_review_due">
-        <item quantity="zero">جاهزة للمراجعة: %1$d آيات</item>
-        <item quantity="one">جاهزة للمراجعة: %1$d آية</item>
-        <item quantity="two">جاهزة للمراجعة: %1$d آيات</item>
-        <item quantity="few">جاهزة للمراجعة: %1$d آيات</item>
-        <item quantity="many">جاهزة للمراجعة: %1$d آيات</item>
-        <item quantity="other">جاهزة للمراجعة: %1$d آيات</item>
-    </plurals>
-    <string name="f_review_empty_title">لا توجد مراجعة مستحقة الآن</string>
-    <string name="f_review_empty_body">تظهر المراجعات هنا بعد إكمال جلسة. يمكنك اختيار خطوة تعلم في هذا الوقت.</string>
     <string name="f_recall_count">مرات الاسترجاع المؤكد الناجح: %1$d</string>
     <string name="f_start_review">ابدأ هذه المراجعة</string>
     <string name="f_next_review">موعد مراجعتك التالية: %1$s</string>

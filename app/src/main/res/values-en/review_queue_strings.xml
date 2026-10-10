@@ -20,5 +20,8 @@
     <string name="q_parent_due_extra_care">Its review time is due and its saved practice record calls for extra practice.</string>
     <string name="q_parent_extra_care">Suggested now from its saved practice record, even if the next review time is later or unset.</string>
     <string name="q_parent_scheduled_due">Suggested because its saved review time is due.</string>
-    <string name="q_parent_review_preview">Showing the first %1$d of %2$d suggested reviews. The full list is in Review Center.</string>
+    <plurals name="q_parent_review_preview">
+        <item quantity="one">Showing the first %1$d of %2$d suggested review. The full list is in Review Center.</item>
+        <item quantity="other">Showing the first %1$d of %2$d suggested reviews. The full list is in Review Center.</item>
+    </plurals>
 </resources>

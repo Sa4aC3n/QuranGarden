@@ -32,3 +32,9 @@ This environment has no installed Gradle/Kotlin compiler or Android SDK. Debug/r
 ## Remaining scope
 
 The queue consistency and factual explanation slice is implemented; full Phase6 and Phase10 remain partial. Alternative recall modes, connected-passage/linking evidence, linking-based priority, per-child language/avatar/start/weekly plans, full parent reports, garden/rewards and other roadmap tasks remain separate. Real parent Auth/email/two-device cloud acceptance, public privacy/deletion hosting, human production-content approval and physical-device/release checks are still incomplete. See [the full phase plan](REMAINING-IMPLEMENTATION-PLAN.md).
+
+## First CI result and resource follow-up
+
+Source `5ac18decf5fe047e92b4c406383b3c5cd57ab73f` / [CI38070161559](https://github.com/Sa4aC3n/QuranGarden/actions/runs/38070161559) compiled debug/release and AndroidTest source. Independently downloaded artifact11676028843, SHA-256`8f741928d31b540616c9e5d268417633c2ab1240ea19eb95eadeebfb61cb75dc`, contains XML confirming **294 JVM cases in36 suites, zero failures/errors/skips**, including all35 new cases. However the overall run **FAILED** at lintDebug: one PluralsCandidate and three UnusedResources findings. LintRelease/R8/output acceptance did not finish. Device/package jobs remained skipped. This is partial evidence, not a successful final source check.
+
+The follow-up audited before repair replaces the parent-preview count with proper localized plural handling and removes only the three retired Review Center resource definitions. It changes no queue logic, tests, schema, assets or lint rules. A new full source CI on the corrected SHA remains required.

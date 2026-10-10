@@ -277,8 +277,8 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
                 Text(stringResource(R.string.q_parent_review_order))
                 Text(pluralStringResource(R.plurals.q_review_recommended, review.recommendations.size,
                     review.recommendations.size))
-                if (review.parentPreview.size < review.recommendations.size) Text(stringResource(R.string.q_parent_review_preview,
-                    review.parentPreview.size, review.recommendations.size))
+                if (review.parentPreview.size < review.recommendations.size) Text(pluralStringResource(R.plurals.q_parent_review_preview,
+                    review.recommendations.size, review.parentPreview.size, review.recommendations.size))
             }
         }
         if (review.recommendations.isEmpty()) item { Text(stringResource(R.string.q_review_empty_body)) }

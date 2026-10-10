@@ -86,12 +86,6 @@
     <string name="f_saved_progress">Your verified progress is saved on this device.</string>
     <string name="f_finish_session">Return to my garden</string>
     <string name="f_review_title">My review plan</string>
-    <plurals name="f_review_due">
-        <item quantity="one">Ready to review: %1$d ayah</item>
-        <item quantity="other">Ready to review: %1$d ayahs</item>
-    </plurals>
-    <string name="f_review_empty_title">No review is due yet</string>
-    <string name="f_review_empty_body">Reviews appear here after a completed session. You can choose a learning step in the meantime.</string>
     <string name="f_recall_count">Successful checked recalls: %1$d</string>
     <string name="f_start_review">Start this review</string>
     <string name="f_next_review">Your next scheduled review: %1$s</string>
