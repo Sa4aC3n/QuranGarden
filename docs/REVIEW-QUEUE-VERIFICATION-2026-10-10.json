@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "evidenceReviewedOn": "2026-10-10",
+  "repository": "Sa4aC3n/QuranGarden",
+  "branch": "main",
+  "testedSourceSha": "29564543bdef9ae222779e2c501cbee4733d9d4f",
+  "testedSourceTree": "9a372f7daa47eb30672ad72476dc80e28f146cac",
+  "workflow": {
+    "id": 38070866652,
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38070866652",
+    "conclusion": "success",
+    "completedAt": "2026-10-10T17:23:47Z",
+    "verifyJobId": 114267818989,
+    "deviceJobId": 114269825297,
+    "deviceJobConclusion": "skipped",
+    "packageJobId": 114269825644,
+    "packageJobConclusion": "skipped"
+  },
+  "verificationArtifact": {
+    "id": 11676648033,
+    "name": "quran-garden-verification-reports",
+    "zipSha256": "6aa5f7c5cbf3a0bb0c156ada30ed1052db1cd34e541162f72cc7f143efb6b02b",
+    "entries": 101
+  },
+  "checks": {
+    "jvm": {
+      "suites": 36,
+      "tests": 294,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pythonFixtures": {
+      "tests": 88,
+      "result": "passed",
+      "evidence": "completed verification job logs"
+    },
+    "debugCompile": "passed",
+    "releaseCompile": "passed",
+    "androidTestSourceCompile": "passed",
+    "lintDebug": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 15
+    },
+    "lintRelease": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 15
+    },
+    "releaseR8": "passed",
+    "releaseR8MappingPresent": true,
+    "noApplicationPackaging": "passed"
+  },
+  "newJVMTests": {
+    "reviewQueueComparatorOwnershipTiming": 21,
+    "journeyQueueIntegration": 1,
+    "reviewPresentation": 13,
+    "totalAddedInReviewBatch": 35,
+    "childProfileRoomEditingSuiteTotal": 12
+  },
+  "roomSchemas": [
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/1.json",
+      "sha256": "f186ad56b66253524ccc259d9f564af0b166db8f8ec1d5487ff6b702a5054fee",
+      "version": 1,
+      "identityHash": "3c2c52e8a5ac074eeddea8824fc0e8fa",
+      "tables": 5
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/2.json",
+      "sha256": "cf17123c2ff3f4c11246afa5acfb8ae09bbed4564cb27088f76a9d375e920616",
+      "version": 2,
+      "identityHash": "9387c6d8b05a462e11168996dc919071",
+      "tables": 11
+    }
+  ],
+  "liveSupabase": {
+    "projectId": "xdcizsngjmdcqnajsdwk",
+    "plan": "free",
+    "approvedMonthlyBudgetUsd": 0,
+    "newProjectCreatedByAssistant": false,
+    "paidResourcesCreated": false,
+    "rollbackSqlAssertions": 44,
+    "securityAdvisorFindings": 0,
+    "performanceAdvisorFindings": 0,
+    "sqlReceipt": "../backend/supabase/live-verification-2026-10-10.json",
+    "anonymousHttpChecks": {
+      "workflowId": 38068488089,
+      "passed": 6,
+      "total": 6,
+      "receipt": "../backend/supabase/public-http-verification-2026-10-10.json",
+      "authenticatedChecksPerformed": false
+    }
+  },
+  "scope": {
+    "deviceTests": "skipped; application packaging deferred by user",
+    "apkOrAabCreated": false,
+    "realParentSignUpAndConfirmation": "not executed",
+    "authenticatedHttpLifecycle": "not executed",
+    "twoDeviceSynchronization": "not executed",
+    "privacyAndDeletionPageHosting": "not published",
+    "childAdaptedReligiousContentApproval": "not completed",
+    "fullProductComplete": false,
+    "productionReady": false
+  },
+  "note": "Independently checked the successful exact-source ZIP digest, 36 JVM XML suites, both lint XML reports, unchanged Room1/2 bytes and R8 mapping. Actual default task graph passed the no-APK gate independently; completed CI logs confirm 88 Python fixtures and the generated-output no-APK gate. Previous cloud SQL/anonymous HTTP receipts are separately dated evidence, not new authenticated checks. Production content remains BLOCKED; no device/package job ran and the complete product remains partial.",
+  "unchangedContractsAndFormats": {
+    "reviewAlgorithmVersion": 1,
+    "journeyAlgorithmVersion": 1,
+    "roomVersion": 2,
+    "portableFamilySchemaVersion": 1,
+    "originalProductContractsUnchanged": true,
+    "religiousAssetsUnchanged": true,
+    "lintRulesUnchanged": true
+  },
+  "supersededIntermediateRun": {
+    "sourceSha": "5ac18decf5fe047e92b4c406383b3c5cd57ab73f",
+    "workflowId": 38070161559,
+    "overallConclusion": "failure",
+    "partialEvidence": "All 294 JVM cases passed, but lintDebug had four resource errors; lintRelease/R8/output acceptance did not finish. Narrow plural and retired-resource repair was then verified on this receipt source."
+  }
+}
