@@ -32,6 +32,7 @@ data class AppState(
     val sourceUnavailable: Boolean = false,
     val selectedSurah: Int? = null,
     val progress: List<AyahProgress> = emptyList(),
+    val review: ReviewPanelModel = ReviewPanelModel.empty(),
     val gardenUnlocks: List<String> = emptyList(),
     val session: SessionRecord? = null,
     val sessionVisible: Boolean = false,

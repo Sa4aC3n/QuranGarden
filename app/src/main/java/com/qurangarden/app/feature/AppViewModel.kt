@@ -489,7 +489,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     private fun updateTime() {
-        mutableState.update { it.copy(now = clock.instant()) }
+        val now = clock.instant()
+        mutableState.update { current -> current.copy(now = now,
+            review = ReviewPanelModel.prepare(current.selectedChildId, current.progress, now)) }
         expireParent()
     }
 
@@ -526,9 +528,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         }
         val progress = selected?.let { repository.getProgress(it) } ?: emptyList()
         val unlocks = selected?.let { repository.unlocks(it) } ?: emptyList()
+        val now = clock.instant()
+        val review = ReviewPanelModel.prepare(selected, progress, now)
         mutableState.update { it.copy(profiles = currentProfiles, selectedChildId = selected, progress = progress,
+            review = review,
             gardenUnlocks = unlocks, session = session, sessionVisible = visible && session != null,
-            now = clock.instant()) }
+            now = now) }
         contentFeatures.refreshChild()
     }
 

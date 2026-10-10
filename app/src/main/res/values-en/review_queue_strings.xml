@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="q_review_recommended">
+        <item quantity="one">%d review suggested now</item>
+        <item quantity="other">%d reviews suggested now</item>
+    </plurals>
+    <string name="q_review_empty_title">No reviews suggested right now</string>
+    <string name="q_review_empty_body">Ayahs appear here when a review is due or extra practice is suggested. You can choose a learning step now.</string>
+    <string name="q_review_due_extra_care">Due review with extra practice</string>
+    <string name="q_review_extra_care">Extra practice suggested</string>
+    <string name="q_review_scheduled_due">Scheduled review</string>
+    <string name="q_review_earlier_time">Earlier review time: %1$s</string>
+    <string name="q_review_time_now">Review time is now</string>
+    <string name="q_review_future_time">Next saved review time: %1$s</string>
+    <string name="q_review_no_time">No review time saved for this ayah</string>
+    <string name="q_parent_review_title">Review priorities for %1$s</string>
+    <string name="q_parent_review_basis">Priorities use the saved review times and practice records for this child only. New daily journeys use the same order; saved journeys keep their original targets.</string>
+    <string name="q_parent_review_limits">Practice records may include assisted recall or an unfinished linking step; these records alone do not show a recitation mistake.</string>
+    <string name="q_parent_review_order">First come due reviews needing extra practice, then extra practice, then scheduled reviews. Within each priority, saved times and practice records determine the order, with stable tie breaks.</string>
+    <string name="q_parent_due_extra_care">Its review time is due and its saved practice record calls for extra practice.</string>
+    <string name="q_parent_extra_care">Suggested now from its saved practice record, even if the next review time is later or unset.</string>
+    <string name="q_parent_scheduled_due">Suggested because its saved review time is due.</string>
+    <string name="q_parent_review_preview">Showing the first %1$d of %2$d suggested reviews. The full list is in Review Center.</string>
+</resources>

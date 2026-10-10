@@ -1,6 +1,7 @@
 package com.qurangarden.core.journey
 
 import com.qurangarden.core.learning.ReviewEngine
+import com.qurangarden.core.learning.ReviewQueue
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.model.MemorizationStatus
@@ -76,23 +77,7 @@ object JourneyGenerator {
 
     /** Stable ties ensure a shuffled database read never changes the chosen care passage. */
     fun reviewQueue(progress: List<AyahProgress>, now: Instant): List<AyahProgress> =
-        progress.filter { item ->
-            item.status == MemorizationStatus.NEEDS_REVIEW || item.recentFailureCount > 0 ||
-                item.nextReviewAt?.let { !it.isAfter(now) } == true
-        }.sortedWith(compareBy<AyahProgress> { priority(it, now) }
-            .thenBy { it.nextReviewAt ?: it.updatedAt }
-            .thenByDescending { it.recentFailureCount }
-            .thenByDescending { it.difficultyScore }
-            .thenBy { it.successfulRecallCount }
-            .thenBy { it.ayah.surah }.thenBy { it.ayah.ayah })
-
-    private fun priority(item: AyahProgress, now: Instant): Int = when {
-        (item.status == MemorizationStatus.NEEDS_REVIEW || item.recentFailureCount > 0 || item.difficultyScore > 0) &&
-            item.nextReviewAt?.let { !it.isAfter(now) } == true -> 0
-        item.recentFailureCount > 0 || item.status == MemorizationStatus.NEEDS_REVIEW -> 1
-        item.nextReviewAt?.let { !it.isAfter(now) } == true -> 2
-        else -> 3
-    }
+        ReviewQueue.recommendations(progress, now).map { it.progress }
 
     private fun block(kind: JourneyStepKind, targets: List<AyahKey>, contentId: String? = null,
         sourceAvailable: Boolean = true): JourneyItem {

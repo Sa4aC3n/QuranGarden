@@ -4,6 +4,7 @@ import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.model.MemorizationStatus
+import com.qurangarden.core.learning.ReviewQueue
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -74,6 +75,32 @@ class JourneyGeneratorTest {
         val expected = listOf(weak, failed, stableA, stableB)
         assertEquals(expected, JourneyGenerator.reviewQueue(input, now))
         assertEquals(expected, JourneyGenerator.reviewQueue(input.reversed(), now))
+    }
+
+    @Test fun sharedCareQueueDrivesJourneyTargetsAndBacklogWithoutRewritingSchedules() {
+        val due = (1..9).map { progress(it) }
+        val futureCare = progress(10).copy(status = MemorizationStatus.NEEDS_REVIEW,
+            nextReviewAt = now.plusSeconds(86400))
+        val unscheduledCare = progress(11).copy(recentFailureCount = 1, nextReviewAt = null)
+        val input = (due + futureCare + unscheduledCare).reversed()
+        val expectedTargets = listOf(unscheduledCare.ayah, futureCare.ayah, due.first().ayah)
+        val morning = JourneyGenerator.generate(key(), now, zone, input, listOf(AyahKey(2, 12)), 3)
+        val evening = JourneyGenerator.generate(key(JourneyType.EVENING), now, zone, input, emptyList(), 3)
+
+        assertEquals(ReviewQueue.recommendations(input, now).map { it.progress },
+            JourneyGenerator.reviewQueue(input, now))
+        assertTrue(morning.reviewOnly)
+        assertEquals(expectedTargets, morning.items.single { it.kind == JourneyStepKind.OLD_REVIEW }.targetAyahs)
+        assertEquals(expectedTargets, morning.items.single { it.kind == JourneyStepKind.REVIEW_CARE }.targetAyahs)
+        assertEquals(expectedTargets, evening.items.single { it.kind == JourneyStepKind.SMART_REVIEW }.targetAyahs)
+        val atThreshold = JourneyGenerator.generate(key(), now, zone, due + futureCare,
+            listOf(AyahKey(2, 12)), 3)
+        assertFalse(atThreshold.reviewOnly)
+        assertEquals(listOf(AyahKey(2, 12)), atThreshold.items.single { it.kind == JourneyStepKind.NEW_MEMORIZATION }.targetAyahs)
+        assertEquals(now.plusSeconds(86400), futureCare.nextReviewAt)
+        assertNull(unscheduledCare.nextReviewAt)
+        assertEquals(1, morning.generationAlgorithmVersion)
+        assertEquals(1, morning.reviewAlgorithmVersion)
     }
 
     @Test fun alreadyLearnedAndFailedAyahsAreNotTreatedAsFreshNewMemorization() {

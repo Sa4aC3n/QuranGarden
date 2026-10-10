@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="q_review_recommended">
+        <item quantity="zero">لا توجد مراجعات مقترحة الآن (%d)</item>
+        <item quantity="one">مراجعة واحدة مقترحة الآن (%d)</item>
+        <item quantity="two">مراجعتان مقترحتان الآن (%d)</item>
+        <item quantity="few">%d مراجعات مقترحة الآن</item>
+        <item quantity="many">%d مراجعة مقترحة الآن</item>
+        <item quantity="other">%d مراجعة مقترحة الآن</item>
+    </plurals>
+    <string name="q_review_empty_title">لا توجد مراجعات مقترحة الآن</string>
+    <string name="q_review_empty_body">عندما يحين موعد المراجعة أو يفيد التدريب الإضافي، تظهر الآيات هنا. يمكنك اختيار خطوة تعلم الآن.</string>
+    <string name="q_review_due_extra_care">مراجعة مستحقة مع تدريب إضافي</string>
+    <string name="q_review_extra_care">تدريب إضافي مقترح</string>
+    <string name="q_review_scheduled_due">مراجعة حسب الموعد</string>
+    <string name="q_review_earlier_time">موعد المراجعة السابق: %1$s</string>
+    <string name="q_review_time_now">موعد المراجعة الآن</string>
+    <string name="q_review_future_time">الموعد المحفوظ التالي: %1$s</string>
+    <string name="q_review_no_time">لم يُحفظ موعد مراجعة لهذه الآية</string>
+    <string name="q_parent_review_title">أولويات مراجعة %1$s</string>
+    <string name="q_parent_review_basis">تعتمد الأولوية على مواعيد المراجعة وسجل التدريب المحفوظ لهذا الطفل فقط. تستخدم الرحلات الجديدة نفس الترتيب؛ وتحتفظ الرحلات المحفوظة بخطتها الأصلية.</string>
+    <string name="q_parent_review_limits">قد يشمل سجل التدريب استعانة بالنص أو خطوة ربط لم تكتمل؛ لا تعني هذه البيانات وحدها وجود خطأ في التلاوة.</string>
+    <string name="q_parent_review_order">نبدأ بالمراجعة المستحقة التي تحتاج تدريباً إضافياً، ثم التدريب الإضافي، ثم المراجعة حسب موعدها. داخل كل أولوية نراعي الموعد وسجل التدريب، مع ترتيب ثابت عند تساويهما.</string>
+    <string name="q_parent_due_extra_care">موعدها مستحق، ويشير سجل التدريب المحفوظ إلى الحاجة لتدريب إضافي.</string>
+    <string name="q_parent_extra_care">مقترحة الآن بحسب سجل التدريب، حتى إذا كان الموعد التالي لاحقاً أو لم يُحدد.</string>
+    <string name="q_parent_scheduled_due">مقترحة لأن موعد المراجعة المحفوظ أصبح مستحقاً.</string>
+    <string name="q_parent_review_preview">تظهر أول %1$d مراجعات من %2$d مراجعة مقترحة. القائمة الكاملة في مركز المراجعة.</string>
+</resources>

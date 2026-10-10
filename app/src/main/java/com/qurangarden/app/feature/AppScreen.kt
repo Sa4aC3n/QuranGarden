@@ -36,6 +36,9 @@ import com.qurangarden.app.quran.AudioAvailability
 import com.qurangarden.app.quran.AudioPlaybackError
 import com.qurangarden.app.quran.AudioPlaybackPhase
 import com.qurangarden.core.learning.QgmmStep
+import com.qurangarden.core.learning.ReviewPriority
+import com.qurangarden.core.learning.ReviewRecommendation
+import com.qurangarden.core.learning.ReviewTiming
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.MemorizationStatus
@@ -263,6 +266,30 @@ private fun ParentGate(state: AppState, actions: AppActions) {
 @Composable
 private fun ParentPage(state: AppState, actions: AppActions) = Page {
     item { Panel(R.string.f_parent_title, R.string.f_parent_body) }
+    val child = state.child
+    val review = state.review.takeIf { state.parentOpen && it.belongsTo(child?.id) }
+    if (child != null && review != null) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Title(stringResource(R.string.q_parent_review_title, child.name))
+                Text(stringResource(R.string.q_parent_review_basis))
+                Text(stringResource(R.string.q_parent_review_limits))
+                Text(stringResource(R.string.q_parent_review_order))
+                Text(pluralStringResource(R.plurals.q_review_recommended, review.recommendations.size,
+                    review.recommendations.size))
+                if (review.parentPreview.size < review.recommendations.size) Text(stringResource(R.string.q_parent_review_preview,
+                    review.parentPreview.size, review.recommendations.size))
+            }
+        }
+        if (review.recommendations.isEmpty()) item { Text(stringResource(R.string.q_review_empty_body)) }
+        items(review.parentPreview, key = { "parent-review:${it.progress.ayah.surah}:${it.progress.ayah.ayah}" }) { recommendation ->
+            Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.f_ayah_reference, recommendation.progress.ayah.surah, recommendation.progress.ayah.ayah))
+                ReviewReasons(recommendation, parentExplanation = true)
+            } }
+        }
+        review.nextScheduledAt?.let { next -> item { Text(stringResource(R.string.f_next_review, date(next))) } }
+    }
     items(state.profiles, key = { it.id }) { child ->
         Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Title(child.name); Text(stringResource(child.ageBand.title()))
@@ -549,19 +576,50 @@ private fun SessionPage(state: AppState, actions: AppActions) {
 
 @Composable
 private fun ReviewPage(state: AppState, actions: AppActions) = Page {
-    val due = state.progress.filter { it.nextReviewAt?.let { at -> !at.isAfter(state.now) } == true }.sortedBy { it.nextReviewAt }
-    item { Title(stringResource(R.string.f_review_title)); Text(pluralStringResource(R.plurals.f_review_due, due.size, due.size)) }
-    if (due.isEmpty()) item { Panel(R.string.f_review_empty_title, R.string.f_review_empty_body) }
-    items(due, key = { "${it.ayah.surah}:${it.ayah.ayah}" }) { progress ->
+    val review = state.review.takeIf { it.belongsTo(state.selectedChildId) }
+    if (review == null) {
+        item { Title(stringResource(R.string.f_review_title)); Text(stringResource(R.string.f_loading)) }
+        return@Page
+    }
+    item { Title(stringResource(R.string.f_review_title)); Text(pluralStringResource(R.plurals.q_review_recommended,
+        review.recommendations.size, review.recommendations.size)) }
+    if (review.recommendations.isEmpty()) item { Panel(R.string.q_review_empty_title, R.string.q_review_empty_body) }
+    items(review.recommendations, key = { "${it.progress.ayah.surah}:${it.progress.ayah.ayah}" }) { recommendation ->
+        val progress = recommendation.progress
         Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.f_ayah_reference, progress.ayah.surah, progress.ayah.ayah))
+            ReviewReasons(recommendation)
             Text(stringResource(R.string.f_recall_count, progress.successfulRecallCount))
             Action(stringResource(R.string.f_start_review), !state.busy && state.catalog != null) { actions.startSession(progress.ayah) }
         } }
     }
-    state.progress.mapNotNull { it.nextReviewAt }.filter { it.isAfter(state.now) }.minOrNull()?.let { next ->
+    review.nextScheduledAt?.let { next ->
         item { Text(stringResource(R.string.f_next_review, date(next))) }
     }
+}
+
+@Composable
+private fun ReviewReasons(recommendation: ReviewRecommendation, parentExplanation: Boolean = false) {
+    Text(stringResource(recommendation.priority.title()), style = MaterialTheme.typography.titleMedium)
+    if (parentExplanation) Text(stringResource(recommendation.priority.explanation()))
+    Text(when (recommendation.timing) {
+        ReviewTiming.OVERDUE -> stringResource(R.string.q_review_earlier_time, date(checkNotNull(recommendation.progress.nextReviewAt)))
+        ReviewTiming.DUE_NOW -> stringResource(R.string.q_review_time_now)
+        ReviewTiming.FUTURE -> stringResource(R.string.q_review_future_time, date(checkNotNull(recommendation.progress.nextReviewAt)))
+        ReviewTiming.UNSCHEDULED -> stringResource(R.string.q_review_no_time)
+    })
+}
+
+private fun ReviewPriority.title(): Int = when (this) {
+    ReviewPriority.DUE_EXTRA_CARE -> R.string.q_review_due_extra_care
+    ReviewPriority.EXTRA_CARE -> R.string.q_review_extra_care
+    ReviewPriority.SCHEDULED_DUE -> R.string.q_review_scheduled_due
+}
+
+private fun ReviewPriority.explanation(): Int = when (this) {
+    ReviewPriority.DUE_EXTRA_CARE -> R.string.q_parent_due_extra_care
+    ReviewPriority.EXTRA_CARE -> R.string.q_parent_extra_care
+    ReviewPriority.SCHEDULED_DUE -> R.string.q_parent_scheduled_due
 }
 
 @Composable
