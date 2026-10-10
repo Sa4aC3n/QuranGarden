@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "evidenceReviewedOn": "2026-10-09",
+  "repository": "Sa4aC3n/QuranGarden",
+  "branch": "main",
+  "testedSourceSha": "b228a8dcd67c29b51041aa587d7136a0ef544f5b",
+  "testedSourceTree": "8d1fef4420cd53be57358a1db5762b6ce6d60074",
+  "workflow": {
+    "id": 37939233920,
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/37939233920",
+    "conclusion": "success",
+    "completedAt": "2026-10-09T13:55:10Z"
+  },
+  "verificationArtifact": {
+    "id": 11621431881,
+    "name": "quran-garden-verification-reports",
+    "zipSha256": "1e2ac0dc2dc8782329e0b0e5989ee57a78212be12dbed4ed453799ae96895f2c",
+    "entries": 97
+  },
+  "checks": {
+    "jvm": {
+      "suites": 34,
+      "tests": 256,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pythonFixtures": {
+      "tests": 63,
+      "result": "passed"
+    },
+    "debugCompile": "passed",
+    "releaseCompile": "passed",
+    "androidTestSourceCompile": "passed",
+    "lintDebug": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 15
+    },
+    "lintRelease": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 15
+    },
+    "releaseR8": "passed",
+    "noApplicationPackaging": "passed"
+  },
+  "newJVMTests": {
+    "guidedAudioAndDefaults": 17,
+    "reminderClockAndSchedule": 19,
+    "deviceReminderConsent": 9,
+    "readingPreferenceValidation": 5,
+    "actualReadingDataStorePersistence": 2,
+    "childProfileRoomEditing": 9
+  },
+  "roomSchema": {
+    "version": 2,
+    "tables": 11,
+    "identityHash": "9387c6d8b05a462e11168996dc919071",
+    "sha256": "cf17123c2ff3f4c11246afa5acfb8ae09bbed4564cb27088f76a9d375e920616"
+  },
+  "scope": {
+    "deviceTests": "skipped; application packaging deferred by user",
+    "apkOrAabCreated": false,
+    "liveSupabaseVerification": "not executed; project provisioning prerequisites unavailable",
+    "supabaseOrganizationPlan": "free",
+    "userApprovedMonthlyBudgetUsd": 0,
+    "userCostApprovalPending": false,
+    "supabaseProjectCreated": false,
+    "childAdaptedReligiousContentApproval": "not completed",
+    "fullProductComplete": false,
+    "productionReady": false
+  },
+  "note": "Source evidence applies to this SHA. Device behavior, live cloud operation, religious review and release readiness are separate. Previous test-fixture and targeted lint findings were repaired without removing assertions or globally disabling lint."
+}

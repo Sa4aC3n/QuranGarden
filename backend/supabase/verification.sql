@@ -1,6 +1,7 @@
 -- Run only against the selected Quran Garden project after schema.sql.
 -- Every fixture and encrypted write below is rolled back, including temporary Auth users/sessions.
 begin;
+set local plpgsql.check_asserts = on;
 
 do $$
 begin

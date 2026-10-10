@@ -16,4 +16,6 @@ Local verification on 2026-10-09:
 - New profile-edit strings: valid XML, identical keys in default/Arabic/English resources.
 - Nine native Room regression tests were added for preserved owned relationships and other-child data, strict future timestamp ordering, invalid requests, both authorization rollback boundaries, no-op edits, deleted-child tombstones, and reopened persistence.
 
-The Android SDK and Gradle are not installed in this workspace, so this report does not claim that the new Kotlin code or Room tests have executed locally. Native no-packaging CI on the published source is required before calling this batch verified. Current device interaction, screen rotation, TalkBack, large-font layout, and background/expiration behavior remain actual-device acceptance checks. No APK or AAB was created.
+The Android SDK and Gradle are not installed in this workspace; native verification ran in GitHub Actions. [CI 37939233920](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37939233920) **passed** on `b228a8dcd67c29b51041aa587d7136a0ef544f5b`: all nine new Room profile-edit cases passed within 256 JVM tests in 34 suites, debug/release and AndroidTest source compilation, both lint variants, and R8. The independently downloaded artifact and its digest are recorded in [the continuation receipt](CONTINUATION-VERIFICATION-2026-10-09.json).
+
+Current device interaction, screen rotation, TalkBack, large-font layout, and background/expiration behavior remain actual-device acceptance checks. Device and packaging jobs were skipped. No APK or AAB was created.

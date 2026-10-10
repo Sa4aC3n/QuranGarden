@@ -1,6 +1,5 @@
-// Public application configuration only. Leave empty until the backend is verified.
-// Never add an account password, token, sb_secret_ key or service-role key here.
+// Public project configuration; verified remote schema, no secret keys or parent credentials.
 export default Object.freeze({
-  url: "",
-  publishableKey: "",
+  "url": "https://xdcizsngjmdcqnajsdwk.supabase.co",
+  "publishableKey": "sb_publishable_Kwr3nMKgXCPJu6oVAfMM6A_E9nRz2pL"
 });

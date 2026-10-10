@@ -36,7 +36,7 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
     suspend fun createChild(name: String, ageBand: AgeBand, dailyAyahs: Int = 3,
         commitGuard: () -> Unit = {}): ChildRecord =
         withContext(Dispatchers.IO) {
-            val child = ChildRecord(UUID.randomUUID().toString(), name.trim(), ageBand,
+            val child = ChildRecord(UUID.randomUUID().toString(), validatedAlias(name), ageBand,
                 System.currentTimeMillis(), dailyAyahs)
             childMutation.withLock {
                 database.withTransaction {
@@ -58,8 +58,7 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
     suspend fun updateChildProfile(childId: String, name: String, ageBand: AgeBand,
         commitGuard: () -> Unit = {}): ChildRecord = withContext(Dispatchers.IO) {
         validateChildId(childId)
-        val alias = name.trim()
-        require(alias.isNotEmpty() && alias.length <= 40) { "Alias must be 1 to 40 characters." }
+        val alias = validatedAlias(name)
         childMutation.withLock {
             val edited = database.withTransaction {
                 checkMutation(commitGuard)
@@ -212,6 +211,13 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         .also { mutableChildren.value = it }
 
     private fun validateChildId(childId: String) { ChildId.parse(childId) }
+
+    /** Keep locally persisted aliases compatible with the portable family backup contract. */
+    private fun validatedAlias(name: String): String = name.trim().also { alias ->
+        require(alias.isNotBlank() && alias.length <= 40 && !alias.any(Char::isISOControl)) {
+            "Alias must be 1 to 40 characters without control characters."
+        }
+    }
 
     private suspend fun checkMutation(commitGuard: () -> Unit) {
         coroutineContext.ensureActive()

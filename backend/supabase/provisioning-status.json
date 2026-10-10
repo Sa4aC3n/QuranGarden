@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-10-09",
+  "checkedOn": "2026-10-10",
   "organizationId": "pgwuakrbexvgdopixecw",
   "organizationName": "Sa4aC3n's Org",
   "observedPlan": "free",
@@ -7,15 +7,24 @@
   "userApprovedOrganization": true,
   "userApprovedMonthlyBudgetUsd": 0,
   "userRequestedAssistantProvisioning": true,
-  "observedProjects": [],
-  "projectCreated": false,
-  "projectCreationCostCheck": "UNAVAILABLE: MCP tool get_cost was not returned by tools/list",
-  "projectCostConfirmation": "UNAVAILABLE: MCP tool confirm_cost was not returned by tools/list",
-  "liveSchemaApplied": false,
-  "liveSqlVerificationExecuted": false,
-  "clientConfigured": false,
+  "observedProjects": [
+    "xdcizsngjmdcqnajsdwk"
+  ],
+  "projectCreated": true,
+  "projectCreationCostCheck": "Not required: using the supplied existing project in the verified Free organization; no new resource or billing change.",
+  "projectCostConfirmation": "User previously approved strict USD0/month; no approval pending.",
+  "liveSchemaApplied": true,
+  "liveSqlVerificationExecuted": true,
+  "clientConfigured": true,
   "paidResourcesCreated": false,
   "billingReference": "https://supabase.com/docs/guides/platform/cost-control",
   "budgetRule": "Use the Free plan only. No paid tiers, add-ons, paid branches or chargeable supporting services. A missing tool response cannot substitute for a provisioning confirmation.",
-  "note": "The remaining blocker is the unavailable project-provisioning prerequisites, not a missing user approval. Local learning and encrypted backups remain available. Public configuration must wait for a real project URL and publishable key."
+  "note": "User supplied the existing project after creation prerequisites failed. The assistant applied two actual remote migrations, passed rollback-only SQL verification and both advisors, and saved only public app configuration. Auth signup/confirmation, authenticated API lifecycle and two-device synchronization remain unverified.",
+  "projectId": "xdcizsngjmdcqnajsdwk",
+  "projectUrl": "https://xdcizsngjmdcqnajsdwk.supabase.co",
+  "projectStatus": "ACTIVE_HEALTHY",
+  "createdByAssistant": false,
+  "projectProvidedByUser": true,
+  "nativeVerificationForConfiguration": "pending",
+  "liveEvidence": "live-verification-2026-10-10.json"
 }

@@ -196,7 +196,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     override fun addChild(name: String, age: AgeBand) = action {
         if (!guardParent()) return@action
-        if (name.trim().isEmpty() || name.trim().length > 40) { notice(UiNotice.INVALID_PROFILE); return@action }
+        if (name.trim().isEmpty() || name.trim().length > 40 || name.trim().any(Char::isISOControl)) { notice(UiNotice.INVALID_PROFILE); return@action }
         val child = repository.createChild(name, age, commitGuard = parentCommitGuard())
         preferences.selectChild(child.id)
         refreshSelected(repository.listChildren(), child.id, false)
@@ -435,7 +435,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         val request = mutableState.value.profileEdit ?: return@action
         if (request.requestId != requestId || request.childId != childId || request.securityEpoch != securityEpoch ||
             mutableState.value.securityEpoch != securityEpoch || !guardParent()) return@action
-        if (name.trim().isEmpty() || name.trim().length > 40 ||
+        if (name.trim().isEmpty() || name.trim().length > 40 || name.trim().any(Char::isISOControl) ||
             mutableState.value.profiles.none { it.id == childId }) {
             notice(UiNotice.INVALID_PROFILE); return@action
         }

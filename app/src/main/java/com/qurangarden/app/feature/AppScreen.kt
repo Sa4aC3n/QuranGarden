@@ -224,7 +224,7 @@ private fun ChildForm(busy: Boolean, actions: AppActions) {
             FilterChip(age == band, { age = band }, label = { Text(stringResource(band.title())) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy)
         }
-        Action(stringResource(R.string.f_add_child), !busy && alias.isNotBlank()) {
+        Action(stringResource(R.string.f_add_child), !busy && alias.isNotBlank() && !alias.trim().any(Char::isISOControl)) {
             actions.addChild(alias.trim(), age); alias = ""
         }
     }
@@ -299,7 +299,7 @@ private fun EditChildProfileDialog(child: ChildRecord, request: ChildProfileEdit
     busy: Boolean, actions: AppActions) {
     var alias by remember(request.requestId) { mutableStateOf(child.name) }
     var age by remember(request.requestId) { mutableStateOf(child.ageBand) }
-    val validAlias = alias.trim().isNotEmpty() && alias.trim().length <= 40
+    val validAlias = alias.trim().isNotEmpty() && alias.trim().length <= 40 && !alias.trim().any(Char::isISOControl)
     val changed = alias.trim() != child.name || age != child.ageBand
     AlertDialog(onDismissRequest = { actions.cancelEditChild(request.requestId) },
         title = { Text(stringResource(R.string.p_edit_profile_title)) },

@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.qurangarden.app.journey.JourneyRepository
+import com.qurangarden.app.quran.AndroidQuranProvider
+import com.qurangarden.app.quran.QuranLoadResult
+import com.qurangarden.app.sync.RoomFamilySyncStore
 import com.qurangarden.core.journey.CompanionMode
 import com.qurangarden.core.journey.CompanionSession
 import com.qurangarden.core.journey.CompanionState
@@ -142,6 +145,65 @@ class ChildProfileEditTest {
         }
     }
 
+    @Test fun internalIsoControlCharactersCannotChangeProfileOrSyncMetadata() = runBlocking {
+        val child = repository.createChild("نور", AgeBand.AGES_7_TO_9)
+        repository.recordRecall(evidence(child.id, "preserved-alias-recall"))
+        repository.saveSession(child.id, session(child.id))
+        val updatedAt = checkNotNull(database.dao().getChild(child.id)).updatedAtMillis
+        val revisions = revisionRows(child.id)
+        val sequence = database.syncDao().identity().sequence
+        val progress = repository.getProgress(child.id)
+        val attempts = attemptRows(child.id)
+
+        ((0..0x1f) + (0x7f..0x9f)).forEach { code ->
+            rejectsInvalidAlias { repository.updateChildProfile(child.id, "نو${code.toChar()}ر", AgeBand.AGES_4_TO_6) }
+        }
+
+        assertEquals(child, repository.getChild(child.id))
+        assertEquals(updatedAt, checkNotNull(database.dao().getChild(child.id)).updatedAtMillis)
+        assertEquals(listOf(child), repository.children.value)
+        assertEquals(revisions, revisionRows(child.id))
+        assertEquals(sequence, database.syncDao().identity().sequence)
+        assertEquals(progress, repository.getProgress(child.id))
+        assertEquals(attempts, attemptRows(child.id))
+        assertEquals(session(child.id), repository.getSession(child.id))
+    }
+
+    @Test fun internalIsoControlCharactersCannotCreateProfilesOrSyncRevisions() = runBlocking {
+        val child = repository.createChild("Existing", AgeBand.AGES_7_TO_9)
+        val updatedAt = checkNotNull(database.dao().getChild(child.id)).updatedAtMillis
+        val revisions = revisionRows(child.id)
+        val sequence = database.syncDao().identity().sequence
+
+        ((0..0x1f) + (0x7f..0x9f)).forEach { code ->
+            rejectsInvalidAlias { repository.createChild("اسم${code.toChar()}طفل", AgeBand.AGES_4_TO_6) }
+        }
+
+        assertEquals(listOf(child), repository.listChildren())
+        assertEquals(listOf(child), repository.children.value)
+        assertEquals(updatedAt, checkNotNull(database.dao().getChild(child.id)).updatedAtMillis)
+        assertEquals(revisions, revisionRows(child.id))
+        assertEquals(sequence, database.syncDao().identity().sequence)
+    }
+
+    @Test fun ordinaryArabicAliasesKeepInnerSpacesAndDiacriticsAndExportAfterCreateAndEdit() = runBlocking {
+        val createdAlias = "نُور عبد الرحمن"
+        val editedAlias = "آمنة بِنْتُ أحمد"
+        val catalog = (AndroidQuranProvider(context.assets).load() as QuranLoadResult.Available).catalog
+        val store = RoomFamilySyncStore(database, catalog) { true }
+
+        val child = repository.createChild("  $createdAlias  ", AgeBand.AGES_7_TO_9, 4)
+        assertEquals(createdAlias, child.name)
+        assertEquals(createdAlias, store.snapshot().children.single().name)
+
+        val edited = repository.updateChildProfile(child.id, "  $editedAlias  ", AgeBand.AGES_10_TO_12)
+        assertEquals(child.copy(name = editedAlias, ageBand = AgeBand.AGES_10_TO_12), edited)
+        val snapshot = store.snapshot()
+        assertEquals(child.id, snapshot.children.single().id)
+        assertEquals(editedAlias, snapshot.children.single().name)
+        assertEquals(edited, repository.getChild(child.id))
+    }
+
     @Test fun revokedGrantAtTransactionEntryCannotEditFieldsOrSyncMetadata() = runBlocking {
         val child = repository.createChild("Original", AgeBand.AGES_7_TO_9)
         val before = revisionRows(child.id)
@@ -249,5 +311,10 @@ class ChildProfileEditTest {
         try { block(); fail("Expected edit to be refused.") }
         catch (_: IllegalArgumentException) { }
         catch (_: IllegalStateException) { }
+    }
+
+    private suspend fun rejectsInvalidAlias(block: suspend () -> Unit) {
+        try { block(); fail("Expected the alias containing an ISO control character to be refused.") }
+        catch (_: IllegalArgumentException) { }
     }
 }

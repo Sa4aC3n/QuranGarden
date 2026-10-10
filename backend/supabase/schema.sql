@@ -1,6 +1,6 @@
 -- Reviewed source DDL, not an invented timestamped migration.
--- Apply with execute_sql on the selected project, run advisors and verification.sql,
--- then generate the migration via supabase db pull as instructed by the Supabase skill.
+-- Apply once with the remote apply_migration tool on the selected project, then run
+-- advisors and verification.sql. Actual remote migration versions are recorded separately.
 begin;
 
 create schema if not exists qg_private;
@@ -24,9 +24,9 @@ revoke all on table qg_private.encrypted_family_snapshots from public, anon, aut
 create policy qg_snapshot_owner on qg_private.encrypted_family_snapshots
     for all to authenticated
     using ((select auth.uid()) = owner_id and
-        (select coalesce((auth.jwt()->>'is_anonymous')::boolean, false)) is false)
+        coalesce(((select auth.jwt())->>'is_anonymous')::boolean, false) is false)
     with check ((select auth.uid()) = owner_id and
-        (select coalesce((auth.jwt()->>'is_anonymous')::boolean, false)) is false);
+        coalesce(((select auth.jwt())->>'is_anonymous')::boolean, false) is false);
 
 -- Definer code stays outside exposed schemas and has no mutable search_path.
 -- No user_metadata, client-supplied owner IDs, or service-role key is trusted.

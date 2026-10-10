@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-10-10",
+  "projectId": "xdcizsngjmdcqnajsdwk",
+  "projectUrl": "https://xdcizsngjmdcqnajsdwk.supabase.co",
+  "organizationId": "pgwuakrbexvgdopixecw",
+  "plan": "free",
+  "tier": "tier_free",
+  "approvedMonthlyBudgetUsd": 0,
+  "createdByAssistant": false,
+  "projectStatus": "ACTIVE_HEALTHY",
+  "postgresVersion": "17.11",
+  "region": "eu-west-3",
+  "remoteMigrations": [
+    {
+      "version": "20261010162052",
+      "name": "quran_garden_encrypted_family_sync"
+    },
+    {
+      "version": "20261010162400",
+      "name": "optimize_snapshot_owner_auth_initplan"
+    }
+  ],
+  "rollbackSqlVerification": {
+    "status": "passed",
+    "assertionsEnabled": true,
+    "assertionCount": 44,
+    "fixtureCleanup": {
+      "authUsers": 0,
+      "snapshots": 0,
+      "rlsEnabled": true,
+      "authSessions": 0,
+      "fixtureUsers": 0,
+      "privateSchemaApiOverride": []
+    },
+    "noEmailsOrAuthApiCalls": true,
+    "assertionsExplicitlyEnabledInTransaction": true
+  },
+  "advisors": {
+    "security": [],
+    "performance": []
+  },
+  "publicClientConfiguration": {
+    "android": "app/src/main/assets/sync/supabase.json",
+    "web": "backend/supabase/web/public-config.mjs",
+    "keyType": "modern publishable",
+    "secretKeysStored": false
+  },
+  "limitations": {
+    "hostedAnonymousHttpChecks": "pending GitHub source workflow",
+    "realParentSignUpAndEmailConfirmation": "not executed",
+    "authenticatedHttpLifecycle": "not executed",
+    "twoDeviceSynchronization": "not executed",
+    "deviceTests": "deferred under no-packaging instruction",
+    "publicPrivacyAndDeletionPageHosting": "not published",
+    "productionReady": false
+  },
+  "sourceDdl": {
+    "initialSchemaSha256": "e55187975aeff11e884ec5037ab479af12fb8f1652b6e7454d23baece4ea7745",
+    "initialSourceCommit": "b228a8dcd67c29b51041aa587d7136a0ef544f5b",
+    "reproducibleFinalSchemaSha256": "3f22c2bcdec98d3bb61ebf19a1d09e09834dc0582a37cbea2e1cacbb2ffc009e",
+    "policyAdjustmentSha256": "3fe6cc339b295742ea5497b2ae71a83d9c17113060bee884afdbb4febb4ae268",
+    "verificationSqlSha256": "3d506697f91c6056b8501ec3b006263993817e9963ea547640e64d8c6b09fe14"
+  },
+  "sourceChecksBeforePublication": {
+    "pythonFixtures": 88,
+    "pythonFixtureResult": "passed",
+    "webAccountClientNodeCases": 15,
+    "webAccountClientResult": "passed",
+    "sourceSafety": "passed",
+    "noApkAudit": "passed",
+    "newNativeAliasCases": 3,
+    "nativeNewSourceResult": "pending"
+  }
+}

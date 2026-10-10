@@ -1,0 +1,33 @@
+name: Supabase public checks
+on:
+  push:
+    paths:
+      - 'app/src/main/assets/sync/supabase.json'
+      - 'backend/supabase/*.sql'
+      - 'backend/supabase/web/public-config.mjs'
+      - 'tools/verify_supabase_http.py'
+      - 'tools/tests/test_supabase_http.py'
+      - '.github/workflows/supabase-public-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify public-check adversarial fixtures
+        run: python3 -m unittest discover -s tools/tests -p test_supabase_http.py -v
+      - name: Check hosted anonymous boundaries
+        run: python3 tools/verify_supabase_http.py --root . --output artifacts/supabase-public-checks.json
+      - name: Preserve sanitized public-check report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supabase-public-checks
+          path: artifacts/supabase-public-checks.json
+          if-no-files-found: warn
