@@ -8,7 +8,7 @@ The snapshot includes child/progress/session/journey records defined by the port
 
 The user supplied the existing QuranGarden project, `xdcizsngjmdcqnajsdwk`, in the approved Free organization. The assistant did not create another project or enable paid resources. Two actual remote migrations were applied: `20261010162052` (initial encrypted family service) and `20261010162400` (explicit RLS Auth-helper initplans). The rollback-only verifier's **44 assertions passed** with assertions enabled after the final policy; cleanup confirmed zero Auth users, sessions and snapshots. Security and performance advisors returned no findings. [The live receipt](live-verification-2026-10-10.json) records scope and hashes.
 
-Android and the web source now contain the same HTTPS project URL and active modern **publishable** key. No parent credentials, session tokens or secret/service-role keys are in source. This enables the existing parent opt-in flow after source verification; it does not create a parent account or upload family data automatically. Hosted anonymous API checks and the new source CI are pending. Real sign-up/confirmation, authenticated HTTP login/logout lifecycle and two-device synchronization remain acceptance checks. The static privacy and deletion pages are still not hosted.
+Android and the web source now contain the same HTTPS project URL and active modern **publishable** key. No parent credentials, session tokens or secret/service-role keys are in source. This enables the existing parent opt-in flow after source verification; it does not create a parent account or upload family data automatically. All six [hosted anonymous API checks](public-http-verification-2026-10-10.json) passed at source `0753e958…`: Auth settings 200, four RPC rejections 401/42501, and private schema rejection 406/PGRST106. The [native source CI](../../docs/CLOUD-CONFIGURATION-VERIFICATION-2026-10-10.json) passed with 259 JVM / 34 suites, 88 Python, compile/lint/R8 and no packaging. Real sign-up/confirmation, authenticated HTTP login/logout lifecycle and two-device synchronization remain acceptance checks. The static privacy and deletion pages are still not hosted.
 
 ## Activation and verification
 
@@ -43,9 +43,11 @@ files and other devices' offline copies. Existing access JWTs may remain cryptog
 valid until expiry, but these RPCs reject the removed owner/session immediately.
 
 The static deletion page and privacy deployment draft live in `web/`. They are source
-artifacts, not an active hosted endpoint. Project configuration, production hosting, a real
-operator/contact and hosted verification must be supplied before the page can be used as a
-published account-deletion or privacy URL. No real account has been deleted by these fixtures.
+artifacts, not an active hosted endpoint. Project configuration is active; the user supplied
+the display developer name `ajilika technologies` and public support `ajilika.tec@gmail.com`.
+Production HTTPS hosting, verified contact/recovery operation, provider retention and hosted
+account deletion verification remain necessary before using a public privacy/deletion URL.
+No real account has been deleted by these fixtures.
 
 ## Documentation checked
 

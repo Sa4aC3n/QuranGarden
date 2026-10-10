@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "testedSourceSha": "0753e958138a29ecf0a82f896e50453fa90f1077",
+  "workflowId": 38068488089,
+  "workflowUrl": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38068488089",
+  "artifactId": 11676400839,
+  "artifactZipSha256": "2f64bfcf9703bc0fd26104b76af7011c8fc24f918fc041d40019e51d84187e4d",
+  "observedReport": {
+    "schemaVersion": 1,
+    "checkedAt": "2026-10-10T16:38:37.977046Z",
+    "status": "passed",
+    "authenticatedChecksPerformed": false,
+    "checks": [
+      {
+        "name": "auth_settings",
+        "passed": true,
+        "httpStatus": 200,
+        "code": null,
+        "authFlags": {
+          "emailEnabled": true,
+          "anonymousUsersEnabled": false,
+          "signUpDisabled": false,
+          "emailAutoConfirm": false,
+          "phoneAutoConfirm": false
+        }
+      },
+      {
+        "name": "anonymous_read_snapshot",
+        "passed": true,
+        "httpStatus": 401,
+        "code": "42501"
+      },
+      {
+        "name": "anonymous_remote_family",
+        "passed": true,
+        "httpStatus": 401,
+        "code": "42501"
+      },
+      {
+        "name": "anonymous_put_snapshot",
+        "passed": true,
+        "httpStatus": 401,
+        "code": "42501"
+      },
+      {
+        "name": "anonymous_delete_parent_account",
+        "passed": true,
+        "httpStatus": 401,
+        "code": "42501"
+      },
+      {
+        "name": "private_schema_not_exposed",
+        "passed": true,
+        "httpStatus": 406,
+        "code": "PGRST106"
+      }
+    ],
+    "limitations": [
+      "Anonymous checks do not verify signed-in cross-device sync, email confirmation, logout, or account deletion.",
+      "An HTTP 404 rejection does not prove authenticated RPC availability."
+    ],
+    "checksPassed": 6,
+    "checksTotal": 6
+  }
+}

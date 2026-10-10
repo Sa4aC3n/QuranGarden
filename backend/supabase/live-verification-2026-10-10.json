@@ -47,7 +47,7 @@
     "secretKeysStored": false
   },
   "limitations": {
-    "hostedAnonymousHttpChecks": "pending GitHub source workflow",
+    "hostedAnonymousHttpChecks": "passed: six checks in source workflow 38068488089; no authenticated requests",
     "realParentSignUpAndEmailConfirmation": "not executed",
     "authenticatedHttpLifecycle": "not executed",
     "twoDeviceSynchronization": "not executed",
@@ -70,6 +70,8 @@
     "sourceSafety": "passed",
     "noApkAudit": "passed",
     "newNativeAliasCases": 3,
-    "nativeNewSourceResult": "pending"
-  }
+    "nativeNewSourceResult": "passed in CI 38068487968 at 0753e958138a29ecf0a82f896e50453fa90f1077; 259 JVM cases / 34 suites, compile/lint/R8/no-APK"
+  },
+  "hostedHttpEvidence": "public-http-verification-2026-10-10.json",
+  "nativeEvidence": "../../docs/CLOUD-CONFIGURATION-VERIFICATION-2026-10-10.json"
 }

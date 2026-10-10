@@ -25,6 +25,8 @@
   "projectStatus": "ACTIVE_HEALTHY",
   "createdByAssistant": false,
   "projectProvidedByUser": true,
-  "nativeVerificationForConfiguration": "pending",
-  "liveEvidence": "live-verification-2026-10-10.json"
+  "nativeVerificationForConfiguration": "passed at 0753e958138a29ecf0a82f896e50453fa90f1077: CI 38068487968, 259 JVM / 34 suites, 88 Python, compile/lint/R8/no-APK",
+  "liveEvidence": "live-verification-2026-10-10.json",
+  "nativeEvidence": "../../docs/CLOUD-CONFIGURATION-VERIFICATION-2026-10-10.json",
+  "hostedAnonymousHttpEvidence": "public-http-verification-2026-10-10.json"
 }
