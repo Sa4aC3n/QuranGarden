@@ -198,7 +198,7 @@ private fun PlanNumberInput(value: String, title: Int, enabled: Boolean, error: 
 
 @Composable
 private fun WeekdayChoices(mask: Int, enabled: Boolean, change: (Int) -> Unit) {
-    DayOfWeek.values().chunked(2).forEach { days ->
+    DayOfWeek.values().toList().chunked(2).forEach { days ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             days.forEach { day ->
                 val bit = 1 shl (day.value - 1)
