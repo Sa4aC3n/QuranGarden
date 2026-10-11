@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "evidenceReviewedOn": "2026-10-11",
+  "repository": "Sa4aC3n/QuranGarden",
+  "branch": "main",
+  "testedSourceSha": "2ab301c6ea4878f890eee9e1318a5f373af0702b",
+  "testedSourceTree": "ea5a24b51c3dec417c85354c2f4f6164f525fee4",
+  "workflow": {
+    "id": 38125611215,
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38125611215",
+    "conclusion": "success",
+    "completedAt": "2026-10-11T08:48:39Z",
+    "verifyJobId": 114429243498,
+    "deviceJobId": 114430730390,
+    "deviceJobConclusion": "skipped",
+    "packageJobId": 114430730654,
+    "packageJobConclusion": "skipped"
+  },
+  "verificationArtifact": {
+    "id": 11697616210,
+    "name": "quran-garden-verification-reports",
+    "zipSha256": "3d6a69c0ddff46cabce526bea84caa242b9d84ad8a0bac106814d286bd9379d6",
+    "bytes": 9271784,
+    "entries": 120
+  },
+  "checks": {
+    "jvm": {
+      "suites": 45,
+      "tests": 387,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pythonFixtures": {
+      "tests": 88,
+      "result": "passed",
+      "evidence": "completed verification job logs"
+    },
+    "debugCompile": "passed",
+    "releaseCompile": "passed",
+    "androidTestSourceCompile": "passed",
+    "lintDebug": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 19
+    },
+    "lintRelease": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 19
+    },
+    "releaseR8": "passed",
+    "releaseR8MappingPresent": true,
+    "noApplicationPackaging": "passed",
+    "historicalNativeSuitesPreserved": true
+  },
+  "newJVMTests": {
+    "suiteCounts": {
+      "ChildSettingsTest": 5,
+      "MemorizationPlanTest": 20,
+      "SnapshotV1FixtureCaptureTest": 3,
+      "SnapshotV2CompatibilityTest": 18,
+      "ChildProfilePlanMigrationTest": 4,
+      "ChildProfilePlanRepositoryTest": 15,
+      "PlanJourneyRepositoryTest": 10,
+      "RoomProfilePlanSyncTest": 11,
+      "ChildLanguageStateTest": 7,
+      "QuranGardenMigrationTest": 4
+    },
+    "totalNewVs294TestBaseline": 93,
+    "originalMigrationCasesUpdated": 4,
+    "newSettingsCases": 5,
+    "newPlanCases": 20,
+    "newAtomicProfileCases": 15,
+    "newV2MigrationCases": 4,
+    "newPlannedJourneyCases": 10,
+    "newLanguageStateCases": 7,
+    "newLegacyFixedVectorCases": 3,
+    "newV2CompatibilityCases": 18,
+    "newRoomSyncCases": 11
+  },
+  "roomSchemas": [
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/1.json",
+      "version": 1,
+      "sha256": "f186ad56b66253524ccc259d9f564af0b166db8f8ec1d5487ff6b702a5054fee",
+      "identityHash": "3c2c52e8a5ac074eeddea8824fc0e8fa",
+      "tables": 5
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/2.json",
+      "version": 2,
+      "sha256": "cf17123c2ff3f4c11246afa5acfb8ae09bbed4564cb27088f76a9d375e920616",
+      "identityHash": "9387c6d8b05a462e11168996dc919071",
+      "tables": 11
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/3.json",
+      "version": 3,
+      "sha256": "8002ef59974d018aa8291a2e2df057c1b34ff6a45c45204c465de45576c1b1bf",
+      "identityHash": "5e35de9b05ea6329f3f3dea55db9cf38",
+      "tables": 13
+    }
+  ],
+  "schemaAgreement": {
+    "historical11EntityDefinitionsUnchanged": true,
+    "actualCompilerExportCopiedByteForByte": true,
+    "literalMigrationDDLMatchesActualCompilerDDL": true,
+    "optionalOwnerPrimaryKeysAndCascadeForeignKeysVerified": true,
+    "productionMigrationsRegistered": [
+      "1->2",
+      "2->3"
+    ],
+    "trackingDeclarationAndNativeExecutionChecked": true
+  },
+  "legacyFixtures": {
+    "receipt": "LEGACY-FIXTURE-CAPTURE-VERIFICATION-2026-10-11.json",
+    "provenance": "../core/model/src/test/resources/sync/family-snapshot-v1-provenance.json",
+    "originalCodecCaptureBeforeProductionEdits": true,
+    "plaintextAndEncryptedBytesImmutable": true,
+    "originalV1ReencodeAndDecryptCasesPassed": true
+  },
+  "supersededIntermediateRun": {
+    "sourceSha": "a32c5a94288c07c5db0a551a3b983a258dbbf2a9",
+    "workflowId": 38125048440,
+    "overallConclusion": "failure",
+    "failure": "Java DayOfWeek.values() array has no chunked extension in the new editor; debug/release Kotlin compile failed with cascading type errors.",
+    "repair": "One line converts the enum array with toList() before chunked(2); layout, ISO ordering and resources unchanged.",
+    "appJVMAndLintR8AcceptanceCompleted": false
+  },
+  "sourceFormatVersions": {
+    "room": 3,
+    "portableFamilySnapshot": 2,
+    "portableDecoderAccepts": [
+      1,
+      2
+    ],
+    "encryptedEnvelope": 1,
+    "reviewAlgorithm": 1,
+    "journeyGenerationAlgorithm": 1,
+    "planAlgorithm": 1
+  },
+  "unchanged": {
+    "originalProductContracts": true,
+    "religiousAssets": true,
+    "reviewEngine": true,
+    "journeyGenerator": true,
+    "encryptionEnvelopeAndKdf": true,
+    "originalRoomSchemas1And2": true,
+    "legacyBackupChildWireFields": true,
+    "legacySyncRecordKindOrdinals0Through8": true,
+    "lintRulesAndPackagingGates": true,
+    "cloudSchemaAndPublicConfiguration": true
+  },
+  "privacyDraftExtension": {
+    "changedParagraphs": 6,
+    "arabicAndEnglishMatched": true,
+    "otherHtmlBytesAndSecurityMetadataUnchanged": true,
+    "publicHostingPerformed": false
+  },
+  "scope": {
+    "singleSurahPlanSourceSliceComplete": true,
+    "fullProductComplete": false,
+    "productionReady": false,
+    "deviceTests": "skipped; packaging deferred by user",
+    "apkOrAabCreated": false,
+    "newCloudMutations": false,
+    "approvedMonthlyServicesBudgetUsd": 0,
+    "paidResourcesCreated": false,
+    "realParentAuthLifecycle": "not executed",
+    "twoDeviceSynchronization": "not executed",
+    "publicPrivacyAndDeletionHosting": "not published",
+    "humanReligiousContentApproval": "not completed",
+    "productionContentGate": "BLOCKED"
+  },
+  "note": "Root and independent reviewer checked the exact successful source/run/artifact identity, SHA256, all45 JUnit XML suites, both lint reports, genuine compiler-exported Room3 versus immutable Room1/2 and literal migration DDL, R8 mapping and actual no-APK graph/output gates. Completed logs confirm88 Python fixtures. Informational lint count19 includes four new boxing suggestions in the editor; there are zero errors/warnings. Publishing the actual compiler schema and documentation does not change the tested production code. Source proof does not imply installed-device, Auth/two-device, content or final-release acceptance."
+}

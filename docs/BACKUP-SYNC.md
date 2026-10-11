@@ -53,6 +53,9 @@ child deletion still blocks all descendants. Equal revision stamps with differen
 settings/plan payloads reject the complete merge instead of choosing arbitrarily.
 Plans are checked against the application's original Quran catalog before restoration.
 The QGE1 encryption envelope, KDF and security limits are unchanged.
+An older app that accepts only Snapshotv1 cannot read a newly exported v2 payload;
+update participating app installations before exchanging the new format. New code
+continues to accept the genuine old v1 files.
 
 Immutable synthetic plaintext and encrypted v1 vectors were captured by the **original
 Kotlin encoder before production codec edits**, on source `826b30360208184376e3ce875586dac6b25e044f`,
