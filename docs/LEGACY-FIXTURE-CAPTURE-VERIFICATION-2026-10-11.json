@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "evidenceReviewedOn": "2026-10-11",
+  "repository": "Sa4aC3n/QuranGarden",
+  "branch": "main",
+  "purpose": "Actual old Kotlin Snapshot v1/QGE1 vectors captured before changing production codec. This run does not verify the later settings/plan/Room3/Snapshot2 implementation.",
+  "testedSourceSha": "826b30360208184376e3ce875586dac6b25e044f",
+  "testedSourceTree": "c26e178d421c0b8ce8fabb7d89e033a66d4ffeb3",
+  "workflow": {
+    "id": 38122244452,
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38122244452",
+    "conclusion": "success",
+    "completedAt": "2026-10-11T07:52:28Z",
+    "verifyJobId": 114419197452,
+    "deviceJobId": 114420948426,
+    "deviceJobConclusion": "skipped",
+    "packageJobId": 114420947993,
+    "packageJobConclusion": "skipped"
+  },
+  "verificationArtifact": {
+    "id": 11696340528,
+    "name": "quran-garden-verification-reports",
+    "zipSha256": "c589fb68635ed152b236ee1d51621b89fc2392af408501b18c254fba9f2017e8",
+    "bytes": 9119045,
+    "entries": 104
+  },
+  "checks": {
+    "jvm": {
+      "suites": 37,
+      "tests": 295,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pythonFixtures": {
+      "tests": 88,
+      "result": "passed",
+      "evidence": "completed verification job logs"
+    },
+    "debugCompile": "passed",
+    "releaseCompile": "passed",
+    "androidTestSourceCompile": "passed",
+    "lintDebug": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 15
+    },
+    "lintRelease": {
+      "errors": 0,
+      "warnings": 0,
+      "informational": 15
+    },
+    "releaseR8": "passed",
+    "releaseR8MappingPresent": true,
+    "noApplicationPackaging": "passed"
+  },
+  "roomSchemas": [
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/1.json",
+      "sha256": "f186ad56b66253524ccc259d9f564af0b166db8f8ec1d5487ff6b702a5054fee",
+      "version": 1,
+      "identityHash": "3c2c52e8a5ac074eeddea8824fc0e8fa",
+      "tables": 5
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/2.json",
+      "sha256": "cf17123c2ff3f4c11246afa5acfb8ae09bbed4564cb27088f76a9d375e920616",
+      "version": 2,
+      "identityHash": "9387c6d8b05a462e11168996dc919071",
+      "tables": 11
+    }
+  ],
+  "legacyVectors": {
+    "syntheticDataOnly": true,
+    "captureTestSuite": "com.qurangarden.core.sync.SnapshotV1FixtureCaptureTest",
+    "captureCases": 1,
+    "plaintext": {
+      "decodedBytes": 3200,
+      "sha256": "41d11afe8dee065352f86306bdec8f6a21ee16a6da330ef6f2da4b4cb9740fbf"
+    },
+    "encrypted": {
+      "decodedBytes": 3256,
+      "sha256": "b7324240010e2da5a30e309c2bec44bf9b902f84dc1d6b05911e9aca4cc4bc75",
+      "envelopeVersion": 1
+    },
+    "provenance": "../core/model/src/test/resources/sync/family-snapshot-v1-provenance.json",
+    "regenerationAllowed": false
+  },
+  "scope": {
+    "roomVersionTested": 2,
+    "familySnapshotVersionTested": 1,
+    "newSettingsAndPlanSourceVerified": false,
+    "apkOrAabCreated": false,
+    "deviceTests": "skipped",
+    "cloudMutations": false,
+    "paidResourcesCreated": false,
+    "fullProductComplete": false,
+    "productionReady": false
+  },
+  "productionContentGate": "BLOCKED"
+}

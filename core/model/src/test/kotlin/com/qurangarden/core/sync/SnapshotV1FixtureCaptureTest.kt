@@ -1,14 +1,54 @@
 package com.qurangarden.core.sync
 
 import com.qurangarden.core.model.AyahKey
-import org.junit.Assert.assertEquals
+import org.junit.Assert.*
 import org.junit.Test
 import java.security.MessageDigest
 import java.util.Base64
+import java.nio.ByteBuffer
 
-/** One-time capture by the unchanged v1 encoder. All identifiers and data are synthetic. */
+/** Immutable vectors captured by the genuine old encoder in CI 38122244452 before V2 edits. */
 class SnapshotV1FixtureCaptureTest {
-    @Test fun captureOriginalPlaintextAndAuthenticatedEnvelope() {
+    @Test fun fixedOriginalPlaintextDecodesAndReencodesByteForByte() {
+        val bytes = fixture("family-snapshot-v1.base64")
+        assertEquals("41d11afe8dee065352f86306bdec8f6a21ee16a6da330ef6f2da4b4cb9740fbf", hash(bytes))
+        assertEquals(originalSnapshot(), FamilySnapshotCodec.decode(bytes))
+        assertArrayEquals(bytes, FamilySnapshotCodec.encode(originalSnapshot()))
+    }
+
+    @Test fun fixedOriginalAuthenticatedEnvelopeStillDecryptsToEveryLegacyRecord() {
+        val bytes = fixture("family-backup-v1.base64")
+        assertEquals("b7324240010e2da5a30e309c2bec44bf9b902f84dc1d6b05911e9aca4cc4bc75", hash(bytes))
+        val phrase = "synthetic v1 fixture phrase".toCharArray()
+        try { assertEquals(originalSnapshot(), EncryptedFamilyBackup.decrypt(bytes, phrase)) }
+        finally { phrase.fill('\u0000') }
+    }
+
+    @Test fun newDeletionOrdinalsCannotEnterALegacyPayloadAfterTheEnumGrows() {
+        val bytes = fixture("family-snapshot-v1.base64")
+        val deletedChild = "00000000-0000-4000-8000-000000000004".toByteArray(Charsets.UTF_8)
+        val prefix = ByteBuffer.allocate(12 + deletedChild.size).putInt(9).putInt(0)
+            .putInt(deletedChild.size).put(deletedChild).array()
+        val offsets = (0..bytes.size - prefix.size).filter { offset ->
+            prefix.indices.all { bytes[offset + it] == prefix[it] }
+        }
+        assertEquals(1, offsets.size)
+        listOf(9, 10).forEach { newOrdinal ->
+            val mutated = bytes.copyOf()
+            ByteBuffer.wrap(mutated).putInt(offsets.single() + 4, newOrdinal)
+            try { FamilySnapshotCodec.decode(mutated); fail("V1 cannot contain a V2 deletion kind.") }
+            catch (_: IllegalArgumentException) { }
+        }
+    }
+
+    private fun fixture(name: String): ByteArray = javaClass.getResourceAsStream("/sync/$name")!!.use {
+        Base64.getMimeDecoder().decode(it.readBytes())
+    }
+
+    private fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
+        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
+    private fun originalSnapshot(): FamilySnapshot {
         val family = "00000000-0000-4000-8000-000000000001"
         val device = "00000000-0000-4000-8000-000000000002"
         val child = "00000000-0000-4000-8000-000000000003"
@@ -51,18 +91,6 @@ class SnapshotV1FixtureCaptureTest {
             companions = listOf(BackupCompanion(child, "BEDTIME", listOf(AyahKey(1, 1), AyahKey(1, 2)),
                 3, 1, 2, stamp)),
         ).validate()
-        val plaintext = FamilySnapshotCodec.encode(original)
-        val phrase = "synthetic v1 fixture phrase".toCharArray()
-        val encrypted = try { EncryptedFamilyBackup.encrypt(original, phrase) }
-            finally { phrase.fill('\u0000') }
-        assertEquals(original, FamilySnapshotCodec.decode(plaintext))
-        assertEquals(original, EncryptedFamilyBackup.decrypt(encrypted,
-            "synthetic v1 fixture phrase".toCharArray()))
-        fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
-            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
-        println("QG_V1_FIXTURE_PLAINTEXT_B64=" + Base64.getEncoder().encodeToString(plaintext))
-        println("QG_V1_FIXTURE_PLAINTEXT_SHA256=" + hash(plaintext))
-        println("QG_V1_FIXTURE_ENCRYPTED_B64=" + Base64.getEncoder().encodeToString(encrypted))
-        println("QG_V1_FIXTURE_ENCRYPTED_SHA256=" + hash(encrypted))
+        return original
     }
 }

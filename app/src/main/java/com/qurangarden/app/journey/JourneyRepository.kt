@@ -3,6 +3,7 @@ package com.qurangarden.app.journey
 import androidx.room.withTransaction
 import com.qurangarden.app.data.ProgressEntity
 import com.qurangarden.app.data.QuranGardenDatabase
+import com.qurangarden.app.data.toPlan
 import com.qurangarden.core.journey.CompanionMode
 import com.qurangarden.core.journey.CompanionSession
 import com.qurangarden.core.journey.CompanionState
@@ -21,6 +22,7 @@ import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.model.MemorizationStatus
+import com.qurangarden.core.quran.QuranCatalog
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -42,6 +44,7 @@ class JourneyRepository(
     private val clock: Clock = Clock.systemUTC(),
     private val zoneId: ZoneId = ZoneId.systemDefault(),
     private val parentIsAuthorized: () -> Boolean = { true },
+    private val catalogProvider: () -> QuranCatalog? = { null },
 ) {
     private val dao = database.journeyDao()
 
@@ -90,8 +93,14 @@ class JourneyRepository(
         content: JourneyContentAvailability, backlogThreshold: Int): DailyJourney {
         val childId = key.childId.toString()
         val profile = checkNotNull(database.dao().getChild(childId)) { "Child no longer exists." }
+        val progress = database.dao().listProgress(childId).map { it.progress() }
+        val plan = database.childProfilePlanDao().getPlan(childId)?.toPlan()
+        val proposed = if (plan == null) proposedNewAyahs else plan.proposedNewAyahs(
+            checkNotNull(catalogProvider()) { "A stored plan requires the canonical Quran catalog." },
+            progress, key.localDate, profile.dailyAyahs,
+        )
         val generated = JourneyGenerator.generate(key, now, zoneId,
-            database.dao().listProgress(childId).map { it.progress() }, proposedNewAyahs,
+            progress, proposed,
             profile.dailyAyahs, content, backlogThreshold)
         return if (generated.isUntouchedEmptyEvening()) generated.copy(completedAt = null) else generated
     }

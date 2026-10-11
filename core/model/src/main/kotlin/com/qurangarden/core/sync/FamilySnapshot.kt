@@ -3,10 +3,13 @@ package com.qurangarden.core.sync
 import com.qurangarden.core.learning.QgmmStep
 import com.qurangarden.core.learning.RecallEvidence
 import com.qurangarden.core.learning.ReviewEngine
+import com.qurangarden.core.learning.MemorizationPlan
 import com.qurangarden.core.model.AgeBand
+import com.qurangarden.core.model.AppLanguage
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.model.ChildId
+import com.qurangarden.core.model.ChildSettings
 import com.qurangarden.core.model.MemorizationStatus
 import com.qurangarden.core.model.ProgressKey
 import com.qurangarden.core.journey.*
@@ -52,28 +55,47 @@ data class BackupHabit(val childId: String, val id: String, val anchorType: Stri
     val journeyType: String, val stamp: SyncStamp)
 data class BackupCompanion(val childId: String, val mode: String, val ayahs: List<AyahKey>,
     val repeatCount: Int, val currentAyahIndex: Int, val currentRepeatIndex: Int, val stamp: SyncStamp)
-enum class SyncRecordKind { CHILD, PROGRESS, ATTEMPT, SESSION, UNLOCK, JOURNEY, JOURNEY_ITEM, HABIT, COMPANION }
+/** Optional V2 records; their stamp is the sole transported updatedAt value. */
+data class BackupChildSettings(val childId: String, val uiLanguageTag: String?, val avatarRef: String?,
+    val stamp: SyncStamp)
+data class BackupMemorizationPlan(val childId: String, val surah: Int, val startAyah: Int, val endAyah: Int,
+    val memorizationDaysMask: Int, val reviewDaysMask: Int, val weeklyTargetAyahs: Int?,
+    val planAlgorithmVersion: Int, val stamp: SyncStamp)
+/** V1 ordinals 0..8 are wire identities. Append new kinds without reordering old entries. */
+enum class SyncRecordKind {
+    CHILD, PROGRESS, ATTEMPT, SESSION, UNLOCK, JOURNEY, JOURNEY_ITEM, HABIT, COMPANION,
+    CHILD_SETTINGS, MEMORIZATION_PLAN,
+}
 data class SyncTombstone(val kind: SyncRecordKind, val childId: String, val recordKey: String,
     val stamp: SyncStamp)
 
 /** Only family learning data. PIN, keys, tokens, recordings and source content cannot enter this schema. */
-data class FamilySnapshot(val schemaVersion: Int = 1, val familyId: String, val deviceId: String,
+data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val familyId: String, val deviceId: String,
     val sequence: Long, val createdAtMillis: Long, val children: List<BackupChild>,
     val progress: List<BackupProgress>, val attempts: List<BackupAttempt>,
     val sessions: List<BackupSession>, val unlocks: List<BackupUnlock>,
     val tombstones: List<SyncTombstone> = emptyList(), val journeys: List<BackupJourney> = emptyList(),
     val journeyItems: List<BackupJourneyItem> = emptyList(), val habits: List<BackupHabit> = emptyList(),
-    val companions: List<BackupCompanion> = emptyList()) {
+    val companions: List<BackupCompanion> = emptyList(),
+    val childSettings: List<BackupChildSettings> = emptyList(),
+    val memorizationPlans: List<BackupMemorizationPlan> = emptyList()) {
     /** Run before exporting and before ANY database mutation. */
     fun validate(): FamilySnapshot = apply {
-        require(schemaVersion == 1) { "Unsupported family backup version." }
+        require(schemaVersion in LEGACY_SCHEMA_VERSION..CURRENT_SCHEMA_VERSION) { "Unsupported family backup version." }
+        if (schemaVersion == LEGACY_SCHEMA_VERSION) {
+            require(childSettings.isEmpty() && memorizationPlans.isEmpty() &&
+                tombstones.none { it.kind.ordinal >= LEGACY_SYNC_KIND_COUNT }) {
+                "Version one cannot carry version two records or deletions."
+            }
+        }
         canonicalUuid(familyId); canonicalUuid(deviceId)
         require(sequence >= 0 && createdAtMillis >= 0)
         require(children.size <= MAX_CHILDREN)
         require(progress.size <= MAX_RECORDS && attempts.size <= MAX_RECORDS &&
             sessions.size <= MAX_CHILDREN && unlocks.size <= MAX_RECORDS && tombstones.size <= MAX_RECORDS &&
             journeys.size <= MAX_RECORDS && journeyItems.size <= MAX_RECORDS && habits.size <= MAX_RECORDS &&
-            companions.size <= MAX_CHILDREN)
+            companions.size <= MAX_CHILDREN && childSettings.size <= MAX_CHILDREN &&
+            memorizationPlans.size <= MAX_CHILDREN)
         val childIds = children.map { canonicalUuid(it.id) }
         require(childIds.distinct().size == childIds.size) { "Duplicate child UUID." }
         val owners = childIds.toSet()
@@ -85,6 +107,19 @@ data class FamilySnapshot(val schemaVersion: Int = 1, val familyId: String, val 
         }
         fun owner(id: String) { canonicalUuid(id); require(id in owners) { "Record has no owning child." } }
         fun time(value: Long?) { require(value == null || value >= 0) }
+        val childrenById = children.associateBy { it.id }
+        require(childSettings.map { it.childId }.distinct().size == childSettings.size)
+        childSettings.forEach {
+            owner(it.childId)
+            require(it.stamp.updatedAtMillis >= childrenById.getValue(it.childId).createdAtMillis)
+            it.domainSettings()
+        }
+        require(memorizationPlans.map { it.childId }.distinct().size == memorizationPlans.size)
+        memorizationPlans.forEach {
+            owner(it.childId)
+            require(it.stamp.updatedAtMillis >= childrenById.getValue(it.childId).createdAtMillis)
+            it.domainPlan()
+        }
         require(progress.map { progressKey(it.childId, it.surah, it.ayah) }.distinct().size == progress.size)
         progress.forEach {
             owner(it.childId); AyahKey(it.surah, it.ayah); MemorizationStatus.valueOf(it.status)
@@ -227,7 +262,8 @@ data class FamilySnapshot(val schemaVersion: Int = 1, val familyId: String, val 
         tombstones.forEach {
             canonicalUuid(it.childId)
             require(it.recordKey.isNotBlank() && it.recordKey.length <= 180)
-            if (it.kind in setOf(SyncRecordKind.CHILD, SyncRecordKind.SESSION, SyncRecordKind.COMPANION)) {
+            if (it.kind in setOf(SyncRecordKind.CHILD, SyncRecordKind.SESSION, SyncRecordKind.COMPANION,
+                    SyncRecordKind.CHILD_SETTINGS, SyncRecordKind.MEMORIZATION_PLAN)) {
                 require(it.recordKey == it.childId)
             }
         }
@@ -243,14 +279,33 @@ data class FamilySnapshot(val schemaVersion: Int = 1, val familyId: String, val 
             sessions.flatMap { listOf(AyahKey(it.surah, it.rangeStart), AyahKey(it.surah, it.rangeEnd)) } +
             journeyItems.flatMap { it.targetAyahs } + companions.flatMap { it.ayahs }
         require(references.all { catalog.verse(it) != null }) { "Backup references a nonexistent canonical ayah." }
+        // Check source endpoints before any range iteration; an untrusted Int.MAX_VALUE
+        // endpoint must not allocate a range while validating a portable file.
+        memorizationPlans.forEach { it.domainPlan().validateCanonicalAyahs(catalog) }
     }
 
     fun allStamps(): List<SyncStamp> = children.map { it.stamp } + progress.map { it.stamp } +
         attempts.map { it.stamp } + sessions.map { it.stamp } + unlocks.map { it.stamp } + tombstones.map { it.stamp } +
-        journeys.map { it.stamp } + journeyItems.map { it.stamp } + habits.map { it.stamp } + companions.map { it.stamp }
+        journeys.map { it.stamp } + journeyItems.map { it.stamp } + habits.map { it.stamp } + companions.map { it.stamp } +
+        childSettings.map { it.stamp } + memorizationPlans.map { it.stamp }
 
-    companion object { const val MAX_CHILDREN = 100; const val MAX_RECORDS = 100_000 }
+    companion object {
+        const val LEGACY_SCHEMA_VERSION = 1
+        const val CURRENT_SCHEMA_VERSION = 2
+        const val LEGACY_SYNC_KIND_COUNT = 9
+        const val MAX_CHILDREN = 100
+        const val MAX_RECORDS = 100_000
+    }
 }
+
+private fun BackupChildSettings.domainSettings() = ChildSettings(ChildId.parse(childId),
+    uiLanguageTag?.let { tag ->
+        requireNotNull(AppLanguage.entries.firstOrNull { it.languageTag == tag }) { "Unsupported child language." }
+    }, avatarRef, Instant.ofEpochMilli(stamp.updatedAtMillis))
+
+private fun BackupMemorizationPlan.domainPlan() = MemorizationPlan(ChildId.parse(childId), surah,
+    startAyah, endAyah, memorizationDaysMask, reviewDaysMask, weeklyTargetAyahs,
+    Instant.ofEpochMilli(stamp.updatedAtMillis), planAlgorithmVersion)
 
 /** Validation only: these historical assessments never become restored progress or new rewards. */
 private fun historicalEarnedAyahCounts(historyByAyah: Map<String, List<BackupAttempt>>): Map<String, Int> {

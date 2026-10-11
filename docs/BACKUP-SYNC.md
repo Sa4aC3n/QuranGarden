@@ -15,12 +15,16 @@ authenticated as associated data. A wrong passphrase or altered/truncated file f
 the payload is parsed. The caller clears its passphrase array after the operation. The backup
 passphrase is never the six-digit parent PIN and is not retained for background work.
 
-The allowlisted binary payload contains child UUIDs/aliases/age bands/plans, progress,
+The allowlisted binary payload contains child UUIDs/aliases/age bands/daily quantities, progress,
 immutable recall evidence, session checkpoints, earned unlocks, daily journeys and their
 steps, parent habit preferences, passive-listening cursors, revisions and deletion markers.
 It excludes the parent PIN and credential hash, Keystore keys, login/refresh tokens, audio
 files/recordings, publisher Quran/meaning/card payloads and device language/selection.
-External source records are referenced by IDs only. Restoring a listening cursor offers a
+Snapshot v2 additionally carries each child's optional interface-language override, local
+botanical avatar identifier and single-surah memorization plan (ayah bounds, ISO weekdays,
+optional weekly target and algorithm version). These records contain no uploaded photos.
+The parent/device language, reading settings, selected child and notification consent stay
+device-local. External source records are referenced by IDs only. Restoring a listening cursor offers a
 resume action and does not autoplay or credit memorization.
 
 A completed session requires its exact stored, parent-verified recall event: the deterministic
@@ -33,6 +37,32 @@ UTF-8, UUIDs, ownership, supported algorithms, evidence references, journey targ
 and canonical ayah references are validated before any write. The generated Room transaction
 preserves child relationships and immutable event identities. It does not replace parent rows
 with destructive SQLite `REPLACE` operations.
+
+## Snapshot and database compatibility
+
+The additive Room3 migration creates `child_settings` and `memorization_plans`, bringing
+the database to 13 tables. It leaves existing child UUIDs, daily quantities and learning
+history intact; new tables start empty. Historical compiler-exported schemas1/2 stay
+immutable. Schema3 must be the actual compiler export, not a handwritten model.
+
+The portable snapshot decoder accepts versions1/2. Version2 appends the two new record
+lists after all legacy fields and preserves legacy record-kind ordinals0–8; the new
+kinds are9/10. A v1 import or a missing optional v2 record does not erase newer local
+settings/plans. Only an explicit winning record-deletion marker clears one. A permanent
+child deletion still blocks all descendants. Equal revision stamps with different
+settings/plan payloads reject the complete merge instead of choosing arbitrarily.
+Plans are checked against the application's original Quran catalog before restoration.
+The QGE1 encryption envelope, KDF and security limits are unchanged.
+
+Immutable synthetic plaintext and encrypted v1 vectors were captured by the **original
+Kotlin encoder before production codec edits**, on source `826b30360208184376e3ce875586dac6b25e044f`,
+CI38122244452. Their actual JUnit output, artifact digest, decoded hashes and provenance
+are recorded in [the legacy capture receipt](LEGACY-FIXTURE-CAPTURE-VERIFICATION-2026-10-11.json)
+and [fixture provenance](../core/model/src/test/resources/sync/family-snapshot-v1-provenance.json).
+Those vectors must not be regenerated with the new encoder. The successful old-source
+capture is separate from verification of the later Room3/Snapshot2 implementation.
+Current implementation/acceptance status is recorded in
+[the settings/weekly-plan report](CHILD-SETTINGS-WEEKLY-PLAN-IMPLEMENTATION-2026-10-11.md).
 
 ## Family boundaries and conflicts
 

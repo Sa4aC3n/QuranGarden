@@ -104,8 +104,8 @@ private fun QuranGardenApp(model: AppViewModel) {
     }
     val context = LocalContext.current
     val deviceConfiguration = LocalConfiguration.current
-    val localizedConfiguration = remember(deviceConfiguration, state.language) {
-        Configuration(deviceConfiguration).apply { setLocale(Locale.forLanguageTag(state.language)) }
+    val localizedConfiguration = remember(deviceConfiguration, state.displayLanguage) {
+        Configuration(deviceConfiguration).apply { setLocale(Locale.forLanguageTag(state.displayLanguage)) }
     }
     val localizedContext = remember(context, localizedConfiguration) {
         context.createConfigurationContext(localizedConfiguration)
@@ -117,7 +117,7 @@ private fun QuranGardenApp(model: AppViewModel) {
     CompositionLocalProvider(
         LocalContext provides localizedContext,
         LocalConfiguration provides localizedConfiguration,
-        LocalLayoutDirection provides if (state.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
+        LocalLayoutDirection provides if (state.displayLanguage == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
     ) {
         QuranGardenTheme(readingPreferences = state.readingPreferences) { AppScreen(state, model) }
     }

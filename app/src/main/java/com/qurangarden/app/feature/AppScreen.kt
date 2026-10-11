@@ -30,7 +30,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qurangarden.app.R
-import com.qurangarden.app.data.ChildRecord
 import com.qurangarden.app.ui.LocalQuranTypography
 import com.qurangarden.app.quran.AudioAvailability
 import com.qurangarden.app.quran.AudioPlaybackError
@@ -117,8 +116,8 @@ fun AppScreen(state: AppState, actions: AppActions) {
     }
     if (state.gateAction != null) ParentGate(state, actions)
     state.profileEdit?.takeIf { state.parentOpen && it.securityEpoch == state.securityEpoch }?.let { request ->
-        state.profiles.firstOrNull { it.id == request.childId }?.let { child ->
-            EditChildProfileDialog(child, request, state.busy, actions)
+        if (state.profiles.any { it.id == request.childId }) {
+            ChildProfilePlanDialog(request, state.busy, state.catalog, actions)
         }
     }
     state.deleteChildId?.let { id ->
@@ -148,11 +147,13 @@ private fun Header(state: AppState, actions: AppActions) {
                     Text(stringResource(if (state.parentOpen) R.string.f_lock_parent else R.string.f_parent))
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(state.language == "ar", { actions.setLanguage("ar") },
-                    label = { Text(stringResource(R.string.f_arabic)) }, modifier = Modifier.heightIn(min = 56.dp), enabled = !state.busy)
-                FilterChip(state.language == "en", { actions.setLanguage("en") },
-                    label = { Text(stringResource(R.string.f_english)) }, modifier = Modifier.heightIn(min = 56.dp), enabled = !state.busy)
+            if (!state.pinReady || state.parentOpen || state.settingsOpen || state.child == null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(state.language == "ar", { actions.setLanguage("ar") },
+                        label = { Text(stringResource(R.string.f_arabic)) }, modifier = Modifier.heightIn(min = 56.dp), enabled = !state.busy)
+                    FilterChip(state.language == "en", { actions.setLanguage("en") },
+                        label = { Text(stringResource(R.string.f_english)) }, modifier = Modifier.heightIn(min = 56.dp), enabled = !state.busy)
+                }
             }
             Row(Modifier.fillMaxWidth()) {
                 TextButton(actions::openReadingSettings, enabled = !state.busy && state.gateAction == null &&
@@ -267,6 +268,7 @@ private fun ParentGate(state: AppState, actions: AppActions) {
 private fun ParentPage(state: AppState, actions: AppActions) = Page {
     item { Panel(R.string.f_parent_title, R.string.f_parent_body) }
     val child = state.child
+    if (child != null) item { SelectedChildPlanSummary(state) }
     val review = state.review.takeIf { state.parentOpen && it.belongsTo(child?.id) }
     if (child != null && review != null) {
         item {
@@ -295,7 +297,7 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
             Title(child.name); Text(stringResource(child.ageBand.title()))
             OutlinedButton({ actions.requestEditChild(child.id) }, enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.p_edit_profile))
+                Text(stringResource(R.string.cp_edit_profile_plan))
             }
             Action(stringResource(R.string.f_open_child, child.name), !state.busy) { actions.selectChild(child.id); actions.lockParent() }
             Text(stringResource(R.string.f_daily_plan, child.dailyAyahs))
@@ -322,55 +324,19 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
 }
 
 @Composable
-private fun EditChildProfileDialog(child: ChildRecord, request: ChildProfileEditRequest,
-    busy: Boolean, actions: AppActions) {
-    var alias by remember(request.requestId) { mutableStateOf(child.name) }
-    var age by remember(request.requestId) { mutableStateOf(child.ageBand) }
-    val validAlias = alias.trim().isNotEmpty() && alias.trim().length <= 40 && !alias.trim().any(Char::isISOControl)
-    val changed = alias.trim() != child.name || age != child.ageBand
-    AlertDialog(onDismissRequest = { actions.cancelEditChild(request.requestId) },
-        title = { Text(stringResource(R.string.p_edit_profile_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.p_edit_profile_body))
-                OutlinedTextField(alias, { if (it.length <= 40) alias = it },
-                    label = { Text(stringResource(R.string.f_alias)) },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !busy,
-                    isError = !validAlias,
-                    supportingText = { Text(stringResource(R.string.p_alias_guidance)) })
-                Text(stringResource(R.string.f_age), style = MaterialTheme.typography.titleMedium)
-                AgeBand.entries.forEach { band ->
-                    FilterChip(age == band, { age = band }, label = { Text(stringResource(band.title())) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy)
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { actions.saveChildProfile(child.id, alias, age, request.securityEpoch, request.requestId) },
-                enabled = !busy && validAlias && changed, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.p_save_profile))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { actions.cancelEditChild(request.requestId) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.f_cancel))
-            }
-        })
-}
-
-@Composable
 private fun GardenPage(state: AppState, actions: AppActions) {
     Page {
     item {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (!state.readingPreferences.focusMode) Image(painterResource(R.drawable.ic_garden), null,
-                    Modifier.size(88.dp).align(Alignment.CenterHorizontally))
+                if (!state.readingPreferences.focusMode) SelectedChildAvatar(state,
+                    Modifier.align(Alignment.CenterHorizontally))
                 Title(stringResource(R.string.f_garden_welcome, state.child?.name.orEmpty()))
                 Text(stringResource(R.string.f_garden_body))
                 Text(pluralStringResource(R.plurals.f_garden_progress, state.progress.size, state.progress.size,
                     state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED }))
                 Text(stringResource(R.string.f_daily_plan, state.child?.dailyAyahs ?: 1))
+                SelectedChildPlanSummary(state)
                 state.session?.let { saved ->
                     Text(stringResource(R.string.f_saved_step, stringResource(QgmmStep.valueOf(saved.step).title())))
                     Action(stringResource(R.string.f_resume_session), !state.busy, actions::resumeSession)
@@ -429,7 +395,7 @@ private fun JourneyMeaningsDialog(review: JourneyMeaningsPanelModel, busy: Boole
 
 @Composable
 private fun LearnPage(state: AppState, actions: AppActions) {
-    var meaningKey by remember(state.selectedSurah, state.selectedChildId, state.language) { mutableStateOf<AyahKey?>(null) }
+    var meaningKey by remember(state.selectedSurah, state.selectedChildId, state.displayLanguage) { mutableStateOf<AyahKey?>(null) }
     Page {
         val catalog = state.catalog
         if (catalog == null) { item { Panel(R.string.f_source_unavailable_title, R.string.f_source_unavailable_body) }; return@Page }
@@ -440,13 +406,13 @@ private fun LearnPage(state: AppState, actions: AppActions) {
                 OutlinedButton({ actions.openSurah(surah.number) }, enabled = !state.busy,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
                     Column(Modifier.fillMaxWidth()) {
-                        Text(if (state.language == "ar") surah.nameAr else surah.nameEn, style = MaterialTheme.typography.titleMedium)
+                        Text(if (state.displayLanguage == "ar") surah.nameAr else surah.nameEn, style = MaterialTheme.typography.titleMedium)
                         Text(pluralStringResource(R.plurals.f_surah_count, surah.ayahCount, surah.number, surah.ayahCount))
                     }
                 }
             }
         } else {
-            item { Title(if (state.language == "ar") selected.nameAr else selected.nameEn)
+            item { Title(if (state.displayLanguage == "ar") selected.nameAr else selected.nameEn)
                 Action(stringResource(R.string.f_all_surahs)) { actions.goBack() } }
             items(catalog.verses(selected.number), key = { it.key.ayah }) { verse ->
                 VerseCard(verse)
@@ -514,7 +480,7 @@ private fun SessionPage(state: AppState, actions: AppActions) {
     val step = QgmmStep.valueOf(session.step)
     val sourceKey = AyahKey(session.surah, session.rangeStart)
     val uriHandler = LocalUriHandler.current
-    LaunchedEffect(session.childId, sourceKey, step, state.language) {
+    LaunchedEffect(session.childId, sourceKey, step, state.displayLanguage) {
         if (step == QgmmStep.UNDERSTAND) actions.showMeaning(sourceKey)
     }
     val revealed = session.textRevealed

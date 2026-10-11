@@ -27,6 +27,9 @@ import com.qurangarden.core.learning.SessionEvidence
 import com.qurangarden.core.learning.SessionMachine
 import com.qurangarden.core.learning.SessionState
 import com.qurangarden.core.model.AgeBand
+import com.qurangarden.core.model.AppLanguage
+import com.qurangarden.core.model.ChildSettings
+import com.qurangarden.core.learning.MemorizationPlan
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.audio.RepetitionMode
@@ -36,6 +39,7 @@ import com.qurangarden.core.journey.HabitAnchorType
 import com.qurangarden.core.journey.JourneyType
 import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -421,12 +425,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         notice(UiNotice.SAVED)
     }
 
-    override fun requestEditChild(childId: String) {
-        if (!canNavigate() || !guardParent()) return
+    override fun requestEditChild(childId: String) = action {
+        if (!guardParent()) return@action
         val current = mutableState.value
-        if (current.profiles.none { it.id == childId }) { notice(UiNotice.INVALID_PROFILE); return }
+        if (current.profiles.none { it.id == childId }) { notice(UiNotice.INVALID_PROFILE); return@action }
+        val configuration = repository.getChildConfiguration(childId)
+            ?: run { notice(UiNotice.INVALID_PROFILE); return@action }
+        if (mutableState.value.securityEpoch != current.securityEpoch || !guardParent()) return@action
         mutableState.update { it.copy(profileEdit = ChildProfileEditRequest(childId, current.securityEpoch,
-            UUID.randomUUID().toString()),
+            UUID.randomUUID().toString(), configuration),
             deleteChildId = null) }
     }
 
@@ -451,6 +458,34 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     override fun cancelEditChild(requestId: String) {
         mutableState.update { if (it.profileEdit?.requestId == requestId) it.copy(profileEdit = null) else it }
+    }
+
+    override fun saveChildProfileAndPlan(childId: String, name: String, age: AgeBand, dailyAyahs: Int,
+        uiLanguage: AppLanguage?, avatarRef: String?, plan: MemorizationPlan?, securityEpoch: Int,
+        requestId: String) = action {
+        val request = mutableState.value.profileEdit ?: return@action
+        if (request.requestId != requestId || request.childId != childId || request.securityEpoch != securityEpoch ||
+            mutableState.value.securityEpoch != securityEpoch || !guardParent()) return@action
+        val catalog = mutableState.value.catalog
+        if (plan != null && catalog == null) { notice(UiNotice.SOURCE_ERROR); return@action }
+        if (name.trim().isEmpty() || name.trim().length > 40 || name.trim().any(Char::isISOControl) ||
+            dailyAyahs !in 1..10 || mutableState.value.profiles.none { it.id == childId } ||
+            avatarRef != null && avatarRef !in ChildSettings.SUPPORTED_AVATAR_REFS ||
+            plan != null && plan.childId.toString() != childId) {
+            notice(UiNotice.INVALID_PROFILE); return@action
+        }
+        try { plan?.validateCanonicalAyahs(checkNotNull(catalog)) }
+        catch (_: IllegalArgumentException) { notice(UiNotice.INVALID_PROFILE); return@action }
+        val settings = if (uiLanguage == null && avatarRef == null) null
+            else ChildSettings(ChildId.parse(childId), uiLanguage, avatarRef, clock.instant())
+        val liveGuard = parentCommitGuard()
+        repository.saveChildProfileAndPlan(childId, name, age, dailyAyahs, settings, plan, catalog) {
+            liveGuard()
+            if (mutableState.value.profileEdit != request) throw ParentOperationRejectedException()
+        }
+        refreshSelected()
+        mutableState.update { it.copy(profileEdit = null) }
+        notice(UiNotice.SAVED)
     }
 
     override fun requestDeleteChild(childId: String) {
@@ -491,7 +526,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     private fun updateTime() {
         val now = clock.instant()
         mutableState.update { current -> current.copy(now = now,
-            review = ReviewPanelModel.prepare(current.selectedChildId, current.progress, now)) }
+            review = ReviewPanelModel.prepare(current.selectedChildId, current.progress, now),
+            weeklyProgress = current.selectedConfiguration?.plan?.weeklyProgress(current.progress, now,
+                ZoneId.systemDefault())) }
         expireParent()
     }
 
@@ -528,10 +565,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         }
         val progress = selected?.let { repository.getProgress(it) } ?: emptyList()
         val unlocks = selected?.let { repository.unlocks(it) } ?: emptyList()
+        val configuration = selected?.let { repository.getChildConfiguration(it) }
+        configuration?.plan?.let { plan -> mutableState.value.catalog?.let(plan::validateCanonicalAyahs) }
         val now = clock.instant()
         val review = ReviewPanelModel.prepare(selected, progress, now)
+        val weeklyProgress = configuration?.plan?.weeklyProgress(progress, now, ZoneId.systemDefault())
         mutableState.update { it.copy(profiles = currentProfiles, selectedChildId = selected, progress = progress,
-            review = review,
+            review = review, childConfiguration = configuration, weeklyProgress = weeklyProgress,
             gardenUnlocks = unlocks, session = session, sessionVisible = visible && session != null,
             now = now) }
         contentFeatures.refreshChild()

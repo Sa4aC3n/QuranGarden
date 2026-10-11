@@ -5,11 +5,15 @@ import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.model.ChildId
+import com.qurangarden.core.model.ChildSettings
 import com.qurangarden.core.learning.GardenAchievements
+import com.qurangarden.core.learning.MemorizationPlan
 import com.qurangarden.core.model.MemorizationStatus
 import com.qurangarden.core.model.ProgressKey
 import com.qurangarden.core.learning.RecallEvidence
 import com.qurangarden.core.learning.ReviewEngine
+import com.qurangarden.core.quran.QuranCatalog
+import com.qurangarden.core.sync.SyncRecordKind
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +29,7 @@ import kotlin.coroutines.coroutineContext
 /** The caller supplies its live authorization guard, checked inside atomic mutations. */
 class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoCloseable {
     private val dao = database.dao()
+    private val profilePlanDao = database.childProfilePlanDao()
     private val childMutation = Mutex()
     private val mutableChildren = MutableStateFlow<List<ChildRecord>>(emptyList())
     val children: StateFlow<List<ChildRecord>> = mutableChildren.asStateFlow()
@@ -52,6 +57,51 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
     suspend fun getChild(childId: String): ChildRecord? = withContext(Dispatchers.IO) {
         validateChildId(childId)
         dao.getChild(childId)?.toRecord()
+    }
+
+    /** A coherent child-scoped read does not seed preferences or replace legacy fallback. */
+    suspend fun getChildConfiguration(childId: String): ChildConfiguration? = withContext(Dispatchers.IO) {
+        validateChildId(childId)
+        database.withTransaction { configurationInside(childId) }
+    }
+
+    /** Metadata, quantity and optional preferences commit together under the caller's live grant. */
+    suspend fun saveChildProfileAndPlan(
+        childId: String,
+        name: String,
+        ageBand: AgeBand,
+        dailyAyahs: Int,
+        settings: ChildSettings?,
+        plan: MemorizationPlan?,
+        catalog: QuranCatalog?,
+        commitGuard: () -> Unit,
+    ): ChildConfiguration = withContext(Dispatchers.IO) {
+        val child = ChildId.parse(childId)
+        val alias = validatedAlias(name)
+        require(dailyAyahs in 1..10) { "Daily quantity must be 1 to 10 ayahs." }
+        require(settings == null || settings.childId == child) { "Settings belong to another child." }
+        require(plan == null || plan.childId == child) { "Plan belongs to another child." }
+        if (plan != null) plan.validateCanonicalAyahs(requireNotNull(catalog) {
+            "Verified Quran source is required for a memorization plan."
+        })
+        childMutation.withLock {
+            val result = database.withTransaction {
+                checkMutation(commitGuard)
+                val existing = checkNotNull(dao.getChild(childId)) { "Child no longer exists." }
+                if (existing.name != alias || existing.ageBand != ageBand.name || existing.dailyAyahs != dailyAyahs) {
+                    existing.updatedAtMillis = nextProfileTimestamp(childId, SyncRecordKind.CHILD,
+                        existing.updatedAtMillis, existing.createdAtMillis)
+                    existing.name = alias; existing.ageBand = ageBand.name; existing.dailyAyahs = dailyAyahs
+                    dao.upsertChild(existing)
+                }
+                saveSettingsInside(childId, existing.createdAtMillis, settings)
+                saveMemorizationPlanInside(childId, existing.createdAtMillis, plan)
+                checkMutation(commitGuard)
+                checkNotNull(configurationInside(childId))
+            }
+            refreshChildren()
+            result
+        }
     }
 
     /** Edit only metadata: Room @Upsert updates this existing parent row without FK cascades. */
@@ -85,7 +135,13 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         childMutation.withLock {
             database.withTransaction {
                 checkMutation(commitGuard)
-                check(dao.updatePlan(childId, dailyAyahs, System.currentTimeMillis()) == 1) { "Child no longer exists." }
+                val existing = checkNotNull(dao.getChild(childId)) { "Child no longer exists." }
+                if (existing.dailyAyahs != dailyAyahs) {
+                    existing.updatedAtMillis = nextProfileTimestamp(childId, SyncRecordKind.CHILD,
+                        existing.updatedAtMillis, existing.createdAtMillis)
+                    existing.dailyAyahs = dailyAyahs
+                    dao.upsertChild(existing)
+                }
                 checkMutation(commitGuard)
             }
             refreshChildren()
@@ -93,7 +149,7 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         Unit
     }
 
-    /** Room cascades only this child's progress, attempts, session and earned unlocks. */
+    /** Room cascades this child's owned learning, settings and plan rows. */
     suspend fun deleteChild(childId: String, commitGuard: () -> Unit = {}) = withContext(Dispatchers.IO) {
         validateChildId(childId)
         childMutation.withLock {
@@ -222,6 +278,49 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
     private suspend fun checkMutation(commitGuard: () -> Unit) {
         coroutineContext.ensureActive()
         commitGuard()
+        coroutineContext.ensureActive()
+    }
+
+    private fun configurationInside(childId: String): ChildConfiguration? = dao.getChild(childId)?.let {
+        ChildConfiguration(it.toRecord(), profilePlanDao.getSettings(childId)?.toSettings(),
+            profilePlanDao.getPlan(childId)?.toPlan())
+    }
+
+    private fun nextProfileTimestamp(childId: String, kind: SyncRecordKind, prior: Long,
+        createdAt: Long): Long = maxOf(System.currentTimeMillis(), Math.addExact(maxOf(prior,
+            createdAt, profilePlanDao.revisionTimestamp(kind.name, childId) ?: 0L), 1L))
+
+    private fun saveSettingsInside(childId: String, createdAt: Long, settings: ChildSettings?) {
+        val existing = profilePlanDao.getSettings(childId)
+        if (settings == null) {
+            if (existing != null) profilePlanDao.deleteSettings(childId)
+        } else if (existing == null || existing.uiLanguageTag != settings.uiLanguage?.languageTag ||
+            existing.avatarRef != settings.avatarRef) {
+            profilePlanDao.upsertSettings(ChildSettingsEntity().also {
+                it.childId = childId; it.uiLanguageTag = settings.uiLanguage?.languageTag
+                it.avatarRef = settings.avatarRef
+                it.updatedAtMillis = nextProfileTimestamp(childId, SyncRecordKind.CHILD_SETTINGS,
+                    existing?.updatedAtMillis ?: 0L, createdAt)
+            })
+        }
+    }
+
+    private fun saveMemorizationPlanInside(childId: String, createdAt: Long, plan: MemorizationPlan?) {
+        val existing = profilePlanDao.getPlan(childId)
+        if (plan == null) {
+            if (existing != null) profilePlanDao.deletePlan(childId)
+        } else if (existing == null || existing.surah != plan.surah || existing.startAyah != plan.startAyah ||
+            existing.endAyah != plan.endAyah || existing.memorizationDaysMask != plan.memorizationDaysMask ||
+            existing.reviewDaysMask != plan.reviewDaysMask || existing.weeklyTargetAyahs != plan.weeklyTargetAyahs ||
+            existing.planAlgorithmVersion != plan.planAlgorithmVersion) {
+            profilePlanDao.upsertPlan(MemorizationPlanEntity().also {
+                it.childId = childId; it.surah = plan.surah; it.startAyah = plan.startAyah; it.endAyah = plan.endAyah
+                it.memorizationDaysMask = plan.memorizationDaysMask; it.reviewDaysMask = plan.reviewDaysMask
+                it.weeklyTargetAyahs = plan.weeklyTargetAyahs; it.planAlgorithmVersion = plan.planAlgorithmVersion
+                it.updatedAtMillis = nextProfileTimestamp(childId, SyncRecordKind.MEMORIZATION_PLAN,
+                    existing?.updatedAtMillis ?: 0L, createdAt)
+            })
+        }
     }
 
     private fun recordRecallInTransaction(evidence: RecallEvidence): RecallCommit {

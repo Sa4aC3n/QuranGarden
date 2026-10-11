@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "status": "CAPTURED_BY_ORIGINAL_KOTLIN_V1_CODEC_BEFORE_PRODUCTION_EDITS",
+  "capturedAtDate": "2026-10-11",
+  "sourceCommit": "826b30360208184376e3ce875586dac6b25e044f",
+  "sourceTree": "c26e178d421c0b8ce8fabb7d89e033a66d4ffeb3",
+  "workflowRunId": 38122244452,
+  "workflowRunUrl": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38122244452",
+  "artifactId": 11696340528,
+  "artifactSha256": "c589fb68635ed152b236ee1d51621b89fc2392af408501b18c254fba9f2017e8",
+  "captureTestXml": "core/model/build/test-results/test/TEST-com.qurangarden.core.sync.SnapshotV1FixtureCaptureTest.xml",
+  "originalSourceSha256": {
+    "FamilySnapshot.kt": "5c2e812cbe56034435cbdc1a3efeed3401f05a8dfdc89bb22aef9c756f8fd59b",
+    "FamilySnapshotCodec.kt": "6cecf0cc5b768bfa60e74482e27cbd89314d49b5f0a22c2d5f8af586ea9d8851",
+    "EncryptedFamilyBackup.kt": "b1eb0e0009b8893722a70072f1a00b3fe1384f9152529a43b5a8ef5ae1391da2"
+  },
+  "plaintext": {
+    "file": "family-snapshot-v1.base64",
+    "decodedBytes": 3200,
+    "sha256": "41d11afe8dee065352f86306bdec8f6a21ee16a6da330ef6f2da4b4cb9740fbf"
+  },
+  "encrypted": {
+    "file": "family-backup-v1.base64",
+    "decodedBytes": 3256,
+    "sha256": "b7324240010e2da5a30e309c2bec44bf9b902f84dc1d6b05911e9aca4cc4bc75",
+    "envelopeVersion": 1,
+    "testOnlyPassphrase": "synthetic v1 fixture phrase"
+  },
+  "syntheticDataOnly": true,
+  "legacyRecordKindOrdinals": [
+    "CHILD",
+    "PROGRESS",
+    "ATTEMPT",
+    "SESSION",
+    "UNLOCK",
+    "JOURNEY",
+    "JOURNEY_ITEM",
+    "HABIT",
+    "COMPANION"
+  ],
+  "captureRunNativeTestTotals": {
+    "tests": 295,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "captureRunSuiteCount": 37,
+  "packageAndDeviceJobsSkipped": true,
+  "regenerationPolicy": "Immutable captured vectors. Do not regenerate them with a changed codec.",
+  "captureTestSourceSha256": "31b00b29e4d9c82eee975e7862a5ebd123ad48e48966539a4d41e23e8b4545fb"
+}

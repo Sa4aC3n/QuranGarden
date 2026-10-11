@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cp_edit_profile_plan">Edit profile and plan</string>
+    <string name="cp_editor_future_journeys">The profile and plan save together. Changes affect new journeys; saved journeys and sessions keep their original plan.</string>
+    <string name="cp_daily_quantity">Daily learning quantity</string>
+    <string name="cp_child_language">This child’s interface language</string>
+    <string name="cp_language_parent_scope">Parent Zone, the PIN and general settings keep the family language.</string>
+    <string name="cp_inherit_language">Use the family language</string>
+    <string name="cp_avatar">Local avatar</string>
+    <string name="cp_default_avatar">Default avatar</string>
+    <string name="cp_avatar_seedling">Seedling</string>
+    <string name="cp_avatar_leaf">Leaf</string>
+    <string name="cp_avatar_flower">Flower</string>
+    <string name="cp_avatar_tree">Tree</string>
+    <string name="cp_plan_title">Memorization plan</string>
+    <string name="cp_enable_plan">Choose a range and days for this child</string>
+    <string name="cp_plan_disabled">Without a custom plan, journey suggestions use the current selection and this child’s daily quantity.</string>
+    <string name="cp_single_surah">Choose one range within one surah from the documented source.</string>
+    <string name="cp_choose_surah">Choose surah: %1$s</string>
+    <string name="cp_start_ayah">Starting ayah</string>
+    <string name="cp_end_ayah">Ending ayah</string>
+    <string name="cp_invalid_range">Choose valid starting and ending ayahs in the same surah, with the end at or after the start.</string>
+    <string name="cp_memorization_days">New learning days</string>
+    <string name="cp_review_days">Review routine days</string>
+    <string name="cp_review_only">No new learning days selected. Reviews remain available.</string>
+    <string name="cp_reviews_every_day">Review days describe the routine. Due reviews and extra practice remain visible every day.</string>
+    <string name="cp_weekly_goal">Optional weekly goal</string>
+    <string name="cp_weekly_optional">Weekly goal · leave blank for no goal</string>
+    <string name="cp_weekly_goal_guidance">Choose between 1 and 70 ayahs, or leave the field blank.</string>
+    <string name="cp_monday">Monday</string>
+    <string name="cp_tuesday">Tuesday</string>
+    <string name="cp_wednesday">Wednesday</string>
+    <string name="cp_thursday">Thursday</string>
+    <string name="cp_friday">Friday</string>
+    <string name="cp_saturday">Saturday</string>
+    <string name="cp_sunday">Sunday</string>
+    <string name="cp_summary_title">My plan and week</string>
+    <string name="cp_parent_summary_title">Plan and week for %1$s</string>
+    <string name="cp_summary_range">Surah %1$d · ayahs %2$d–%3$d</string>
+    <string name="cp_summary_memorization_days">New learning days: %1$s</string>
+    <string name="cp_summary_review_days">Review routine days: %1$s</string>
+    <string name="cp_no_days">No days selected</string>
+    <string name="cp_day_separator">", "</string>
+    <string name="cp_week_dates">Week from %1$s to %2$s</string>
+    <string name="cp_goal_no_credit">The goal helps with planning. It does not grant mastery or a reward by itself.</string>
+    <plurals name="cp_daily_ayahs">
+        <item quantity="one">Daily learning quantity: %1$d ayah</item>
+        <item quantity="other">Daily learning quantity: %1$d ayahs</item>
+    </plurals>
+    <plurals name="cp_week_verified">
+        <item quantity="one">%1$d ayah first learned with family verification this week</item>
+        <item quantity="other">%1$d ayahs first learned with family verification this week</item>
+    </plurals>
+    <plurals name="cp_week_goal">
+        <item quantity="one">Weekly goal: %1$d ayah</item>
+        <item quantity="other">Weekly goal: %1$d ayahs</item>
+    </plurals>
+</resources>

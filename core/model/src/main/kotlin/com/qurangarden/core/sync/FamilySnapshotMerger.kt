@@ -51,14 +51,22 @@ object FamilySnapshotMerger {
             .filter { it.childId in alive && visible(SyncRecordKind.HABIT, it.childId, "${it.childId}:${it.id}", it.stamp) }
         val companions = union(local.companions, incoming.companions, { it.childId }, { it.stamp })
             .filter { it.childId in alive && visible(SyncRecordKind.COMPANION, it.childId, it.childId, it.stamp) }
+        // Missing optional fields in V1 (or V2) are not deletions. Only an explicit scoped
+        // tombstone may clear a setting/plan; permanent child deletion always removes both.
+        val childSettings = union(local.childSettings, incoming.childSettings, { it.childId }, { it.stamp })
+            .filter { it.childId in alive && visible(SyncRecordKind.CHILD_SETTINGS, it.childId, it.childId, it.stamp) }
+        val memorizationPlans = union(local.memorizationPlans, incoming.memorizationPlans, { it.childId }, { it.stamp })
+            .filter { it.childId in alive && visible(SyncRecordKind.MEMORIZATION_PLAN, it.childId, it.childId, it.stamp) }
         // This final validation happens before the importer starts its transaction. Incoherent
         // journey evidence/order aborts rather than silently manufacturing completion.
-        return FamilySnapshot(familyId = local.familyId, deviceId = local.deviceId,
+        return FamilySnapshot(schemaVersion = maxOf(local.schemaVersion, incoming.schemaVersion),
+            familyId = local.familyId, deviceId = local.deviceId,
             sequence = maxOf(local.sequence, incoming.sequence),
             createdAtMillis = maxOf(local.createdAtMillis, incoming.createdAtMillis),
             children = children, progress = progress, attempts = attempts, sessions = sessions,
             unlocks = unlocks, tombstones = tombstones, journeys = journeys, journeyItems = items,
-            habits = habits, companions = companions).validate()
+            habits = habits, companions = companions, childSettings = childSettings,
+            memorizationPlans = memorizationPlans).validate()
     }
 
     /** Caller must obtain explicit fresh authorization for this separate import action. */

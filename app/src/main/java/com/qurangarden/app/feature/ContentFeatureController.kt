@@ -40,7 +40,7 @@ class ContentFeatureController(
     @Volatile private var operationEpoch: Int? = null
     private val journeys = JourneyRepository(database, parentIsAuthorized = {
         isParentAuthorized() && operationEpoch == appState().securityEpoch
-    })
+    }, catalogProvider = { catalog })
     private val downloads = AudioDownloads(context, isParentAuthorized)
     private val reminders = HabitReminderScheduler(context)
     private var pendingNotificationPermission: HabitReminderPermissionRequest? = null
@@ -48,6 +48,7 @@ class ContentFeatureController(
     private var habitReminderNotice: HabitReminderNotice? = null
     private var habitReminderNoticeChild: String? = null
     private val meanings = mutableMapOf<MeaningLanguage, MeaningLoadResult>()
+    private val meaningAyahs = mutableMapOf<MeaningLanguage, Set<AyahKey>>()
     private var catalog: QuranCatalog? = null
     private var audioCatalog: MappedAudioCatalog? = null
     private var selectedMeaning: AyahKey? = null
@@ -119,12 +120,18 @@ class ContentFeatureController(
         val quran = catalog ?: return
         MeaningLanguage.entries.forEach { language ->
             meanings[language] = AndroidMeaningProvider(context.assets).load(quran, language)
+            val loaded = meanings[language] as? MeaningLoadResult.Available
+            meaningAyahs[language] = if (loaded == null) emptySet() else quran.surahs.asSequence()
+                .flatMap { quran.verses(it.number).asSequence() }
+                .filter { loaded.catalog.meaning(it.key) != null }.map { it.key }.toSet()
         }
     }
 
     fun hasMeaning(key: AyahKey): Boolean = available()?.catalog?.meaning(key) != null
-    private fun available() = meanings[if (appState().language == "ar") MeaningLanguage.AR else MeaningLanguage.EN]
+    private fun available() = meanings[if (appState().displayLanguage == "ar") MeaningLanguage.AR else MeaningLanguage.EN]
         as? MeaningLoadResult.Available
+    private fun availableMeaningAyahs(): Set<AyahKey> =
+        available()?.catalog?.language?.let { meaningAyahs[it] } ?: emptySet()
 
     fun meaningFor(key: AyahKey?): MeaningPanelModel {
         val loaded = available()
@@ -132,7 +139,7 @@ class ContentFeatureController(
         val source = loaded?.provenance
         return MeaningPanelModel(
             availability = if (record != null) MeaningPanelAvailability.AVAILABLE else MeaningPanelAvailability.UNAVAILABLE,
-            key = key, text = record?.text, footnotes = record?.footnotes, language = appState().language,
+            key = key, text = record?.text, footnotes = record?.footnotes, language = appState().displayLanguage,
             title = source?.title, publisher = source?.publisher, version = source?.contentVersion,
             sourceUrl = source?.sourceUrl, rightsUrl = source?.rightsUrl,
         )
@@ -166,7 +173,9 @@ class ContentFeatureController(
         val quran = checkNotNull(catalog)
         val proposed = proposedAyahs(snapshot, quran)
         val candidates = (proposed + snapshot.progress.map { it.ayah }).toSet()
-        val content = JourneyContentAvailability(verifiedMeaningAyahs = candidates.filter(::hasMeaning).toSet())
+        // Stored plans are read atomically by JourneyRepository. Content availability must not
+        // depend on an older UI proposal, a browser range, or a clock boundary between the calls.
+        val content = JourneyContentAvailability(verifiedMeaningAyahs = availableMeaningAyahs())
         val plans = JourneyType.entries.map { type ->
             if (type == JourneyType.EVENING) journeys.previewToday(child.id, type, proposed, content)
             else journeys.today(child.id, type, proposed, content)
@@ -187,7 +196,7 @@ class ContentFeatureController(
                     anchor.labelAr, anchor.labelEn, anchor.enabled,
                     anchor.optionalClockTime?.format(DateTimeFormatter.ofPattern("HH:mm")),
                     status.optedIn, status.notificationsAllowed)
-            }, isParentAuthorized(), language = snapshot.language,
+            }, isParentAuthorized(), language = snapshot.displayLanguage,
                 reminderNotice = habitReminderNotice.takeIf { habitReminderNoticeChild == child.id },
                 permissionPending = pendingNotificationPermission != null),
         ) }
@@ -197,6 +206,10 @@ class ContentFeatureController(
 
     private fun proposedAyahs(snapshot: AppState, quran: QuranCatalog): List<AyahKey> {
         val child = snapshot.child ?: return emptyList()
+        snapshot.selectedConfiguration?.plan?.let { plan ->
+            return plan.proposedNewAyahs(quran, snapshot.progress,
+                snapshot.now.atZone(java.time.ZoneId.systemDefault()).toLocalDate(), child.dailyAyahs)
+        }
         val learned = snapshot.progress.map { it.ayah }.toSet()
         return quran.verses(snapshot.selectedSurah ?: 114).map { it.key }
             .filterNot { it in learned }.take(child.dailyAyahs)
@@ -218,8 +231,7 @@ class ContentFeatureController(
         val snapshot = appState()
         val child = snapshot.child ?: return@mutate
         val proposed = proposedAyahs(snapshot, checkNotNull(catalog))
-        val content = JourneyContentAvailability(verifiedMeaningAyahs =
-            (proposed + snapshot.progress.map { it.ayah }).filter(::hasMeaning).toSet())
+        val content = JourneyContentAvailability(verifiedMeaningAyahs = availableMeaningAyahs())
         val plan = journeys.today(child.id, type, proposed, content)
         if (!isForeground() || appState().selectedChildId != child.id ||
             appState().securityEpoch != snapshot.securityEpoch) return@mutate
@@ -645,11 +657,11 @@ class ContentFeatureController(
         val current = appState(); val source = audioCatalog
         mutable.update { it.copy(downloads = AudioDownloadsPanelModel(
             choices = catalog?.surahs?.mapNotNull { surah -> source?.chapter(surah.number)?.let { chapter ->
-                AudioSurahPanelModel(surah.number, if (current.language == "ar") surah.nameAr else surah.nameEn,
+                AudioSurahPanelModel(surah.number, if (current.displayLanguage == "ar") surah.nameAr else surah.nameEn,
                     com.qurangarden.core.downloads.AudioDownloadRules.estimateBytes(chapter.lastCanonicalEndMs))
             } } ?: emptyList(),
             downloads = downloads.state.value.map { row -> AudioDownloadItemPanelModel(row.id, row.surah,
-                catalog?.surah(row.surah)?.let { if (current.language == "ar") it.nameAr else it.nameEn }
+                catalog?.surah(row.surah)?.let { if (current.displayLanguage == "ar") it.nameAr else it.nameEn }
                     ?: row.surah.toString(), row.status, row.downloadedBytes,
                 row.totalBytes, row.wifiOnly, row.error) },
             reciterName = source?.reciterName, sourceAvailable = source != null,

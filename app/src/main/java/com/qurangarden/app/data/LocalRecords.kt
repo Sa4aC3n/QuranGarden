@@ -5,6 +5,8 @@ import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.learning.QgmmStep
+import com.qurangarden.core.learning.MemorizationPlan
+import com.qurangarden.core.model.ChildSettings
 
 data class ChildRecord(
     val id: String,
@@ -18,6 +20,18 @@ data class ChildRecord(
         require(name.isNotBlank() && name.length <= 40) { "Use an alias of 1 to 40 characters." }
         require(dailyAyahs in 1..10) { "Daily quantity must be 1 to 10 ayahs." }
         require(createdAtMillis >= 0)
+    }
+}
+
+/** Optional records remain absent for unconfigured legacy children. */
+data class ChildConfiguration(
+    val child: ChildRecord,
+    val settings: ChildSettings?,
+    val plan: MemorizationPlan?,
+) {
+    init {
+        require(settings == null || settings.childId.toString() == child.id)
+        require(plan == null || plan.childId.toString() == child.id)
     }
 }
 

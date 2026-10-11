@@ -128,14 +128,29 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             BackupCompanion(id, c.text("mode"), readAyahs(c.text("ayahs")), c.int("repeatCount"), c.int("currentAyahIndex"),
                 c.int("currentRepeatIndex"), stamp(SyncRecordKind.COMPANION, id, id))
         }
+        val childSettings = sql.rows("child_settings", FamilySnapshot.MAX_CHILDREN) { c ->
+            val id = c.text("childId")
+            val revision = stamp(SyncRecordKind.CHILD_SETTINGS, id, id)
+            check(revision.updatedAtMillis == c.long("updatedAtMillis")) { "Settings revision time disagrees." }
+            BackupChildSettings(id, c.optionalText("uiLanguageTag"), c.optionalText("avatarRef"), revision)
+        }
+        val memorizationPlans = sql.rows("memorization_plans", FamilySnapshot.MAX_CHILDREN) { c ->
+            val id = c.text("childId")
+            val revision = stamp(SyncRecordKind.MEMORIZATION_PLAN, id, id)
+            check(revision.updatedAtMillis == c.long("updatedAtMillis")) { "Plan revision time disagrees." }
+            BackupMemorizationPlan(id, c.int("surah"), c.int("startAyah"), c.int("endAyah"),
+                c.int("memorizationDaysMask"), c.int("reviewDaysMask"), c.optionalInt("weeklyTargetAyahs"),
+                c.int("planAlgorithmVersion"), revision)
+        }
         val tombstones = revisions.values.filter { it.deleted }.map {
             SyncTombstone(SyncRecordKind.valueOf(it.kind), it.childId, it.recordKey,
                 SyncStamp(it.counter, it.deviceId, it.updatedAtMillis))
         }.sortedBy(::tombstoneKey)
-        return FamilySnapshot(familyId = identity.familyId, deviceId = identity.deviceId, sequence = identity.sequence,
+        return FamilySnapshot(schemaVersion = 2, familyId = identity.familyId, deviceId = identity.deviceId, sequence = identity.sequence,
             createdAtMillis = System.currentTimeMillis(), children = children, progress = progress, attempts = attempts,
             sessions = sessions, unlocks = unlocks, tombstones = tombstones, journeys = journeys,
-            journeyItems = journeyItems, habits = habits, companions = companions)
+            journeyItems = journeyItems, habits = habits, companions = companions,
+            childSettings = childSettings, memorizationPlans = memorizationPlans)
     }
 
     private fun applyInside(value: FamilySnapshot) {
@@ -156,6 +171,20 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             sql.upsert("child_profiles", listOf("id"), mapOf("id" to c.id, "name" to c.name, "ageBand" to c.ageBand,
                 "createdAtMillis" to c.createdAtMillis, "updatedAtMillis" to c.stamp.updatedAtMillis, "dailyAyahs" to c.dailyAyahs))
             revision(SyncRecordKind.CHILD, c.id, c.id, c.stamp)
+        }
+        value.childSettings.forEach { s ->
+            sql.upsert("child_settings", listOf("childId"), mapOf("childId" to s.childId,
+                "uiLanguageTag" to s.uiLanguageTag, "avatarRef" to s.avatarRef,
+                "updatedAtMillis" to s.stamp.updatedAtMillis))
+            revision(SyncRecordKind.CHILD_SETTINGS, s.childId, s.childId, s.stamp)
+        }
+        value.memorizationPlans.forEach { p ->
+            sql.upsert("memorization_plans", listOf("childId"), mapOf("childId" to p.childId,
+                "surah" to p.surah, "startAyah" to p.startAyah, "endAyah" to p.endAyah,
+                "memorizationDaysMask" to p.memorizationDaysMask, "reviewDaysMask" to p.reviewDaysMask,
+                "weeklyTargetAyahs" to p.weeklyTargetAyahs, "planAlgorithmVersion" to p.planAlgorithmVersion,
+                "updatedAtMillis" to p.stamp.updatedAtMillis))
+            revision(SyncRecordKind.MEMORIZATION_PLAN, p.childId, p.childId, p.stamp)
         }
         value.progress.forEach { p ->
             sql.upsert("ayah_progress", listOf("childId", "surah", "ayah"), mapOf("childId" to p.childId,
@@ -234,6 +263,8 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             SyncRecordKind.JOURNEY_ITEM -> "daily_journey_items" to "childId || ':' || localDate || ':' || journeyType || ':' || stepIndex"
             SyncRecordKind.HABIT -> "habit_anchors" to "childId || ':' || id"
             SyncRecordKind.COMPANION -> "companion_state" to "childId"
+            SyncRecordKind.CHILD_SETTINGS -> "child_settings" to "childId"
+            SyncRecordKind.MEMORIZATION_PLAN -> "memorization_plans" to "childId"
         }
         val ownerColumn = if (t.kind == SyncRecordKind.CHILD) "id" else "childId"
         sql.delete(table, "$ownerColumn = ? AND ($expression) = ?", arrayOf(t.childId, t.recordKey))

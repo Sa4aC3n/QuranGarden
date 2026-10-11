@@ -55,3 +55,19 @@ Executed after drafting on 10 October 2026: **30 focused static/source-evidence 
 The earlier publisher metadata phase's **15 passing Node account-client cases were not rerun**, because this phase changes no JavaScript client/auth/deletion behavior and focused HTML/security preservation checks cover the page delta. Their recorded results remain historical source checks, not a new deployed/privacy acceptance result. No new native CI, test-suite case, database schema, config, Android code/assets or workflow was introduced by this privacy draft.
 
 No browser/device run, live Auth signup/login/deletion, email, network permission request, hosting deployment, APK/AAB generation or store submission is performed by this phase. Actual infrastructure/provider retention and a reviewed/published policy remain open.
+
+## Settings and weekly-plan extension — 11 October 2026
+
+The later [settings/weekly-plan batch](CHILD-SETTINGS-WEEKLY-PLAN-IMPLEMENTATION-2026-10-11.md)
+extends three data-flow paragraphs in each language: optional child language and local
+botanical avatar identifiers, a single-surah ayah range, memorization/review weekdays and
+an optional weekly target; their inclusion in the independently encrypted family snapshot;
+and the parent's editing controls. Avatars use local presets without photo uploads.
+
+The focused HTML comparison against published source `826b30360208184376e3ce875586dac6b25e044f`
+passed: exactly six paragraphs changed and all other HTML bytes remain identical. Both
+language sections, identifiers, links, CSP/referrer/no-index metadata, script-free page,
+exact publisher/contact values and pending-policy markers are preserved. This is an
+additional source-draft review; it does not repeat or relabel the earlier30 checks as
+new runtime acceptance. Feature verification belongs to the linked implementation report.
+Public hosting, effective date, provider retention and policy approval remain pending.

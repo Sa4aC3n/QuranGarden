@@ -8,6 +8,13 @@ The current source prepares version 0.2.0. Production readiness and the actual v
 
 The [remaining implementation steps](docs/REMAINING-IMPLEMENTATION-PLAN.md) track phases 0–14 and Final, dependencies and acceptance evidence. Supabase and supporting services must remain at USD 0 per month; the budget does not authorize a paid tier. Application packaging still waits for an explicit user request.
 
+The11 October [child-settings and weekly-plan batch](docs/CHILD-SETTINGS-WEEKLY-PLAN-IMPLEMENTATION-2026-10-11.md)
+is implemented locally and awaiting its integrated native CI. It adds a child language/local
+avatar and a parent-set single-surah routine, atomic profile/configuration storage and
+conservative legacy backup compatibility. The [actual old-codec capture](docs/LEGACY-FIXTURE-CAPTURE-VERIFICATION-2026-10-11.json)
+passed295 JVM/37 suites before codec edits; that capture does not verify the new feature.
+The existing integrated evidence below remains historical until the new receipt is issued.
+
 - Original Tanzil Uthmani v1.1 Quran assets: all 114 surahs and 6,236 ayahs, immutable text and canonical/checksum validation.
 - Arabic/English Compose onboarding, parent gate, child profiles, Quran browsing, garden/reviews/achievements and session resume.
 - Child-scoped Room v2 storage with an additive v1 migration, device-bound encrypted parent PIN metadata, persisted throttling and background lock.

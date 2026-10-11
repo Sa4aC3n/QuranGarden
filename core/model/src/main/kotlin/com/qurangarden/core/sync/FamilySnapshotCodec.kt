@@ -68,6 +68,17 @@ object FamilySnapshotCodec {
                 text(c.childId); text(c.mode); ayahs(c.ayahs); writeInt(c.repeatCount)
                 writeInt(c.currentAyahIndex); writeInt(c.currentRepeatIndex); stamp(c.stamp)
             }
+            // Append only. Encoding schema 1 remains byte-identical to the captured old encoder.
+            if (snapshot.schemaVersion == FamilySnapshot.CURRENT_SCHEMA_VERSION) {
+                out.records(snapshot.childSettings) { s ->
+                    text(s.childId); nullableText(s.uiLanguageTag); nullableText(s.avatarRef); stamp(s.stamp)
+                }
+                out.records(snapshot.memorizationPlans) { p ->
+                    text(p.childId); writeInt(p.surah); writeInt(p.startAyah); writeInt(p.endAyah)
+                    writeInt(p.memorizationDaysMask); writeInt(p.reviewDaysMask); nullableInt(p.weeklyTargetAyahs)
+                    writeInt(p.planAlgorithmVersion); stamp(p.stamp)
+                }
+            }
         }
         return bytes.toByteArray()
     }
@@ -77,7 +88,9 @@ object FamilySnapshotCodec {
         DataInputStream(ByteArrayInputStream(bytes)).use { input ->
             require(input.readInt() == MAGIC) { "Invalid family payload." }
             val version = input.readInt()
-            require(version == 1) { "Unsupported family payload version." }
+            require(version in FamilySnapshot.LEGACY_SCHEMA_VERSION..FamilySnapshot.CURRENT_SCHEMA_VERSION) {
+                "Unsupported family payload version."
+            }
             val familyId = input.text(); val deviceId = input.text()
             val sequence = input.readLong(); val createdAt = input.readLong()
             val children = input.records(FamilySnapshot.MAX_CHILDREN) {
@@ -97,7 +110,9 @@ object FamilySnapshotCodec {
             val unlocks = input.records { BackupUnlock(text(), text(), text(), stamp()) }
             val tombstones = input.records {
                 val ordinal = readInt()
-                require(ordinal in SyncRecordKind.entries.indices) { "Unknown deletion type." }
+                val supportedKinds = if (version == FamilySnapshot.LEGACY_SCHEMA_VERSION)
+                    FamilySnapshot.LEGACY_SYNC_KIND_COUNT else SyncRecordKind.entries.size
+                require(ordinal in 0 until supportedKinds) { "Unknown deletion type." }
                 SyncTombstone(SyncRecordKind.entries[ordinal], text(), text(), stamp())
             }
             val journeys = input.records {
@@ -114,9 +129,18 @@ object FamilySnapshotCodec {
             val companions = input.records {
                 BackupCompanion(text(), text(), ayahs(), readInt(), readInt(), readInt(), stamp())
             }
+            val childSettings = if (version == FamilySnapshot.CURRENT_SCHEMA_VERSION)
+                input.records(FamilySnapshot.MAX_CHILDREN) { BackupChildSettings(text(), nullableText(), nullableText(), stamp()) }
+                else emptyList()
+            val memorizationPlans = if (version == FamilySnapshot.CURRENT_SCHEMA_VERSION)
+                input.records(FamilySnapshot.MAX_CHILDREN) {
+                    BackupMemorizationPlan(text(), readInt(), readInt(), readInt(), readInt(), readInt(),
+                        nullableInt(), readInt(), stamp())
+                } else emptyList()
             require(input.read() == -1) { "Trailing data in family payload." }
             return FamilySnapshot(version, familyId, deviceId, sequence, createdAt, children,
-                progress, attempts, sessions, unlocks, tombstones, journeys, journeyItems, habits, companions).validate()
+                progress, attempts, sessions, unlocks, tombstones, journeys, journeyItems, habits, companions,
+                childSettings, memorizationPlans).validate()
         }
     }
 
@@ -156,6 +180,8 @@ object FamilySnapshotCodec {
     private fun DataInputStream.ayahs(): List<AyahKey> = records(20) { AyahKey(readInt(), readInt()) }
     private fun DataOutputStream.nullableLong(value: Long?) { writeBoolean(value != null); if (value != null) writeLong(value) }
     private fun DataInputStream.nullableLong(): Long? = if (bool()) readLong() else null
+    private fun DataOutputStream.nullableInt(value: Int?) { writeBoolean(value != null); if (value != null) writeInt(value) }
+    private fun DataInputStream.nullableInt(): Int? = if (bool()) readInt() else null
     private fun DataInputStream.bool(): Boolean = when (readUnsignedByte()) {
         0 -> false; 1 -> true; else -> throw IllegalArgumentException("Invalid boolean in backup.")
     }

@@ -1,8 +1,12 @@
 package com.qurangarden.app.feature
 
 import com.qurangarden.app.data.ChildRecord
+import com.qurangarden.app.data.ChildConfiguration
 import com.qurangarden.app.data.SessionRecord
 import com.qurangarden.core.model.AgeBand
+import com.qurangarden.core.model.AppLanguage
+import com.qurangarden.core.learning.MemorizationPlan
+import com.qurangarden.core.learning.WeeklyMemorizationProgress
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.quran.QuranCatalog
@@ -15,7 +19,10 @@ enum class GateAction { OPEN_PARENT, VERIFY_SESSION }
 enum class UiNotice { INVALID_PIN, PIN_MISMATCH, WRONG_PIN, PIN_LOCKED, INVALID_PROFILE, STORAGE_ERROR, SOURCE_ERROR, SAVED, COMPLETED, REVIEW_FAILED, SESSION_IN_PROGRESS, PARENT_ACCESS_EXPIRED }
 
 /** A draft belongs to one live parent grant; a new grant cannot reuse it. */
-data class ChildProfileEditRequest(val childId: String, val securityEpoch: Int, val requestId: String)
+data class ChildProfileEditRequest(val childId: String, val securityEpoch: Int, val requestId: String,
+    val configuration: ChildConfiguration) {
+    init { require(configuration.child.id == childId) }
+}
 
 data class AppState(
     val loading: Boolean = true,
@@ -27,6 +34,8 @@ data class AppState(
     val pinReady: Boolean = false,
     val profiles: List<ChildRecord> = emptyList(),
     val selectedChildId: String? = null,
+    val childConfiguration: ChildConfiguration? = null,
+    val weeklyProgress: WeeklyMemorizationProgress? = null,
     val tab: ChildTab = ChildTab.GARDEN,
     val catalog: QuranCatalog? = null,
     val sourceUnavailable: Boolean = false,
@@ -49,6 +58,12 @@ data class AppState(
     val notice: UiNotice? = null,
 ) {
     val child: ChildRecord? get() = profiles.firstOrNull { it.id == selectedChildId }
+    val selectedConfiguration: ChildConfiguration?
+        get() = childConfiguration?.takeIf { child != null && it.child.id == selectedChildId }
+    /** Parent controls and PIN always keep the device/parent preference. */
+    val displayLanguage: String
+        get() = if (!pinReady || parentOpen || gateAction != null || settingsOpen || child == null) language
+        else selectedConfiguration?.settings?.uiLanguage?.languageTag ?: language
 }
 
 interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAuthPanelActions {
@@ -76,6 +91,9 @@ interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAu
     fun savePlan(childId: String, dailyAyahs: Int)
     fun requestEditChild(childId: String)
     fun saveChildProfile(childId: String, name: String, age: AgeBand, securityEpoch: Int, requestId: String)
+    fun saveChildProfileAndPlan(childId: String, name: String, age: AgeBand, dailyAyahs: Int,
+        uiLanguage: AppLanguage?, avatarRef: String?, plan: MemorizationPlan?, securityEpoch: Int,
+        requestId: String)
     fun cancelEditChild(requestId: String)
     fun requestDeleteChild(childId: String)
     fun confirmDeleteChild()

@@ -22,11 +22,13 @@ import com.qurangarden.app.sync.SyncSchema;
 @Database(entities = {ChildEntity.class, ProgressEntity.class, RecallAttemptEntity.class,
         SessionEntity.class, GardenUnlockEntity.class, JourneyEntity.class, JourneyItemEntity.class,
         HabitAnchorEntity.class, CompanionEntity.class, SyncIdentityEntity.class,
-        SyncRevisionEntity.class}, version = 2, exportSchema = true)
+        SyncRevisionEntity.class, ChildSettingsEntity.class,
+        MemorizationPlanEntity.class}, version = 3, exportSchema = true)
 public abstract class QuranGardenDatabase extends RoomDatabase {
     public abstract QuranGardenDao dao();
     public abstract JourneyDao journeyDao();
     public abstract SyncDao syncDao();
+    public abstract ChildProfilePlanDao childProfilePlanDao();
 
     /** Adds new owned-data tables while retaining the original children and all recall history. */
     public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
@@ -35,6 +37,14 @@ public abstract class QuranGardenDatabase extends RoomDatabase {
             database.execSQL("UPDATE child_profiles SET updatedAtMillis = createdAtMillis");
             JourneySchema.create(database);
             SyncSchema.INSTANCE.createTables(database);
+            SyncSchema.INSTANCE.initialize(database);
+        }
+    };
+
+    /** Existing children retain language/plan fallback until the parent makes an explicit choice. */
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase database) {
+            ChildProfilePlanSchema.create(database);
             SyncSchema.INSTANCE.initialize(database);
         }
     };
@@ -52,6 +62,7 @@ public abstract class QuranGardenDatabase extends RoomDatabase {
 
     public static QuranGardenDatabase open(Context context) {
         return Room.databaseBuilder(context.getApplicationContext(), QuranGardenDatabase.class,
-                "quran-garden.db").addMigrations(MIGRATION_1_2).addCallback(CALLBACK).build();
+                "quran-garden.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addCallback(CALLBACK).build();
     }
 }

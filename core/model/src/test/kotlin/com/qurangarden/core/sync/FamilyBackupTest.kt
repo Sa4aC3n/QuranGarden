@@ -121,7 +121,7 @@ class FamilyBackupTest {
     @Test fun unsupportedSchemaTrailingBytesAndHugeStringLengthFailClosed() {
         val bytes = FamilySnapshotCodec.encode(snapshot())
         refuses { FamilySnapshotCodec.decode(bytes + byteArrayOf(1)) }
-        val unsupported = bytes.copyOf().also { it[7] = 2 }
+        val unsupported = bytes.copyOf().also { it[7] = 3 }
         refuses { FamilySnapshotCodec.decode(unsupported) }
         val hugeString = bytes.copyOf().also { it[8] = 127; it[9] = -1; it[10] = -1; it[11] = -1 }
         refuses { FamilySnapshotCodec.decode(hugeString) }

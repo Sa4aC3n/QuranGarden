@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cp_edit_profile_plan">تعديل الملف والخطة</string>
+    <string name="cp_editor_future_journeys">تُحفظ البيانات والخطة معًا. تؤثر التغييرات على الرحلات الجديدة فقط؛ وتحتفظ الرحلات والجلسات المحفوظة بخطتها.</string>
+    <string name="cp_daily_quantity">كمية التعلم اليومية</string>
+    <string name="cp_child_language">لغة واجهة هذا الطفل</string>
+    <string name="cp_language_parent_scope">تبقى مساحة الأسرة والرمز والإعدادات العامة بلغة الأسرة.</string>
+    <string name="cp_inherit_language">استخدم لغة الأسرة</string>
+    <string name="cp_avatar">صورة رمزية محلية</string>
+    <string name="cp_default_avatar">الصورة الافتراضية</string>
+    <string name="cp_avatar_seedling">شتلة</string>
+    <string name="cp_avatar_leaf">ورقة</string>
+    <string name="cp_avatar_flower">زهرة</string>
+    <string name="cp_avatar_tree">شجرة</string>
+    <string name="cp_plan_title">خطة الحفظ</string>
+    <string name="cp_enable_plan">حدد نطاقًا وأيامًا لهذا الطفل</string>
+    <string name="cp_plan_disabled">دون خطة مخصصة، تبقى اقتراحات الرحلة وفق الاختيار الحالي وكمية الطفل اليومية.</string>
+    <string name="cp_single_surah">اختر نطاقًا داخل سورة واحدة من المصدر الموثق.</string>
+    <string name="cp_choose_surah">اختر السورة: %1$s</string>
+    <string name="cp_start_ayah">آية البداية</string>
+    <string name="cp_end_ayah">آية النهاية</string>
+    <string name="cp_invalid_range">اختر آيتي بداية ونهاية صحيحتين في السورة نفسها، بحيث لا تسبق النهاية البداية.</string>
+    <string name="cp_memorization_days">أيام التعلم الجديد</string>
+    <string name="cp_review_days">أيام روتين المراجعة</string>
+    <string name="cp_review_only">لم تختر أيامًا للتعلم الجديد. تبقى المراجعات متاحة.</string>
+    <string name="cp_reviews_every_day">أيام المراجعة تحدد الروتين فقط. تظهر المراجعات المستحقة والتدريب الإضافي كل يوم.</string>
+    <string name="cp_weekly_goal">هدف أسبوعي اختياري</string>
+    <string name="cp_weekly_optional">الهدف الأسبوعي · اتركه فارغًا دون هدف</string>
+    <string name="cp_weekly_goal_guidance">اختر من 1 إلى 70 آية، أو اترك الحقل فارغًا.</string>
+    <string name="cp_monday">الاثنين</string>
+    <string name="cp_tuesday">الثلاثاء</string>
+    <string name="cp_wednesday">الأربعاء</string>
+    <string name="cp_thursday">الخميس</string>
+    <string name="cp_friday">الجمعة</string>
+    <string name="cp_saturday">السبت</string>
+    <string name="cp_sunday">الأحد</string>
+    <string name="cp_summary_title">خطتي وأسبوعي</string>
+    <string name="cp_parent_summary_title">خطة وأسبوع %1$s</string>
+    <string name="cp_summary_range">السورة %1$d · الآيات %2$d–%3$d</string>
+    <string name="cp_summary_memorization_days">أيام التعلم الجديد: %1$s</string>
+    <string name="cp_summary_review_days">أيام روتين المراجعة: %1$s</string>
+    <string name="cp_no_days">لم تُحدد أيام</string>
+    <string name="cp_day_separator">"، "</string>
+    <string name="cp_week_dates">أسبوع %1$s إلى %2$s</string>
+    <string name="cp_goal_no_credit">الهدف يساعد على التخطيط؛ ولا يمنح إتقانًا أو مكافأة بذاته.</string>
+    <plurals name="cp_daily_ayahs">
+        <item quantity="zero">كمية التعلم اليومية: %1$d آيات</item>
+        <item quantity="one">كمية التعلم اليومية: آية واحدة (%1$d)</item>
+        <item quantity="two">كمية التعلم اليومية: آيتان (%1$d)</item>
+        <item quantity="few">كمية التعلم اليومية: %1$d آيات</item>
+        <item quantity="many">كمية التعلم اليومية: %1$d آية</item>
+        <item quantity="other">كمية التعلم اليومية: %1$d آية</item>
+    </plurals>
+    <plurals name="cp_week_verified">
+        <item quantity="zero">لم تُسجل آيات تعلمتها لأول مرة هذا الأسبوع (%1$d)</item>
+        <item quantity="one">آية تعلمتها لأول مرة بتحقق الأسرة هذا الأسبوع (%1$d)</item>
+        <item quantity="two">آيتان تعلمتهما لأول مرة بتحقق الأسرة هذا الأسبوع (%1$d)</item>
+        <item quantity="few">%1$d آيات تعلمتها لأول مرة بتحقق الأسرة هذا الأسبوع</item>
+        <item quantity="many">%1$d آية تعلمتها لأول مرة بتحقق الأسرة هذا الأسبوع</item>
+        <item quantity="other">%1$d آية تعلمتها لأول مرة بتحقق الأسرة هذا الأسبوع</item>
+    </plurals>
+    <plurals name="cp_week_goal">
+        <item quantity="zero">هدف الأسبوع: %1$d آيات</item>
+        <item quantity="one">هدف الأسبوع: آية واحدة (%1$d)</item>
+        <item quantity="two">هدف الأسبوع: آيتان (%1$d)</item>
+        <item quantity="few">هدف الأسبوع: %1$d آيات</item>
+        <item quantity="many">هدف الأسبوع: %1$d آية</item>
+        <item quantity="other">هدف الأسبوع: %1$d آية</item>
+    </plurals>
+</resources>
