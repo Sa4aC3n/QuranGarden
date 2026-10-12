@@ -345,15 +345,18 @@ class ChildCreationRepositoryTest {
                 assertEquals(0, second.dao().countAttempts(saved.child.id))
             }
             val restored = destination.snapshot()
-            assertEquals(source.children, restored.children)
-            assertEquals(source.childSettings, restored.childSettings)
-            assertEquals(source.memorizationPlans, restored.memorizationPlans)
+            // Merge preserves complete records and sorts their identities; source SQLite row order is not a contract.
+            assertEquals(source.children.sortedBy { it.id }, restored.children.sortedBy { it.id })
+            assertEquals(source.childSettings.sortedBy { it.childId }, restored.childSettings.sortedBy { it.childId })
+            assertEquals(source.memorizationPlans.sortedBy { it.childId }, restored.memorizationPlans.sortedBy { it.childId })
             assertEquals(source.familyId, restored.familyId)
             assertNotEquals(source.deviceId, restored.deviceId)
             destination.restore(decoded)
-            assertEquals(source.childSettings, destination.snapshot().childSettings)
-            assertEquals(source.memorizationPlans, destination.snapshot().memorizationPlans)
-            assertTrue(destination.snapshot().attempts.isEmpty())
+            val restoredAgain = destination.snapshot()
+            assertEquals(source.children.sortedBy { it.id }, restoredAgain.children.sortedBy { it.id })
+            assertEquals(source.childSettings.sortedBy { it.childId }, restoredAgain.childSettings.sortedBy { it.childId })
+            assertEquals(source.memorizationPlans.sortedBy { it.childId }, restoredAgain.memorizationPlans.sortedBy { it.childId })
+            assertTrue(restoredAgain.attempts.isEmpty())
         } finally { phrase.fill('\u0000'); destinationRepository.close(); second.close() }
     }
 
