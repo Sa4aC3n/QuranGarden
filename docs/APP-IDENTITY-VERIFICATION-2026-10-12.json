@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "evidenceReviewedOn": "2026-10-12",
+  "repository": "Sa4aC3n/QuranGarden",
+  "publicationBranch": "main",
+  "testedBranch": "work/app-identity-2026-10-12",
+  "testedSourceSha": "6bb5b179dec786a96c38cf5e3e7a9bb8901e3797",
+  "testedSourceTree": "76d0cab7ccd0243793ba2517fa1df81ed66634cd",
+  "startingMainSha": "0f86ad3ebe4967c31d327a28e46b3bf21c06def0",
+  "status": "PASS for bounded identity/brand source integration",
+  "applicationIdentity": {
+    "release": "com.ajilika.qurangarden",
+    "debug": "com.ajilika.qurangarden.debug",
+    "nativeNamespace": "com.qurangarden.app",
+    "arabicDisplayTitle": "روضة القرآن: حفظ ومراجعة",
+    "englishDisplayTitle": "Quran Garden: Memorize & Review",
+    "englishDisplayCharacters": 31,
+    "futurePlayTitleCandidate": "Quran Garden Memorize & Review",
+    "futurePlayCandidateCharacters": 30,
+    "storeTitleSubmitted": false,
+    "packageAvailabilityVerified": false
+  },
+  "workflow": {
+    "runId": 38219939392,
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38219939392",
+    "createdAtUTC": "2026-10-12T07:49:49Z",
+    "completedAtUTC": "2026-10-12T08:01:16Z",
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 114713484764,
+        "name": "verify",
+        "conclusion": "success"
+      },
+      {
+        "id": 114717160670,
+        "name": "device",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 114717160870,
+        "name": "package-debug",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "verificationArtifact": {
+    "id": 11733962338,
+    "name": "quran-garden-verification-reports",
+    "sizeBytes": 9305464,
+    "sha256": "a61a25355243e6b609df875fdc86ae3f6c6f87b040caab88987e1d946569c088",
+    "safeUniqueEntries": 128,
+    "downloadCount": 1,
+    "apkOrAabEntries": 0,
+    "review": "The primary agent and an independent reviewer inspected the same genuine completed-run ZIP; compiler schemas, JVM XML, lint, R8/task graph and merged manifests are real outputs."
+  },
+  "checks": {
+    "pythonCases": 88,
+    "pythonResult": "PASS; distinct cases, not a sum of repeated invocations",
+    "jvmSuites": 48,
+    "jvm": {
+      "tests": 424,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "all424PreviousNamedCasesAndMultiplicitiesPreserved": true,
+    "newJvmCasesThisBatch": 0,
+    "debugReleaseAndAndroidTestSourceCompile": "PASS; AndroidTest source compilation is not device execution",
+    "lint": {
+      "debug": {
+        "errors": 0,
+        "warnings": 0,
+        "informationalHints": 20
+      },
+      "release": {
+        "errors": 0,
+        "warnings": 0,
+        "informationalHints": 20
+      }
+    },
+    "R8MappingPresent": true,
+    "actualTaskGraphGate": "PASS",
+    "generatedOutputNoApkGate": "PASS in completed run log",
+    "sourceAndMergedManifestSafety": "PASS",
+    "localNodeCases": 15,
+    "localNodeResult": "PASS,0failures/skips",
+    "localMockedBrowserCases": 6,
+    "localMockedBrowserResult": "PASS; allrequests fulfilled locally/synthetically, no live Auth/deletion/cloud action",
+    "localizedLauncherAndHeaderLabels": "PASS; exact default/ar/en values and XML ampersand",
+    "actualMergedManifestIdentity": "PASS"
+  },
+  "actualMergedManifests": [
+    {
+      "variant": "debug",
+      "artifactPath": "app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml",
+      "sha256": "28ed055f52963fb22387cd4060d74fd572e78d90d2df0f980aa7ff8848ca36e3",
+      "package": "com.ajilika.qurangarden.debug",
+      "applicationLabel": "@string/app_name",
+      "launcherClass": "com.qurangarden.app.MainActivity",
+      "reminderReceiver": "com.qurangarden.app.reminders.HabitReminderTimeReceiver",
+      "startupAuthority": "com.ajilika.qurangarden.debug.androidx-startup",
+      "allowBackup": false,
+      "usesCleartextTraffic": false
+    },
+    {
+      "variant": "release",
+      "artifactPath": "app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml",
+      "sha256": "647e7cbc1e51ca2442059e1c5535b887f76feede6778b7b21ffb771cb34ea509",
+      "package": "com.ajilika.qurangarden",
+      "applicationLabel": "@string/app_name",
+      "launcherClass": "com.qurangarden.app.MainActivity",
+      "reminderReceiver": "com.qurangarden.app.reminders.HabitReminderTimeReceiver",
+      "startupAuthority": "com.ajilika.qurangarden.androidx-startup",
+      "allowBackup": false,
+      "usesCleartextTraffic": false
+    }
+  ],
+  "roomSchemas": [
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/1.json",
+      "version": 1,
+      "sha256": "f186ad56b66253524ccc259d9f564af0b166db8f8ec1d5487ff6b702a5054fee",
+      "identityHash": "3c2c52e8a5ac074eeddea8824fc0e8fa",
+      "tableCount": 5
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/2.json",
+      "version": 2,
+      "sha256": "cf17123c2ff3f4c11246afa5acfb8ae09bbed4564cb27088f76a9d375e920616",
+      "identityHash": "9387c6d8b05a462e11168996dc919071",
+      "tableCount": 11
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/3.json",
+      "version": 3,
+      "sha256": "8002ef59974d018aa8291a2e2df057c1b34ff6a45c45204c465de45576c1b1bf",
+      "identityHash": "5e35de9b05ea6329f3f3dea55db9cf38",
+      "tableCount": 13
+    }
+  ],
+  "sourcePreservation": {
+    "baselineFiles": 665,
+    "sourceFiles": 666,
+    "modified": 12,
+    "added": 1,
+    "unchangedBaseline": 653,
+    "deleted": 0,
+    "modeChanges": 0,
+    "frozenNonDocumentationInputBlobs": 580,
+    "allNonDocumentationBytesAndModesMatchTestedSourceDuringFinalDocs": true,
+    "unchanged": "Native code/class packages, source tests, core/data, Room1/2/3 exports/migrations, Snapshotv1/v2 and QGE1/keys/AAD, source assets/provenance, originalthreecontracts, publicclient/configuration and Supabase schema",
+    "newTestCasesAdded": 0
+  },
+  "browserFixtureCorrection": {
+    "reason": "The historical configured:false browser case loaded real public config, which was configured by an earlier activation batch. It failed the pending-state assertion before exercising the renamed UI.",
+    "fix": "Always intercept public-config.mjs and return empty synthetic values for the false case; retain allsixcases and security assertions.",
+    "productionConfigurationOrClientChanged": false,
+    "defaultSandboxLaunch": "Initially blocked by local socket permissions; supported additional-network command permission allowed the locally intercepted browser to run."
+  },
+  "compatibility": {
+    "newApplicationIdIsSeparateInstallation": true,
+    "automaticUpgradeOrDataTransfer": false,
+    "oldPrivateDataAccessibleToNewApp": false,
+    "transferPath": "Export encrypted family backup from oldapp beforeuninstall; set up newparentPIN, explicitlyrestore backup beforenewprofiles. PIN/cloudtokens/keys/deviceconsent are notportable.",
+    "roomVersion": 3,
+    "snapshotWriter": 2,
+    "snapshotReaders": [
+      1,
+      2
+    ],
+    "envelope": "QGE1;unchanged"
+  },
+  "scope": {
+    "installedAndroidDeviceAcceptance": "NOT RUN",
+    "liveAuthOrTwoDeviceSyncAcceptance": "NOT RUN",
+    "productionContentReadiness": "BLOCKED",
+    "fullProduct": "PARTIAL",
+    "finalRelease": "PARTIAL",
+    "apkCreated": false,
+    "aabCreated": false,
+    "deviceOrApplicationPackagingTasksRun": false,
+    "cloudMutationOrHostingOrStoreSubmission": false,
+    "paidServicesEnabled": false,
+    "monthlyServiceBudgetUSD": 0
+  },
+  "note": "This receipt proves the exact tested identity source. The final main documentation commit preserves these bytes/modes and requires complete local/remote tree reconciliation; it is not a separate native run. Earlier receipts remain historical evidence for their original identity. Mocked web checks do not prove a deployed account or installed Android UI."
+}

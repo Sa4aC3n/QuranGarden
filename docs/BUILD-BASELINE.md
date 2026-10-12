@@ -1,5 +1,19 @@
 # Build baseline decisions
 
+## Identity update — 12 October 2026
+
+User-selected current source identity: release `com.ajilika.qurangarden`; debug `com.ajilika.qurangarden.debug`. Current display labels are **روضة القرآن: حفظ ومراجعة** / **Quran Garden: Memorize & Review**. Native namespace/classes and Room schema paths remain `com.qurangarden.app`, and the project/GitHub name stays `QuranGarden`. The original component table's `com.qurangarden.app` application-ID row is preserved below as historical baseline evidence.
+
+Exact identity source `6bb5b179dec786a96c38cf5e3e7a9bb8901e3797`, tree `76d0cab7ccd0243793ba2517fa1df81ed66634cd`, passed [CI38219939392](https://github.com/Sa4aC3n/QuranGarden/actions/runs/38219939392), completed `2026-10-12T08:01:16Z`, on `work/app-identity-2026-10-12` before main promotion. Genuine debug/release manifests confirm the new IDs/Startup authorities and unchanged namespace MainActivity/reminder-receiver classes. The [identity receipt](APP-IDENTITY-VERIFICATION-2026-10-12.json) records **424 JVM/48 suites, zero failures/errors/skips**, unchanged previous case names/multiplicities and zero new JVM cases; 88 distinct Python fixtures, debug/release and AndroidTest source compilation, both lint variants 0 errors/0 warnings/20 informational hints, R8 and real no-APK graph/output gates passed. Device/package jobs skipped; Room1/2/3 exports unchanged. Artifact `11733962338` has 9305464 bytes/128 safe unique entries and SHA-256 `a61a25355243e6b609df875fdc86ae3f6c6f87b040caab88987e1d946569c088`.
+
+Local 15 Node account-client and 6 mocked-browser cases also passed; all browser traffic was local/synthetic, not hosted or authenticated-service proof. One synthetic config fixture was corrected without adding tests or changing production client/config; there was no failed native identity run. The [implementation report](APP-IDENTITY-IMPLEMENTATION-2026-10-12.md) separates this finding from CI evidence. No APK/AAB or device/package task ran. The unchanged source/lint/R8/no-packaging gates remain in place.
+
+A new application ID is a distinct Android installation with separate private data, Keystore, PIN and device consent. It cannot update or automatically migrate the existing old-ID app. Existing families must export an encrypted backup from the old app before uninstalling it, set up a new parent PIN, and explicitly restore the backup before creating additional profiles. Device permissions and reminder consent remain local. Installed transfer acceptance is open; historical receipts prove only their original source/identity.
+
+Store package availability is unverified. **Quran Garden: Memorize & Review** is the exact requested 31-character app display name. **Quran Garden Memorize & Review** is a possible future 30-character Play title, without the colon; it is not a submitted listing. [The identity pre-audit](APP-IDENTITY-PRE-AUDIT-2026-10-12.md) preserves the authorized scope. Budget remains USD0/month, and complete product/content/Auth/device/release acceptance remains partial.
+
+## Historical baseline — 7 October 2026
+
 Date checked: 2026-10-07. The original Compose matrix failed the actual CI metadata check against API 36; installing API 37 also failed in that CI environment. The functional matrix below is now verified by [run37627372145](https://github.com/Sa4aC3n/QuranGarden/actions/runs/37627372145), source `7d2d7701e288677cd22663e4b0b32edb9f15d2e6`: native compilation, generated Room adapters,75 tests, actual asset integrity, merged-manifest startup, debug assembly and lint passed. Lint has zero errors/warnings and14 informational upgrade hints. See `FUNCTIONAL-PREVIEW-REPORT.md` for device evidence and product limits; earlier audit documents retain historical failures.
 
 | Component | Selected | Reason |

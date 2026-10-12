@@ -1,5 +1,15 @@
 # Phase 0 architecture
 
+## Current application identity — 12 October 2026
+
+The selected release application ID is `com.ajilika.qurangarden`, with `com.ajilika.qurangarden.debug` for debug. Display titles are **روضة القرآن: حفظ ومراجعة** and **Quran Garden: Memorize & Review**. Only the installation identity and display copy change in this batch. Internal `com.qurangarden.app` namespace/classes, generated Room schema locations, pure-model packages and the `QuranGarden` repository/project remain stable.
+
+Source `6bb5b179dec786a96c38cf5e3e7a9bb8901e3797`, tree `76d0cab7ccd0243793ba2517fa1df81ed66634cd`, passed [CI38219939392](https://github.com/Sa4aC3n/QuranGarden/actions/runs/38219939392), completed `2026-10-12T08:01:16Z`, on the identity staging branch before main promotion. Its genuine merged manifests confirm release/debug package IDs and authorities `com.ajilika.qurangarden.androidx-startup` / `com.ajilika.qurangarden.debug.androidx-startup`, retaining `com.qurangarden.app.MainActivity` and `com.qurangarden.app.reminders.HabitReminderTimeReceiver`. Room1/2/3 exports are unchanged. [The exact-source receipt](APP-IDENTITY-VERIFICATION-2026-10-12.json) records 424 JVM/48 suites with zero failures/errors/skips and no new JVM cases,88 Python, compile/lint/R8 and no-APK gates, with device/package skipped. [The implementation report](APP-IDENTITY-IMPLEMENTATION-2026-10-12.md) and [pre-audit](APP-IDENTITY-PRE-AUDIT-2026-10-12.md) document this separation. Historical source receipts, schemas and installation evidence retain their original identity; the Phase0 architecture below is the original snapshot, not a description of today's implemented product.
+
+Android treats a changed application ID as a distinct installation with private storage and Keystore boundaries. It cannot update the old-ID installation or read its private files. Transfer requires the parent to export an encrypted family backup from the old app before uninstalling it, set up the new app's independent PIN, and explicitly restore the backup before creating additional profiles. No copying of PIN/keys/session tokens or automatic permission/reminder-consent transfer is implied. Actual installed transfer is unverified. Package availability and store publication are unverified; no APK/AAB or new service resource is part of the source change.
+
+## Original Phase0 snapshot
+
 Quran Garden begins with two modules. The application ID is `com.qurangarden.app`.
 The native Android shell uses Kotlin, Compose and Android string resources. No
 Quran text, audio, religious explanation, canonical ayah-count dataset or child
