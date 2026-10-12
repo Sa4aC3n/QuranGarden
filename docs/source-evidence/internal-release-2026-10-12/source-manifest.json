@@ -1,0 +1,4086 @@
+{
+  "commit": "53fc94f89f7a38182a66f7b356d034ab767e1977",
+  "tree": "a36ab4e3413e07b224f6da769c6991807efbe285",
+  "files": [
+    {
+      "path": ".github/workflows/android-baseline.yml",
+      "mode": "100644",
+      "git_blob_sha1": "f11752e82d95030c88d813209cc0c723ee3a759e",
+      "sha256": "85ba9f1269f2260f00c03a3754b12051ab4ac7fe2a7cdbf2a9db3a3daae508bc"
+    },
+    {
+      "path": ".github/workflows/source-acquisition.yml",
+      "mode": "100644",
+      "git_blob_sha1": "82707b67d1300ffc7f109217ce9036906e90fcef",
+      "sha256": "7db0b5fe02133c42c497a3c4fe8ae8368d6afea138fde81aeba2578805fd8539"
+    },
+    {
+      "path": ".github/workflows/supabase-public-checks.yml",
+      "mode": "100644",
+      "git_blob_sha1": "1ea95d53a5c2a330a8ff61885048897d3004309d",
+      "sha256": "2fac18235bb448d90d747abac0c42e31c3e46ebf062ff7204f0ab3095216e67c"
+    },
+    {
+      "path": ".github/workflows/verified-meanings-publication.yml",
+      "mode": "100644",
+      "git_blob_sha1": "1ebfab4618c11fad882f5c856cac3cbd767e9b83",
+      "sha256": "b4cba595c0429c079aa6fee23b4265996f8142de88f61f8380eba7787075c7a0"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "git_blob_sha1": "2ab7a5e11c3f9e160b8df02cb2f74c60c2473218",
+      "sha256": "4772b1cd3befc2fb35ced449f9be49c9c4b3f94f8b7cdd84a9f5ee040175d42c"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "git_blob_sha1": "cf73f5b8b398dc4aa26472345b5d7f278a36cb7e",
+      "sha256": "3ec99dbaf7e3d85f758b2a8b8799011a8076f9eb9116a7c14f4575cfba625228"
+    },
+    {
+      "path": "MASTER-PROMPT.md",
+      "mode": "100644",
+      "git_blob_sha1": "1f9366a94cd9c1aacac3293c0d2667c53af77bac",
+      "sha256": "beea63edd1d3d9a548fa18d0340c850a807e4dd791e90cca6bd05f0585c30932"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "git_blob_sha1": "b79a0cb7bc5c020941ac565d379b6215da77e185",
+      "sha256": "512f2f356cbcbb5e0fa9fee68309af370fed2ff25cc4e0370dcbda234a870708"
+    },
+    {
+      "path": "REQUIREMENTS.md",
+      "mode": "100644",
+      "git_blob_sha1": "a5f2bc7d1cb73520c9140dc15df16df2e27eb1fb",
+      "sha256": "cfe0b9a0facc3794234dc2f4ba8a82ff1da2e85baeb3f0ad045e59509c37b707"
+    },
+    {
+      "path": "SPEC-KIT.md",
+      "mode": "100644",
+      "git_blob_sha1": "33c52a7472f07826cef67bce5bdc3d3bb9aa8ea6",
+      "sha256": "bb5fc33707733df6af81a700045e17be947828775a2b8c6c40dcbd6212304f70"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "mode": "100644",
+      "git_blob_sha1": "29fe73dbd1cdd260a4cab65e49fc4d0a93d036fb",
+      "sha256": "89debd7ca8d43fec783d7bf4fc3bd65e1f50269266e33f61e03e4aab207a6098"
+    },
+    {
+      "path": "app/proguard-rules.pro",
+      "mode": "100644",
+      "git_blob_sha1": "2c566ac55c28f82beb3fb022060a46fc3b09d970",
+      "sha256": "0bd29586b48431a19f854c11c5569ab4bcce92233f82faa64e0f92bb194434b4"
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/1.json",
+      "mode": "100644",
+      "git_blob_sha1": "65d306fc39f0a5308d5bb96297da6987bfd17051",
+      "sha256": "f186ad56b66253524ccc259d9f564af0b166db8f8ec1d5487ff6b702a5054fee"
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/2.json",
+      "mode": "100644",
+      "git_blob_sha1": "f8ca62400e599fb2fc7e29a27c3178fc70cd7521",
+      "sha256": "cf17123c2ff3f4c11246afa5acfb8ae09bbed4564cb27088f76a9d375e920616"
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/3.json",
+      "mode": "100644",
+      "git_blob_sha1": "ddd219624471243966728fafdb69882f01ae987c",
+      "sha256": "8002ef59974d018aa8291a2e2df057c1b34ff6a45c45204c465de45576c1b1bf"
+    },
+    {
+      "path": "app/src/androidTest/java/com/qurangarden/app/FunctionalFlowTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "86ce6ae7aa79ea62e29c3eadf87541f9826a7212",
+      "sha256": "d9971e34cc2a04c51ee1e1e117cbe16b6bf8b051fd30692b42112767b99ca951"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "mode": "100644",
+      "git_blob_sha1": "1fd6450eabb06e5a5386c11695aca34f9241f1dd",
+      "sha256": "16bf033f7123245664314b2d0e74ac6b80e4bfbbca7ae8f3216c8123077973e9"
+    },
+    {
+      "path": "app/src/main/assets/audio/mp3quran-manifest.json",
+      "mode": "100644",
+      "git_blob_sha1": "928efbcb220a9b542a4b166c6bfce79ffe1c4518",
+      "sha256": "98985627b6436968b732df4ce30c38b52efee0b82e375c4e8c93115a83c59b89"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/001.json",
+      "mode": "100644",
+      "git_blob_sha1": "c39635fe9344fb9e3ad0c12258877cf8cadaf601",
+      "sha256": "0c9bb108658fac2e16e39c4ecd0a4f2f1977e55bd77c420260a58ee057b7451a"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/002.json",
+      "mode": "100644",
+      "git_blob_sha1": "7b947817897c627334102874b63f0378b2c8c1c0",
+      "sha256": "ad47d4a275e9e290b4987b1be6f4ac26ec7623a627406121edabc1b1f00360b4"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/003.json",
+      "mode": "100644",
+      "git_blob_sha1": "6cde2efe2f5ef6b16ac5ee1e86e6683ddfda6db6",
+      "sha256": "cc2e7cd8b3a48ecc9eeb22fbfdcb7db10dbac3e88838378b2804ac5535df3518"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/004.json",
+      "mode": "100644",
+      "git_blob_sha1": "15a891d56202d4eff340a6e520e56b7f8cd5a879",
+      "sha256": "41a439174b2659271093e0ab97e609cd39eed3f1fa8d0f61932b8bb7ef756003"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/005.json",
+      "mode": "100644",
+      "git_blob_sha1": "b32d0fd5f2492d75ad79fd5797e1cc13ca781c68",
+      "sha256": "f514baf20ecd6bf02b95445dfa8d963ddd7a4636862ebf6ddc521b4e778962c7"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/006.json",
+      "mode": "100644",
+      "git_blob_sha1": "ff0c30f4313ffb96940d1e4ea387c0edb0e1d9be",
+      "sha256": "fcda5f83e271e34e1fdaf2baa1eeae580cccc6a355822713551903a193486ef5"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/007.json",
+      "mode": "100644",
+      "git_blob_sha1": "ac7e78e97ab1ebc7fbf662edab36dd17b4f3c344",
+      "sha256": "5d5ca82d1ac8369ffc736c4393594cd7bc87c63913076b0b6ed4b18db0a67c87"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/008.json",
+      "mode": "100644",
+      "git_blob_sha1": "0461fec6e0e86b2c936940be49f4ad58f9286a5d",
+      "sha256": "2c512c38f57ad0ef215450111a607ee05708434cb89ac235f080f40eb7884c6d"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/009.json",
+      "mode": "100644",
+      "git_blob_sha1": "0c770c62d92898570b1f706153ddffbb7b57b1e6",
+      "sha256": "7a343fdbc71242d5e8fe5cd9c44be88f1d04643377fb0aede705b5e7bae768ee"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/010.json",
+      "mode": "100644",
+      "git_blob_sha1": "6e6d4baf7ffdd67a6217016f4367059ee98bd24b",
+      "sha256": "9ae2b1e2eadc3bfac982f6fb39cd3e255715e94b928c3c4cb2972def77d8bb4d"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/011.json",
+      "mode": "100644",
+      "git_blob_sha1": "83536e90792da5ea5b3095ed4c12266c96b4c746",
+      "sha256": "c7005064b45bff3e49db938a06a9d1293de9e5a1bb1e58a0721032cdb71712b2"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/012.json",
+      "mode": "100644",
+      "git_blob_sha1": "2f98d686e1ddcb5b056d5257ef9672b52ab48cc5",
+      "sha256": "4cb650a36ee594270a54a7742a6a93ef3adfc0ca3feb17211351bf7eed919830"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/013.json",
+      "mode": "100644",
+      "git_blob_sha1": "4602294ba733c4d1f1817c256759cc3e81b9675f",
+      "sha256": "1200df11b47d5329dea0eab70af76385eb3e2faad7ffc5ef2ea5b248daf40c9c"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/014.json",
+      "mode": "100644",
+      "git_blob_sha1": "631bbff9031e345b4c913669fe91b3253239d12f",
+      "sha256": "92931c6a15daf534cea73d0db13f637d278a780609a08f17fefa31538d9fd0f1"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/015.json",
+      "mode": "100644",
+      "git_blob_sha1": "7facfb6f246c137fe73388a46a7677ba0fb518a3",
+      "sha256": "c33f39e5cc8f9fe0317892c783bfee4197a3ce6bc03d1c1971d38cd12e4feb49"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/016.json",
+      "mode": "100644",
+      "git_blob_sha1": "a7ab5a5841393255d280d6b453f454a7bd8ec8b1",
+      "sha256": "8b912e37df6023e97c616b569939153803e39429b83c739b85e5b56ee0c588a9"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/017.json",
+      "mode": "100644",
+      "git_blob_sha1": "76fb5ef84bcbd0f3a3619c875cfc0bc9c156af38",
+      "sha256": "6c7c064e05c2e5e978266983257392a85cf10061efafae47fa0a4a6ad4b11704"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/018.json",
+      "mode": "100644",
+      "git_blob_sha1": "1c1e046ee41f551039c2722aabd938b1c51f94a1",
+      "sha256": "0e059b090825086983759cd96506ef3f9c32a85df0d3a59f6348a7b7d083854c"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/019.json",
+      "mode": "100644",
+      "git_blob_sha1": "6f7b96323eea2318fb624c1f6bf1cf7e8b96a9c5",
+      "sha256": "61fca936f3bf1c8b50a43f829052314323ce02253acf4380eac0fce84d6d1c2c"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/020.json",
+      "mode": "100644",
+      "git_blob_sha1": "eed30191876be24c20e0541ef12901fcbdc3b4ac",
+      "sha256": "bc7b803585dcb5ffb505e3dac5eda841de3a90bbd3d36583e044cdc8aa80a4f5"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/021.json",
+      "mode": "100644",
+      "git_blob_sha1": "4d80a6f9c7d8a2f8796c9b0b4b5151f19f4920db",
+      "sha256": "59dbf7959474832e5ee3baef53fdaa7e832b141a09fc23ac22f553a26b0033b0"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/022.json",
+      "mode": "100644",
+      "git_blob_sha1": "eb0aff18af940aa1f0ef9c35e2bb6df520352473",
+      "sha256": "c9132d9a79f49a037109f1c1651765f219d704d1a67eabb1712e2ebf958998c8"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/023.json",
+      "mode": "100644",
+      "git_blob_sha1": "16919457ad3b278524189c26b36785f45b3fac42",
+      "sha256": "524a5dc6fdb5cccf0bf7f9c40e388ff1470f5b51930b3d053e30b986c0f5e322"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/024.json",
+      "mode": "100644",
+      "git_blob_sha1": "29231cb74c613d37befcd1a8db95502c5ee21875",
+      "sha256": "1eb63c4006b52dc43214a0a056c63746c30d2faf5abdd32498e572bef9f8f56b"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/025.json",
+      "mode": "100644",
+      "git_blob_sha1": "619db8840ea9d678348bc61ee22ef914dc4c5a09",
+      "sha256": "62b94b7e2289053c86e05d972673d813bc836bfabff14d9f03796b1ecd7ad97f"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/026.json",
+      "mode": "100644",
+      "git_blob_sha1": "391c7a6a73488960b8261b386347155bdc38724c",
+      "sha256": "74106b8e2872b966b65e8b8f9f83d1a76904e4b33ee59e8532300639b8f8f45d"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/027.json",
+      "mode": "100644",
+      "git_blob_sha1": "822736cdd45060376499f9309daf25691c2b48ba",
+      "sha256": "434e002beb2f02487cfed8dbe6dd0f2b9e9f2650c323cb0633353f316a0dcb7e"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/028.json",
+      "mode": "100644",
+      "git_blob_sha1": "63625fd3001e548e529661731b9cc2e5cdc2419b",
+      "sha256": "e9af7c4b790fbc6a7392afe5732a6b7fe1911c96a75c7bd97729ac7940edd946"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/029.json",
+      "mode": "100644",
+      "git_blob_sha1": "b66cfa361bd6878068a6d5bbaa87628a17f14964",
+      "sha256": "b4288e8db97a1bf81213c5ba36a66212efd629e238decbbe6f043c2c8781790d"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/030.json",
+      "mode": "100644",
+      "git_blob_sha1": "9a73519fad6aa4846312026cc209169014a11fc5",
+      "sha256": "52728f99dc60a0c87cedb429024f52861d44765dc8120df3184c40d2a35d2419"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/031.json",
+      "mode": "100644",
+      "git_blob_sha1": "6b18d92fc23a02d13dbf712f60409e7f63bbe552",
+      "sha256": "e8571959f26c0725e9eedbc7d114a9e0819925fb3dc6b1a6a7ece6e6ee43ae3a"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/032.json",
+      "mode": "100644",
+      "git_blob_sha1": "941e6c340b9598ec3b48a2981efe036ad8acc4c2",
+      "sha256": "8cbb554d48116fa92d463aa1036a4e68348e1de2c41b9461023a3376ae9c6c3f"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/033.json",
+      "mode": "100644",
+      "git_blob_sha1": "58461948ac98d80b5e0d6d9e6cece11da339cb62",
+      "sha256": "9123f9ccc738e1597061a863200727b7f902565cbb953896c95ec0c68b3f33fe"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/034.json",
+      "mode": "100644",
+      "git_blob_sha1": "81fc2b966c498fd5a72029b6b00191be4f589541",
+      "sha256": "05c0e8cf7c88a4901339869b60fe433e2ec7a2c1a5b5e06cc3e066fe47493346"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/035.json",
+      "mode": "100644",
+      "git_blob_sha1": "dc9f7d51b32d7a98c857d49d897215a9602537d2",
+      "sha256": "6a7f5a4baf027924cda344829c45ee3b436731d2157ee0101e5a4a00d75456b0"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/036.json",
+      "mode": "100644",
+      "git_blob_sha1": "b79fd1e73f67e7cadd35b3a470f20f9f4c09c35e",
+      "sha256": "5c221f2f39c998c140362fb6d6ac55789e4ffec42c83d8210bb192a7bf15f63a"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/037.json",
+      "mode": "100644",
+      "git_blob_sha1": "2e3c70687d6b1ac3d605630a2ea090ef3e6a5729",
+      "sha256": "8c9161c72928dee104ee9f0ab467b0cec76f2a1a4110d22de8630f0abfdb4736"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/038.json",
+      "mode": "100644",
+      "git_blob_sha1": "c42128e50f2e64def7cd0df16c41d48d161e8291",
+      "sha256": "9a552b58bc9c80a419ae569e6541a55ea9ff1b6ef87926942cfe601c4d9884b6"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/039.json",
+      "mode": "100644",
+      "git_blob_sha1": "b1e06111d51797179f6fb54f1d67797633c04b24",
+      "sha256": "19850a1a4397cb09414185056f5394e4a7d3275661973bb2e4c4626b9253ed42"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/040.json",
+      "mode": "100644",
+      "git_blob_sha1": "f9574301790c32dcf224f47aaf09320d588cbdf6",
+      "sha256": "b8e0b2f1f79355872b3c66cb94213b9f37789d403033eedad622b7075185c4fa"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/041.json",
+      "mode": "100644",
+      "git_blob_sha1": "131cd3dd48660918aa060ab85063bcd4718cf52a",
+      "sha256": "031a689af16ad996fde1eb33dd9edba07effa4377f6425e3ee3c4d6fd0a581bc"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/042.json",
+      "mode": "100644",
+      "git_blob_sha1": "9220b4fefff2c0087cdff6dee5be7a75b239e0a4",
+      "sha256": "c5c3e0663c5745735cdf93d555414ee630ff74beae6da9c5f8ecc40172560d86"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/043.json",
+      "mode": "100644",
+      "git_blob_sha1": "d487083daa37d28711f2d34f54403651fbee1a77",
+      "sha256": "22df1d7e7a97e87adbf929331560a9631711b9ff27d713032875ad6159c45822"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/044.json",
+      "mode": "100644",
+      "git_blob_sha1": "82b82d4ac78a8ef578119d0bd67638834136be35",
+      "sha256": "36e29c58275205c512ba6971d22db67572dbff1150d5ed33b5d035948d96b5ac"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/045.json",
+      "mode": "100644",
+      "git_blob_sha1": "6c000ece5a051c6c27bfd527140481a56876409f",
+      "sha256": "2fa83bed3a793683a9bd706fdf42008f22040cd901391c429f3131f8a37121c9"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/046.json",
+      "mode": "100644",
+      "git_blob_sha1": "5e5bf5eec8de18bac2b32c3d030d129a4d8843d2",
+      "sha256": "ebd89c1e9d27af5f16d9ffb29323761a0077cdff03e04378929c40b776913756"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/047.json",
+      "mode": "100644",
+      "git_blob_sha1": "04fe65f3beb158719d1ecc5f8a32ba3b90e80785",
+      "sha256": "ec13a6f46149af95c73dfcd2cb550ba3f942127ed78a7ef9017f22b0ea3082f0"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/048.json",
+      "mode": "100644",
+      "git_blob_sha1": "b0710e374aa06f3ef3214c6ddc4fe3830343adc1",
+      "sha256": "2d19b867d14f2cc6d77034e51e983fa19d87c4dc420592d97f269a759d21e07f"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/049.json",
+      "mode": "100644",
+      "git_blob_sha1": "73a0d6b15725b35540b14cfc89d7f52c74b111b7",
+      "sha256": "008b1ae0c8980218c584d7f06ac202cfebb790a026a87c2dcd3f29f301e9ae5f"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/050.json",
+      "mode": "100644",
+      "git_blob_sha1": "0ab62764923d4cf336f10972afd37c614a02bfed",
+      "sha256": "59a003d3dcf25bc8be3fb1e3d9f97b3b55c368b45c7b4b2d2d5217e2f70cca8b"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/051.json",
+      "mode": "100644",
+      "git_blob_sha1": "7806fe953fde8679c8254639d76b1dc6f951e40a",
+      "sha256": "35984e7d9d34e1728c55bc7874d4c0217d34b63e7f643cd16bfa197fa65e8b5f"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/052.json",
+      "mode": "100644",
+      "git_blob_sha1": "9306d6580e60f8de3e05168310089a023a58e79c",
+      "sha256": "5f0a6aabe064ddb87d1aad12a0e8eb0cf17f792ab8214f977b3cd1c5dbab8b82"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/053.json",
+      "mode": "100644",
+      "git_blob_sha1": "fde6a14142f7cfbb8f81966f1b9d200b11d008c4",
+      "sha256": "d8d87c94a8b091c21a0719d42fe0463ba3195a5f72d2f9908beb57831ceb28df"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/054.json",
+      "mode": "100644",
+      "git_blob_sha1": "f700fddd91801ddc37b1b652384da171b8b1aa89",
+      "sha256": "dc78bcfce3f7d9a25f4aef68fbbf97fee592b3cae2bfabb64a819b6871cdce0a"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/055.json",
+      "mode": "100644",
+      "git_blob_sha1": "8cbaf54232eb860c81ef7bd6445e4a2c30517eeb",
+      "sha256": "a5e5052f712d808347c536bc0e9eab980fa2db3c4e651836732225a9d42ce726"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/056.json",
+      "mode": "100644",
+      "git_blob_sha1": "0e408d906d83129df1920facd9e3b79afce7c268",
+      "sha256": "0b8bdc79f4e93ae95092341eb9a5ccff65dd6d8f15323ee31a8c4d39ed3bc758"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/057.json",
+      "mode": "100644",
+      "git_blob_sha1": "5156b7d04a4d38076d8ec2d1d426c7c4f0f1a973",
+      "sha256": "8a31a696e8e5d850a8ee81c814ac3056c324b65b2a89bfc5c94cfc7c28fe4ef6"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/058.json",
+      "mode": "100644",
+      "git_blob_sha1": "01faa7518e55891d309e3140cf020222a4a8a1c8",
+      "sha256": "d1c579ce758ad9777b541cce51ae76c83e8e6127c66e3b33bd7775fa5813d42a"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/059.json",
+      "mode": "100644",
+      "git_blob_sha1": "490e07b1dee3ac337f7897d0862f5ff9351084d3",
+      "sha256": "1d48cb836ea8f3d7ad56b1f2d49790807191d6629901643992ffe2fd5dddcbb2"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/060.json",
+      "mode": "100644",
+      "git_blob_sha1": "fef29cf24ef31ab2253af534bf2ad1a8f9c681c6",
+      "sha256": "eb1f35c6cf1503599817d50581ec2b46137a80b5eef392b0cbcd791fae9e68dc"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/061.json",
+      "mode": "100644",
+      "git_blob_sha1": "6afbd9df94276f4aa67040209ccca59f19f017de",
+      "sha256": "d440b99ff19cad733b4cc7b1ca001312da46b7db641c2ca30f9e9124391030c6"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/062.json",
+      "mode": "100644",
+      "git_blob_sha1": "fa09cd981e0efe0a103e26d3ce48bbfec1fd30b4",
+      "sha256": "887dadc9814098f8b6c59999993f0e9f5ffcc3ae33c35ec5b6119a9441ac66bd"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/063.json",
+      "mode": "100644",
+      "git_blob_sha1": "84f9cb3d6ea9c60a7f62ac9c0bd6f75d3c6dfbf1",
+      "sha256": "1a48cdf8496037aa6777512cb836e1ce5dffd36d789848f0b68d85b2a51724c2"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/064.json",
+      "mode": "100644",
+      "git_blob_sha1": "bf106c1da0cb1c66b87b08e9f0556149826c896a",
+      "sha256": "168f60496a817ca2d33f22512d059b35df3b95c4a737fb85947fd22ec7972544"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/065.json",
+      "mode": "100644",
+      "git_blob_sha1": "fd227121f54e33cc351b6962b166fd0d3013344c",
+      "sha256": "edcff65bb7cef6dffd0fdcba997b43fc31c6cd1577f576fc861d95d7f172b382"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/066.json",
+      "mode": "100644",
+      "git_blob_sha1": "046889358e6a153197726b14a716101ce6f24c76",
+      "sha256": "e60ecc3eb94e6c5f3eeeb6b0ef9b6047041aa243e35be0def41cbe67727fe33f"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/067.json",
+      "mode": "100644",
+      "git_blob_sha1": "4db99d73ff8bbe841d7ebcd8b0fde4c735161d6a",
+      "sha256": "7c010a00176e66e5e4b2d32860d999f6f7aae40652d685e5979d9f41ba322fab"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/068.json",
+      "mode": "100644",
+      "git_blob_sha1": "90f352c7cbc2832678661765c679ea72753609d3",
+      "sha256": "b434df308e7b84f1430ab3b52649aaf46e2b53a3d3e697cbd398f575d68f8596"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/069.json",
+      "mode": "100644",
+      "git_blob_sha1": "677ab4e32caa79a5765462d405ebbd333b94a735",
+      "sha256": "cd28fed4abed4d142316d758eb9782647f49047613c208cbde4c63040df993b5"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/070.json",
+      "mode": "100644",
+      "git_blob_sha1": "d2c6d3759cf76856d8136752d98ac7615af25a38",
+      "sha256": "df30818a16d6269d6d2fa9c57de77a8ca8bfa42cfb2f457cf297044f363d1a49"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/071.json",
+      "mode": "100644",
+      "git_blob_sha1": "00f5d83cb5c75f032eae4802ca2af2da029d6582",
+      "sha256": "9768f766214b0b7c4ee6f07c429517c146b40eba023a74b02da7364cb43061d9"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/072.json",
+      "mode": "100644",
+      "git_blob_sha1": "3dabd9941f88ae5aeffd91d0960e7d53356a967a",
+      "sha256": "fcbf718bc86ee059da6ae552d7381db703127971b6d62b79c3099d3b34161d58"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/073.json",
+      "mode": "100644",
+      "git_blob_sha1": "f0ff7e7e7d7a9ca8908089415b2d90fbe61ea16e",
+      "sha256": "1e5693c48c6f952a79ac8ac0fee35535fff47fb24013048f8f41c764ed3c966a"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/074.json",
+      "mode": "100644",
+      "git_blob_sha1": "13f0b98e146bc94cc8fb8abce1a826102fedabc1",
+      "sha256": "ae4cc3f3164612692508ddaf7f8cba615d55498a51a4b9ce1e39850cfaf7a82a"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/075.json",
+      "mode": "100644",
+      "git_blob_sha1": "0391a9bb7d0db47ce517f82830702dde78376b65",
+      "sha256": "394165b90a5ccb4abc9a7182b9c82e10434ba77307f96f83e06785dd44ceee31"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/076.json",
+      "mode": "100644",
+      "git_blob_sha1": "d3f345de9776deed5568a07083805704148a8120",
+      "sha256": "b92417ae4fcb8223b633b97cf7ac8d94a74b3b42c1ab65a1465115a252029102"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/077.json",
+      "mode": "100644",
+      "git_blob_sha1": "1982b5da06dfb56af6b3b782ed58ae919a1551e6",
+      "sha256": "4e5f8e82bffee5368ccc80ddc4d6141383e20911beb8f02f1341e53b7cd5f934"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/078.json",
+      "mode": "100644",
+      "git_blob_sha1": "cb4e7b8f712954c2cb7b8ec02835e9cd35d32be4",
+      "sha256": "082f36cbb20dd942b163020920c0a2ef67b60c5237f3f77a89cd070915ac1c3c"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/079.json",
+      "mode": "100644",
+      "git_blob_sha1": "5ae44579720cb984dd2310f6305c24e9fc33e2f6",
+      "sha256": "83510d66a808eac9db092da012fb94dc9732922675f2d048b27d5c5e3c633a3e"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/080.json",
+      "mode": "100644",
+      "git_blob_sha1": "c342951c208cd92aa4729337836573c3ecc76836",
+      "sha256": "66de027058e061074e44617c9bf46c06b49c5e5bc6ae50c4e03e747e8ad645ed"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/081.json",
+      "mode": "100644",
+      "git_blob_sha1": "18c4986d06f464b009a09f8a8e60fc6d6093b648",
+      "sha256": "fdf7bbc84959a3820690837191d9ac00111a7b5ce32ca359ce834ba60ebd5304"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/082.json",
+      "mode": "100644",
+      "git_blob_sha1": "e0f992843dcb26b7092afc5349e1a86c74b075f0",
+      "sha256": "518c4306fe5bd6f2bb65fc2371addf1a8128956d148a0ee4ffb7a43e80f2cd12"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/083.json",
+      "mode": "100644",
+      "git_blob_sha1": "5f425dd24e5ad475f6d45531472c4f093eef6a5b",
+      "sha256": "ff3213d58fb069404e41fddbc62ffe4124b4d833f34c51e87f9c1b7fe9dbe806"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/084.json",
+      "mode": "100644",
+      "git_blob_sha1": "d13b9932350f3d2ca3b21b281c222d1f8b2995b7",
+      "sha256": "ad8b4aabb928a9369a0b53d9d0e9915eb36a9418a796817cc3ac83eed3f5f331"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/085.json",
+      "mode": "100644",
+      "git_blob_sha1": "39878f5859f15aa78cc7f6f44e51bf1434b27d98",
+      "sha256": "c7a55780035eadae7ba626c8b81715b250fdd6a157a5802f6c85247418bf81c2"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/086.json",
+      "mode": "100644",
+      "git_blob_sha1": "b8d1333334d20c17f12b8527ebad89bc5fda2e04",
+      "sha256": "a4be9a33b4fadf0b7a571a4fc733d25d6c7f4a28b0c302b429b3bfca4a2528ee"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/087.json",
+      "mode": "100644",
+      "git_blob_sha1": "dfe6512295b21f015a35d0a035fe6ebc7f449dc0",
+      "sha256": "151bf452cd576af4b0cd49c0fb87aaf84e4245b3726bfed85818fa1deb1bd51f"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/088.json",
+      "mode": "100644",
+      "git_blob_sha1": "36f886641d8a6535122a27419944326c5424e504",
+      "sha256": "65099528db75dc19483900eaed94fce0f60bf4ea026233b92a8b26cbdf289ea7"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/089.json",
+      "mode": "100644",
+      "git_blob_sha1": "d77564c545b833b9d8cff82cc22aa038b353a77b",
+      "sha256": "5858ba9e73120e18345c93bf2a1523a4c8430bcc798173a50db68e097f4711ea"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/090.json",
+      "mode": "100644",
+      "git_blob_sha1": "cc87f7496d9fefc30d8811c6099b59d67d51d4de",
+      "sha256": "8b082378cdfe7382c21aaa8073a4a74ad765ddd68e8d6930f775c0caacb6e793"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/091.json",
+      "mode": "100644",
+      "git_blob_sha1": "4e8aa897ae3aebed7ccdb0bc392e7d3e8bc3a1be",
+      "sha256": "9d5c8c34717caf391442fc5422d634630ac916c7dfca6f4527b235c844e42bdd"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/092.json",
+      "mode": "100644",
+      "git_blob_sha1": "3ecb336c6104a0f3ed3068309858d4ff18292deb",
+      "sha256": "3cd031fa65feee0ab3541d392a282386410281d2275928d7be654896a3fb5bcc"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/093.json",
+      "mode": "100644",
+      "git_blob_sha1": "dcdaaac9f6e1b57f62923014d3abf87463e7c8ac",
+      "sha256": "1a69a97a2bcfefaf7c623199ff59b1ca97fc9d62865248ba93521ebfd54d6f39"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/094.json",
+      "mode": "100644",
+      "git_blob_sha1": "707775c21ed2943367b2b230a34b55d4e8973a43",
+      "sha256": "4da36fe48930ff8a73c9acebb70aa40ce1825e2c47645dcb7be90990498c9fef"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/095.json",
+      "mode": "100644",
+      "git_blob_sha1": "2c8f5697709170b9da2a3c891b70a18e405c073d",
+      "sha256": "14730d04625983d950c5333198f53b74b8f9d6a8a59ec5f0a243da823d940607"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/096.json",
+      "mode": "100644",
+      "git_blob_sha1": "afeff250977a0a9ffddbe6fca9b884ae853f1687",
+      "sha256": "0b796f760502c4b6318655c4fe90f0c0a766e055c695876f6596b6ea0f4880a9"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/097.json",
+      "mode": "100644",
+      "git_blob_sha1": "d21cc070e75cd23b871c861f280abbfc39bb504d",
+      "sha256": "fb017431523b73a805bd17e487cc95d423e13ae17db0cfc891bbd1f8205c3b8f"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/098.json",
+      "mode": "100644",
+      "git_blob_sha1": "9ad2b70e6e305515edfa94322345245a8f296d52",
+      "sha256": "649a871170046f26bc3e40174f2e2cf4cfdb3dde85cae23b562e52c87fd54121"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/099.json",
+      "mode": "100644",
+      "git_blob_sha1": "a3a1ee33a5f101efd7f88dc6b38a25693368c748",
+      "sha256": "cbbb0288a309395b6ee423286df5c954a29b127752336791a330eaa47776869a"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/100.json",
+      "mode": "100644",
+      "git_blob_sha1": "a9be58edef23a83257b3bc9f8eb5f9b3aa1f73cf",
+      "sha256": "d1913e41fba5386aa09d7d5b944ba3da2982e3e95898a231c3a401c2a3403f96"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/101.json",
+      "mode": "100644",
+      "git_blob_sha1": "b32ea028cd16b5adb50bc8df6d3224f9775e125a",
+      "sha256": "1baf72c603636bc657bcb374735fc66363d947fa4ebda16d83e5882573138fdd"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/102.json",
+      "mode": "100644",
+      "git_blob_sha1": "4b8f8750d657a3c687f57f8e6ade2b159f4d4403",
+      "sha256": "4f6cba962df966eab3d0c748d8442ca53678f731fcf71ddbdc1174842d0c6a9d"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/103.json",
+      "mode": "100644",
+      "git_blob_sha1": "18aa37c0c925cbbd8eee23789b0ef4d5e433bb52",
+      "sha256": "9366390f03fa8e2254f67ce31d00c9e2089bf4444f4e06543b8c2b69beca0c09"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/104.json",
+      "mode": "100644",
+      "git_blob_sha1": "42d0afd1fca0da449e3f8c9265de568a9d3c5304",
+      "sha256": "a663ed312a4960a5242d00d9e90b3a76e1888dfef9fa5dbded57fa22b97f1bcd"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/105.json",
+      "mode": "100644",
+      "git_blob_sha1": "14d9c7531804f2d3b07ab10ab571ec4b572d9ab9",
+      "sha256": "54980910af962f97bdc52f4f59e68ab5e9f217d8d4d14fab02d399ab91a86076"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/106.json",
+      "mode": "100644",
+      "git_blob_sha1": "6630ce820baae27b815fcd4f0ffa78b68c63211d",
+      "sha256": "68211f01acf5e1ae9e0478be2995c61775039dca536d70de4450faa5ef37ebaf"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/107.json",
+      "mode": "100644",
+      "git_blob_sha1": "c70d8d00420e8131072a538e23696d95480ebb46",
+      "sha256": "2962ed9289de866cf190ed2d5362fd672ecade517252c01ff4dfd522e8846580"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/108.json",
+      "mode": "100644",
+      "git_blob_sha1": "57c8320defce212a56aaf718b6d4803e6e88cfb1",
+      "sha256": "a9e7693b9d134ad7ee310e1141ff3cba48e643887a5bcb943a6498ef3b333ced"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/109.json",
+      "mode": "100644",
+      "git_blob_sha1": "a8be98f9e1ba3888141300e0d542edae6305621c",
+      "sha256": "d7af42a160682a64f52588e32972f13038c1378b59cdbb4e6da4a7dc81ff3803"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/110.json",
+      "mode": "100644",
+      "git_blob_sha1": "a8a95414e9f31ddb29d9db7075400ec5990a5fe5",
+      "sha256": "17a27c1a5f80b476bfcc4db85b7f8bbb01f833d8fa912364c43a2529f809ebb2"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/111.json",
+      "mode": "100644",
+      "git_blob_sha1": "1bdeac7929372af475ae4cc7597f5bba75232f68",
+      "sha256": "70fc6dcd50cc0ca117c934b9473ee6cc73c3aeefc5c96774434900a26296cd58"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/112.json",
+      "mode": "100644",
+      "git_blob_sha1": "c8931bfe9ef2c2ea3b60866ab7c790f8b0f7d99e",
+      "sha256": "96c56ffec3a965fd96a051fa2efd0f46be67cc9325bd4075dde033b27f86005b"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/113.json",
+      "mode": "100644",
+      "git_blob_sha1": "9061fdc82d069796c8599e0388840dd995f7a11f",
+      "sha256": "3cf827c47ff0d11074d443c1737212335c0b2e66173f76fbacb60248b2ae2b0d"
+    },
+    {
+      "path": "app/src/main/assets/audio/timings/114.json",
+      "mode": "100644",
+      "git_blob_sha1": "36c7f14ab1a67369c2eb265a8518f24ce87d769c",
+      "sha256": "3f17f61e2c1dbf0ca5359eb804a0d5eb7c03b9e9c4f7c70cfc8e4b47d5a43f4b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/001.json",
+      "mode": "100644",
+      "git_blob_sha1": "db3518b4aa6f65c5e63ae2c3ec68d638627800e4",
+      "sha256": "a879df5f0862cdf3ea474578a6a51f895db370b48d8533f8435c7db81dfab81e"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/002.json",
+      "mode": "100644",
+      "git_blob_sha1": "094c129e23d73e705b37e1c864870c0e12e024dc",
+      "sha256": "0b33977a6ddceb9c6c9fdce7c89d4deb1f614ddfb7f58bc610b591e8b21b50fa"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/003.json",
+      "mode": "100644",
+      "git_blob_sha1": "01dd849b3ca474f371fe3f7d27332aa0a624c120",
+      "sha256": "1d688a3e014a8c194e7fb94176d7b5f18f616bb48a000f098f8ce5724ee6ba80"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/004.json",
+      "mode": "100644",
+      "git_blob_sha1": "e5e9e5a3fd8813894155a4e2199ef28e4091c259",
+      "sha256": "d2816c4fa323997ab858c8b523db244f0236cd44663fdae1493cd80afb198fa7"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/005.json",
+      "mode": "100644",
+      "git_blob_sha1": "ff73c1b1987b093bb9ce46b8af35c8f7ed37aa45",
+      "sha256": "20e2c523d753d7220eb19ef9b108470b9367a96495b867494a89bf2c69e8cf8e"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/006.json",
+      "mode": "100644",
+      "git_blob_sha1": "c9ef0d20c0332d6973dbf7ea42bdd5b49e9cab10",
+      "sha256": "a3d34da36661caefaafbd1d3c8dc23f89b516329bf62f415af6133e34de002c3"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/007.json",
+      "mode": "100644",
+      "git_blob_sha1": "001d27d315b30a097e0483fb4ae29a9ad195e81a",
+      "sha256": "e738aab4bf1d21ff275ff13ea4e341b33a2f41d63b7e7a36a58039c7ea50cb0c"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/008.json",
+      "mode": "100644",
+      "git_blob_sha1": "2609305f4104aa83130e2c8443549936091d156c",
+      "sha256": "045e08b08c5a001d8ea18f12a614b96742aaf7e34a056cebceb0222b92b94f75"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/009.json",
+      "mode": "100644",
+      "git_blob_sha1": "9d2f038d7a8b68ab3554c9835719858d3df6d826",
+      "sha256": "e2f0e67a3673388031cdc514a712b4fdd0064d680a0c5dda9f4aff3f252f7d8c"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/010.json",
+      "mode": "100644",
+      "git_blob_sha1": "5d81bd663f68e0771e7fc333cd0d66d974374588",
+      "sha256": "37088c8e69d98ff661f37890e672382d271beebfebc204a52c91dfdc7b4d73bf"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/011.json",
+      "mode": "100644",
+      "git_blob_sha1": "f1e522756e376ad624849933d09271ef13d32cbd",
+      "sha256": "337597c7eb98679b7e690bbbfae269a4717515a6262af1fe3722016d54c2df7b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/012.json",
+      "mode": "100644",
+      "git_blob_sha1": "4eb64bbadbfe635c46d5b39d6510971c33992040",
+      "sha256": "cdb1808e7e9b8e74058127b620a65732ed7d3414e9daea2e6efd9c8ef6d3a70e"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/013.json",
+      "mode": "100644",
+      "git_blob_sha1": "5d3f137af136c6894006ffd0eb28551bea41ba2c",
+      "sha256": "3f8d96a6680e75981ff3af39983024fed412b67a5900b70947754234e959d4f3"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/014.json",
+      "mode": "100644",
+      "git_blob_sha1": "c95027cbef4a6c537b2ef4d9c64dc919c27d3983",
+      "sha256": "651bab4a8345d2db61cfe1639f14356a5914060df471e4da873894900d8303b3"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/015.json",
+      "mode": "100644",
+      "git_blob_sha1": "f9e7437c00df097ad5fc8ffa36266dedad1570e0",
+      "sha256": "86a930d2f43f76eed90d99ecde67bf08b5c104a619fd5a0a19071e7727562d38"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/016.json",
+      "mode": "100644",
+      "git_blob_sha1": "ded589af9415a907e36ddfa970f2d7a2fdd03c28",
+      "sha256": "adcaef571783031d7fe3418b2d8abfbe7139441ee6501c414a9774f5c158b657"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/017.json",
+      "mode": "100644",
+      "git_blob_sha1": "b6cc20173aa13a8a85f482392e208b8f15f280f6",
+      "sha256": "82ad1370248945152a212c67ba9d744fe867209d55ab0959bcd52481a25c50b6"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/018.json",
+      "mode": "100644",
+      "git_blob_sha1": "9a33766cb730b787dcdf95bc0e6ff10381ae517f",
+      "sha256": "d389efb2b06759d8c6478cbc2dea4c2687fc5771e7dd96f692df74e9e282a6a2"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/019.json",
+      "mode": "100644",
+      "git_blob_sha1": "84f39f3caf33a5b308e374b7e81bbe34acdea360",
+      "sha256": "8f405a236725587bcc3b6e040bb6e33f68ab15840aaa2e4b06a266046c67d5ac"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/020.json",
+      "mode": "100644",
+      "git_blob_sha1": "b9007e231812f06f957d7bdf75a71fb39b6efb7b",
+      "sha256": "1156ef514c7a91fe726a0a678878cd497b48957c44e87cd6bcc346faaf86d203"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/021.json",
+      "mode": "100644",
+      "git_blob_sha1": "b29ff63901811cdf0ad8ca5df02a447fd8e6ec17",
+      "sha256": "e8629598a2c8be8da8eba4584458cc3e9465941768e775e7cb80c64bbb58a242"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/022.json",
+      "mode": "100644",
+      "git_blob_sha1": "7c7f2c84b8a256c088b5ed0bcac3a84825a278fd",
+      "sha256": "43cbc41dfa79dfda469cfed6caa5fe6797a1dece4e755a59d83dda5950c6f0f4"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/023.json",
+      "mode": "100644",
+      "git_blob_sha1": "94ff8c1b5a5fb49e8b07ea0f8640162e022ce7c7",
+      "sha256": "a0a1cdc5c7f17d432cf1c19a6ea02291e62933e7d730bc4d512efee7dce00bae"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/024.json",
+      "mode": "100644",
+      "git_blob_sha1": "5e1e644191d3d1efd59b80bc51631b2487f84a4e",
+      "sha256": "f00bf56b1710b0f46c690fe8394a793342f244fde740cb8ec4b071bf472a1dea"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/025.json",
+      "mode": "100644",
+      "git_blob_sha1": "4b7b5ba21e1e639162fcf2be59b4749868fbf438",
+      "sha256": "5b3533dee196475554a31e0843a6c1e45444134574c05449d81fa63a34342d68"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/026.json",
+      "mode": "100644",
+      "git_blob_sha1": "a481ee23b5a78f402b13c9fca606befd85381001",
+      "sha256": "56bc17c5803d9deba6255df184ce0faeafdd32d82af23b386ddb9524c0aa2ed8"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/027.json",
+      "mode": "100644",
+      "git_blob_sha1": "c1a63b8105dca42c494756fd72ec83225c63cfd8",
+      "sha256": "4e853b5e86e4b6069a2dd08384164146a23f200bf295eca794805a2ceab3ad64"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/028.json",
+      "mode": "100644",
+      "git_blob_sha1": "9966ab4fa1bf1c9da61d300f26680503101d2ed6",
+      "sha256": "2c0cf0dbeacd57e49e25d26a9862bc4062ab7f401a1e7ecec43d91b21b6217aa"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/029.json",
+      "mode": "100644",
+      "git_blob_sha1": "6dce35a884d185a66671c8774b96694ec8ad29c9",
+      "sha256": "1496911df8473923b2ed544c22af39afbb9a26ec4d85c9dabddc845f2839f252"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/030.json",
+      "mode": "100644",
+      "git_blob_sha1": "4fbcffe5ed781233201685de8580418fc70bd2ba",
+      "sha256": "a2a8a5cd0e5e4331def301dffb51d1a7490938a9f09ceb58eaaf02a48c4789c1"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/031.json",
+      "mode": "100644",
+      "git_blob_sha1": "612a5c719940e9f43dea79f73a283c1453cb5287",
+      "sha256": "5f1a506d39e1aea4db95575a21bce974cd85448ad903b0965b43674862149e0b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/032.json",
+      "mode": "100644",
+      "git_blob_sha1": "5f05513b54c469d16613beb82eee24d0a5e539a5",
+      "sha256": "5eefffc1e07ed41023c1ff1fd803e59e24530671442e22f7802fd82967f918c8"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/033.json",
+      "mode": "100644",
+      "git_blob_sha1": "641e986f8c0e55cd874f0625e48a6da14a9cef1b",
+      "sha256": "7eb7113167d0e21005990d8017b120d2bf21e6e59a769f945fc9a5be3859bdfb"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/034.json",
+      "mode": "100644",
+      "git_blob_sha1": "cc62f9c83f10351194be02fc8747d95f89ec6e4f",
+      "sha256": "ee65aa5bd881e307405b97e6f31af72cbbe328c2af5e567ff02bb9e04afbe644"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/035.json",
+      "mode": "100644",
+      "git_blob_sha1": "24db4e0be96962ead7627424ea78ffe2aa3ac221",
+      "sha256": "0a62888b33863f5d6a3e6183efd8e4f8a5408d2db589df7f3da55117bd15e4ea"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/036.json",
+      "mode": "100644",
+      "git_blob_sha1": "9881560cf02eb32296f6b8571a906b9ff216e5c3",
+      "sha256": "07c406ba27b7635216494dee30fe4a6b5863d9d8952c49c3fc439b45d8053f35"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/037.json",
+      "mode": "100644",
+      "git_blob_sha1": "0c67e1f4c2243513cc0f358b6ff0d5d510443238",
+      "sha256": "56876f1d9755d18cffe144d50ff5d424fd3a62914f3a4656aaf3344004f41fd1"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/038.json",
+      "mode": "100644",
+      "git_blob_sha1": "c6aea5fcc328e81781403fc418356b4d35cb81e7",
+      "sha256": "33ff70ec80469441aaeeaab8e4c3386b91feb1a0b94a4178aa6002087ffc2920"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/039.json",
+      "mode": "100644",
+      "git_blob_sha1": "cdd9c1dc3a651ae35b2ddc79c15ebd37e9dbb2fc",
+      "sha256": "8ecbc8d6cc6b5c6a455293cae2854a5739ce4d3fcb844c5a9d59900205eb0827"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/040.json",
+      "mode": "100644",
+      "git_blob_sha1": "cd982438c4c897e0158e2d790f8643f925a7fcb8",
+      "sha256": "7c6d87ef66a91af70c7bd8ce8c0ba9a61b481dd1034d49d57f619e0f1135737d"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/041.json",
+      "mode": "100644",
+      "git_blob_sha1": "59a01f0f89ddbd04c3677f032ba8ee4ed17e02bd",
+      "sha256": "a99e3739a89065753341b98e5da2d2f361409422d1c837f2f22216d55ab9ced4"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/042.json",
+      "mode": "100644",
+      "git_blob_sha1": "635c13b175d1490cef173b3bf438cd6ad232f953",
+      "sha256": "3154127b97948e7402252535803c3fd4ce55006d115cf5c420d59ede57d6b210"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/043.json",
+      "mode": "100644",
+      "git_blob_sha1": "e25b1758defc085935fdd9caf97f79e5d2e00b4b",
+      "sha256": "cfc5d94da498a843150d2aaeb9d797a7071240214dd6313421db958ead43a615"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/044.json",
+      "mode": "100644",
+      "git_blob_sha1": "1f8a656f8b28151394dabff1ff3674d9712ef0e5",
+      "sha256": "8ffe72f32d48b22f8538ce2b1d2ffb531646bccaa7ea68ff0e3916a50436e615"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/045.json",
+      "mode": "100644",
+      "git_blob_sha1": "811d9d2f1c216d5330ca8f3f6018e33690f785ce",
+      "sha256": "27f611ef5ca6dd4aa6dc4b9d591453597142cb16b93f0c39bdab0f7b834d3736"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/046.json",
+      "mode": "100644",
+      "git_blob_sha1": "c9820ce27275d546acc393025291c78d3c2f8d8e",
+      "sha256": "45ab5dc579f24da751e04d420444705282218d74b9df42144dd2e675fc921f7e"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/047.json",
+      "mode": "100644",
+      "git_blob_sha1": "06c49a28184405113bedcec8a2dc91e64490d494",
+      "sha256": "d4f324f53bfe58fdef51f99328247d7c4a054e05e94a44e45ba30918a41526c1"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/048.json",
+      "mode": "100644",
+      "git_blob_sha1": "0f4b6ca4e86c92f37c53646482545f6106677d02",
+      "sha256": "bcc84fc9b98be56bfa949454a282cd049b38f01ca87f29073cfb063c302bacef"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/049.json",
+      "mode": "100644",
+      "git_blob_sha1": "512f51007502e40bb6708cd09be9b4b95873e7da",
+      "sha256": "a5b595d7e95f370d4c78b67ba558618c85bad6a0c40ff3b3fb19319bcb4c98e3"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/050.json",
+      "mode": "100644",
+      "git_blob_sha1": "94540d6d7621d12d23b51886d4491e8ecd223b19",
+      "sha256": "2591aa894dfb1a2963ae88ff05bcbc91795e05457b27b4513578217ff7ba7444"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/051.json",
+      "mode": "100644",
+      "git_blob_sha1": "72cc030abdf725c2978ac23408d183a03a6bf498",
+      "sha256": "80d6bc6dcc73346c3ea4777e556cd9bc6a8fb2269f0bddb94fcee5d913038bb5"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/052.json",
+      "mode": "100644",
+      "git_blob_sha1": "69331ac3848cf60765cdc4155459f85e2edaf3d9",
+      "sha256": "f61ff75f57699f2839f900e31b4c4ebda253ce29b486b332c711586e06ec2b00"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/053.json",
+      "mode": "100644",
+      "git_blob_sha1": "4ba9e315bd233775874dcbfce7557de9af9c4c23",
+      "sha256": "5173b436cbd9157845c1d2bb4b33c836ebe4f04e34e37cb8261331268f3cb132"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/054.json",
+      "mode": "100644",
+      "git_blob_sha1": "7e0ee54e17ac361483be0eda2c02e8de8b046666",
+      "sha256": "fb771158bad31db61f038b2277ba563052d2dc1ce98e313b9bd17f07bd0aae6a"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/055.json",
+      "mode": "100644",
+      "git_blob_sha1": "47b993bffd8a62ad9f869a469595e839cbad3673",
+      "sha256": "95f73a7216dd0684e9c67e11602d1136568f47141eacfd765c0b57f22b7a9b98"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/056.json",
+      "mode": "100644",
+      "git_blob_sha1": "0cc548e363b97d1d46725f013fa0ae7c605fe6b6",
+      "sha256": "ff32f9f93f040948d1eb4ca799e5ad72dc0ee5ade6c663337810e05b9cdc7900"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/057.json",
+      "mode": "100644",
+      "git_blob_sha1": "e28c1cbe3af57a0fe25f96bcfe51d65f8e8f53ee",
+      "sha256": "f8a9ca4fa69e8ca4f6219f8b7624eed903b14b99f024f1d87b4755e525505675"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/058.json",
+      "mode": "100644",
+      "git_blob_sha1": "cc3a874a00189866388f936cc267e4e0bed2f022",
+      "sha256": "3e23b239436614cae790797e01b203db17b5e2565cb012f8a6c022919d007922"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/059.json",
+      "mode": "100644",
+      "git_blob_sha1": "22b50bf8e8dbd3aaa2059a4d81911ce7fdf6e64a",
+      "sha256": "475ae82f532a47a7edeedddff4cf1718b1b5bad2afe3c5916b3d5e32d8aadffe"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/060.json",
+      "mode": "100644",
+      "git_blob_sha1": "67f5f0aa7272687f92ac64b76d0dd5e895f62e1c",
+      "sha256": "07afd576336839edab81eaaa9a909785bd819dc7ca5871fe77e3b875f68bb28c"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/061.json",
+      "mode": "100644",
+      "git_blob_sha1": "ad3097535eea7831537c23836bbf98030f6a4ecd",
+      "sha256": "f95cb5bf2c76c9ee662ed1509d1b2b939fbd88ddb3228913148de585f581637d"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/062.json",
+      "mode": "100644",
+      "git_blob_sha1": "2001030c327388b22a678672f1bdf6381fd84a47",
+      "sha256": "1bcaebeff0fb38238c643f351aa49e7039e3a757c1f793e44f63d5420e308b31"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/063.json",
+      "mode": "100644",
+      "git_blob_sha1": "ab38bc70fc6473d7bde33b0fda2859aee02eeddb",
+      "sha256": "b8f4dfde38e0155b6031307bb2efd817b4c69554121ee57a82a961cfd4002fbc"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/064.json",
+      "mode": "100644",
+      "git_blob_sha1": "20db01259d09dd605f9ab48d4e3171b980f3c234",
+      "sha256": "38b4d179b4db16f4c5720d66024f7dec95c370af9f65b1dd09716515981e490a"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/065.json",
+      "mode": "100644",
+      "git_blob_sha1": "bf776b28d03b6d967bed54c53904555d76e0d3d3",
+      "sha256": "fd599a94ec0405a0d7867206780ec9868af92eda6554b670621f4bfe29b59b46"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/066.json",
+      "mode": "100644",
+      "git_blob_sha1": "404655a5d53e0cdb2dd5489c55d1eb77bda89e99",
+      "sha256": "8d99987a6338a3ed29c3db80a839877b8071f63716ab29fe884168ecf7353444"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/067.json",
+      "mode": "100644",
+      "git_blob_sha1": "5187c00e9eadf78f693d91da7d1698f50792f6e2",
+      "sha256": "4d3eb24ad6a9d165aaa960d8ccd07699fcebf1ffac87a87e1bf82c2335589bc2"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/068.json",
+      "mode": "100644",
+      "git_blob_sha1": "814368fcd773abb59f6a8e52b743159567ee97e3",
+      "sha256": "ba03c87de6a36b605269fff01c56d54820dbc7af11322ee872d1169eb4e6c90b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/069.json",
+      "mode": "100644",
+      "git_blob_sha1": "a810936c891dde75c1fc87c91293d371a5300619",
+      "sha256": "749d5af1d337afa257503055b5ea8127985b0afc4d645ca10e57eed4b381bbdd"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/070.json",
+      "mode": "100644",
+      "git_blob_sha1": "a4957b7d596cdfb69dbfc725652927db3a527bea",
+      "sha256": "4c6eee51847d1958ade560cc9707526d4c7f3c4338ca6844272780ce84e8d08c"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/071.json",
+      "mode": "100644",
+      "git_blob_sha1": "03ebcedf86dd594bce2980781f03113972af6251",
+      "sha256": "08502b0e0f3d6f9a36eab518d0f0bde3ea93ae5109cbf446ec9daa3159dbed0c"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/072.json",
+      "mode": "100644",
+      "git_blob_sha1": "359dc0a513ef235af53e5f1827a9fe66ed88ad6e",
+      "sha256": "144795086cbf3506c451a5e06714fc439e660e617c03ec8245348a86805b36e8"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/073.json",
+      "mode": "100644",
+      "git_blob_sha1": "10a7976e16b9d8972856f1cb1deaa49f72bd6e36",
+      "sha256": "63ad3257b531fed23eb74bd75d94eb1ce706c58c66b853798a3634283ad51366"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/074.json",
+      "mode": "100644",
+      "git_blob_sha1": "53b3e4e3b55fc38f571028270015567687c01ee7",
+      "sha256": "80adf78a171a6d81f41d31237b763bbcabb85c10b05b8e026c343813b3a8cd65"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/075.json",
+      "mode": "100644",
+      "git_blob_sha1": "5f7b4db3a06a33a74289f8c4fd86638de8a72696",
+      "sha256": "5da2aafb52792de1c50d3c90def44dc6629ec367d491b6cad0e399a7e91ad202"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/076.json",
+      "mode": "100644",
+      "git_blob_sha1": "cb93bc67c2fcaca4601a9e9294ba65305fa7a7e2",
+      "sha256": "1afa67683bccdb20a2a069e1ac9264fcee370c71e0066c93a0308a5c39bb5b96"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/077.json",
+      "mode": "100644",
+      "git_blob_sha1": "51d4ebcf429fc855b7fb29c721ec7cc563ceb118",
+      "sha256": "53e3943a7e9a02a1d1209d339800ccbd06de0e80ccff3eeb734d9e0eca64d4a8"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/078.json",
+      "mode": "100644",
+      "git_blob_sha1": "a41981efc422bdc7a18e2adf1f1643d2936a3537",
+      "sha256": "933e05b6488c5fa1ae96cefecfc4d62d33779650504aeeef2cb1edf4a97c8b24"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/079.json",
+      "mode": "100644",
+      "git_blob_sha1": "96302e7e2b9112942feb12745c5fbe06e1569390",
+      "sha256": "3138ecfc4c0e15d5b84833cdab01cf56244e7fbe25c598273516376facdd2589"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/080.json",
+      "mode": "100644",
+      "git_blob_sha1": "3432ef3c85fe7ec494ec09e220db8f9f21433aca",
+      "sha256": "d8e6e0fe00062d1fa7299fb1c9588d0f4f2697d7b3a80dcc4a43be2ae2c5114a"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/081.json",
+      "mode": "100644",
+      "git_blob_sha1": "8ce3ff341b73e916a45f791e349a00a0178372f2",
+      "sha256": "fe2c8f4ee8f4a9ffe88219dcd477d0c126787a2bb538945c34475226de9f510f"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/082.json",
+      "mode": "100644",
+      "git_blob_sha1": "a97a06bd656c45ce9c787f7760a4b6e339141c68",
+      "sha256": "1acc07c9ed1f343861e58125b05714293b4241ad0a30c8611b05ec5a3d7ea722"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/083.json",
+      "mode": "100644",
+      "git_blob_sha1": "4ab37fe83755f5c91066a84f5a6774f703d55de7",
+      "sha256": "f61132f693e2c56c2b4daff7deea7ad456cd3d418cb1f43694a51ac476f32138"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/084.json",
+      "mode": "100644",
+      "git_blob_sha1": "bc1bfad19072e07ac6bdfef283b59099d789116c",
+      "sha256": "12d299b2efe80620b4e556adb9f7e2d869354cb9671b30824957ff30470f4707"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/085.json",
+      "mode": "100644",
+      "git_blob_sha1": "10f58690b1846da0c94be877dcc131d94f92aa3f",
+      "sha256": "641568fd41bb9367831347c220199f14ff78b6d20085a1356339a51eaf6303b8"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/086.json",
+      "mode": "100644",
+      "git_blob_sha1": "a668afce95fc7dd33d9ebe0911522e94e282cf08",
+      "sha256": "2c0073f1be11897bc7f0c16f5500b15f8c1018bb8fbdf39558f47dae92700603"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/087.json",
+      "mode": "100644",
+      "git_blob_sha1": "064955566c552a6f0bd80d35bab25d64b29a8124",
+      "sha256": "53260c9a063ad924c4bc233601a0ea483cb4ae4b24b7ca61f1b71bffb5982ff0"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/088.json",
+      "mode": "100644",
+      "git_blob_sha1": "d888cad568223942d88e4a626af4a16ff6944f32",
+      "sha256": "8a73b3f6c3625d833123b17b41cb32e538d7175cdd9a2ef64d2623164a533356"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/089.json",
+      "mode": "100644",
+      "git_blob_sha1": "e38b23e9ea2ef300c2acc6067ed06afcbfba5d4e",
+      "sha256": "023dcbf3440a9220cb7e3ecc183da79880274f1371e827b78fd29b6aaa602c04"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/090.json",
+      "mode": "100644",
+      "git_blob_sha1": "c4280d0b31e8756901a904355cd1689475b0ce60",
+      "sha256": "3a898c9c3cc5422d5a8f25544c96900bbad4314a71c1960994bbeddbf81009de"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/091.json",
+      "mode": "100644",
+      "git_blob_sha1": "ebcf6b086d0862bcd8ca27158846c61037379222",
+      "sha256": "cfa14a1a0b48b4dd38e1fe1857366be293d4d98623c94aa74c71eedeb4b40f86"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/092.json",
+      "mode": "100644",
+      "git_blob_sha1": "75afcb501f766386f130009dbb1d51cafd72e59a",
+      "sha256": "dfba3c8341007f2ad0a279b64039554fd3866e1512a121c5937cbb096c6b4268"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/093.json",
+      "mode": "100644",
+      "git_blob_sha1": "d7116ab2974d2f7b016e7dec75b9eba11a8334f7",
+      "sha256": "c9ff46dfd71d444e9ce3ae9b1e45f0fc83386062f333b53a605c955b2c426925"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/094.json",
+      "mode": "100644",
+      "git_blob_sha1": "158aa4350dd1c3c4d544e4faa7eafe490cc46c42",
+      "sha256": "84a3acb1a67b7b5cc6e6fd742a052ef1bb868e752082f25771938f1786827faf"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/095.json",
+      "mode": "100644",
+      "git_blob_sha1": "bee22db57117b3aece2169aeaec441646d92f0d2",
+      "sha256": "64ab35b00a149e4e8feaf8dd43c8828e2cd34796436cc6fdb71fea12b5af982e"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/096.json",
+      "mode": "100644",
+      "git_blob_sha1": "8033c5d1d001011227f99c8086805186e9b78d50",
+      "sha256": "25c1a03dd73bca7743dad6f5950f414d6d71f70ea4b03d8eacb569b78d14212e"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/097.json",
+      "mode": "100644",
+      "git_blob_sha1": "781255c0237ed88578db0de5aba652d0a4db0b7d",
+      "sha256": "1121e1d6a4a77e8941f0958cd0577d6d7257ac41f8cb4b193896a7ca3b947017"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/098.json",
+      "mode": "100644",
+      "git_blob_sha1": "c901231f768ec716a6f0f6f64f6194e773a4c06a",
+      "sha256": "e661e0afff3c2c2bf96dff0e1dd714f95a28369c4bf48c72fc3ec25d89552d66"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/099.json",
+      "mode": "100644",
+      "git_blob_sha1": "c1176ade6b375d7563e4605c943c95922c6f99d4",
+      "sha256": "e35a56c4e9c379e53ca468d1cb9721c36e344e180eef6f74a5efd6f94ebf9616"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/100.json",
+      "mode": "100644",
+      "git_blob_sha1": "400391b9d419dbbddaf5314d0f3f7666c8e55d28",
+      "sha256": "a0408016ae0dbd8bee3399de82892fe702075870b8f7579434aae831b3fe5a5f"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/101.json",
+      "mode": "100644",
+      "git_blob_sha1": "3938e9381ff1a2beced60058362cd98fa5305a9d",
+      "sha256": "de40a7c3b63b6f6074927713f05a11b1e1c9ade5d6949e0f6cd8a424cfdfc0a5"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/102.json",
+      "mode": "100644",
+      "git_blob_sha1": "7b8873599bffa82e2153b1b8e427ee1fb3ea005a",
+      "sha256": "b27bcf56d2a1a45e9fb3566a18d1f9bbffc552ff86282a2c4acd66e79b101a57"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/103.json",
+      "mode": "100644",
+      "git_blob_sha1": "23aa4f90442b03a6d0d2dd4ccc5d675cc3e444f2",
+      "sha256": "827eda27ef97bb63b7284a0e904012e9c1ce273a51dbffa6115af715a4634c4b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/104.json",
+      "mode": "100644",
+      "git_blob_sha1": "80d66024c9939d73d144f9acbeef8ee6afb9efe5",
+      "sha256": "dbe364be3a2306bb3f786c380624b4adc3298e4efb7b3cca7e707dbc46438351"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/105.json",
+      "mode": "100644",
+      "git_blob_sha1": "248bc0801d04b689834a016c85ae22dd806d734b",
+      "sha256": "2e45ca117d5f8edc5a800a44c52b155beff8c1c9b8e21b63ed3baa2980439676"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/106.json",
+      "mode": "100644",
+      "git_blob_sha1": "ffcb8d73e3be6fc242270af951c84c7ec81ad3d1",
+      "sha256": "9fceb151532c957b651a631f2f4d6184ff93bd180e63e937a173c36e06044732"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/107.json",
+      "mode": "100644",
+      "git_blob_sha1": "d473a625ee64d877f3be4e2ecaee78500c1247b4",
+      "sha256": "81886d370586447c458549d890a69a2b339189b124684071b3e749394a52de39"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/108.json",
+      "mode": "100644",
+      "git_blob_sha1": "aebe337b40e62bf144e778698db06dbbd3fb6748",
+      "sha256": "f3fc0a81dcbeb218102b23de111a7fc46974656ebb87d96590f9de4caf7dffd5"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/109.json",
+      "mode": "100644",
+      "git_blob_sha1": "9250e2c21ba7daa4817145eca1c46eae3b057849",
+      "sha256": "efb7594e8dc617818c97bc47c388e7a2b4826ccdc7da8d77517e50ba8f141899"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/110.json",
+      "mode": "100644",
+      "git_blob_sha1": "8df8e3a898bf21456e4241aae0b87d0f592409eb",
+      "sha256": "8c9274e64c3bae99d53b690d604e6daec0f986fec4c30c1f6ae584b052dfff1c"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/111.json",
+      "mode": "100644",
+      "git_blob_sha1": "68502d05570fbc755ef5ca72c44dcb9bce22187c",
+      "sha256": "e748648a84399fbda38da57cd6d76bbe25e782386514b0b03a0b16ec838f86b9"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/112.json",
+      "mode": "100644",
+      "git_blob_sha1": "f4c62d2ce5d299363fcd20cec80289af8d65d6e9",
+      "sha256": "e83358601678f60f63c11d6354c3427b8779940f41561e80cd530b96cd3264c4"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/113.json",
+      "mode": "100644",
+      "git_blob_sha1": "55ae60e7c0c715bafcf23e6ce398a087b0a36db7",
+      "sha256": "183f6f9d53dd150931965d3ebcdf73e74a9e22028be3e34d63fb207bc934ac38"
+    },
+    {
+      "path": "app/src/main/assets/meanings/arabic_mokhtasar/114.json",
+      "mode": "100644",
+      "git_blob_sha1": "268c94f7e2c8c05e0d29f5ff578a43c76b7efbd4",
+      "sha256": "3d8d8cb5e3557ddeb3dfe2253c787c4de6b3689a19d05c4fec61db9eee4a1ecb"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/001.json",
+      "mode": "100644",
+      "git_blob_sha1": "213f26851e83a9babe196fae6967002ab7d59a5d",
+      "sha256": "bccd8aee1cc7059a59676033dc589d9fd6f06b4664e2780e72dbda4487bacf17"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/002.json",
+      "mode": "100644",
+      "git_blob_sha1": "dabc35111bf21e4ea18f69c845f878229cc65dab",
+      "sha256": "654b4f611120be401e5bbd27af5506326fe36c67b788a3d6847ba9cf3a8e83ed"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/003.json",
+      "mode": "100644",
+      "git_blob_sha1": "3c6d8ecbe03a7c318e31da8232474183a4d86497",
+      "sha256": "12ac2bd79ee986aac7e761179aa94e3f8131c028633130f5fb89234a56a5c727"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/004.json",
+      "mode": "100644",
+      "git_blob_sha1": "b55cf56638ee3f719a4002bb43cba1d4765da942",
+      "sha256": "9f93e80a2c991ca588c631613153bbb4ac6df574a35d5d776bf1e80a7525c284"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/005.json",
+      "mode": "100644",
+      "git_blob_sha1": "93cbba8c9a1119c68e5800a4f13dc6172010f02f",
+      "sha256": "32de415d1e10870843ab15f35b09e277fe567fbb973dc0b1bc26a0e0eff06bdc"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/006.json",
+      "mode": "100644",
+      "git_blob_sha1": "84a27724726b70f22db79da3ae4e2e33f823a863",
+      "sha256": "a04e9ebc86616559f47fa3911db5484a4b240e1a4b3a217f89ba5e2323b7c7ce"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/007.json",
+      "mode": "100644",
+      "git_blob_sha1": "bd8799dcc4c119b26cf8ff388277a8fad83a17cc",
+      "sha256": "0a2a99d533f0fa959108fd94f8c7ca52830c4323388132f7a8dd95565801d169"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/008.json",
+      "mode": "100644",
+      "git_blob_sha1": "c644397da586edd1ae3bc50275a8ac73aae01634",
+      "sha256": "5bd9a8eb20d866611d03b0493eff69f42ebbcbbd8110b9313d9c36b134abf1d7"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/009.json",
+      "mode": "100644",
+      "git_blob_sha1": "7b44efcf415a30c0658db7b76a793c8f37cd7e53",
+      "sha256": "18af7cb01c5d24f99a21d41aa926726eb177c0f6dcd057bae3014393808d4113"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/010.json",
+      "mode": "100644",
+      "git_blob_sha1": "89c1f739cf48d6ef496360b211292e9fe6e1aa7e",
+      "sha256": "eb8761669da4849c21c873dfeb0a2b2833257888014092632e6aff8cb56dfaec"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/011.json",
+      "mode": "100644",
+      "git_blob_sha1": "b0a3634abbfe989547bcc1aaf69f94127ed50f91",
+      "sha256": "099ec29cd28be2aa519c714e698bcfa8768df7cf1579e39cb35d93b438c32165"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/012.json",
+      "mode": "100644",
+      "git_blob_sha1": "db1e9f0a2f89e91c5fb047c8d23ba904568094ca",
+      "sha256": "236daf630738a90292318afd3b95dbff2300dbb2d7e294cac27aff7a88213442"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/013.json",
+      "mode": "100644",
+      "git_blob_sha1": "caf2760d5772e9ce62a993d6f85b16329e419bad",
+      "sha256": "0eb1597c845673ed301405126908cd39049190e5a94d4cfd547d263835e040c0"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/014.json",
+      "mode": "100644",
+      "git_blob_sha1": "1d579c273fc53e934480608d779cb43b8766a231",
+      "sha256": "0cb2173612bd3dfec2cb725689a8532074ce6d59ef082b4435f28569d76d862f"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/015.json",
+      "mode": "100644",
+      "git_blob_sha1": "7429fc6b76d926013a13b402aefc291ac5b1b74f",
+      "sha256": "8e077e96dc02a14b406a6e509245fbdbac35f9ba6fd6e9cea49921bf0957fc7b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/016.json",
+      "mode": "100644",
+      "git_blob_sha1": "bff11d7a75cefec5e645c12777ef14170366c912",
+      "sha256": "2151c929382b12c2f2c4572483c04474faa11a3f1fc1f9184b41d587b26d05c7"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/017.json",
+      "mode": "100644",
+      "git_blob_sha1": "00a6503e4dc9b7c4328b6f9cdffd88d10b857f1c",
+      "sha256": "b6af85be88a74065fe37ba3466f6207a8d1c34a926e7ce93abedd75a42934a7f"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/018.json",
+      "mode": "100644",
+      "git_blob_sha1": "34eb1bceaa4d7728292f822ec070ae6b230b833c",
+      "sha256": "30444a0791e2f6f7711f1147262d11ea2ea01b271a13655baf51dd0c9a021e44"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/019.json",
+      "mode": "100644",
+      "git_blob_sha1": "54d560ad842d4edd555cfad06dece04d56d9504b",
+      "sha256": "9ca424dffe06878d41daceac0edc0229a8d65ff24196ffdb15f5219a007741c2"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/020.json",
+      "mode": "100644",
+      "git_blob_sha1": "e79b94915567f04d7157ef34bfde472dfaa31ff7",
+      "sha256": "3b1b755a26c395af6ed5cc16bbf5631a80867c877671f97c2aaf4eb26f950105"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/021.json",
+      "mode": "100644",
+      "git_blob_sha1": "027864f8ff8925474fe4ba7440865fdca5e590b9",
+      "sha256": "ebe2a51f933cdcb02e9849e632ca8cf133c23788aa888b3d39e99e77ecd3f18a"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/022.json",
+      "mode": "100644",
+      "git_blob_sha1": "348f3f27612bd9b3b45b9f22a1712290e796ccab",
+      "sha256": "7e977efe5fb29c26cf280844d675d3cc570162855c4d4e3231690f88f31debca"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/023.json",
+      "mode": "100644",
+      "git_blob_sha1": "0e7cdbc991dad78ed39f8c2d3458e7fc69604091",
+      "sha256": "acf3140498b74200ab9691a24ee58352b55a1d87cf93cb5874588fb1e0f49c35"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/024.json",
+      "mode": "100644",
+      "git_blob_sha1": "8f09b7020d88063e452259daf208d44115a02210",
+      "sha256": "e6881f55606c3f8e7302d2a94b1668514a5533779366186e64e09bb07e24da1d"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/025.json",
+      "mode": "100644",
+      "git_blob_sha1": "59f83e76c434c97359461c67b74d71e920e5cda6",
+      "sha256": "53cc727544ecc8ee0c007538c8049883bdb1478ba2c997c2c88e15b8cc08960b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/026.json",
+      "mode": "100644",
+      "git_blob_sha1": "e521a396456999d4d4d81b34cb2bc99bf1dabcf8",
+      "sha256": "83483934c731f4cedd3fa357d58493e7b94ade338ec0b9593e85f111044b79e9"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/027.json",
+      "mode": "100644",
+      "git_blob_sha1": "42e2b07fbaadf7c5f71dacbbb1b08e864af82a89",
+      "sha256": "eaaf43418fbf43d76c104ae64343af150cf8d7c30c373eafee5567abf715249d"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/028.json",
+      "mode": "100644",
+      "git_blob_sha1": "fa3b390dea0832aacb3b42b9d7e07cc621f543be",
+      "sha256": "51b13c40a0a47bffa474993e319a0912fc68fa97c104bf0db8f1e9a582db3c4d"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/029.json",
+      "mode": "100644",
+      "git_blob_sha1": "f9b2bd69e2a4fa1fb8514ebafe47dc0993f3cc09",
+      "sha256": "8abf1b01cb980fd81eb88d07e78bad8c015226514cdd1bb338b05a658f89e98e"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/030.json",
+      "mode": "100644",
+      "git_blob_sha1": "62514bcd75776dc8859a62e9ccedbebfc5dc9b96",
+      "sha256": "c3d3cd5ee4ea1eaaf58ed1ec0fd5755981e1c70eeb7225714698cfb6c8d64eb3"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/031.json",
+      "mode": "100644",
+      "git_blob_sha1": "30830f31362f9ac9e628f143c741f862214af94b",
+      "sha256": "29f452f60f67c2062e3cfec7116894934def6d81c12b4fdf04f1cf925cebd1ae"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/032.json",
+      "mode": "100644",
+      "git_blob_sha1": "0e91614d89750f1fa225c4c10d1332b504466697",
+      "sha256": "66910c780e559656c743860dd2fa662d6dd7becad83143c7d54211716172584a"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/033.json",
+      "mode": "100644",
+      "git_blob_sha1": "8940afb0f4e77d4891e8c2c9e191727bb31bc307",
+      "sha256": "3d2de074993aa42bd47576a1f0c8aba6a1ec10809cd61f1106dde78cd400a562"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/034.json",
+      "mode": "100644",
+      "git_blob_sha1": "49a6c24d90ca2a64769472a9cabdf01f0659abf5",
+      "sha256": "c5a4e31f396adb1f1c420f4fe6adb31f8b16e9218f7b36541c2bc30abeb0aac3"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/035.json",
+      "mode": "100644",
+      "git_blob_sha1": "16ef24a52b58a54feaa7df59b27709e5b9a2a89c",
+      "sha256": "7d839569a9f3a32078e08a54a69aeb500702bc1378682698852de9e1e4bc5cf4"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/036.json",
+      "mode": "100644",
+      "git_blob_sha1": "1a97095c0a7c11878d4142b20344221a4d489718",
+      "sha256": "9d4a08a5e2117e435ad21b74519559812ce186aa20657dc997aaa764413b4081"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/037.json",
+      "mode": "100644",
+      "git_blob_sha1": "6ceb101f51e623deedd8195d3ca9815b20213eff",
+      "sha256": "af1edb258f6fa65cbfb00e417a43a445cb43a2d36741de9fc902cfa1493ea117"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/038.json",
+      "mode": "100644",
+      "git_blob_sha1": "b1bb2431adc79e7f2b9a1a832ae121691fd4d95e",
+      "sha256": "5f3b7d748ae53e201dca33408edb2d1d92304af28b05c09960aa3d02ae6a21d0"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/039.json",
+      "mode": "100644",
+      "git_blob_sha1": "249a3a210c8122dc6352e9d03749dc1d17df38a3",
+      "sha256": "3d32fa91aba0d94cf493db60417b1bf737c2e26530c4092dc93072c0c8bdebd0"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/040.json",
+      "mode": "100644",
+      "git_blob_sha1": "24c2232d28aae72b7a1aaafafad782ee4d31b5af",
+      "sha256": "f1cb992ce1290bd7ee5bf8fb28c96f5570c68759a302f22951a5def8f0fe6862"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/041.json",
+      "mode": "100644",
+      "git_blob_sha1": "8119e7138b45e1004b414b231cfc172e59faa6d1",
+      "sha256": "7bb900a466a53928de12d9730833765c7e572b1d567fd4622544d2b08f2e3939"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/042.json",
+      "mode": "100644",
+      "git_blob_sha1": "7c52c6812ba2613001b1dde2740ed8d69453f76d",
+      "sha256": "a4c466b1acf9d6d72a4ef9023a0217c8632bd10cd9e80585a873e867cf3f1a03"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/043.json",
+      "mode": "100644",
+      "git_blob_sha1": "dba57421169e9a2cdeb1ab23b300676187d77b64",
+      "sha256": "22fa986718f1ba675402928866f461718acff5a7fd570eaf5f2356373e149775"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/044.json",
+      "mode": "100644",
+      "git_blob_sha1": "c3039a35fad48a56eb2a0c97243342a6169d9d67",
+      "sha256": "4b443f85246606bd4c7cd4d91a071b2db078ba227128ddf52e539857ea35dbbc"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/045.json",
+      "mode": "100644",
+      "git_blob_sha1": "49ab9bc14dacd410f5a7d26edf63aee457a73735",
+      "sha256": "e5b1baa63ff2e214e9fb9b940b30e36d4e6e59f543f3601870e802c69d3a1204"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/046.json",
+      "mode": "100644",
+      "git_blob_sha1": "69cc72d3bf476d794283be58606ba431764e04f5",
+      "sha256": "7fb7489fb98c296603b676457c6697c95c864240fd6bee2c32d05dc614a3ca3e"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/047.json",
+      "mode": "100644",
+      "git_blob_sha1": "858020c2acc224cc2b2930cf81a35141821e2cb6",
+      "sha256": "0d37ab14d56cbc3f6c26fdc49da4f69f330c0d5686bb61c30247c1cded9ccb4f"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/048.json",
+      "mode": "100644",
+      "git_blob_sha1": "255dc377abbd453ed1783c0dd92c2a409a500ce0",
+      "sha256": "f0229e9bb364476a4f96e34d71c7812aea01e2e688b1a4d21a2697ffba73ee58"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/049.json",
+      "mode": "100644",
+      "git_blob_sha1": "5623c428061b62c570266d15999d6d1cd7d581a4",
+      "sha256": "bddcad4dad11673ff4303dcb97958d94bc3122ce932cb007634cdd91597e5f70"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/050.json",
+      "mode": "100644",
+      "git_blob_sha1": "ae638eea842f0852d8640a32aa3af4794889f9e8",
+      "sha256": "5beae08d745f2510d2173c1a0db2b854cedff9c0e60b238935f6a96e15bd428f"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/051.json",
+      "mode": "100644",
+      "git_blob_sha1": "7da2eac579355fb2257c3d3b684ecba7c5831166",
+      "sha256": "1e124cb2ebaabe54d2c1ef56bcfd24f5e24fb639c5bd027fc1142b76e5b91c82"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/052.json",
+      "mode": "100644",
+      "git_blob_sha1": "9f3290212778e40e235474f5f972fc17b0e0779a",
+      "sha256": "1cf733dd6f4525dbde0db968fca61856470b16d978329273babfa986a5f898f6"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/053.json",
+      "mode": "100644",
+      "git_blob_sha1": "7696a053d1656cee1e4fc1fe092f5f300188558e",
+      "sha256": "9ece2b98b74df19fa01d7117281aaebdf3701e264e3c7942ec615123ed054ef6"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/054.json",
+      "mode": "100644",
+      "git_blob_sha1": "3b4e8da8e88b5d583911e1f0bedda42636661cf9",
+      "sha256": "2f3ce6e6718b59ad75ceb6a391739687d4e351cfb22c83c107acbbbaf1a1520a"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/055.json",
+      "mode": "100644",
+      "git_blob_sha1": "f53b2e1dba71b52d7e067425e6b3a30845bbff24",
+      "sha256": "e3ccfff3426d20fbf93f4b0190383ec1a9e0e926fecfbc64428ec5d45fb079af"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/056.json",
+      "mode": "100644",
+      "git_blob_sha1": "ff7377c7fd77b961a6aa08ed2443fc8973fb151a",
+      "sha256": "6a3394b04533ff24622832e35f81128b2f6b0afb7025dd1c517fb5df4d0beef7"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/057.json",
+      "mode": "100644",
+      "git_blob_sha1": "d03fadece41c8461ec3b396015117d71f8356fab",
+      "sha256": "dcfa6a94d2cd1913f437ef43b6baa49120aa81727fa428f3421b4e8588e890ce"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/058.json",
+      "mode": "100644",
+      "git_blob_sha1": "1468ff0b7df7664931a5f6dc99e4f4d55703a5a6",
+      "sha256": "3857e6860780c6b2d76fd759ae2dd2c2aa138da120de80948e3d7aa1c8591c94"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/059.json",
+      "mode": "100644",
+      "git_blob_sha1": "e767e2fe4b035fcb7047e4152b4187b47b419a54",
+      "sha256": "144960f9c1f941d47e82649c99c9bed50b000f1a508633238050077a5a9a8f69"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/060.json",
+      "mode": "100644",
+      "git_blob_sha1": "49d6b2de9e3119ec91f1df74bafb16cb663d2ea3",
+      "sha256": "0ff9de6ed34f271f0809c4f9042d6d1d62de18d01e951f0a193223e66414fc61"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/061.json",
+      "mode": "100644",
+      "git_blob_sha1": "f1ef245b42f5927b30c171b012f182dc07aa491c",
+      "sha256": "ba19a63a888b488b9676a70d24ccf3d29a4c7e4fe51603beb5b24b2d7e5b02ab"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/062.json",
+      "mode": "100644",
+      "git_blob_sha1": "e03d91d949371ba24b471e806d00f77064cf11d4",
+      "sha256": "8e35b2b5f74b0a0db2074b60adbe93b317a5e605507d34ec3fa7148bdf083a25"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/063.json",
+      "mode": "100644",
+      "git_blob_sha1": "e2784c62ab8c3e410eb059d497b132df29b992c9",
+      "sha256": "268e07c388ec7857f01761076f01aa488f0ce2d0957f645f3623181baf6051b6"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/064.json",
+      "mode": "100644",
+      "git_blob_sha1": "5d4978d9d6a710e6af08409a16843f6c56c82e07",
+      "sha256": "a29cdb6cbcae4c07abd20983e00c9a624fbcaf2cb4f7f6647fa62a4025c4d820"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/065.json",
+      "mode": "100644",
+      "git_blob_sha1": "d1402a9ebbf4428ed981648e7f164a1d2f67b732",
+      "sha256": "424007473144b1ee2f1011073eb24e73e6367735c1463006a09d9e61ce1e7409"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/066.json",
+      "mode": "100644",
+      "git_blob_sha1": "30095f9ee1cf1e69b55b92c5779c68d52891e86b",
+      "sha256": "b2e400a4bff4a17d81ca7e030cc28d31ce77ecf5009f91b8475d31c115ecba49"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/067.json",
+      "mode": "100644",
+      "git_blob_sha1": "07f46376afaa0e8b552835e4cd753bd887a613c3",
+      "sha256": "3f206c814fd4674e079d57f71db172d43db4bc5339af7c4016158eca1743f248"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/068.json",
+      "mode": "100644",
+      "git_blob_sha1": "be34cf04f8c1e39ef3f4bfee0eb2b8eb08c5a7e0",
+      "sha256": "cdcda3e7217923e74a2167553de88152883fc4bb621bc306264f0cf55d3326e8"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/069.json",
+      "mode": "100644",
+      "git_blob_sha1": "90b1e5b23aab6a72841c11a805700ba51633245d",
+      "sha256": "9a12220dfb0ea4f42492466b61f7b45e8d5fe3193885ec1254c81e3fef39a498"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/070.json",
+      "mode": "100644",
+      "git_blob_sha1": "7eb5b5620d9700a061846c6247349383c96f05dc",
+      "sha256": "4eba4a0fe1240bf3e4ebb1e9d69f8e85aecb92f97a117d8d6bcc9a151473feef"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/071.json",
+      "mode": "100644",
+      "git_blob_sha1": "ea021b1cd9d60b3600282ef6f7854432892a601d",
+      "sha256": "e5b60ea7a12254dc106744518732c246b129c4b213f68c0a1c6ef91f4338256c"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/072.json",
+      "mode": "100644",
+      "git_blob_sha1": "908a87cd8941fe196f9ba0bee4b04d08385c1609",
+      "sha256": "07235bf3b2ab5046a086890159be4850c9fb30e499c8bf283081f70ce8935483"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/073.json",
+      "mode": "100644",
+      "git_blob_sha1": "6403e1482dc1a0ad25e650afa20e5886be1e78ba",
+      "sha256": "885f97196372aec558ffc54ac637c827a638d63aeaabd2d69efd29d235e96ce7"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/074.json",
+      "mode": "100644",
+      "git_blob_sha1": "b021477b7ac61b648814e0ef5bf5db51e58d8b6b",
+      "sha256": "f3e1bbb1877c15f67d3866563b54f5fbfaf8fb79af785c5753467ebf6f99fb35"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/075.json",
+      "mode": "100644",
+      "git_blob_sha1": "4ced40689620864b3e84b0a986694b661a67c3c8",
+      "sha256": "701cac2166cfb9a5b7bea43c5af3f0de73d7b4ef7cda8e96f77d7a3db80194e9"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/076.json",
+      "mode": "100644",
+      "git_blob_sha1": "968aeb9823d65118c28003c6f9a40f13bccd3d25",
+      "sha256": "4af7d45e71309064445ed019f2d146a455d79892086d3bfc6c84b493655eb20b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/077.json",
+      "mode": "100644",
+      "git_blob_sha1": "551ca8e4270064c1b8006e393f2fd35ea502916f",
+      "sha256": "92f11e42d09ba00c9f5b818bca512580419e403bbb32adc55049a5a1bbd82109"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/078.json",
+      "mode": "100644",
+      "git_blob_sha1": "2ff8121460229b530d607ea193a11e6210345957",
+      "sha256": "21af889a4c6db46a0b2d397ccf3808f490c23dedbc70595dc1544ab8c0c6577b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/079.json",
+      "mode": "100644",
+      "git_blob_sha1": "2e9b01eebc913490c13e33fd46e03f777f62e858",
+      "sha256": "e30b435e9536369a55dd0c189ce7f4b54b0cb2587a0e6e885607a8c57eaeea6d"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/080.json",
+      "mode": "100644",
+      "git_blob_sha1": "34f0a2c54b96fb1be1f00cae000e3ad9bb82286b",
+      "sha256": "94404e345602b6332a3e3b493e7c8bfb8a6a0d1820c58f5b77ee38bc2ff8831d"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/081.json",
+      "mode": "100644",
+      "git_blob_sha1": "807e36c43c08c4dd8f64857c13c21b00be767121",
+      "sha256": "d8bcfd6845693f4fa217d71828b08b5f0c12fba79285b7316fa26730da01fb91"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/082.json",
+      "mode": "100644",
+      "git_blob_sha1": "e8848659b21439a8294947e02f67025e8e0bffda",
+      "sha256": "d26618f65b5c5de12033fc8cb4857c7558c3ac2760044fba845a091daf1a86e4"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/083.json",
+      "mode": "100644",
+      "git_blob_sha1": "16f7008d862290130644225268ab380788ec11b1",
+      "sha256": "6f402ffcce51f06d7255f5385e6dc238d4dfd1fae0d9409a9469db15fb4352d8"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/084.json",
+      "mode": "100644",
+      "git_blob_sha1": "72946a01346c672c936742f2eb94978281cc070b",
+      "sha256": "63c618c19c7a13cbb357a1f7057dcbb3a42e5a4c3de706f6e04d7ec97181d41f"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/085.json",
+      "mode": "100644",
+      "git_blob_sha1": "8c213e6f0f59a1a9b5888eabd60fa722ce929ea6",
+      "sha256": "1cd1e383bb94bbca9ad306a4d8f5b10fbc8e9a30c891a6ad42769e00e2d11565"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/086.json",
+      "mode": "100644",
+      "git_blob_sha1": "46db0a74d37ad7227c4556750b7cdfb9c22add31",
+      "sha256": "4d9682160984a0f91ec92077ba558061e4394c3fa0a38f31e57381e1d5539b26"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/087.json",
+      "mode": "100644",
+      "git_blob_sha1": "1adef7ad8b1a687a1ca140f18be344cb589f1d0b",
+      "sha256": "1033b550a8987f1d9701a36aadecc14b3fad340648792922581c06b5c16433af"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/088.json",
+      "mode": "100644",
+      "git_blob_sha1": "00d2ea570fe27d43ea35592823a4a87278baf54e",
+      "sha256": "704e8564c22346a418791dd2ac0cf2ecae0ef98621570c1fa593df02b3cbcea9"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/089.json",
+      "mode": "100644",
+      "git_blob_sha1": "72a94f4bba2d969d99eb83a9dafb276b5a03054c",
+      "sha256": "663afbcfa84801282b5ec8fe35f5d55c75e2465017f1e1cca5101547862064f7"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/090.json",
+      "mode": "100644",
+      "git_blob_sha1": "ddacb470c715d525e92d795c7be65d210a87c8ef",
+      "sha256": "d6fd8a6dcb24dd4db08f12a0c8b9afaa127f3c598b8126db4e271069d85cd29b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/091.json",
+      "mode": "100644",
+      "git_blob_sha1": "dbececf9d08994bec4d88291d1872ea4d5d66f39",
+      "sha256": "92a2c73eff3f1fc4cb5b6cf6d54e5802a4a0923813fa38284d37699c61dcb434"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/092.json",
+      "mode": "100644",
+      "git_blob_sha1": "9763ec2357601dff9c2688550ab4d474ae442ca7",
+      "sha256": "41cc40fd6d974ce25d6754769779293e4a9accfc06fb9a80fc2ac851bc21552a"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/093.json",
+      "mode": "100644",
+      "git_blob_sha1": "3f7d4833ec951c85bb067a0670ec3e9163fcb2c2",
+      "sha256": "27ad8966a8b3120b329f4034edf5b8794cf3e59b9db21892b8d6c28c14b86239"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/094.json",
+      "mode": "100644",
+      "git_blob_sha1": "f1459677e52562b1e8313f434cb3762a8a87e5dd",
+      "sha256": "ec91e483933c76e3f363f4d47484e2e1b3de7687b0b1313ae1aded1d87f9b0a9"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/095.json",
+      "mode": "100644",
+      "git_blob_sha1": "a83d0cb3f036ffa32c8ecbbab4b3aff8acbe367a",
+      "sha256": "7bb3d663c44a35d906bc15f5f47ef751124a2f149b850eee58e1c82a0d9093b5"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/096.json",
+      "mode": "100644",
+      "git_blob_sha1": "87bbb0830723cb62a3a3927a2534843709204a7b",
+      "sha256": "8fdfb0c26bcd6af100ef049d3311be8d872e68e026a0a0d5d37dd9026cf6418f"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/097.json",
+      "mode": "100644",
+      "git_blob_sha1": "a25e6b57ce01d3eac38dc63afca8fe06ac746acb",
+      "sha256": "141fe01c4abd6fd546ccaec4dadd3d96f4442db646e3b0f79a2a3b4ff4897188"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/098.json",
+      "mode": "100644",
+      "git_blob_sha1": "2a17692a7f310a16f192a5bbe15f29c179ac3a82",
+      "sha256": "9454c8c0afad1365c6f0323a30e0ba6ae504d52fe363b49dee6e3f032d8c6faf"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/099.json",
+      "mode": "100644",
+      "git_blob_sha1": "1f5d67b6d5238524a774ab3af8cad367f1d4d609",
+      "sha256": "5155bfaa2ef53be2ba0839ec6ab6f4bfbeea77b185c0c798e7a1a04cc554b915"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/100.json",
+      "mode": "100644",
+      "git_blob_sha1": "eba6954a4ecaa9957db059d33e3e554d2f53742b",
+      "sha256": "9c13495215938d16111af0cca9d844eda68992e44310ec8aa4f9abb869942641"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/101.json",
+      "mode": "100644",
+      "git_blob_sha1": "d4f21c2d6bf9721fff36ba328c68ae004529315c",
+      "sha256": "899c13dd0fcc0ebbe84d4970d52168d6444198dcbb4dcfa2ff8a61c39f54e24b"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/102.json",
+      "mode": "100644",
+      "git_blob_sha1": "cdfa0c8ab0cf0d79d8f2f74ca86f612385356032",
+      "sha256": "079d7d907d590da7708af7912532bc02eb0e6107657a232a0a02a3a5b69c32fe"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/103.json",
+      "mode": "100644",
+      "git_blob_sha1": "8413483d85095e19655b8a64983aeae5e11315c0",
+      "sha256": "664d6d74cbb9bffe159438a77360430cec2adb0ffd8b000328a3eb3b836bd40e"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/104.json",
+      "mode": "100644",
+      "git_blob_sha1": "c4d4c3d9ef7344bf9a65c4466acd032729d38f95",
+      "sha256": "906bc46ab21c593c980fd1fd355b105549f0bf25d43df43e9e3864df71bed9c2"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/105.json",
+      "mode": "100644",
+      "git_blob_sha1": "0cbcb34fec22dc8d1862247287bb6c0e8dab5eee",
+      "sha256": "f547bfb05a880a20ca124dc89b9b1cc0730e55217f8fe30515803f6bb40f1ae9"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/106.json",
+      "mode": "100644",
+      "git_blob_sha1": "2f297587c046b7394500334c959a5ba92767117d",
+      "sha256": "2e215f79e60dcd060021f0ebf94397f7667ff6ea867258698fd67738b7dc5b81"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/107.json",
+      "mode": "100644",
+      "git_blob_sha1": "be914f1017b4324e4e9895f251f62fcbff21add3",
+      "sha256": "f13250b851a28b3a35dc1b2eb26edf0611617e35e57cdbbcc3bc06783b869d71"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/108.json",
+      "mode": "100644",
+      "git_blob_sha1": "28218fafc7fa84527abdd9302d045ae2304c1093",
+      "sha256": "82cd3a1d0d19213892dd832aad826c8c7ee115620369e2abfac7efc608efe9bb"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/109.json",
+      "mode": "100644",
+      "git_blob_sha1": "8b2a49069f49e4a9d8e6dc6d7b4ce184c16d0e15",
+      "sha256": "1e046be0063d034c73e35e8fb646b6f2d78c6276a2a5fc3a4640a0b94d962c8c"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/110.json",
+      "mode": "100644",
+      "git_blob_sha1": "53d21c07abcc33d97829439867f52d354f478acc",
+      "sha256": "90421d47ffadeb9f0a366d4f0e4ac7556a84a6e960b62eae3c88119f5f038b96"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/111.json",
+      "mode": "100644",
+      "git_blob_sha1": "f52beea8b342372a81bff1abda5d8661f47ddc0e",
+      "sha256": "783c5dc24cae7f6faadc62c5a365506f89ed839dcc8524aa18a2a7862d058bad"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/112.json",
+      "mode": "100644",
+      "git_blob_sha1": "c5c8a9119cf994253db5b73574e8012b98a40e1e",
+      "sha256": "36e56c4fd66238ff94599d350cfd7a4c338b1b568ee4627aef3c3b8def3e9fa0"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/113.json",
+      "mode": "100644",
+      "git_blob_sha1": "370c5c36327daded40a2acac3141234562d09c16",
+      "sha256": "9fdfa316d89f4087a071a1047b58404226bfae7b227585108f79c2a1abf8d1e5"
+    },
+    {
+      "path": "app/src/main/assets/meanings/english_rwwad/114.json",
+      "mode": "100644",
+      "git_blob_sha1": "f7f95d52816d1ed3184f8163eb13f792fb7a15c0",
+      "sha256": "3ec40052f3b2ed425460ff359e4cca36627460a7512109e7c475e09673383f34"
+    },
+    {
+      "path": "app/src/main/assets/meanings/manifest.json",
+      "mode": "100644",
+      "git_blob_sha1": "4dfcd63f1c293d2828aa42cd3bc106a13597354d",
+      "sha256": "a3de6839fbcc54056c3c2cc528fa865fb7569846d2a59c2f4f2f4e9f9b7dd7e1"
+    },
+    {
+      "path": "app/src/main/assets/quran/manifest.json",
+      "mode": "100644",
+      "git_blob_sha1": "1bd527fa218c11bcd80aee40981f552340d80f60",
+      "sha256": "504c10a80249f1c0723c5d51b441fb5b06d9b64b4fb4137ee2c24e5b6d743d62"
+    },
+    {
+      "path": "app/src/main/assets/quran/quran-data.xml",
+      "mode": "100644",
+      "git_blob_sha1": "ef53c5df61d52b565e5a952316209971e67bb191",
+      "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
+    },
+    {
+      "path": "app/src/main/assets/quran/tanzil-uthmani.txt",
+      "mode": "100644",
+      "git_blob_sha1": "9813920ae5afce9e50d2ac44562457e29bb4bfca",
+      "sha256": "6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f"
+    },
+    {
+      "path": "app/src/main/assets/sync/supabase.json",
+      "mode": "100644",
+      "git_blob_sha1": "7b453ecc605df7bc570b59d07e9723a4adf80cc6",
+      "sha256": "8e4e5e18ea2f5aa602aea08f46885a51d6852ef1da759dc30ec7f82a385f8f99"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/MainActivity.kt",
+      "mode": "100644",
+      "git_blob_sha1": "8308291555f1fe045f1dbc9367102401dd8a7e6b",
+      "sha256": "7f64e82320b333064238d5ac99351dcc6b613d1799b5ed73d0e7770115eb20b6"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/AppDatabase.kt",
+      "mode": "100644",
+      "git_blob_sha1": "5879e52f67e053dbea8e698d223a89b5979a087e",
+      "sha256": "42d16c00efe89740316f0f2f9e7e2b7eca6b88dfdb1dcab2709c8efba78f9e5e"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/ChildEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "c67a532cf314637b3330dfe7f96e985e693160c8",
+      "sha256": "cc9d51a77b01df9b6054909aa0d1ea6969d9ed0c3d3b8e38c1eaec18d6006683"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/ChildProfilePlanDao.java",
+      "mode": "100644",
+      "git_blob_sha1": "243b09c7e09ed472a52c75c207f6d92f1a51518b",
+      "sha256": "77273b17ac1db2d694c1a38e1c1cdcfc0a110abc3a7cba61e159b7694f1b6e0b"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/ChildProfilePlanRecords.kt",
+      "mode": "100644",
+      "git_blob_sha1": "29b723f9cb5333e9b1f571fee7177e247aa80016",
+      "sha256": "4615c3ae6b42a466ec017151fdeeca5944a18533773d6bcdaffe647de5f88905"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/ChildProfilePlanSchema.java",
+      "mode": "100644",
+      "git_blob_sha1": "60a97d00e9b72e5235fefc6955202e40a447f2ce",
+      "sha256": "6c27eb3c50148aaf8e99dab29eeb328477407d43243d0998fd8500264024ce76"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/ChildSettingsEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "3af9401f9f427bc0fb39370832a138f62dbb84c4",
+      "sha256": "4a69961f5249a05c64a03e97b5dd4372d9d300bf82d26952f7ab9c4b23c5af82"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/GardenUnlockEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "a59791445a3df58c68ba80d1bd1c5b159204ae97",
+      "sha256": "766461109536a1b803f96c490ad0475514a555c3bf546062f0ddcee703db4afd"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/LocalRecords.kt",
+      "mode": "100644",
+      "git_blob_sha1": "a9d1f3c1ccb3588a6f28a2c182c78380a8b3152b",
+      "sha256": "7f20ebf97c317c2fd3ddb52e80860063f66b1f1fe3eb309228becdc9b90af252"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/MemorizationPlanEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "2a3f8cc69ade12f43bee5325e8133e7e1535daa1",
+      "sha256": "196f9b3a6a1338901b13f422d730529652567af7d407408e51ac84f10a607ef2"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/PinVault.kt",
+      "mode": "100644",
+      "git_blob_sha1": "d7041613ef0c200b53ef2a9f5da8793cb324c0d8",
+      "sha256": "c29a704affa22ac677ea02a0534b4de6d470dbe33d1f81bd3213c1cbc0c7f1a1"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/ProgressEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "dd9120b30916f3d9c188e579b4259166981b1582",
+      "sha256": "8b5357797a9ad1afe26d56ed13de262a706457edbe67c8782da61b1362012267"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/QuranGardenDao.java",
+      "mode": "100644",
+      "git_blob_sha1": "b93a20470fa5ce9fa0c06f3677e065b6f9734163",
+      "sha256": "929edf750455b436d041d00ae8d4644743bfacd6175eb3aa7b42ce660fbf82ba"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/QuranGardenDatabase.java",
+      "mode": "100644",
+      "git_blob_sha1": "573e8aa02e4c8fe3ce6bbd0f821d925062bf95bf",
+      "sha256": "5661c0c4da7360a59466d389673ac5576eaa950071fa83b20f51e38216951f0e"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/QuranGardenRepository.kt",
+      "mode": "100644",
+      "git_blob_sha1": "6914dd4cd5bda6a694a05deed66d8965dc2a6282",
+      "sha256": "235b8685bd32835dee8ac85c3237195f9277f4eb68c1c411b75e5c8fcde337a2"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/RecallAttemptEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "0eae0619c195888eec2e21045feff25f028b9c27",
+      "sha256": "b6830d9f2516b7416595fa9254f3e975182bddc2cdaaab72e07bceee6ee87d35"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/data/SessionEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "68cb1cbe0fc4b1b1b8e57af36d83e895356fa741",
+      "sha256": "0db6615a033814d79bebd08a59f4f6df629ae48237c8e57ca07bf6f6b57ae819"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/downloads/AudioDownloadStore.kt",
+      "mode": "100644",
+      "git_blob_sha1": "587324dd7efc6b3f229935a549841a7b861d5de6",
+      "sha256": "98e9dd5a853e1e057a92e2780a4fcdbf23e0cdae44739a15dc38717ca7a90efa"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/downloads/AudioDownloadWorker.kt",
+      "mode": "100644",
+      "git_blob_sha1": "f9edd8f191a1261193f874f090c24e2d6175236a",
+      "sha256": "5189c393849194fe7d56485cff5d46c0b38bcd1790fcccffeceb5e10814fff7d"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/downloads/AudioDownloads.kt",
+      "mode": "100644",
+      "git_blob_sha1": "aa886b835e4340ab8423ef0034b88c85fd318aae",
+      "sha256": "8edbd396b58766874a9b80ee489974d75a37b46b5998f3fa44510ea1706088c5"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/downloads/VerifiedAudioFiles.kt",
+      "mode": "100644",
+      "git_blob_sha1": "cb89041250842a598a39bc05fc0bd9232a222762",
+      "sha256": "cf10af5cba6d22dd0543b0f2043900692023f7ea831a2b5c3f82f22195df0c0a"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/AppPreferences.kt",
+      "mode": "100644",
+      "git_blob_sha1": "3807bea8e5790b62bf5d1dd324a0eb7b0144caa2",
+      "sha256": "9c28ec48b5c87081c8018ff72dcbfbd8c9a7446c343b4e7ec27f2493fda750d5"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/AppScreen.kt",
+      "mode": "100644",
+      "git_blob_sha1": "bd5e0c665dddf64894ca96e387a59768c2ed952e",
+      "sha256": "c8255e3300aa43ad38ef0403b46f514231184f440e586d3889c03807b0284a18"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/AppState.kt",
+      "mode": "100644",
+      "git_blob_sha1": "409a01e5f9536fd66d6f38e3d4534b3dc49b17ea",
+      "sha256": "d338d7c251e7379666ee8d525acbd10d0f4ae969bb89a93d71a3dc21e7f80412"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/AppViewModel.kt",
+      "mode": "100644",
+      "git_blob_sha1": "0867406e91c6f343bce5482bf81cdd6516bc5fdd",
+      "sha256": "a10c37640b11d26e077b1ea98a4e3072a814be7d20cc1b2ce54f84192bb481bd"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/BackupFeatureController.kt",
+      "mode": "100644",
+      "git_blob_sha1": "acc86b5aaa5c8b5396a878bba7fcc49de6cdc50f",
+      "sha256": "4effeead4f6885f0386631e01190d1f3642cfe858ad09b568e3491e393dbf88c"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/ChildOnboardingDialog.kt",
+      "mode": "100644",
+      "git_blob_sha1": "edd6efaa1a458e3d0459eeaeefe0e5205897d251",
+      "sha256": "f1df695971de898d062332539ad684bca401079c64878c19eaa40f5ad9602d63"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/ChildOnboardingState.kt",
+      "mode": "100644",
+      "git_blob_sha1": "99f0a54970a938df3b45803cc06e2c9dfac9a318",
+      "sha256": "6ba96f72f6d8f6badf1038d127b25d878944e10643b0f6a6e3a1173e13d01ef3"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/ChildProfilePlanDialog.kt",
+      "mode": "100644",
+      "git_blob_sha1": "e1d9d116605fa50fb597fa73b4665e69d57bf263",
+      "sha256": "0270273e363418b2de7e236772d2be58e9ae80b6249fbe63608bce3d6d23fd6c"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/ContentFeatureController.kt",
+      "mode": "100644",
+      "git_blob_sha1": "1eb4cbca53e82a4f3612aec54873f49cb1f50c30",
+      "sha256": "435e8314c68501979fed1d0cbfffae927526d1c90325f88537725f144674012a"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/ContentFeatureState.kt",
+      "mode": "100644",
+      "git_blob_sha1": "e1f614852cc9dc9a9231b6ec3c68277cc0b3370e",
+      "sha256": "b55c304b22247dab10ff3b0ccf17e720dd2624a14944ab34888529b851a63625"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/ExtendedScreens.kt",
+      "mode": "100644",
+      "git_blob_sha1": "fc51e2155f32e69e15fcc7906260b9cfe72ed232",
+      "sha256": "640b67154023d9c5397961759dbb389140a1d5656f51e2ae1a566ed9bd52ae20"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/GuidedAudioScreens.kt",
+      "mode": "100644",
+      "git_blob_sha1": "420073684883a58ab20fcb0a1ab7d0b2c659f691",
+      "sha256": "ce1a61418c6703af10bb11e826c4ba701669164ebb4be391412386a9dd6358f3"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/OnboardingScreens.kt",
+      "mode": "100644",
+      "git_blob_sha1": "349c5064d22c5be7c41f8f59570f8495024669b0",
+      "sha256": "a218058ea86e18b14b89a7b0a025990f7a62c7d7fbba839458012b9260f61225"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/ReadingSettingsScreen.kt",
+      "mode": "100644",
+      "git_blob_sha1": "1dcc6d7e9c3f74e67ae1c670104a27c56f0f4212",
+      "sha256": "c633fccfa8901096b675ec9a2caee81e2d44eb9e5604b470ef4af16b0a46ffbb"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/feature/ReviewPanelModel.kt",
+      "mode": "100644",
+      "git_blob_sha1": "afbccd394aa13bda48aa998b4fca81330a7a42ad",
+      "sha256": "fcca5233a0ae4edb9773887a0a7309c9ecb9056dcff157a15b2b2f5d90e99af7"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/journey/CompanionEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "b332fa3a8645502bf7ab497e0b7c47631cfa274b",
+      "sha256": "ded83d7fe7e2498802261e6cb3eca2d5293fe6ed6d435e8282113d9f176bcc34"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/journey/HabitAnchorEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "967d6cf4cc9ccb4d40465ed3f86239ec93544b55",
+      "sha256": "773c46d3a3db8f4fc6c12eba6d540921378615ecb3ac2f2d3c5aa2669664ec4b"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/journey/JourneyDao.java",
+      "mode": "100644",
+      "git_blob_sha1": "e791aa1eb06a41ef778f52776fa2c2e0fd494cd7",
+      "sha256": "6f6c5bf3b1a4a4e532726d2199dd321c913793e86a0a79a2992d9536bef4fdb0"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/journey/JourneyEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "a5f5da9cf72edbc0a063be2267fc06452dc889f3",
+      "sha256": "4c6de9d63d124fce26d091d76e42ac441a7996e1c7845f6c5c69647f3b361c5b"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/journey/JourneyItemEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "ef23c9ebe6ab842969697b94a3c6afab61ba96e8",
+      "sha256": "427a36dc88a907777f146d9f82edeb73a1c51e1242f66aed2600cc192d755708"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/journey/JourneyRepository.kt",
+      "mode": "100644",
+      "git_blob_sha1": "185bf230fe311fae1f1725e6588e0b03111685bf",
+      "sha256": "86da212e1d9cad3a0d7e377397e512437120cf3b28f71833fb7e2ff914159751"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/journey/JourneySchema.java",
+      "mode": "100644",
+      "git_blob_sha1": "f60885167ca5c7cef7c9535a60e9db9e1d1bf41b",
+      "sha256": "f65ddb3af31deba330de13c0bc908d9533525cf6dc3fa44e8766128cde00c294"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/quran/AndroidAudioCatalogLoader.kt",
+      "mode": "100644",
+      "git_blob_sha1": "1ad8c0d6fcc597de4476bd780255b764f16c7d3f",
+      "sha256": "fd105d51643cabc4c80678a2b522c8340f49abe4721ff8a9a038390d439ac97d"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/quran/AndroidAyahAudio.kt",
+      "mode": "100644",
+      "git_blob_sha1": "162388d8caa90356cea50a20bd32b104bea10f1f",
+      "sha256": "6e16bcb05499a4504ad0752a85fa77cf0c276a47f98f0476265fa16cb9a7649a"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/quran/AndroidQuranProvider.kt",
+      "mode": "100644",
+      "git_blob_sha1": "e30b59e50354a5b65d2b179d112ad784c49f65f1",
+      "sha256": "cfffed98ca588d99bec0a23eba8843033c0010175fda2e7b65cee0000dd5f901"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/quran/AyahAudioState.kt",
+      "mode": "100644",
+      "git_blob_sha1": "ae040b2d1834b1321604d966f2794d0bbd1c9bf0",
+      "sha256": "d79cf48a251e69022c7bfbfbdeecf91d6ea914e88894d9e24ced64e028ede0ab"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/quran/GuidedAudioPreferencesStore.kt",
+      "mode": "100644",
+      "git_blob_sha1": "e50dd62d55e1d2ffd402d997764e873d223dae2b",
+      "sha256": "60d4ebd604f8cf709ff7280130f767bc28b07bf666c40a0ca8547461f8396315"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/quran/meanings/AndroidMeaningProvider.kt",
+      "mode": "100644",
+      "git_blob_sha1": "ce4719d5368814c7d6b9b41a542d1e9e9f7b2628",
+      "sha256": "8c776a3702a0e702a6d78d073b9b44f435217c62f24ea4ed6750e5c5e3dc8898"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/quran/meanings/MeaningCatalog.kt",
+      "mode": "100644",
+      "git_blob_sha1": "e220c46d0f618044fbe44d6195a2acc0db0c6cf3",
+      "sha256": "7b9b7d6859ef3b199d8b8a578aa515f160ad486feb6e59be91ec8ff6a667913a"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/reminders/HabitReminderScheduler.kt",
+      "mode": "100644",
+      "git_blob_sha1": "c122e3067a309c0eaedee3a8c8e24496c3e51309",
+      "sha256": "ca0567d69e1f2b81001e5d92cabd3f663b6d37927aea3e9137acdb31d93f402f"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/reminders/HabitReminderStore.kt",
+      "mode": "100644",
+      "git_blob_sha1": "31a18845861dac108c205d241a4012586c23258e",
+      "sha256": "70f996ddca34b23ffd26b1df080f7b393f5042a27acc0d982bd7bf2797fca4ae"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/reminders/HabitReminderTimeReceiver.kt",
+      "mode": "100644",
+      "git_blob_sha1": "3f4bcf8048f13008236fed207ee48d9a5042b842",
+      "sha256": "95674a38ac967bbb1b269cee435243228e3d745ef9f1de9f5ac1472c407b4d62"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/reminders/HabitReminderWorker.kt",
+      "mode": "100644",
+      "git_blob_sha1": "34b1b2d699b64c6ab2035ee197155e47db60bc29",
+      "sha256": "c13f799f2ae668aac84e2bcf34785b9b302c3857b0b0d52fcbb20c993ca579a1"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/CloudSyncVault.kt",
+      "mode": "100644",
+      "git_blob_sha1": "737883b93ff5db613540ab4b9892e727e75092e8",
+      "sha256": "0ed7f6e0230eab3739854927b252273992595735b585aba2f9ae74a93141e059"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/EncryptedCloudTransport.kt",
+      "mode": "100644",
+      "git_blob_sha1": "8d6b96e86e0825dd4800f372ce1f32df2b93d501",
+      "sha256": "c481d38fd41666f47ba80dbb3638ba01cedf6497e6242f4fa296de9e7c4a67fa"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/FamilyCloudSynchronizer.kt",
+      "mode": "100644",
+      "git_blob_sha1": "2a2a31a10907295c9fe38599cabbb2c906676e9d",
+      "sha256": "1dabf92d80efe1f43f22a8716fbfa1072e0070ed25173f098e6a5bc644246fd7"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/RoomFamilySyncStore.kt",
+      "mode": "100644",
+      "git_blob_sha1": "fe0b1ad3050843722d04937593be85cdde0fed08",
+      "sha256": "ee8b6a6b956502796f74dd2816d0753d3a5e8665ec6601fb10389d2219ae2f9b"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/SupabaseAuthClient.kt",
+      "mode": "100644",
+      "git_blob_sha1": "8b2d4c7a1ac425488d68b79f12dfb0386b0d5d66",
+      "sha256": "8c2a39d6c8b27c0d511b7f290e4a0aec899b2a54d9a8c46c92f286a9302183ef"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/SupabaseCloudTransport.kt",
+      "mode": "100644",
+      "git_blob_sha1": "9ff0170cf23cc252d1555f4951dfdb7673239a50",
+      "sha256": "413822d8fa716cff3bac6ec31f0e8ed75d421bf7af9f085cf62435bbae3f8491"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/SupabaseSessionVault.kt",
+      "mode": "100644",
+      "git_blob_sha1": "65b7adef608a52e3a9efe63d9fbf2a712d2a34a1",
+      "sha256": "0a1f9502c3e22f2638bd9ae252ed92e67c47672cbfa67af44c1970a7ded464cf"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/SyncDao.java",
+      "mode": "100644",
+      "git_blob_sha1": "b54b1ff9b4985b55847c7d4340186aeb96b3ad12",
+      "sha256": "5a73e1c652168c99210447fe7677d0da443f76c7ddc59ca8711b07bb1e621589"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/SyncIdentityEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "d5a7108e40a51d7719d0e4192017ef090470c1b7",
+      "sha256": "b446bee245fb058da7a4ccda8af76aade474cf67758d7a15567e87e9fb90b774"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/SyncRevisionEntity.java",
+      "mode": "100644",
+      "git_blob_sha1": "44fe14a4be92df2b88451c9652feb1a5ca7d1437",
+      "sha256": "911c08da71de5efffefc16eef7f13ea0f8e901811a0260003a31023503585396"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/sync/SyncSchema.kt",
+      "mode": "100644",
+      "git_blob_sha1": "bfe008670d0242f79b09eee8ba29c2b362121e03",
+      "sha256": "168c65be0915f10d7173e13674428580262f9a9b1e1f0cdec6f9622aeab1392d"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/ui/BaselineScreen.kt",
+      "mode": "100644",
+      "git_blob_sha1": "af87b8a0f35683e3d45ce23e3dab0ca838e80c5b",
+      "sha256": "79e199e1c2cc7adfdee8f4af8ca27f42769c5bab72b39a24665652f335f1e213"
+    },
+    {
+      "path": "app/src/main/java/com/qurangarden/app/ui/Theme.kt",
+      "mode": "100644",
+      "git_blob_sha1": "3d464418a9d70da64b2cefcd467142235bef05f3",
+      "sha256": "b8b77e394d6943ac3bc5f19db23bc9120a41f9abc2222d1e312c4a3a42807bd5"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_garden.xml",
+      "mode": "100644",
+      "git_blob_sha1": "fe75e4f5bcc79bf1751906a5c9e103e9f79af480",
+      "sha256": "1ed49d55382cf37461fabc57241d7dacd85a33b7a29d108d09ac599d88bdbe0b"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_habit_reminder.xml",
+      "mode": "100644",
+      "git_blob_sha1": "0c321ba6df3b680180ff42974e21ae8894232141",
+      "sha256": "7d8bad73b159842f9cdc4ae037abb954bb227b3509660aa8d3237b7f2aece7ce"
+    },
+    {
+      "path": "app/src/main/res/values-ar/child_profile_plan_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "2815d6b8d0907c772b16106de129e3d1a45a517c",
+      "sha256": "f83d855856424ba09b294f412bf150a0f00f33bf535fc4545a025815a24d81d6"
+    },
+    {
+      "path": "app/src/main/res/values-ar/extended_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "fa0b937b70ce547d3787bae2aaf5d26f0649b5af",
+      "sha256": "1330a664dfceec8d2027283c53c45d2ea668f87f31632c05398d48508405bc52"
+    },
+    {
+      "path": "app/src/main/res/values-ar/functional_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "ef893af34f1898ebd8532e106a2817a152dd3d71",
+      "sha256": "5c0dcbae9d1a983f6153d35fd5d9959087c70810dd826e924f1fcd6658489f33"
+    },
+    {
+      "path": "app/src/main/res/values-ar/guided_audio_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "eb327cebdaffec219a8128b1930a8a87cb81e897",
+      "sha256": "9c6bf621618a9bad561419a1ad80a6925a443a843975da27e751b8e48b7d7fd5"
+    },
+    {
+      "path": "app/src/main/res/values-ar/profile_edit_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "5a08ec18a3edcb41b66a2f64e5fcda087bd97702",
+      "sha256": "99002761ce8744e4c13d81771571297d0be3bac942030a2a1da63a9844109ddc"
+    },
+    {
+      "path": "app/src/main/res/values-ar/reminders.xml",
+      "mode": "100644",
+      "git_blob_sha1": "065e7a635f327a76b8c945e1794374ca84eb6cfc",
+      "sha256": "3815889becc2c787e7d171e0660eba59e8eb69d2e7927251502f97fad78eb1e7"
+    },
+    {
+      "path": "app/src/main/res/values-ar/review_queue_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "23e231eb57740d8912ffb244b445f1f65a127cdc",
+      "sha256": "6ca01156f2d4c6f74ed3df6d2123c9f392759f59e7c0fbe1508b2d14a5a5dd98"
+    },
+    {
+      "path": "app/src/main/res/values-ar/strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "874865c09de038ffa34baf1b29c0344eee66429a",
+      "sha256": "ee44703a133c36fa6a5ed5e3622730c4ff15b2ef5d7ac28440489b972079a1c6"
+    },
+    {
+      "path": "app/src/main/res/values-en/child_profile_plan_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "852a2041810b89644c3f1ca7f895c43114de513a",
+      "sha256": "2d5ad123d2242e8809ba807592948a1b6f81c841591fec6001e1cb3c2ec38465"
+    },
+    {
+      "path": "app/src/main/res/values-en/extended_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "913d62954b1c88dd90180b5af9b85af27c6c5803",
+      "sha256": "ec9e0f8d77a4b1ef63796d09fa2d249d8b16712c232539d7bc321637b06720b6"
+    },
+    {
+      "path": "app/src/main/res/values-en/functional_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "f8eafdd766572422fb4e6606ff4414547deaad0a",
+      "sha256": "32bb5b71710200a47aafce5f276240201195b10b5502c1aa61032db29efd1969"
+    },
+    {
+      "path": "app/src/main/res/values-en/guided_audio_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "a2a145c2799cd17a5859293acae5d9f64661e6d4",
+      "sha256": "a5534d68be5e96a48da4e7c61d9bd7a5fd67ba12082c71bcedf05094c7d775a9"
+    },
+    {
+      "path": "app/src/main/res/values-en/profile_edit_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "04b7b9610fae2c6f0b4be1eead170134fce14aee",
+      "sha256": "5ce443f9121d4b73d130cd0c434ec3d9dc5676fd997405aa8655cc3cd9a27131"
+    },
+    {
+      "path": "app/src/main/res/values-en/reminders.xml",
+      "mode": "100644",
+      "git_blob_sha1": "bfb771cc3d2764f70a5c73730aac188c8e323542",
+      "sha256": "52830e4a1f1fa1e262083081f5b1088bd5dd0cb1b36adeaa2799dc52b384a8c2"
+    },
+    {
+      "path": "app/src/main/res/values-en/review_queue_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "0c7ef72a2faf11a64b735c4906cf5a5563c375db",
+      "sha256": "8a9fbfda1ab5b83a3e17de47616a1ebe7adcaac83aa4d33aa97b524bdf31efc1"
+    },
+    {
+      "path": "app/src/main/res/values-en/strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "781dd064f9c11a2fdcdd034c63567babcd6ef704",
+      "sha256": "8780e90efc94fd6ee1a4418a31e57bb33e21dc879bc73e22a8d43c354ae5f0a3"
+    },
+    {
+      "path": "app/src/main/res/values/child_profile_plan_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "2815d6b8d0907c772b16106de129e3d1a45a517c",
+      "sha256": "f83d855856424ba09b294f412bf150a0f00f33bf535fc4545a025815a24d81d6"
+    },
+    {
+      "path": "app/src/main/res/values/extended_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "fa0b937b70ce547d3787bae2aaf5d26f0649b5af",
+      "sha256": "1330a664dfceec8d2027283c53c45d2ea668f87f31632c05398d48508405bc52"
+    },
+    {
+      "path": "app/src/main/res/values/functional_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "ef893af34f1898ebd8532e106a2817a152dd3d71",
+      "sha256": "5c0dcbae9d1a983f6153d35fd5d9959087c70810dd826e924f1fcd6658489f33"
+    },
+    {
+      "path": "app/src/main/res/values/guided_audio_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "a2a145c2799cd17a5859293acae5d9f64661e6d4",
+      "sha256": "a5534d68be5e96a48da4e7c61d9bd7a5fd67ba12082c71bcedf05094c7d775a9"
+    },
+    {
+      "path": "app/src/main/res/values/profile_edit_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "5a08ec18a3edcb41b66a2f64e5fcda087bd97702",
+      "sha256": "99002761ce8744e4c13d81771571297d0be3bac942030a2a1da63a9844109ddc"
+    },
+    {
+      "path": "app/src/main/res/values/reminders.xml",
+      "mode": "100644",
+      "git_blob_sha1": "065e7a635f327a76b8c945e1794374ca84eb6cfc",
+      "sha256": "3815889becc2c787e7d171e0660eba59e8eb69d2e7927251502f97fad78eb1e7"
+    },
+    {
+      "path": "app/src/main/res/values/review_queue_strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "23e231eb57740d8912ffb244b445f1f65a127cdc",
+      "sha256": "6ca01156f2d4c6f74ed3df6d2123c9f392759f59e7c0fbe1508b2d14a5a5dd98"
+    },
+    {
+      "path": "app/src/main/res/values/strings.xml",
+      "mode": "100644",
+      "git_blob_sha1": "874865c09de038ffa34baf1b29c0344eee66429a",
+      "sha256": "ee44703a133c36fa6a5ed5e3622730c4ff15b2ef5d7ac28440489b972079a1c6"
+    },
+    {
+      "path": "app/src/main/res/values/styles.xml",
+      "mode": "100644",
+      "git_blob_sha1": "7ba64de4a2032f4454e98aab829b98e619fba99c",
+      "sha256": "ea3268433ac9cb955537c0f076d455fdceb0e7772939145c233afb940edb940a"
+    },
+    {
+      "path": "app/src/main/res/xml/data_extraction_rules.xml",
+      "mode": "100644",
+      "git_blob_sha1": "491c90fd5f783712abda0e0d73f78a8971c6c15f",
+      "sha256": "8b55ff5489071bb19a4e89967b604a16c0e4d1e87a2df3c73c64417314a59f22"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/data/ChildCreationRepositoryTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "c5d7b0dd66dc0f117c9b2858b5f360b9935c0829",
+      "sha256": "b408d8e63c42ff02e3203725296742f18d9ff37667c5e03645a18dd845e7288b"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/data/ChildProfileEditTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "f46f479b7683bc92e49ab2fb46de94da4e2e13f9",
+      "sha256": "7a487779d6de16e388aceb5ecb24acdfa1e56b988bbba4bf73971ce796b006af"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/data/ChildProfilePlanMigrationTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "a79d5123cb6a48ff5c1847ccf2393f998a12a40e",
+      "sha256": "bfe1b962f969c7be8c9ecf2cc2ae755cd952cdb253ace5c2a574d6a1cb7d8861"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/data/ChildProfilePlanRepositoryTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "441b807aa617e9d3f80527569a0ef5c6f7b15784",
+      "sha256": "1c25f2bbe0e6a7495bb64faef1720177f882e87875cc59ed7775a62a44883f27"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/data/PinVaultTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "8fd3cfed26286a4dffb0fd743ec300bb165b28d0",
+      "sha256": "70ba30c2608d39012f180ba1c8ddd7d04f1d0cd9d45a7a18504d2d906f0a2076"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/data/QuranGardenMigrationTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "79e2710e6f80f48a6bd9896881a64d1eb34a206c",
+      "sha256": "13df8a3cf8756b63a5e79ed510cd0496439c334b3f253d03e25ff6eefdd30103"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/data/QuranGardenRepositoryTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "cb3fa1f7400535948e29d9744b77a0d438d42654",
+      "sha256": "cd120544166a86267a48e8e551bf15b88593123ac751961c177c56be0d20e0b7"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/downloads/AudioDownloadStoreTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "18e8fc3a25eba610249ef569da63296e078960d5",
+      "sha256": "9614fc7922e15d890f4a73b58568b306bde31999b8fd1cd6876bf07d14a2acaf"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/feature/AppPreferencesTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "cfdacbfb489a3c35051a1d4f176fcb35419ad011",
+      "sha256": "db7460c46e07766db7edacd68906b779cfe4bd3a0c1eefb62974d6c86b59e1ca"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/feature/ChildLanguageStateTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "2d5ef6b1991222e97de2ab4a254825c006c7b1f2",
+      "sha256": "7cc0b341c29bbbe1950c6bc9ae64d0fac4839e30ceb4e5f7950998d26f63d21f"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/feature/ChildOnboardingStateTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "c517fac7ec76db761c4b2bccec0121d7189b7247",
+      "sha256": "270b9b19316a24782607329b2f2432b77d4958c5070a9fc9c6127db6e96b0872"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/feature/ChildProfileDraftTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "956eac200f348e70f68758693abd70ee7f406b75",
+      "sha256": "71db7656a491790c50d1cc797841c8ca8e6df95d6d397435f0b4dfadaca057fe"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/feature/ReviewPanelModelTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "0e7b34724a26ca34f3f027d6104b432ead609f1b",
+      "sha256": "44619f193d5a659c2f45305cc01478a1d0d6e3f80bd94b344aa7733c754b653d"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/journey/JourneyRepositoryTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "aa7e802c2cde7c3a0140a25e04d73445158ecc1c",
+      "sha256": "6f27decd59fab00cfd2245eaa414e44d4b10582eaf3f237dea67ee6b226247d2"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/journey/PlanJourneyRepositoryTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "fbeec00722dc546c2225dcdf7de8ccbde5da5034",
+      "sha256": "ddad7f74aff7c06e88bce226f056d19f9589921add5d30d7d448a7c2322f91d2"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/quran/AndroidAudioCatalogLoaderTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "f2cb16be6eb594200813f58911ee5b7f64e878cb",
+      "sha256": "5d9f3201b842edbbec1ee2f07e6a2125d16ac1e710d6cc87faf7557ae8fbd974"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/quran/AndroidQuranProviderTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "95ecb73b1816dae0379891e6cf6bbf28bae3509c",
+      "sha256": "bd287a17406c429a91826e4fa85b58f4fde3de484062fe924718a5b0a95cf155"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/quran/PackagedSourceIntegrityTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "b8d870c1aae4fe1664fb342ae4f3d6508990d625",
+      "sha256": "4a0aaadfa95953b4ae96e8f96b5c16b86523e100684f642a4ff400c1630d9395"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/quran/meanings/AndroidMeaningProviderTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "584fefae317b8189c8f3bf698f7654e914319050",
+      "sha256": "77c0661a83b216e66d63eb7e7661d72e16e92cd8cfd064c1870472bcb427fd00"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/reminders/HabitReminderStoreTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "14241eeb2c808b867d5d70305adefab05fd0b6e5",
+      "sha256": "9dd42461fc2c19b87a1dd552eab9a4eded3b5c24135d32a4047b91079d2da734"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/sync/FamilyCloudSynchronizerTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "144504f49c3bff6e56d70dbecf24fa38ad904ab3",
+      "sha256": "444129ba4170e9efd2f77b1dfd48412ac06dfbd93a2cb624d941598661ed7010"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/sync/RoomFamilySyncStoreTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "dc3a3bbed4fdb6465d6a62a2fd409be0d9b8299f",
+      "sha256": "e7267d5220319dceb3c4bff84e232fc9ef356ae99bc20d2f269066eae0d78302"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/sync/RoomProfilePlanSyncTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "df1fb6c6c55bf344526e94348338f0013dfd4616",
+      "sha256": "d51117bdfb203e1b3e3a6969b42628ef3d516a6796738e3a645b0b424aa163f1"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/sync/SupabaseAuthClientTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "8ea640bae7015962c41881c14606740b09bcecf9",
+      "sha256": "9fbb012a6733a7da44c2643b1107b9320e7398bb60d48e919998962911b0e260"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/sync/SupabaseCloudTransportTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "daba17057ac54d700baadfec269958294ab24076",
+      "sha256": "2378d0c1f26d5512bf6077b7cef9cd07aee22f3eba5f2cc7b158e7d74f8f4ca6"
+    },
+    {
+      "path": "app/src/test/java/com/qurangarden/app/sync/SupabaseSessionVaultTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "208d7fd1f8e8318cf0110831c99f018397971008",
+      "sha256": "68c9d7d437bddc077346eae1346280f2cb15aea9605af1cee2139d15794c71c7"
+    },
+    {
+      "path": "app/src/test/resources/database-v1.json",
+      "mode": "100644",
+      "git_blob_sha1": "6079457f5026ee3fd6284cff6752605022a1ff6b",
+      "sha256": "41a604a2903d1868854a1aeef974c7bc6f1843937c5fb01d5fab741f2476fba0"
+    },
+    {
+      "path": "app/src/test/resources/database-v2.json",
+      "mode": "100644",
+      "git_blob_sha1": "f8ca62400e599fb2fc7e29a27c3178fc70cd7521",
+      "sha256": "cf17123c2ff3f4c11246afa5acfb8ae09bbed4564cb27088f76a9d375e920616"
+    },
+    {
+      "path": "backend/encrypted-sync/server.py",
+      "mode": "100644",
+      "git_blob_sha1": "0dc071ebad17cea8a1b64e421ce9b498b7ce6778",
+      "sha256": "b8bbed803e2d2152e851c0e55d52a0dd197e996d3a42f6256d9178d08fc0c593"
+    },
+    {
+      "path": "backend/encrypted-sync/test_server.py",
+      "mode": "100644",
+      "git_blob_sha1": "7d058f32e930288bde1d0180d6e0c888442876bb",
+      "sha256": "7451a1cbc91a25f537ce89e746d7e565f10d72a4a136085ed2c348617fc1d03a"
+    },
+    {
+      "path": "backend/supabase/README.md",
+      "mode": "100644",
+      "git_blob_sha1": "070334fc9d793351999e46a1a6bf51110d0140e1",
+      "sha256": "70bb1aea72d02dc66bc244a41f3b272282908ef1f058b7f2401f4be467e422ef"
+    },
+    {
+      "path": "backend/supabase/live-verification-2026-10-10.json",
+      "mode": "100644",
+      "git_blob_sha1": "3552ff190216ce3cd5783e74996fa8e3fd874f9c",
+      "sha256": "b3059dfce249405ed805d72aa7af20ef574b23e8f51c844eadf96726ce1b93b7"
+    },
+    {
+      "path": "backend/supabase/owner-policy-initplan.sql",
+      "mode": "100644",
+      "git_blob_sha1": "6582d0697f6436e482987f89ce5ddbc31ddba252",
+      "sha256": "3fe6cc339b295742ea5497b2ae71a83d9c17113060bee884afdbb4febb4ae268"
+    },
+    {
+      "path": "backend/supabase/provisioning-status.json",
+      "mode": "100644",
+      "git_blob_sha1": "cd8ebf190f3ce3c23f8e487ff2ae0ae4bfcef8de",
+      "sha256": "073c61fb0b196a89799701ef06b9a8873c9ed1ea0c5d7b5d321f52fb9e4f450a"
+    },
+    {
+      "path": "backend/supabase/public-http-verification-2026-10-10.json",
+      "mode": "100644",
+      "git_blob_sha1": "0038a63d5e8d88dc920203bb34cc00f447f12669",
+      "sha256": "c29f16d89c84c8179dd35a070157f9b64f5af8047ada23acd1bcda678d71c28f"
+    },
+    {
+      "path": "backend/supabase/schema.sql",
+      "mode": "100644",
+      "git_blob_sha1": "d2fad821343c27cbc5fc0b174bbc9438908cf386",
+      "sha256": "3f22c2bcdec98d3bb61ebf19a1d09e09834dc0582a37cbea2e1cacbb2ffc009e"
+    },
+    {
+      "path": "backend/supabase/verification.sql",
+      "mode": "100644",
+      "git_blob_sha1": "8a6f82fba73f1c3cf4e81f3eeef1813a2c45100d",
+      "sha256": "3d506697f91c6056b8501ec3b006263993817e9963ea547640e64d8c6b09fe14"
+    },
+    {
+      "path": "backend/supabase/web/README.md",
+      "mode": "100644",
+      "git_blob_sha1": "f074ba32e7e610afb06db27dd0c7da45bd829692",
+      "sha256": "a4b3176202fd1fe534579d7afa6d2fb4164345323527b86191e3dc7b809c6b12"
+    },
+    {
+      "path": "backend/supabase/web/account-client.mjs",
+      "mode": "100644",
+      "git_blob_sha1": "27a22a4228d049224a912a2967a4af68f654d242",
+      "sha256": "e6f85a5757213dc95c76aa6496ffe1e1fe0794fca3cac69a41fbfc74c509598e"
+    },
+    {
+      "path": "backend/supabase/web/app.mjs",
+      "mode": "100644",
+      "git_blob_sha1": "7ea5c0dc10e88b00ac8f62e3938222eb0f5ba8c0",
+      "sha256": "66dd8669d66c6c5198cd87792acabd6f8c45fb27bf867fa8506a5fce7e700981"
+    },
+    {
+      "path": "backend/supabase/web/index.html",
+      "mode": "100644",
+      "git_blob_sha1": "e8f5c7e5e3a34cacff9ca1c56379c972c766d3e7",
+      "sha256": "da6795cd80727fe5340611a52d641a93f150dce5f8a0ff54952856f11fb75475"
+    },
+    {
+      "path": "backend/supabase/web/privacy.html",
+      "mode": "100644",
+      "git_blob_sha1": "db2d15510678ddcdc963232f5a8642dbebf54b61",
+      "sha256": "c4c255f4c83bfd729c6264cc16e587571cbb05728d1784d942c852e72679fdcb"
+    },
+    {
+      "path": "backend/supabase/web/public-config.mjs",
+      "mode": "100644",
+      "git_blob_sha1": "294854e66f7b5cac98509ca17ebc5198d7828a0b",
+      "sha256": "903ac87596e68754f449cd4c58b5f39cc3590de5b61c590ae7055eb722969e6f"
+    },
+    {
+      "path": "backend/supabase/web/styles.css",
+      "mode": "100644",
+      "git_blob_sha1": "50e547510562e46c3079c2ec3af22ab35d6d8023",
+      "sha256": "69a9c8d6131ebfa617f997cd2b318335070980edc9d1e1a7ee40c41779407539"
+    },
+    {
+      "path": "backend/supabase/web/tests/account-client.test.mjs",
+      "mode": "100644",
+      "git_blob_sha1": "454a86b648baf4be700d426d8de3fe8c067c1704",
+      "sha256": "117900a4bf4932394c00be8cbad8d96e1c1258fba15cac656d71755ec8d3b705"
+    },
+    {
+      "path": "backend/supabase/web/tests/browser-check.mjs",
+      "mode": "100644",
+      "git_blob_sha1": "0c553ff8f2206b8052137697b113401e33dff22d",
+      "sha256": "5355f805c954ef6e03a08bdafb608341a3651d507e3eec266adee6501fd9387d"
+    },
+    {
+      "path": "build.gradle.kts",
+      "mode": "100644",
+      "git_blob_sha1": "70321e3349c229be4f44f8c09c185694d424a79a",
+      "sha256": "43bca6ef9e17bb3b6d7441f9a3b3b75a2ccdc11220e6c470d25c7b3899e1176e"
+    },
+    {
+      "path": "content/provenance.json",
+      "mode": "100644",
+      "git_blob_sha1": "130145cfd9c256aa2fda99e95a3e0bfb9696a802",
+      "sha256": "481e7d775240341d328d9161b178f00cc50779196a58dbb561987acbab96290e"
+    },
+    {
+      "path": "core/model/build.gradle.kts",
+      "mode": "100644",
+      "git_blob_sha1": "45012f9a9dd4f51d372e02cabecbce68b01713b6",
+      "sha256": "cee4f1eb2701618b5b7ad98cd67108ec3ede40606b8e90f33152e7d3811073d4"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/audio/GuidedAudioDefaults.kt",
+      "mode": "100644",
+      "git_blob_sha1": "f5bd9bd36ef543d6286cfa95cc9fccf30070c98d",
+      "sha256": "3820379de9db5646ea082e48b643c620bdcd647a500c5a1a0bccfeea1509df5e"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/audio/GuidedRepetition.kt",
+      "mode": "100644",
+      "git_blob_sha1": "d40c353ffa65a464cac748d8abff2d2fb8f93cbb",
+      "sha256": "c94cfeea1f8edcadde7483bf971a21abb5e8d9f47d1524bad1dd4c8ae891daa5"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/downloads/AudioDownload.kt",
+      "mode": "100644",
+      "git_blob_sha1": "af981c2fe01aec69a1381d9eb43772813031fb3d",
+      "sha256": "250577013b0b19470285d5eff8dcf8595cb9ffbb29cfad39e712364ee047d5c9"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/journey/DailyJourney.kt",
+      "mode": "100644",
+      "git_blob_sha1": "3225c93121fbe543de8322884cb61508fcd37684",
+      "sha256": "d43994a6000878cb02b73bcc44143904675f2bc22792b67a60b19fea37e2443f"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/journey/HabitAnchor.kt",
+      "mode": "100644",
+      "git_blob_sha1": "2afbcdef6fb7048e5dad9f9eb121d29cce91af2b",
+      "sha256": "16d4f6ea45ae433a889617a14faccf0e836c0fb2c4b4f0008bdfa1fd9a1091e0"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/journey/JourneyGenerator.kt",
+      "mode": "100644",
+      "git_blob_sha1": "e53f7c76e5b111f058c213bf2e78a830440c4b37",
+      "sha256": "ad184eb149b021996418a449cfc366fbc673bb8ec404407ee643f85879e2e36c"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/learning/GardenAchievements.kt",
+      "mode": "100644",
+      "git_blob_sha1": "6782a44f805f30eeaa4d4a17488c7003597d1727",
+      "sha256": "f5c34e1d1be3a30b02a7edf3c9167945bf50235508e501516128debc8edb8aa7"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/learning/MemorizationPlan.kt",
+      "mode": "100644",
+      "git_blob_sha1": "62a18adcaec4827d2e665a73b52d6e98d73752dd",
+      "sha256": "1f8eb7a4b889c5e109ca3baafd264e49e584362dd291775f241b54d3f8fd42ce"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/learning/ParentPin.kt",
+      "mode": "100644",
+      "git_blob_sha1": "d12dcef87ae30eb589a8f786ce6cf1301a3699a0",
+      "sha256": "ea79d2317db086d62b2fd9eb0fd3570abb32aec9ecffc9acdbd433dfa30b9904"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/learning/ReviewEngine.kt",
+      "mode": "100644",
+      "git_blob_sha1": "eb72222107bdccd7441a2d08e6b572c673173bfe",
+      "sha256": "2191214e1934d612e39e51e9d7f5cba77585606aacafeef15279346b7a594198"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/learning/ReviewQueue.kt",
+      "mode": "100644",
+      "git_blob_sha1": "1cadd0fb9fb2503bddb4d1fe81364a5356cf8edc",
+      "sha256": "ebdb94344ec4da9b5e3d181fa29327e41eb97e6316d5da0c2b85b5195c5bd777"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/learning/SessionMachine.kt",
+      "mode": "100644",
+      "git_blob_sha1": "148ed63aeef1f729d10818feae2c0ddf1f94bbe8",
+      "sha256": "546b703bc6607d74184e5ced3e2d27b9dd660d76db4d6a9d53e66aef8395aca0"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/model/AyahKey.kt",
+      "mode": "100644",
+      "git_blob_sha1": "c3f4a1571540a474b2039c6db9c5250d6153fa2d",
+      "sha256": "2dd651a8541771c7253bdf25ba2da1b326a7316801cc6fe9ff4c7ca9e5b021a9"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/model/AyahProgress.kt",
+      "mode": "100644",
+      "git_blob_sha1": "f812990c8c6d5f40dfa82e76f7048c9efc7a4006",
+      "sha256": "c9ebfbc9fffa896cbf7828a00af8199a687cb823bf7e9a78943622f7463607ea"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/model/ChildId.kt",
+      "mode": "100644",
+      "git_blob_sha1": "ec5190abc34af79d311d26ae77f916460bd4b122",
+      "sha256": "0b7e373c6ca22fe5acd44901d51da0f8f4743c1906804ba3d918c531b6ac025c"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/model/ChildProfile.kt",
+      "mode": "100644",
+      "git_blob_sha1": "a2aad7477264122881b36573d0b3511a363bbe9d",
+      "sha256": "44682bf08beb4e195fa97444a5a8f2a50e323e6c6b3583ff541bd973b8fd9e0b"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/model/ChildSettings.kt",
+      "mode": "100644",
+      "git_blob_sha1": "11760e1a592f948a93751c1d6852733f332c6d53",
+      "sha256": "5755a655f9f7ad1887c94f13a755dddea7ac7606359117b5443336c75ad1d041"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/model/ContentManifest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "5e088035b2162b6eda11a60493e7a06dcfc97a5b",
+      "sha256": "92c5e7fa455de9117dfb673804b84ce09b2f94e6917e340b5110a6569510c90a"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/model/Repositories.kt",
+      "mode": "100644",
+      "git_blob_sha1": "f6bf0951879ff5a408cf451d1297820bc9d5c960",
+      "sha256": "2c2d970ec5ad5a5404fde1ed7670e4c0104428791ac024841429d125dfb2053a"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/quran/AyahTiming.kt",
+      "mode": "100644",
+      "git_blob_sha1": "99581c089f5f77bc76ea190ed0668869e8708392",
+      "sha256": "d04322b01c867754a02d2e8773da26338ac5fe8c93ab92da7fcef65f6b09c85d"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/quran/QuranCatalog.kt",
+      "mode": "100644",
+      "git_blob_sha1": "047613ed1166f9d13c651b6c2b71fe1e4723333e",
+      "sha256": "878eb699575d1de37237172540ceab5f1ec013591cb625b1de44ff68352a5936"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/quran/TanzilQuranParser.kt",
+      "mode": "100644",
+      "git_blob_sha1": "5b2fbb17c3b05f7d0cbe575895dce9ee03179755",
+      "sha256": "d0ecd7abcc263f2e18cf6349bd9df3050928c1587da212a5c582614103caa340"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/reminders/HabitReminderSchedule.kt",
+      "mode": "100644",
+      "git_blob_sha1": "1ca43add88684c256727b20a5ea34df9c4afa447",
+      "sha256": "29fa99180b8cc27610904d2c5c7a1c0e99ede44ec6f2f51c0ff3d9e278e9cd39"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/settings/ReadingPreferences.kt",
+      "mode": "100644",
+      "git_blob_sha1": "5c8b2914da312c161b2f938f51c6d7336768c070",
+      "sha256": "f55d1286174e00bd9e362de346e07321263ef539c90d7e7626f31004ecdce2c5"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/sync/EncryptedFamilyBackup.kt",
+      "mode": "100644",
+      "git_blob_sha1": "fe1216173187bcb2d23483df0099fe7fe8416af1",
+      "sha256": "b1eb0e0009b8893722a70072f1a00b3fe1384f9152529a43b5a8ef5ae1391da2"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/sync/FamilySnapshot.kt",
+      "mode": "100644",
+      "git_blob_sha1": "1febe90535d450a9bab3650d90b25ad683e600ef",
+      "sha256": "90aca995110beadd978b25934d78a5b7d3bd05ebfbd07c0324e354ffeac7720a"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/sync/FamilySnapshotCodec.kt",
+      "mode": "100644",
+      "git_blob_sha1": "b43beca0274a32e8bf8a891f3c4716eeb1728406",
+      "sha256": "fa94019ffe0d058e57fbe531ce1d377576276a925906b4599a6d7cb7d8d76a48"
+    },
+    {
+      "path": "core/model/src/main/kotlin/com/qurangarden/core/sync/FamilySnapshotMerger.kt",
+      "mode": "100644",
+      "git_blob_sha1": "32418350212ad1b91fd5b136220769d0949f4281",
+      "sha256": "e364ba990597a618c6b6d8c85012c7ed55cbaa578c0c3970052bc3c1cdd8c1a4"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/audio/GuidedAudioDefaultsTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "644e48166a860a8b79e68dc849756a9529170875",
+      "sha256": "f0826e97681808527d62c968554a9d37dbc1f8feba13348c05a5a0cbea1260f2"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/audio/GuidedRepetitionTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "ea4572f4e4acb6d19c40a24628dabe007edbaa3b",
+      "sha256": "963d55094a58cfe305e2cede06a39a68393eb3f52af6e873b82528b0ab557427"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/downloads/AudioDownloadRulesTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "eae1b1f431f8bd7e60712668d926f147da15f9e7",
+      "sha256": "c4d82a13d43740377cb61c869a11be9b7c58dff21037c9daf0aa077ecd7649b8"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/journey/JourneyGeneratorTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "618738d2d0809bd62c1e6bd2eb2530cbee070f7d",
+      "sha256": "f2e37025f9040f81f4c942ce873e83284cf0228194eecaf614196ec6b8cd374b"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/learning/MemorizationPlanTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "377e86963d15a1ebac3f89aab6839b265e049b3b",
+      "sha256": "e5c50bc2487fbb3aa3dea2283cf204e8fdf024b06c1b2061ae4c5cb38da44b02"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/learning/ParentPinTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "3a17e6bc2ec76b1d5749c21aaf333e82ff0e6050",
+      "sha256": "62617b5822992217d7c5e5211ff048e5713812e5be9525bccdfcfc07be731e79"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/learning/ReviewEngineTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "e739f727b5960fbfd6ce49d9e86379268bf4feb8",
+      "sha256": "91654f9c220c7de54a883aa41546d6a82941bed5dcd802c7324eec4726deda20"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/learning/ReviewQueueTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "b49c5e6e9ea9420780d6548987bd4bcdbb3e1388",
+      "sha256": "dd7ca2566805722e9f721e134cf6bffc9358a39d4fa8b5636ea920e0d218f21b"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/learning/SessionMachineTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "a5ee73e99ee029cd1cebaeb2484d76265c5707e7",
+      "sha256": "b28d5f969a6fbf9165d20988d488b05eb6063ec37207e62c93c0278e2dee03b3"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/model/AyahKeyTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "0bd8571473007a7ec58e440960e5830cd03199f9",
+      "sha256": "c703c981815f229fc2a6fea91a77ea84b1b3a1efac8b03b4f06e99a5c06a3f24"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/model/AyahProgressTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "271052f6d333eef760521a18e48ad15b9108f81f",
+      "sha256": "03ece119097808b35d1b35a12c58f687ff73720ebf8bd1fad1911e094c97430c"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/model/ChildIdTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "6f376a6eed2ffdddea4f0bc0803f80f39fad72fe",
+      "sha256": "096aa544e8056193ce01af321b862caf962fc2e700ef47d14379b52080f58553"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/model/ChildProfileTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "61edc7bdfad9482b7a8250ad23197c0e8bfb3ed6",
+      "sha256": "95cda8c9f9b449549a1963c7d4efaaede9ba765ee3a117dcd47554636469cfbd"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/model/ChildSettingsTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "38d19e4074b27eeb87f4d4bc9efa3b6a8b71561b",
+      "sha256": "96968fface4799b4729cf39f83e988ef916f4a58e69619a325bc65c3a1ffd4fa"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/model/ContentManifestTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "716d4edd41310405c7361a379618240bc5d9de92",
+      "sha256": "9682debb32da6875a4e6755f9ce262bc42a0ef4ea15619bc3f57537825f5f944"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/quran/AyahTimingValidatorTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "1d0606c2e2d4cec324c2ce8d27f428bca09eebf3",
+      "sha256": "cb16e1787b5f5f7116051f0b63783e6ab27004d467d21481a5068187b1280c65"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/quran/TanzilQuranParserTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "ded4c78010076659cf7fdceee987f5b77f604f7f",
+      "sha256": "954bef332b21c462788fac3c7a8d35d9e9b1613de8630dc6641b171fc392ecd4"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/reminders/HabitReminderScheduleTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "188323ca719c4b35550fc48cdf6aa43e865ca8dc",
+      "sha256": "31e4d6fbd93b7696091a6847f7b91da479958de197f5e829d76c9fed1da700c0"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/settings/ReadingPreferencesTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "50e40e2cdb8ad1a0ace7e14be21e5ecde6763b2e",
+      "sha256": "e9ce1fe49a70e19a5e8aeff00aa50b0616a02d1a780df790001fa49990d1596c"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/sync/FamilyBackupTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "9ef1a8b5c74bfc053235811e685eaa04c7db5e9d",
+      "sha256": "c96505cc8ea64abbade0724770f69405ef8983d1c3378421311e2e4ead1882a8"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/sync/SnapshotV1FixtureCaptureTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "3e2f0c7e8db458fad9c801220161435e84d5e8fa",
+      "sha256": "73244fd946f28bfa65ae36d41f0a314e2578372cbdc544f6ad6ee97d47f10cb0"
+    },
+    {
+      "path": "core/model/src/test/kotlin/com/qurangarden/core/sync/SnapshotV2CompatibilityTest.kt",
+      "mode": "100644",
+      "git_blob_sha1": "57e430813910c32903f1105fdaea5c8fa883fdb3",
+      "sha256": "6dbad79b2ea47511a6c9cbdc84b419a3ff4c4a1fa18bd9314ac3c3fd90e88c82"
+    },
+    {
+      "path": "core/model/src/test/resources/sync/family-backup-v1.base64",
+      "mode": "100644",
+      "git_blob_sha1": "b0959bd1d418115bed34e985854c4c1c7b0cd18e",
+      "sha256": "21d74daa1568e46f9cb92c0d0742e4726bcdc8a762d894fd3fd169a534ea4dce"
+    },
+    {
+      "path": "core/model/src/test/resources/sync/family-snapshot-v1-provenance.json",
+      "mode": "100644",
+      "git_blob_sha1": "764b10f7c0ab01755c611068021d3572567969f8",
+      "sha256": "9c2759f30778fc460e2511597632bb31775de69d395c8b7ecf5d9d862b22e43d"
+    },
+    {
+      "path": "core/model/src/test/resources/sync/family-snapshot-v1.base64",
+      "mode": "100644",
+      "git_blob_sha1": "19c4e23c5bfb2139ca761d02bff1981f13500c45",
+      "sha256": "8862f870ceddb50eefc645e340d62013f79af8a4865beaab13438d85bfb58eea"
+    },
+    {
+      "path": "docs/AI-STUDIO-HANDOFF-2026-10-12.json",
+      "mode": "100644",
+      "git_blob_sha1": "7d4d87dd1e3e2034323f621c930ab94df2d3979b",
+      "sha256": "bd3d542b50b31bf56508c9f0682223113b5ba7ec03b8412cdb27904ca9f6a85b"
+    },
+    {
+      "path": "docs/APP-IDENTITY-IMPLEMENTATION-2026-10-12.md",
+      "mode": "100644",
+      "git_blob_sha1": "8a68f260a2df204dcacf5d1e5b13c47cedc320c3",
+      "sha256": "e016c80163c7bfcaf7f00dab39653534acff7fb9ab7d238bed4ebba1835f807f"
+    },
+    {
+      "path": "docs/APP-IDENTITY-PRE-AUDIT-2026-10-12.md",
+      "mode": "100644",
+      "git_blob_sha1": "6e0bf6fd28164d8e62f7848d7d5a9d8e60673c5b",
+      "sha256": "5c3b25fa236f8e78d68be375221c5acdeeebef30b177e80248ab1b069b9854da"
+    },
+    {
+      "path": "docs/APP-IDENTITY-VERIFICATION-2026-10-12.json",
+      "mode": "100644",
+      "git_blob_sha1": "3da0664f6301ffc9c0e79874cbcf5e5e59c710ec",
+      "sha256": "1f15bc6fe289c3c6aba0319888e17df52dd4fec4c1e3bdf087194715be67d85f"
+    },
+    {
+      "path": "docs/APP-PRIVACY-DRAFT-2026-10-10.md",
+      "mode": "100644",
+      "git_blob_sha1": "31ce1fe8c605702ecd4cc05040b0efafe67ac4b0",
+      "sha256": "f2dde29e5e40596a45ddda6dcb6b475cc5dac075531cd06dbd5074d3d59e4764"
+    },
+    {
+      "path": "docs/APP-PRIVACY-PRE-AUDIT-2026-10-10.md",
+      "mode": "100644",
+      "git_blob_sha1": "6eba18655736e430facdf34cb8acf2fba05fd094",
+      "sha256": "e2082f67c34837e31a481b5f5332a3a3c9587f87b312a89be37ff3ec5cb5d668"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "mode": "100644",
+      "git_blob_sha1": "a016b4968176e03ba5f5df3bc1681ff5d77adef0",
+      "sha256": "3e3df7244e7228f7eab44db8f419833bc16973a24bc3713318c13a19cdc5af46"
+    },
+    {
+      "path": "docs/BACKUP-SYNC.md",
+      "mode": "100644",
+      "git_blob_sha1": "1d656448f706e06b7881aabb46f3b563da6c7d1d",
+      "sha256": "edf51071210877e0e1405455e9851d8546c926f6ce6939e367e812e6d5859692"
+    },
+    {
+      "path": "docs/BUILD-BASELINE.md",
+      "mode": "100644",
+      "git_blob_sha1": "1a397e9f5f79c6296cf4e553ef56caf1f669cdce",
+      "sha256": "ccbde1b9cb4ccd0b019cf5d1050bda72cf1dfa4f51c386eb8f9468f1e12fd03d"
+    },
+    {
+      "path": "docs/CHILD-ONBOARDING-IMPLEMENTATION-2026-10-12.md",
+      "mode": "100644",
+      "git_blob_sha1": "220a9be1e06d3dcdf68cf10fdce5dc9ff6487c01",
+      "sha256": "4c2f35a83f1fcb9ea5bb9663c66e23ae4df8ceafb44a77f0633c8481907f03a4"
+    },
+    {
+      "path": "docs/CHILD-ONBOARDING-PRE-AUDIT-2026-10-11.md",
+      "mode": "100644",
+      "git_blob_sha1": "a3633efb084683cca83eb5516d9817b222de3c61",
+      "sha256": "d07c21bcb2332621df951c28a9f901ae34b278230f934845b8f2c7b490e4babd"
+    },
+    {
+      "path": "docs/CHILD-ONBOARDING-VERIFICATION-2026-10-12.json",
+      "mode": "100644",
+      "git_blob_sha1": "1f37a84c44448f7a73ddc212685f599a5301123c",
+      "sha256": "f62b7445f54c3a6ad5789d91dfe6a1d02f2460f775bc4a058bd1c3c8791d5d26"
+    },
+    {
+      "path": "docs/CHILD-SETTINGS-WEEKLY-PLAN-IMPLEMENTATION-2026-10-11.md",
+      "mode": "100644",
+      "git_blob_sha1": "c01d6004d371643ee2374b8e27bf34c7fd1517c6",
+      "sha256": "efb4e7a8b8de3323006628f07f183d1f7a6ec928b610c326538b10a6139c2b73"
+    },
+    {
+      "path": "docs/CHILD-SETTINGS-WEEKLY-PLAN-PRE-AUDIT-2026-10-11.md",
+      "mode": "100644",
+      "git_blob_sha1": "f20a65de9d7e3e08f255f2d94472e4dd46a0caf1",
+      "sha256": "508253dd380ffc2b48ea8d71ae45ae74019dc7fe4b7c7f5d806d6a8db74e29d6"
+    },
+    {
+      "path": "docs/CHILD-SETTINGS-WEEKLY-PLAN-VERIFICATION-2026-10-11.json",
+      "mode": "100644",
+      "git_blob_sha1": "840d5bafba55508d29e844cebb4b60e67b22eadb",
+      "sha256": "d4720c6ac048b64012f1a171acf5274e7812506dc19c27fabb50effb7bb89204"
+    },
+    {
+      "path": "docs/CLOUD-CONFIGURATION-VERIFICATION-2026-10-10.json",
+      "mode": "100644",
+      "git_blob_sha1": "99972595fb67fda8d175c87dbd87c332764c42bb",
+      "sha256": "a0a36a05fa9a1612da6425dd3bc4e677112ea46f96a4378d15f2efc81a7dc572"
+    },
+    {
+      "path": "docs/CONTENT-PROVENANCE.md",
+      "mode": "100644",
+      "git_blob_sha1": "58cfe880ddab33cc57306f989688c8ab6173e89f",
+      "sha256": "924c5bda7b83f12f5378323a38133bd1795b83957d8278956a4940ace0c21019"
+    },
+    {
+      "path": "docs/CONTINUATION-VERIFICATION-2026-10-09.json",
+      "mode": "100644",
+      "git_blob_sha1": "7788bb3cb8befeed5e59a7dcc30b0526a3e64695",
+      "sha256": "2e982d1d72144a23ee042c2a4bfb2c91e5a46abaca438d82127edc4bb7e1fd42"
+    },
+    {
+      "path": "docs/CONTRACT-COVERAGE-2026-10-09.md",
+      "mode": "100644",
+      "git_blob_sha1": "aaca7e8da40d2662fbe9621283c5b9c721e13e28",
+      "sha256": "fc85ab8e191d6c84894d327471e05d3685904f3334ba995e83d725c60fb3b395"
+    },
+    {
+      "path": "docs/DEBUG-BUILD-RECEIPT.json",
+      "mode": "100644",
+      "git_blob_sha1": "e6147d7cd79e2682fc165b9f95c081b2109b9ef6",
+      "sha256": "fb064f2809efb2190492c07001cfdb44a4ad4e131804a674269e2313501331b6"
+    },
+    {
+      "path": "docs/FUNCTIONAL-IMPLEMENTATION-AUDIT.md",
+      "mode": "100644",
+      "git_blob_sha1": "08abf0c6b9c5dda829793dfe672ac482a92b4fdd",
+      "sha256": "43fa04ea943c81e52f679439e0cdd5d9419b5cfe9daef528a4c462f73c305064"
+    },
+    {
+      "path": "docs/FUNCTIONAL-PREVIEW-REPORT.md",
+      "mode": "100644",
+      "git_blob_sha1": "7de5b625178bf4c4b73fc531e7f5a5356a30fbbc",
+      "sha256": "4e774df91cbb63af3b5a8b7ff03014543bef7d8843d9b954361afc560089389a"
+    },
+    {
+      "path": "docs/FUNCTIONAL-VALIDATION-PLAN.md",
+      "mode": "100644",
+      "git_blob_sha1": "bb44c683c8dd7f5a6148813608f24581a8c28bce",
+      "sha256": "ee65f7bc9b913e6b3e15ab450d0900562f847e3dc5c4bda4cdfdd6436926e1a1"
+    },
+    {
+      "path": "docs/GITHUB-SNAPSHOT.md",
+      "mode": "100644",
+      "git_blob_sha1": "259e93802e6fd0e277efa511580c9c505f36f8ee",
+      "sha256": "26018993606e563a2988c787fc513cfac402b1c8b6d4cdbe5b84682e26af9993"
+    },
+    {
+      "path": "docs/GOOGLE-PLAY-DIRECT.md",
+      "mode": "100644",
+      "git_blob_sha1": "1d177c1056b582160cfdb1cb7068d9e0a47165ec",
+      "sha256": "9380baf64cba433fd4329ddcb3602528b06bc1f9a02f20e78565b105b4154b7b"
+    },
+    {
+      "path": "docs/GOOGLE-PLAY-INTERNAL-RELEASE.md",
+      "mode": "100644",
+      "git_blob_sha1": "c562f840434aeef0c354f9340a68c30ecbf51174",
+      "sha256": "2c84da96f9cec99a0b787062c4dc3fd27ca8a9775b87fd06cb87f8d64e2eee1b"
+    },
+    {
+      "path": "docs/GUIDED-READING-REMINDERS-2026-10-09.md",
+      "mode": "100644",
+      "git_blob_sha1": "f437db1c543014086870e6ca79acc99b2860e433",
+      "sha256": "7c894b450fddfc0811e4880d1f2f9758658abe66ca794dfdb373c755d338415b"
+    },
+    {
+      "path": "docs/HABIT-REMINDERS.md",
+      "mode": "100644",
+      "git_blob_sha1": "0fed6bf975f62cff6277b1f2c47d98bb3aede319",
+      "sha256": "ada3fc8e3d180f2b06d33b0f46a6206e2464e56ce7124588208805ca63856d70"
+    },
+    {
+      "path": "docs/INTEGRATION-VERIFICATION-2026-10-09.json",
+      "mode": "100644",
+      "git_blob_sha1": "de013f35539efa0e82f2a48118bc8f578ccfca98",
+      "sha256": "859fac7a8b516ed7bd0510e9a5252ff11f1528c2d9d579574959970106094e95"
+    },
+    {
+      "path": "docs/LEGACY-FIXTURE-CAPTURE-VERIFICATION-2026-10-11.json",
+      "mode": "100644",
+      "git_blob_sha1": "58a4a1c251e7c12c093337e6bfaefbd1313b8a0c",
+      "sha256": "073212fc2ecb9e0b94e19af781ff6cfd6f55637994efc59f11a2dc8ea923e392"
+    },
+    {
+      "path": "docs/MEANINGS-SOURCE-RESEARCH.md",
+      "mode": "100644",
+      "git_blob_sha1": "df3547b73431423fb864542169765e60d59d7d51",
+      "sha256": "972e5cdbfb0968a6e3a22e3b271e27735b8bfb6fe26dc70ed7ef36f35bc00d11"
+    },
+    {
+      "path": "docs/OFFLINE-AUDIO.md",
+      "mode": "100644",
+      "git_blob_sha1": "ea7832ca3d19aa1bc83823e2ec88d06c34b8c40a",
+      "sha256": "bb9e2df2b2fd33ccbb9935302c16611bd9255bd57f5d7e272a8110a8ca579db7"
+    },
+    {
+      "path": "docs/PARENT-PROFILE-PLAN-PRE-AUDIT.md",
+      "mode": "100644",
+      "git_blob_sha1": "bd7437384317981523ea78f33e8ea7dd697da1fa",
+      "sha256": "6070b99b1a422fcf0457c3bcdb5028219301fbb2fe40224de33eb7d21fbe54f3"
+    },
+    {
+      "path": "docs/PHASE-0-BASELINE-AUDIT.md",
+      "mode": "100644",
+      "git_blob_sha1": "46dd1c5e787819f7db23af1f3b16982d00d34e2d",
+      "sha256": "648ff8067edea1181481db138f44fa56d07dd72459e9d7a82a5bca3d3eef69c3"
+    },
+    {
+      "path": "docs/PHASE-0-BUILD-COMPATIBILITY.md",
+      "mode": "100644",
+      "git_blob_sha1": "68ae3a373a62dc2ee9096980744d7264df854558",
+      "sha256": "fd925320bcd4938054c651e318d34d632b51a03cea49cf4f6bb80d86a70e2ce4"
+    },
+    {
+      "path": "docs/PHASE-0-BUILD-REPAIR-AUDIT.md",
+      "mode": "100644",
+      "git_blob_sha1": "2eae048465c96857601ed002d986b04349bd6aae",
+      "sha256": "ae84267dcf35309713139a4bd4b653d1854ea5345b342922a651960cca69d338"
+    },
+    {
+      "path": "docs/PHASE-0-EXECUTION-AUDIT.md",
+      "mode": "100644",
+      "git_blob_sha1": "51fc150e13611b4904bc3dae9aaf3800dd9578a0",
+      "sha256": "8e3123e413fe323318f172ad2f52a005afd124f5bf392426d921c636470009d5"
+    },
+    {
+      "path": "docs/PHASE-0-IMPLEMENTATION-PLAN.md",
+      "mode": "100644",
+      "git_blob_sha1": "de89603807f9620420ead68378514af38b235f77",
+      "sha256": "ba394f07b520382d2735f3a672b2574ca9cd9616692f407d9ef82e99241689e6"
+    },
+    {
+      "path": "docs/PHASE-0-REPORT.md",
+      "mode": "100644",
+      "git_blob_sha1": "d3fd069000a687b8b92691ea3a973edcacdace9b",
+      "sha256": "d6e64f3a82d906a9ea349671f020be79fe589b56d98627e945783419977e98ed"
+    },
+    {
+      "path": "docs/PHASE-1-DATA-CONTRACT.md",
+      "mode": "100644",
+      "git_blob_sha1": "799a7bda7e9ba6bb738f113fe6b0da3a90eb9c0e",
+      "sha256": "e8da872ea5808ae5c0c1b67e7af84a374d14fb3870550f64c9ce8e76c19c0b6a"
+    },
+    {
+      "path": "docs/PHASE-2-STORAGE-REPORT.md",
+      "mode": "100644",
+      "git_blob_sha1": "f86aa8b2de8e049577b483614dd5347909df2bad",
+      "sha256": "1e461b8b3a02744e8437e7f07fba873a4a49aaa5c89f64ed3d9b7df997117e81"
+    },
+    {
+      "path": "docs/PRE-IMPLEMENTATION-AUDIT-2026-10-09.md",
+      "mode": "100644",
+      "git_blob_sha1": "b3fd8bfd85627b2575c1ef08b0f2e557030d311b",
+      "sha256": "bfa6f21210b45418dc5815d892e7bd88dce8c708688b91423c654585855fda65"
+    },
+    {
+      "path": "docs/PROFILE-ALIAS-VALIDATION-PRE-AUDIT-2026-10-10.md",
+      "mode": "100644",
+      "git_blob_sha1": "f7c33c9cdb058be594c6a71a2d23d1ebdf523372",
+      "sha256": "250a867aa264511d17f12eecbc0b22c8f62dfd0fa39631b6da6314e40c433276"
+    },
+    {
+      "path": "docs/PROFILE-EDIT-IMPLEMENTATION-2026-10-09.md",
+      "mode": "100644",
+      "git_blob_sha1": "75f3e85ee7172dca33fced0da26d313e6c6dfc93",
+      "sha256": "c2031a8f18f7d4d247c82f0d17b12508b22532243fd4f7ef1630203985aa4f99"
+    },
+    {
+      "path": "docs/PROFILE-EDIT-PRE-AUDIT-2026-10-09.md",
+      "mode": "100644",
+      "git_blob_sha1": "eb50cc3854835f9467e9b9cda5c60aa08121e349",
+      "sha256": "dd27f390d8dc32ee1bb3c132673a7e9554ff2fbac339f7f3b94e89f0996a8caf"
+    },
+    {
+      "path": "docs/PUBLISHER-METADATA-2026-10-10.md",
+      "mode": "100644",
+      "git_blob_sha1": "56b97537969595e7db4c482f861541c2c93d1f7a",
+      "sha256": "fdd8aaf851c292c7f44e9ccb2dcf6b458921aa8e980de1e755775b3c1d5934ae"
+    },
+    {
+      "path": "docs/PUBLISHER-METADATA-PRE-AUDIT-2026-10-10.md",
+      "mode": "100644",
+      "git_blob_sha1": "66e46dd72d29e92a5b7fa0955b7000cf9f0a18a0",
+      "sha256": "2c7d385f4bf713a923d9a619bd36ab3d0bb36b6e5b0c45ccac97b3c0760c4730"
+    },
+    {
+      "path": "docs/RELEASE-READINESS-2026-10-07.md",
+      "mode": "100644",
+      "git_blob_sha1": "941fdb5c9e9fd9d32ca69bf9d9a15ce36ca96b99",
+      "sha256": "ef0125174ac1c2da60ed47fa0e6976ba7be0a4c2219d143d45818856377c0df7"
+    },
+    {
+      "path": "docs/REMAINING-IMPLEMENTATION-PLAN.md",
+      "mode": "100644",
+      "git_blob_sha1": "ce3a0dd90e4c35b652af5bc3088a9236fab8020c",
+      "sha256": "027822af459bb7b9c2616de9b6a2e1a1aa8591665828cd5e7560b332dc2ddaa1"
+    },
+    {
+      "path": "docs/RESTORATION-AND-PLAY-CONSOLE-2026-10-12.md",
+      "mode": "100644",
+      "git_blob_sha1": "f0356b3b12b4468499f5fd17b0b04fcfc7dbece0",
+      "sha256": "88de6d433b89fb622b7d2bafacbbf5108a4b7654583f7e903e9dd8abaf677ca5"
+    },
+    {
+      "path": "docs/RESTORATION-PLAY-VERIFICATION-2026-10-12.json",
+      "mode": "100644",
+      "git_blob_sha1": "3a4b116cd1e6ca27b4f4196bc8964dff9515eb3d",
+      "sha256": "e84e9c59f2c30c5e54f7d0d070ad2cd2a0369ca924920e01079e4d6b8a9f7787"
+    },
+    {
+      "path": "docs/RESUMPTION-AUDIT-2026-10-07.md",
+      "mode": "100644",
+      "git_blob_sha1": "b4a6a118abb582b89bae3fbd2d47546f58cd7f3f",
+      "sha256": "2732a7a2791093bb431cc7d29de6032a193b4439613bcbf04ac00b30e20709ac"
+    },
+    {
+      "path": "docs/REVIEW-QUEUE-IMPLEMENTATION-2026-10-10.md",
+      "mode": "100644",
+      "git_blob_sha1": "b1ea03e75c777e322f2572583d381cfd82d52123",
+      "sha256": "9eb025bdcd10becaa81aef5af4882ad8863b2cad44213b8b6a7ce16827429bb8"
+    },
+    {
+      "path": "docs/REVIEW-QUEUE-PRE-AUDIT-2026-10-10.md",
+      "mode": "100644",
+      "git_blob_sha1": "0ffa95fb3e056c1d9f3f18404b34461181879f9d",
+      "sha256": "f45de838b69fba2ccc9a6a94cf058cc46a5d4552d37004ebf633984dfb14103f"
+    },
+    {
+      "path": "docs/REVIEW-QUEUE-VERIFICATION-2026-10-10.json",
+      "mode": "100644",
+      "git_blob_sha1": "ed1e8951a9a44ef2f7fc23fa9ade21f252ee9eeb",
+      "sha256": "2047d438ba75706c1ec3ed5bf31298ef9876e570a7fa9f411acb8b0a357f7a7e"
+    },
+    {
+      "path": "docs/SOURCE-RESEARCH.md",
+      "mode": "100644",
+      "git_blob_sha1": "7b41ae2bb72b1f4d662c1ee21db8e384cceff618",
+      "sha256": "41189b4c6e16752d404c91703a978293718fca7e728cc6d83cf2c09bdd397f3f"
+    },
+    {
+      "path": "docs/STATUS-AR.md",
+      "mode": "100644",
+      "git_blob_sha1": "15579438f3e639142996583f06fde1808adaf32f",
+      "sha256": "d097ed39d9daefaff74c34e3761635311cd06e2da5ddb22a4f1d5f8d774c3b82"
+    },
+    {
+      "path": "docs/SUPABASE-ACTIVATION-PRE-AUDIT-2026-10-10.md",
+      "mode": "100644",
+      "git_blob_sha1": "73edcd0643adfaf14ef773225ac40ec18264e7f7",
+      "sha256": "0713844defda6aa0bcd9840746e04b5c5f5f6d8d746de12cc1fc34326214fa77"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/acquisition-manifest.json",
+      "mode": "100644",
+      "git_blob_sha1": "33e3f4a073dfa707f8b76e1dfb6c9355bd67de4b",
+      "sha256": "34cbb95f739f9b9daf626b06f7aceb3e457d6c8394ffa07c1ce15bf2ed763f25"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/audio-preflight/read-123-chapter-001.json",
+      "mode": "100644",
+      "git_blob_sha1": "c39635fe9344fb9e3ad0c12258877cf8cadaf601",
+      "sha256": "0c9bb108658fac2e16e39c4ecd0a4f2f1977e55bd77c420260a58ee057b7451a"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/mp3quran-audio-directory.html",
+      "mode": "100644",
+      "git_blob_sha1": "95ca44355a3f4447b4bcf1a5d764142aa994702b",
+      "sha256": "fa83d147e55eb52a65ef24045b8cb2b1ec086356d78ef04ae6f74856bda4cf78"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/mp3quran-audio-preflight.json",
+      "mode": "100644",
+      "git_blob_sha1": "7a123aad43747041e671d90a4ea670a6d6911a6a",
+      "sha256": "003a715cbb57634f2455c3ae607f8fc74ed7cadc87c22a42fe10bb7df1fd3665"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/mp3quran-policy.html",
+      "mode": "100644",
+      "git_blob_sha1": "37b126203fc67231f2624a393a78e3e7c2075f8e",
+      "sha256": "1b3694c4cf9eab015095a8b4b8f281d24a1184a87d86a81d997e0b0c2f1d1725"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/mp3quran-reciters-hafs.json",
+      "mode": "100644",
+      "git_blob_sha1": "157c8179d14228002c1816a58df867802eb24a7f",
+      "sha256": "70483216a2b027c56883a9cc8cf63cf96143650fe6d63c97a6d04b8d148fc6dc"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/mp3quran-selection.json",
+      "mode": "100644",
+      "git_blob_sha1": "a1c1635eb0e81cd4a549268db27f430c5e987182",
+      "sha256": "f5239687f0d66526d38bd705dc3b9a93471d1dcd256982de5e86456b63d60772"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/mp3quran-timed-chapters.json",
+      "mode": "100644",
+      "git_blob_sha1": "a15b1f9d043a49b8f6fe94c9456d9fa306ef5113",
+      "sha256": "65ad9373088544b3727d5669998a17d0dfd31a24c4d5e133c3f31b7c1c0d8511"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/mp3quran-timed-reads.json",
+      "mode": "100644",
+      "git_blob_sha1": "7b3c04ccfe957f3c7e631c30eceb9bbeaf017475",
+      "sha256": "b22204b9af280a4bcfbbf9bfd44129a6744d6b3d97b14fed3306207df8ac7e78"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/tanzil-download.html",
+      "mode": "100644",
+      "git_blob_sha1": "345918e5e0218ee8492494b46f9d32145004faee",
+      "sha256": "20c5ef2033d752d45602fd3d0932df394991e4ce9b8b3c9bd00e5c581b7b307a"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/tanzil-text-license.html",
+      "mode": "100644",
+      "git_blob_sha1": "6f8cb7356cee2fa378b50c7f434ad3aa302e011b",
+      "sha256": "7d0a0eaef38a5e55f573fb0c45e9861311dbd29a28add94178f7b99c4b9c8a38"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-audio/tanzil-text-notice.txt",
+      "mode": "100644",
+      "git_blob_sha1": "b645ac396efbbd2794db698789e2f6b537d93421",
+      "sha256": "8f02b1fd5b2da8eb936da22641727a2b892592c408d6faeb0b132d541bfdbea4"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-rejected-read-1/mp3quran-selection.json",
+      "mode": "100644",
+      "git_blob_sha1": "6c2f1203ff152e0b60d9c6389ee406835e6d91c0",
+      "sha256": "14591da17f27a7d701ea8f809a4d49d693b4c79c076b4c620d0b19bd2ed2fd45"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-rejected-read-1/mp3quran-timing-errors.json",
+      "mode": "100644",
+      "git_blob_sha1": "d3c65af4c2452dc832f7d58f0c1371b4b449f877",
+      "sha256": "0db97ea77540e5be2f40d77364c5abc8cedb3ed9a94edf26fb5f55bcd7159e4a"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-rejected-read-118/chapter-001-original-timings.json",
+      "mode": "100644",
+      "git_blob_sha1": "065f26a6c20ed480be83fe98e769bfada9efb0dc",
+      "sha256": "dea9a51db752bbbca9b81b868300ef6042fb767da86531fdab88db3f54adecee"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-rejected-read-118/mp3quran-selection.json",
+      "mode": "100644",
+      "git_blob_sha1": "ad958ca8cea4d99fef8b47213679d8c1c116edac",
+      "sha256": "13f62115b98084d162906f18ad927c484ecdf3b9a17d006354dfb515ef9bca9b"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07-rejected-read-118/mp3quran-timing-errors.json",
+      "mode": "100644",
+      "git_blob_sha1": "dbdc6ada8f3cf6b581c3e76cfcbea96ff5352a5a",
+      "sha256": "f9f5b3474bdfdd9c704f21a24a16c2504f47b415c67f075790b21d3e0df7b77e"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07/acquisition-manifest.json",
+      "mode": "100644",
+      "git_blob_sha1": "a4028b0bff5c30ad76013fb8da74641178a6a471",
+      "sha256": "80f2d2ba2df9e607b3286a77ad1b240c098454c247d0c7f63c1171daebbd51a7"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07/mp3quran-policy.html",
+      "mode": "100644",
+      "git_blob_sha1": "a8d1461b943a31867aa75dc71c1cb227ab55de4d",
+      "sha256": "c17d56c83c6b076991e80fd65157754425977edb74b4de671a10a07f20bdf931"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07/mp3quran-reciters-hafs.json",
+      "mode": "100644",
+      "git_blob_sha1": "452e45fb11975ec8479de9236b61cddf8d39651d",
+      "sha256": "bc3c6f6fbfd5f663aacf9034ba50408652435f09969b94c858df3a406b93ac5e"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07/mp3quran-selection.json",
+      "mode": "100644",
+      "git_blob_sha1": "6c2f1203ff152e0b60d9c6389ee406835e6d91c0",
+      "sha256": "14591da17f27a7d701ea8f809a4d49d693b4c79c076b4c620d0b19bd2ed2fd45"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07/mp3quran-timed-reads.json",
+      "mode": "100644",
+      "git_blob_sha1": "7b3c04ccfe957f3c7e631c30eceb9bbeaf017475",
+      "sha256": "b22204b9af280a4bcfbbf9bfd44129a6744d6b3d97b14fed3306207df8ac7e78"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07/tanzil-download.html",
+      "mode": "100644",
+      "git_blob_sha1": "345918e5e0218ee8492494b46f9d32145004faee",
+      "sha256": "20c5ef2033d752d45602fd3d0932df394991e4ce9b8b3c9bd00e5c581b7b307a"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07/tanzil-text-license.html",
+      "mode": "100644",
+      "git_blob_sha1": "bc98daba6b48dc0a52013b108884940b1c15485c",
+      "sha256": "58fb0159eef82cfcc5b8474d6852d5ceccdf085823aea5074eab9d32a85c461a"
+    },
+    {
+      "path": "docs/source-evidence/2026-10-07/tanzil-text-notice.txt",
+      "mode": "100644",
+      "git_blob_sha1": "b645ac396efbbd2794db698789e2f6b537d93421",
+      "sha256": "8f02b1fd5b2da8eb936da22641727a2b892592c408d6faeb0b132d541bfdbea4"
+    },
+    {
+      "path": "docs/source-evidence/meanings/acquisition-receipt.json",
+      "mode": "100644",
+      "git_blob_sha1": "6b7b5d10bb7fc9b6329dd36d1d6acdf77f3cdf31",
+      "sha256": "3af784aa3db8d22a305484da2d97d6add35443994dfa21ef2fc84fa1cc33ee0a"
+    },
+    {
+      "path": "docs/source-evidence/meanings/almokhtasar-editorial-team.html",
+      "mode": "100644",
+      "git_blob_sha1": "66903567258af5afaad4560399492367a5de52da",
+      "sha256": "0511c7c3431b5652bbb0182ed250c0e24a6264961691252d6151c80252a4c037"
+    },
+    {
+      "path": "docs/source-evidence/meanings/catalog-ar-after.html",
+      "mode": "100644",
+      "git_blob_sha1": "782c117d5fd69e7542b44b839cce3e92271036d4",
+      "sha256": "c9ce113de6bae8c66f1dc0de02d19d0651eec4642dcadf35e8846fcff8205fbd"
+    },
+    {
+      "path": "docs/source-evidence/meanings/catalog-ar-before.html",
+      "mode": "100644",
+      "git_blob_sha1": "e11e8a1816feed4d315efe67c31c524f18d5bada",
+      "sha256": "2863bbbfad86a82d015269553a784ca45b006d6c75eb873f0c8045ae4154ca05"
+    },
+    {
+      "path": "docs/source-evidence/meanings/catalog-en-after.json",
+      "mode": "100644",
+      "git_blob_sha1": "565583bb951409746d7b521b8f62fd92629dc40d",
+      "sha256": "2116a75961183351dcb86ca16bd9c1fca4750c8d3958c1578b8129d10eaf0abb"
+    },
+    {
+      "path": "docs/source-evidence/meanings/catalog-en-before.json",
+      "mode": "100644",
+      "git_blob_sha1": "565583bb951409746d7b521b8f62fd92629dc40d",
+      "sha256": "2116a75961183351dcb86ca16bd9c1fca4750c8d3958c1578b8129d10eaf0abb"
+    },
+    {
+      "path": "docs/source-evidence/meanings/quranenc-api-and-permission.html",
+      "mode": "100644",
+      "git_blob_sha1": "5d3de8b062c1e443857e0735a393aa26312be6fb",
+      "sha256": "1e8b2b6399579f146ba8db2903583fdd1422e3cbbde8f27107cf8e2b6c85832b"
+    },
+    {
+      "path": "docs/source-evidence/meanings/quranenc-permission-readable.txt",
+      "mode": "100644",
+      "git_blob_sha1": "69a38620aea3de2cd701282a688baff504d86655",
+      "sha256": "909af670e35ccc97d667a2b59a5c5e2146281d596ee90fa94cfb31bfe74753d4"
+    },
+    {
+      "path": "docs/source-evidence/meanings/quranenc-publisher-directory.html",
+      "mode": "100644",
+      "git_blob_sha1": "c688ad02e6f3589bb44b2458ee6133a75fe9a5f5",
+      "sha256": "c6d835293833f2de4737ab777f916cce799d17df7eeec84e050d1e6d1afc3315"
+    },
+    {
+      "path": "gradle.properties",
+      "mode": "100644",
+      "git_blob_sha1": "47f2a0d8b43a52e9642a47837340409c50b403da",
+      "sha256": "a92606834af859aab1d3caa342aadf31c2b79ff73ad2c43eb51b50c07ff033e5"
+    },
+    {
+      "path": "gradle/libs.versions.toml",
+      "mode": "100644",
+      "git_blob_sha1": "1dfc2de02a82cb62742b2a2846f60133af103f74",
+      "sha256": "ec9f200371a64f6e9012a274043d9f176b601e4e5d0d2095242bb41c063fa840"
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.jar",
+      "mode": "100644",
+      "git_blob_sha1": "61285a659d17295f1de7c53e24fdf13ad755c379",
+      "sha256": "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13"
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.properties",
+      "mode": "100644",
+      "git_blob_sha1": "41465649341d18b46c27399ca0d1c18caec0f7f5",
+      "sha256": "137a45811ade89eb5d35fc3df0441aa891a69c55ae65780f23303e5acaf597f7"
+    },
+    {
+      "path": "gradlew",
+      "mode": "100755",
+      "git_blob_sha1": "adff685a0348c64b2b64f0b302f1f82b28eeaaea",
+      "sha256": "fb68debc1b1acf8ec55dc0d5e5495e1dedd0bd6b61f304bee61613eeb2bd9b92"
+    },
+    {
+      "path": "gradlew.bat",
+      "mode": "100644",
+      "git_blob_sha1": "e509b2dd8fe5579a5954a2c28633ad914cd1c225",
+      "sha256": "fedad02c18e266ec094995a5751b7fe1eb6e74f66bf75db64fae2e50eb22c234"
+    },
+    {
+      "path": "publishing/google-play.json",
+      "mode": "100644",
+      "git_blob_sha1": "7a07e7c078b723969330a8da6ff81128eda0d4bf",
+      "sha256": "6f4dcd0281f36e76dfc095c4bfb3f29b005bf6b8956d6c5f72187ab97fb1d13e"
+    },
+    {
+      "path": "publishing/release-notes-ar.txt",
+      "mode": "100644",
+      "git_blob_sha1": "7b85328cef935731157f00a2b1aa7e50dc8fb63d",
+      "sha256": "40b45830cb7d796aea265991f5abcf25f8c4ed5604986c72d944eb4b525897f2"
+    },
+    {
+      "path": "settings.gradle.kts",
+      "mode": "100644",
+      "git_blob_sha1": "93668671ad7d3dcb627861ac46507dacc6cb6215",
+      "sha256": "06872afb1919c57ee76a424c8735b3662d2015a85d0bb66ba42d26cf962c35b4"
+    },
+    {
+      "path": "tools/acquire_meanings.py",
+      "mode": "100644",
+      "git_blob_sha1": "4f130257e1febfbf4c691f83b9355e0686eb8466",
+      "sha256": "7fda91bc060ec42c6583f6a84ef701f3c2eb8f4e829672e42d744b39ebb19ff8"
+    },
+    {
+      "path": "tools/acquire_sources.py",
+      "mode": "100644",
+      "git_blob_sha1": "5d128676f9931c74671ce3c1f2365c91d6b74ca7",
+      "sha256": "3f59f12c622989f4c8ce88045201212c3f5ba70f3a3bae059f9d250c2ae3ad07"
+    },
+    {
+      "path": "tools/check_no_apk_ci.py",
+      "mode": "100644",
+      "git_blob_sha1": "7c1f79228419cf8ab3566d441a62d0d8c2f6b905",
+      "sha256": "3e67097d78fdc9f3abb7762c4901a903785b36ed9051aab0807bd3995a36804b"
+    },
+    {
+      "path": "tools/import_meanings.py",
+      "mode": "100644",
+      "git_blob_sha1": "f8d854271551d5c7898877145f66a595d4309db3",
+      "sha256": "d247da607cbf888ed4cb9872f37eddbae072427b6482640366b41c82a213f36f"
+    },
+    {
+      "path": "tools/play_console.py",
+      "mode": "100644",
+      "git_blob_sha1": "3e5d4a21f24c81557f72f01430a4d49c2897411e",
+      "sha256": "4b030f6c29496ee0a7882354f1fb40d27d94acd661470db1fc27261d25826620"
+    },
+    {
+      "path": "tools/requirements-play.txt",
+      "mode": "100644",
+      "git_blob_sha1": "63f3824262b728fe4d5551bdb96ff41f3b7bbfba",
+      "sha256": "e120e0088b0925aacac0ba0c3d386cd86d7419a8410452bff9d836e5caaad55a"
+    },
+    {
+      "path": "tools/tests/test_gates.py",
+      "mode": "100644",
+      "git_blob_sha1": "f8cbb4501f20676bc026368ea225624ddf65fd5f",
+      "sha256": "c86cf1f575977441750ef46952a6fc20f522322b8c810dff54b518165a571f9a"
+    },
+    {
+      "path": "tools/tests/test_internal_content.py",
+      "mode": "100644",
+      "git_blob_sha1": "9a0bf9ef62df2efb4b699983925969013673810d",
+      "sha256": "5f20c3f85a8f306736e915e1df8f03570aa5fcb5fcc8704f50e75838a6325d31"
+    },
+    {
+      "path": "tools/tests/test_meanings_acquisition.py",
+      "mode": "100644",
+      "git_blob_sha1": "a5dd9de2b8c0c351e2e310723534390a77677d39",
+      "sha256": "30b8c9b1e308bd19e1a1f4c8f4cc958f9fc75db24e2aca56116c82c2d06f78de"
+    },
+    {
+      "path": "tools/tests/test_meanings_import.py",
+      "mode": "100644",
+      "git_blob_sha1": "ca19f84614a15d904f1fa48ed521672abe96c3fe",
+      "sha256": "6472ae32a6f45f3985813fda5bbbae302cf1b578c0389a5b0f3fa2efb2c580af"
+    },
+    {
+      "path": "tools/tests/test_no_apk_ci.py",
+      "mode": "100644",
+      "git_blob_sha1": "898936c61bb6df92580d8f9fab0806419da09eb8",
+      "sha256": "c15d5aaca042522313c9266a28025908ffa671ffaef848c99ac8fcdbedee14ed"
+    },
+    {
+      "path": "tools/tests/test_play_console.py",
+      "mode": "100644",
+      "git_blob_sha1": "b7348e8a6c76cb80fef91bdb886a20fad54ead32",
+      "sha256": "7932369b8b1c884af58077bebcf7a5561a5010bc17e4da7682d1e4a8275b1532"
+    },
+    {
+      "path": "tools/tests/test_supabase_http.py",
+      "mode": "100644",
+      "git_blob_sha1": "089bdef3ba69216e6dd056e20cdb7ec49fa5e823",
+      "sha256": "10ed1741300369b2a7a9e7f0395dce8d5e0f835b61b8a7fbd28e494b19a588cb"
+    },
+    {
+      "path": "tools/verify_baseline.py",
+      "mode": "100755",
+      "git_blob_sha1": "fd425e4ba0a08ceae348b24b1a27390055d68f14",
+      "sha256": "c498ca8dcee544058e2d5eef74c5c80d6a4691f708164b94c12ea60b8689a2c5"
+    },
+    {
+      "path": "tools/verify_content.py",
+      "mode": "100755",
+      "git_blob_sha1": "30b7e650a1b4b728eeeefa2e9df0423eab8e7adc",
+      "sha256": "df92c97f1173a8bca4230791ffb19b022244a02253408fab78c1e5e3c08e855b"
+    },
+    {
+      "path": "tools/verify_internal_content.py",
+      "mode": "100644",
+      "git_blob_sha1": "acba7c38313b92137a9fd400c732280d3f403f33",
+      "sha256": "75b33e2976bd27f394f04f6b8de112520d278f5b8a40880099c02c91bc451c69"
+    },
+    {
+      "path": "tools/verify_supabase_http.py",
+      "mode": "100644",
+      "git_blob_sha1": "f5edde86be6965ed34fd44831c59556acb2bc8a6",
+      "sha256": "758b94e444036fad18dfdce37e14e78c1a76449349e5456da528065f6558c7aa"
+    }
+  ]
+}

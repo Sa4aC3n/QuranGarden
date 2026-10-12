@@ -2,6 +2,8 @@
 
 The owner created the Play app, supplied the exact [internal-release preparation page](https://play.google.com/console/u/0/developers/6839550047456072292/app/4975960681615790394/tracks/4699950267559527101/releases/1/prepare), selected **internal testing**, and authorized a new upload key with a secure backup. This supersedes the previous artifact-preparation restriction for this requested AAB only. Default verification CI remains unchanged and does not package applications.
 
+**Actual artifact status: `SIGNED_INTERNAL_AAB_VERIFIED_CONSOLE_UPLOAD_PENDING`.** The [verification receipt](INTERNAL-RELEASE-VERIFICATION-2026-10-12.json) binds source commit `53fc94f89f7a38182a66f7b356d034ab767e1977`, 424 successful JVM cases and 117 Python cases to the delivered `QuranGarden-0.2.0-internal-v3.aab` (8,906,680 bytes, SHA256 `5ad3208cde044d838bd468d61398239336f1bbf2c9a23c309606fc9c16c5c5ab`). Official bundletool, actual manifest, signature/certificate and packaged-source checks passed; internal lint is 0 errors / 0 warnings / 19 hints. All eight native libraries have 16KB ELF load alignment. Console upload, rollout and installed-device acceptance have not occurred.
+
 ## What this build means
 
 The dedicated `internal` build keeps `com.ajilika.qurangarden`, version code `3`, min API `26`, target API `36`, release optimization and both offline languages. It is **not debuggable**, is signed with the private upload identity and shows an Arabic/English internal-preview notice. It does not create a debug APK or claim final product, device, Auth/sync or content acceptance.
@@ -23,6 +25,8 @@ With the pinned Android/JDK toolchain and secure signing configured, the authori
 ```
 
 The expected output is `app/build/outputs/bundle/internal/app-internal.aab`. No `-x` gate exclusions are permitted. Before delivery, validate the bundle with Google's official bundletool, inspect the actual manifest/package/version/non-debuggable flag, verify its JAR signature and signing certificate, compare all packaged religious assets against the pinned source policy, and record SHA256. Build and local test evidence must be reported separately from actual installed-device tests and Console upload success.
+
+For this delivery, the unchanged JAR manifest/signature entries were moved before signed payloads so both Java `JarFile` and `JarInputStream` verify the signature. All 468 ZIP entry names, uncompressed contents, compression methods and relevant attributes remain exact; bundletool and signing checks were repeated successfully. The delivery ZIP hash therefore differs from the original AGP output, whose hash is also retained in the receipt. No payload editing, rebuild or re-signing was involved. Internal VCS metadata is disabled because the workspace Git HEAD was stale; the independent source manifest and published implementation tree provide the actual source identity.
 
 Keep the delivered AES256-encrypted signing ZIP and its **separate unlock file** in secure backups. After decrypting with an AES-compatible archive app, `upload-password.txt` unlocks both the PKCS12 store and key. Never upload either backup or its password to GitHub or Console. Subsequent updates use the same upload identity unless the owner performs Google's official upload-key reset. Do not rely on an ephemeral coding workspace as the only backup.
 

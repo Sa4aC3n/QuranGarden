@@ -6,6 +6,8 @@ The owner cancelled the temporary AI Studio handoff on12 October. The complete n
 
 Direct Google Play setup uses Google's official API and credentials, without AI Studio or a publishing service. **The owner has now created the Play app and requested its first internal-test release. Google account authentication and upload access are not configured in this workspace.** See [the direct connection guide](docs/GOOGLE-PLAY-DIRECT.md) for account setup and the read-only check. Default CI continues to verify source without packaging; the internal-release preparation is separately authorized and does not approve production promotion.
 
+**First signed internal AAB ready — 12 October:** source `53fc94f89f7a38182a66f7b356d034ab767e1977` passed 424 JVM cases / 48 suites and 117 Python cases, internal lint (0 errors / 0 warnings / 19 hints), R8 and signed bundle creation. The delivered bundle is non-debuggable, targets API36, and passed official bundletool, signature/certificate, packaged-source and native 16KB alignment checks. The private signing backup stays outside GitHub. [Internal upload steps](docs/GOOGLE-PLAY-INTERNAL-RELEASE.md) and [verification receipt](docs/INTERNAL-RELEASE-VERIFICATION-2026-10-12.json) distinguish this verified artifact from Console upload, installed-device acceptance and production approval, which remain pending.
+
 ## Application identity — 12 October 2026
 
 The user-selected display titles are **روضة القرآن: حفظ ومراجعة** (Arabic) and **Quran Garden: Memorize & Review** (English). The release application ID is `com.ajilika.qurangarden`; debug uses `com.ajilika.qurangarden.debug`. The native namespace/classes and Room schema paths remain `com.qurangarden.app`; the repository/project is still `QuranGarden`.

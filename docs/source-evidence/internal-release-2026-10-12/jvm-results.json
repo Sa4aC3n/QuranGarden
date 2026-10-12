@@ -1,0 +1,3309 @@
+{
+  "source_commit": "53fc94f89f7a38182a66f7b356d034ab767e1977",
+  "suites": [
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.audio.GuidedAudioDefaultsTest.xml",
+      "sha256": "9611ed6cc2648c91ae94c3ac2505f16a8988981eb86c0494eda1f7645eabe59c",
+      "suite": "com.qurangarden.core.audio.GuidedAudioDefaultsTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.audio.GuidedAudioDefaultsTest",
+          "name": "allSupportedModesSurviveASettingsOnlyRoundTrip",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedAudioDefaultsTest",
+          "name": "persistedEncodingContainsOnlyTheFourSettingsAndVersion",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedAudioDefaultsTest",
+          "name": "malformedAndExcessiveValuesCannotCreateInfiniteOrUnsafePlayback",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedAudioDefaultsTest",
+          "name": "missingOldVersionAndUnknownModeUseSafeDefaults",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedAudioDefaultsTest",
+          "name": "restoringDefaultsCreatesANewStoppedExerciseForTheExplicitAyah",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.audio.GuidedRepetitionTest.xml",
+      "sha256": "1778db8e9b66550f0566a3292c97bb2a83bb2f37bde1b3036fcce185f1cededb",
+      "suite": "com.qurangarden.core.audio.GuidedRepetitionTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "verseByVerseRepeatsEachAyahBeforeAdvancing",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "teacherNeedsRealAudioEndThenIntervalThenAnExplicitChildAcknowledgement",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "pausingAnIntervalPreventsLateTimerAndRequiresExplicitResume",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "rangePauseOccursBetweenPassageRoundsAndNotInsideThePassage",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "pausingTheChildPromptResumesThePromptWithoutReplayingOrAdvancing",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "completionAndLateEndCallbacksAreIdempotent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "singleAyahFinishesAtTheRequestedCount",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "finiteRangeModesRepeatTheWholePassageInCanonicalOrder",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "invalidRangesAndUnsafePlaybackSettingsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "selectionAndNewExerciseRequireExplicitPlay",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "largestPermittedChapterExerciseFinishesAtTheExactBound",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.audio.GuidedRepetitionTest",
+          "name": "teacherReplayDoesNotAdvanceCountsOrAwardLearningCredit",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.downloads.AudioDownloadRulesTest.xml",
+      "sha256": "fab64c33427e95e45d69d4d2e20738572da0523f270c2a88bf94fbef00a11480",
+      "suite": "com.qurangarden.core.downloads.AudioDownloadRulesTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.downloads.AudioDownloadRulesTest",
+          "name": "pausedDeletedReplacedAndStoppedWorkCannotCommitCompletion",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.downloads.AudioDownloadRulesTest",
+          "name": "rangeMustBeExactAndBounded",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.downloads.AudioDownloadRulesTest",
+          "name": "noRecordCanClaimUnapprovedOrOverSizeRecording",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.downloads.AudioDownloadRulesTest",
+          "name": "downloadSourceCannotCarryChildIdentifiersOrCredentialsInQuery",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.downloads.AudioDownloadRulesTest",
+          "name": "weakEntityTagCannotResumeWithoutModificationDate",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.downloads.AudioDownloadRulesTest",
+          "name": "storageEstimateIsExplicitBoundedEstimate",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.downloads.AudioDownloadRulesTest",
+          "name": "completeRequiresFullBytesHashAndVerificationReceipt",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.downloads.AudioDownloadRulesTest",
+          "name": "changedObjectOrUnknownValidatorMustRestartInsteadOfAppend",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.journey.JourneyGeneratorTest.xml",
+      "sha256": "e883fc1709c16c35544c4d74537b396c1d035c81b778600cbfa1cb6b3366cbea",
+      "suite": "com.qurangarden.core.journey.JourneyGeneratorTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "absentNewPassageUsesCareInsteadOfAnEmptyMemorizationPromise",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "reviewPriorityAndTieBreaksAreDeterministicAcrossDatabaseOrdering",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "localDateUsesTheChosenZoneAndRejectsUtcDayAssumptions",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "morningHasTheRequiredRhythmWithoutInventingTheWhyCard",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "backlogExceedingThresholdReplacesNewMemorizationWithReviewCare",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "sourcedCardsAndMeaningsNeedExplicitAvailabilityForTheWholePassage",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "eveningStartsWithRecallAndNeverAddsHeavyNewLearningOrCelebration",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "sharedCareQueueDrivesJourneyTargetsAndBacklogWithoutRewritingSchedules",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "companionRepeatsPersistedPositionWithoutPassiveMasteryOrAutoplay",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "alreadyLearnedAndFailedAyahsAreNotTreatedAsFreshNewMemorization",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.journey.JourneyGeneratorTest",
+          "name": "crossChildDuplicateSnapshotsAndInvalidQuantitiesFailBeforeGeneration",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.learning.MemorizationPlanTest.xml",
+      "sha256": "8c65bd69671836d5c3b57dee0d93888338f28d8a04b062d83d9b0431af21873a",
+      "suite": "com.qurangarden.core.learning.MemorizationPlanTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "changingRangeOrCareStatusDoesNotEraseFirstVerifiedLearning",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "yearBoundaryDoesNotSplitTheCurrentMondayBasedWeek",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "weeklyCountIncludesTheMondayBoundaryAndExcludesPreviousWeekAndFutureLearning",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "weekRollsAtLocalMidnightAndUsesTheSuppliedZone",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "invalidStructuralRangesMasksTargetsVersionsAndTimesAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "missingFirstLearningOrMissingCreditCannotCreateWeeklyProgress",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "proposedTargetsCannotBeModifiedByTheCaller",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "rangeExhaustionOffersNoInventedNextSurahOrNewAward",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "invalidDailyQuantityFailsRatherThanBeingSilentlyClamped",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "verifiedAndCareRowsAreSkippedWithoutLeavingThePlannedRange",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "weeklySummaryRejectsWrongOwnersAndDuplicateSnapshotsBeforeCounting",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "repeatedClockHourAtDaylightSavingDoesNotDuplicateAyahs",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "optionalGoalCanBeExceededWithoutClampingFactsOrGrantingRewards",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "unverifiedNewAndListeningOnlyLearningRowsRemainEligibleInSourceOrder",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "canonicalBoundsComeFromTheCatalogBeforeAnyUntrustedRangeIsConsidered",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "wrongOwnerAndDuplicateRowsFailEvenOnAnUnscheduledDay",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "firstCreditedLearningCountsOnceDespiteListeningRepeatAndEarlyRecall",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "isoMasksGiveMondayBitZeroAndSundayBitSix",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "aReviewDayDoesNotAddNewMaterialAndAnOverlappingDayCanDoBoth",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.MemorizationPlanTest",
+          "name": "zeroMemorizationDaysKeepTheRoutineReviewOnlyWithoutHidingDueCare",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.learning.ParentPinTest.xml",
+      "sha256": "e8cbbaa17cfaf4c937fd839eb8601d254eb6602301f443abb06bfa28a05ec553",
+      "suite": "com.qurangarden.core.learning.ParentPinTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.learning.ParentPinTest",
+          "name": "durableThrottleLocksOnFifthAttemptAndReopensAtTheExactBoundary",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ParentPinTest",
+          "name": "correctPinCannotBypassAnActiveLockAndGateClearsCallerBuffer",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ParentPinTest",
+          "name": "correctPinVerifiesWrongPinAndTamperedHashesDoNot",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ParentPinTest",
+          "name": "onlySixAsciiDigitsAreAcceptedAndMalformedCredentialsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.learning.ReviewEngineTest.xml",
+      "sha256": "dbc6b0311582575b7f18988207cf3c932a938aeee835a6e1fe93d1455611944f",
+      "suite": "com.qurangarden.core.learning.ReviewEngineTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.learning.ReviewEngineTest",
+          "name": "mismatchedChildReferencesBlankEventsAndOlderEventsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewEngineTest",
+          "name": "verifiedDueRecallsUseTheVersionedIntervalsAndMasteryThresholds",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewEngineTest",
+          "name": "listeningAndUnconfirmedRecallNeverPromoteToMemorizedOrMastered",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewEngineTest",
+          "name": "earlyAdditionalSuccessDoesNotFarmCreditOrMoveTheReviewDate",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewEngineTest",
+          "name": "aFailedConnectedRecallReturnsToImmediateCareWithoutRemovingSuccessfulHistory",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewEngineTest",
+          "name": "gardenCountsDistinctVerifiedAyahsAndRejectsCrossChildOrDuplicateRecords",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.learning.ReviewQueueTest.xml",
+      "sha256": "706a94ae3974fe46a136ec08b5868263def0e30497ff363a79eac2cfb0232606",
+      "suite": "com.qurangarden.core.learning.ReviewQueueTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "untouchedOrHealthyUnscheduledMaterialHasNoImmediateRecommendation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "healthyReviewOneNanosecondInTheFutureIsNotDue",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "moreRecentFailuresWinTheSamePriorityAndDateTie",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "oneQueueRetainsAllPriorityGroupsAndFullTieOrderAcrossShuffles",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "mixedOwnersAreRejectedEvenWhenTheOtherChildIsNotDue",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "emptyProgressProducesARealEmptyQueue",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "higherDifficultyWinsAfterPriorityDateAndFailureTies",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "needsReviewWithAFutureScheduleStillReceivesExtraCare",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "recommendationsDoNotMutateInputSchedulesEvidenceCountsOrOrder",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "overdueWeakMaterialPrecedesOlderHealthyDueMaterial",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "recentAttemptCarePrecedesHealthyDueMaterialDespiteItsFutureDate",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "canonicalSurahOrderBreaksOtherwiseIdenticalTies",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "missingSchedulesAreHonestForBothNeedsReviewAndRecentAttemptCare",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "lowerSuccessfulRecallCountWinsAfterCareAndDifficultyTies",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "scheduleDateWinsBeforeFailureCountWithinTheSamePriority",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "difficultyRaisesDueCarePriorityButDoesNotMakeFutureMaterialEligible",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "canonicalAyahOrderBreaksFinalTies",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "identicalDuplicateProgressIsRejectedEvenWhenNotEligible",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "dueTimeEqualityIsEligibleWithoutBeingCalledOverdue",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "unscheduledCareUsesUpdatedTimeForTheExistingDateTieBreak",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.ReviewQueueTest",
+          "name": "conflictingPayloadsForOneChildAyahAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.learning.SessionMachineTest.xml",
+      "sha256": "f5d32bcb8f9adaf329b08ab2df64b17b54acbe916b12927383e7e67192d5887c",
+      "suite": "com.qurangarden.core.learning.SessionMachineTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.learning.SessionMachineTest",
+          "name": "passiveAdvancesAndForgedIncompleteStateCannotFinish",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.SessionMachineTest",
+          "name": "completionRequiresSuccessfulRecallLinkingAndParentConfirmation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.learning.SessionMachineTest",
+          "name": "onlyVerifiedMeaningAddsTheUnderstandingStep",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.model.AyahKeyTest.xml",
+      "sha256": "671a7123c11ce56f295ae842d19542f98bda24b79ef1f0b3e1ff822a74976698",
+      "suite": "com.qurangarden.core.model.AyahKeyTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.model.AyahKeyTest",
+          "name": "structuralKeyDoesNotGuessCanonicalAyahCounts",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.AyahKeyTest",
+          "name": "surahBoundsAreInclusive",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.AyahKeyTest",
+          "name": "referencesOutsideStructuralBoundsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.model.AyahProgressTest.xml",
+      "sha256": "bb2a9f87e472e7e8bb0bd74a2febe860a5ed4cc7a03168317b9a199affa5899b",
+      "suite": "com.qurangarden.core.model.AyahProgressTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.model.AyahProgressTest",
+          "name": "negativeRecallAndFailureCountersAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.AyahProgressTest",
+          "name": "progressIdentityDistinguishesReferencesForTheSameChild",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.AyahProgressTest",
+          "name": "difficultyScoreMustBeFiniteAndNonnegative",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.AyahProgressTest",
+          "name": "progressIdentityDoesNotCollideBetweenChildrenForTheSameReference",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.model.ChildIdTest.xml",
+      "sha256": "4930aa0a26a4e0d156081b6da97fc7753cbdbb3ee6f1617028d342aabb8c87c9",
+      "suite": "com.qurangarden.core.model.ChildIdTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.model.ChildIdTest",
+          "name": "invalidAndAbbreviatedIdentifiersAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ChildIdTest",
+          "name": "equivalentUuidRepresentationsHaveTheSameIdentity",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.model.ChildProfileTest.xml",
+      "sha256": "3b1f21a55856b8e3b0f4a7155ba04ec55ec2b315b55c57da43259471782d2070",
+      "suite": "com.qurangarden.core.model.ChildProfileTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.model.ChildProfileTest",
+          "name": "profileUpdatesCannotPrecedeCreation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ChildProfileTest",
+          "name": "changingAnAliasDoesNotChangeTheChildIdentity",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ChildProfileTest",
+          "name": "blankScopeNamesAndAvatarReferencesAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.model.ChildSettingsTest.xml",
+      "sha256": "7c53982654eecad3327089cb5391c06906c60f2655496d11d552d050ad27d522",
+      "suite": "com.qurangarden.core.model.ChildSettingsTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.model.ChildSettingsTest",
+          "name": "theSharedPresetAllowListCannotBeChangedByAnAdapter",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ChildSettingsTest",
+          "name": "missingLanguageInheritsEitherParentChoiceWithoutPersistingIt",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ChildSettingsTest",
+          "name": "onlyTheFourPrivateLocalAvatarReferencesAreAccepted",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ChildSettingsTest",
+          "name": "settingsCannotCarryANegativeStorageTimestamp",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ChildSettingsTest",
+          "name": "aChildOverrideDoesNotChangeTheParentLanguageOrChildIdentity",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.model.ContentManifestTest.xml",
+      "sha256": "0832fc2354e4b4e24c614537cf352dded768167ea4e4b604b19a7c350de88639",
+      "suite": "com.qurangarden.core.model.ContentManifestTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.model.ContentManifestTest",
+          "name": "malformedChecksumsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ContentManifestTest",
+          "name": "completeDatasetManifestCannotDeclareAPartialOrExcessSurahCount",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ContentManifestTest",
+          "name": "absentSourceOrVersionIsRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.model.ContentManifestTest",
+          "name": "metadataIsUnverifiedUnlessReviewStatusIsExplicit",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.quran.AyahTimingValidatorTest.xml",
+      "sha256": "8060c871764614d53e22e3d6fa4e86ff8c5a786c3c647c6979c5e7646acee7d0",
+      "suite": "com.qurangarden.core.quran.AyahTimingValidatorTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.quran.AyahTimingValidatorTest",
+          "name": "introIsNeverUsedToSatisfyMissingCanonicalCoverage",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.AyahTimingValidatorTest",
+          "name": "multipleOrMisplacedIntroductionRowsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.AyahTimingValidatorTest",
+          "name": "missingDuplicateAndOutOfOrderKeysAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.AyahTimingValidatorTest",
+          "name": "sourcedBoundsArePreservedAndIntroIsExcludedFromCanonicalCoverage",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.AyahTimingValidatorTest",
+          "name": "negativeZeroLengthAndOverlappingCanonicalBoundsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.quran.TanzilQuranParserTest.xml",
+      "sha256": "a742a952ae17b88d15b2b6f87b434a69332374ab1bdc96d54c72275d8bb2e545",
+      "suite": "com.qurangarden.core.quran.TanzilQuranParserTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.quran.TanzilQuranParserTest",
+          "name": "mismatchedPublisherCountsAndOffsetsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.TanzilQuranParserTest",
+          "name": "transportCommentsAndCrLfDoNotChangeVerseText",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.TanzilQuranParserTest",
+          "name": "externalXmlDeclarationsAreRejectedBeforeDocumentParsing",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.TanzilQuranParserTest",
+          "name": "missingDuplicateAndOutOfOrderRecordsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.TanzilQuranParserTest",
+          "name": "metadataMustContainExactly114OrderedSurahsWithSourcedNames",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.TanzilQuranParserTest",
+          "name": "keysAndListsAreChildIndependentImmutableCatalogLookups",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.TanzilQuranParserTest",
+          "name": "sourceTextAndPublisherNamesArePreservedExactly",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.quran.TanzilQuranParserTest",
+          "name": "malformedKeysBlankTextAndMalformedUtf8AreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.reminders.HabitReminderScheduleTest.xml",
+      "sha256": "c3ffff52708eee44dcf60ccc4ef74a730a370282d429ce94bebd713aadc32512",
+      "suite": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "earlyWorkerCannotNotify",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "duplicateDeliveryIsSuppressed",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "invalidClockInputsCannotReachTheSchedulingBoundary",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "backwardDateChangeDoesNotRepeatPreviouslyNotifiedDays",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "passedTimeDoesNotFireImmediately",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "onTimeNotificationIsEligible",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "blankClockRemovesThePreferenceWithoutEnablingAnyReminder",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "delayedWorkerSkipsRatherThanInterruptingLater",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "springGapMovesForwardWithoutLosingTheDay",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "midnightDelayCannotNotifyOnAnotherLocalDay",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "alreadyNotifiedLocalDayCannotBeRescheduled",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "validClockSupportsLocalArabicDigits",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "upcomingTimeUsesToday",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "changedTimezoneInvalidatesOldSchedule",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "thirtyMinutesLateIsStillAnApproximateReminder",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "secondPrecisionIsRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "nextDayRemainsAtWallTimeAcrossOffsetChange",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "autumnOverlapUsesFirstOccurrenceOnly",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.reminders.HabitReminderScheduleTest",
+          "name": "zoneUsesLocalWallTimeRatherThanUtcHour",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.settings.ReadingPreferencesTest.xml",
+      "sha256": "5db642434184e2ceab968ead11f8811db4c2d8f0c3f2f6d00114fed5c49882bd",
+      "suite": "com.qurangarden.core.settings.ReadingPreferencesTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.settings.ReadingPreferencesTest",
+          "name": "invalidSizeDoesNotDiscardPersistedAccessibilityPreferences",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.settings.ReadingPreferencesTest",
+          "name": "corruptedAndUnsupportedStoredSizesDoNotCrashOrCreateUnreadableText",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.settings.ReadingPreferencesTest",
+          "name": "everySelectableSizeSurvivesPersistenceIncludingBothEndpoints",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.settings.ReadingPreferencesTest",
+          "name": "invalidNewWritesAreRejectedRatherThanSilentlyChangingTheRequestedSize",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.settings.ReadingPreferencesTest",
+          "name": "firstInstallHasIndependentReadableSizeWithoutEnablingOptionalModes",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.sync.FamilyBackupTest.xml",
+      "sha256": "21b760af720b3bb5957ff2d4a93fbc5c9ae590a03c7f0f1947765683b5018df8",
+      "suite": "com.qurangarden.core.sync.FamilyBackupTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "wrongPasswordAndCiphertextTamperingFailAuthentication",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "parentPinIsNotAnAcceptedBackupPassphrase",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "foreignFamilyRequiresSeparateExplicitImportAndRejectsUUIDCollision",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "oversizeExportFailsWhileWritingInsteadOfGrowingAnUnboundedBuffer",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "invalidCompletionAndAssistedRecallCannotEnterStorage",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "mergingDistinctEventsRetainsEvidenceWithoutSummingSnapshotCredit",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "gardenUnlockNeedsOwnedEvidenceAndEnoughHistoricallyCreditedAyahs",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "journeysHabitsAndPassiveListeningCursorRoundTripWithoutSourceContent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "unboundedKdfParametersAreRejectedBeforeDerivation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "unsupportedSchemaTrailingBytesAndHugeStringLengthFailClosed",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "binaryRoundTripPreservesUUIDsAndEveryEvidenceField",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "boundedStreamRejectsBeforeReturningAnOversizedFile",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "immutableEvidenceCollisionAbortsTheWholeMerge",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "deletedChildCannotResurrectFromAnOldOrNewerDeviceSnapshot",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "laterReviewFailurePreservesPreviouslyEarnedGardenUnlock",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "sessionDeletionWinsAnOlderCheckpointButNotANewerExplicitSession",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "completedSessionRequiresItsExactOwnedVerifiedProducerEvent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "unsupportedCreditAndUnrelatedRecallTimestampsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "olderProgressCannotOverwriteNewerProgressEvenWithHigherRevision",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "backupIsAuthenticatedAndDecryptsWithSeparatePassphrase",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "replayingBackupIsIdempotentAndDoesNotDoubleCountRecalls",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "ownershipAndDuplicateUUIDsAreValidatedBeforeImport",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.FamilyBackupTest",
+          "name": "freshSaltAndIvPreventRepeatedCiphertext",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.sync.SnapshotV1FixtureCaptureTest.xml",
+      "sha256": "b72cf168e1c954518e25657ab794eaecdd4c1dfb148b2b8c3ac29db85eea8763",
+      "suite": "com.qurangarden.core.sync.SnapshotV1FixtureCaptureTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV1FixtureCaptureTest",
+          "name": "fixedOriginalAuthenticatedEnvelopeStillDecryptsToEveryLegacyRecord",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV1FixtureCaptureTest",
+          "name": "newDeletionOrdinalsCannotEnterALegacyPayloadAfterTheEnumGrows",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV1FixtureCaptureTest",
+          "name": "fixedOriginalPlaintextDecodesAndReencodesByteForByte",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "core/model/build/test-results/test/TEST-com.qurangarden.core.sync.SnapshotV2CompatibilityTest.xml",
+      "sha256": "bc37907c5246c3c32c530f96b35ca6bd306c156202df1901395a070b1813f77f",
+      "suite": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "newRecordsRequireCanonicalOwnedUniqueChildKeysAndScopedDeletionKeys",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "rawBackupStringsCannotIntroduceUnknownLanguageOrExternalAvatar",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "newRevisionsParticipateInSequenceAndBoundedRecordChecks",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "explicitRecordTombstonesWinOldWritesButPermitNewerExplicitReplacement",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "missingV2ListsAreNotExplicitDeletionAndRepeatedMergeIsIdempotent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "canonicalValidationRejectsActualSurahOverflowBeforeAnyRangeAllocation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "independentRecordsUseTimestampOrderingAndDeterministicTies",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "twoV1SnapshotsRemainV1AndDoNotInventDefaultRecords",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "versionOneRejectsNewRecordsAndNewDeletionKindsInsteadOfDroppingThem",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "appendedRecordCountsAndIncompleteOrUnknownV2PayloadsFailClosed",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "nullablePreferencesAndReviewOnlyPlanRetainTheirMeaningAcrossTheWire",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "V1ChildWithoutNewFieldsUsesFallbackWhileItsConfiguredSiblingSurvives",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "originalDeletionOrdinalsStayFixedAndNewKindsOnlyAppend",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "bothV2CodecsPreserveAllNewFieldsWithoutAddingProgress",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "rawBackupPlanRequiresSupportedBoundsMasksTargetsAndRules",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "permanentChildTombstoneFiltersEvenNewerSettingsAndPlan",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "sameRevisionWithDifferentSettingsOrPlanAbortsInsteadOfChoosingArbitrarily",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.core.sync.SnapshotV2CompatibilityTest",
+          "name": "olderAndNewerV1MetadataCannotEraseV2PreferencesOrPlans",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.data.ChildCreationRepositoryTest.xml",
+      "sha256": "28cea9edf9b979e7dba1d40d4b9c74dd03dc0f5d28571b72830d203dd2e3a99e",
+      "suite": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "cancellationWithinTheEntryGuardLeavesAllTablesAndTheFlowUnchanged",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "duplicateSubmissionCannotRewriteAnExistingConfigurationOrItsCreationTime",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "cancellationWithinThePrecommitGuardRollsBackAllInsertedRecords",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "crossChildOptionsNoncanonicalRangeAndUnavailableSourceRejectBeforeTheGuard",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "invalidAliasesQuantityAndUuidCannotWriteRowsOrTracking",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "anyHistoricalChildRevisionBlocksReuseEvenIfTheProfileAndDeletionFlagAreAbsent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "concurrentSubmissionsOfOneDraftCommitExactlyOnce",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "fullCreationUsesTheDraftUuidAndStorageTimeAndTracksExactlyThreeOwnedRecords",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "explicitInheritedSettingsRemainARealRecordInsteadOfAnAbsentDefault",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "deletedDraftIdentityCannotReviveItsChildOrOptionalConfiguration",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "defaultCreationWithoutSourceKeepsOptionalRecordsAbsentAndAddsOneRevision",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "settingsOnlyCreationWorksWithoutSourceAndKeepsThePlanAbsent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "encryptedBackupRoundtripPreservesAllFourCreationShapesWithoutInventingLearning",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "atomicCreationSurvivesDatabaseReopeningWithIdentityTimesAndRevisionsUnchanged",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "revokedPrecommitRollsBackChildOptionsRevisionsAndSequence",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "uppercaseEquivalentOfADeletedUuidCannotBypassItsPermanentHistory",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "creationPreservesAnotherChildsLearningSessionJourneyAndConfiguration",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "deniedEntryCannotInsertAPartialChildOrPublishIt",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "sameAliasWithDifferentDraftIdsCreatesIndependentOptionalChoices",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+          "name": "planOnlyCreationSupportsAReviewOnlyRoutineAndPreservesAbsentSettings",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.data.ChildProfileEditTest.xml",
+      "sha256": "ca1b4d4ee4ccff87feeff2d813d91e9205fa88dfe67d278975dc2411fca9a1cc",
+      "suite": "com.qurangarden.app.data.ChildProfileEditTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "revokedGrantAtTransactionEntryCannotEditFieldsOrSyncMetadata",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "grantRevokedBeforeCommitRollsBackEditAndItsRevisionPreservingLearning",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "unchangedMetadataChecksAuthorityWithoutCreatingANewRevision",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "aliasAndAgeEditPreservesIdentityEveryOwnedLearningRelationAndOtherChild",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "ordinaryArabicAliasesKeepInnerSpacesAndDiacriticsAndExportAfterCreateAndEdit",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "blankOverlongMalformedAndMissingProfilesDoNotChangeAnyExistingChildOrRevision",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "editingDeletedChildCannotRecreateItsUuidOrClearItsTombstone",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "editAdvancesFutureRestoredTimestampAndPreservesCreationAndQuantity",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "internalIsoControlCharactersCannotCreateProfilesOrSyncRevisions",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "fortyCharacterTrimmedAliasAndEachSupportedAgeBandAreAccepted",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "internalIsoControlCharactersCannotChangeProfileOrSyncMetadata",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfileEditTest",
+          "name": "editedProfileAndUnchangedSessionSurviveDatabaseReopen",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.data.ChildProfilePlanMigrationTest.xml",
+      "sha256": "c0376f5dfb4ed2f6df5848b2ea03995d1d3bddb4b694d87e6afa170677d0b0c7",
+      "suite": "com.qurangarden.app.data.ChildProfilePlanMigrationTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanMigrationTest",
+          "name": "actualV2MigrationPreservesEveryHistoricalRowIdentityAndAbsentFallback",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanMigrationTest",
+          "name": "migratedConfigurationWritesAndChildDeletionRemainScopedWithoutErasingHistory",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanMigrationTest",
+          "name": "newOwnedTablesEnforceRealForeignKeysAfterMigration",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanMigrationTest",
+          "name": "migratedConfigurationAndTrackingReopenWithoutSeedingOrRerunningMigrations",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.data.ChildProfilePlanRepositoryTest.xml",
+      "sha256": "d3e04447b605d6a54c0f1b2b5eef74958338ac87b94cb20cf1b62a016322eb65",
+      "suite": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "authorizationDeniedAtEntryOrBeforeCommitRollsBackAllDataAndTracking",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "unchangedPayloadIgnoresIncomingTimestampsAndChecksBothGuardsWithoutAnyWrite",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "clearingAndRecreatingFutureDatedOptionalRowsPreservesTheirDeletionOrder",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "cancellationInsidePrecommitGuardWithUnrevokedAuthorityRollsBackTheWholeSave",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "combinedSavePreservesIdentityLearningHistorySavedJourneyAndOtherChild",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "durableConfigurationAndSessionReopenWithTheSameIdentityAndRevisions",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "quantityOnlyAndPreferenceOnlyChangesDoNotWriteUnchangedRecords",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "unconfiguredNoopStillChecksAuthorityAndCannotCreateNewPreferences",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "invalidOwnerQuantityAliasCanonicalRangeAndMissingChildCannotChangeAnyRows",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "unadvanceableImportedTimestampRollsBackEarlierMetadataAndItsRevision",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "quickQuantitySaveAdvancesFutureStampOnceAndIdenticalQuantityDoesNotWrite",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "legacyReadsRemainAbsentAndDoNotSeedRowsOrRevisions",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "eachChangedRecordAdvancesBeyondFutureRestoredTimestampWithoutChangingCreation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "planOffAllowsMetadataAndSettingsWithoutCatalogButPlanOnRejectsBeforeAnyWrite",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.ChildProfilePlanRepositoryTest",
+          "name": "deletingAChildCascadesItsConfigurationAndCannotResurrectItsUuidOrOtherRows",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.data.PinVaultTest.xml",
+      "sha256": "8c774244cff1d3d17b13a94ed0d5183150290415e964d68ab9e993f6e7e67113",
+      "suite": "com.qurangarden.app.data.PinVaultTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.data.PinVaultTest",
+          "name": "plaintextPinFieldIsRejectedBeforeStorage",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.PinVaultTest",
+          "name": "missingKeystoreKeyFailsClosedWithoutCreatingAReplacement",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.PinVaultTest",
+          "name": "encryptedMetadataAndThrottleSurviveANewVaultInstance",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.PinVaultTest",
+          "name": "explicitAuthorizationIsRequiredToClearMetadata",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.PinVaultTest",
+          "name": "corruptedCiphertextFailsClosedAndCannotBeSilentlyOverwritten",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.data.QuranGardenMigrationTest.xml",
+      "sha256": "87f420a9d82fa19227dad7cf7841bc823b81a4ac7596aa22bb9e9958f37c64b5",
+      "suite": "com.qurangarden.app.data.QuranGardenMigrationTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.data.QuranGardenMigrationTest",
+          "name": "additiveMigrationPreservesAliasesPlansHistoryAndAssistanceFlags",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenMigrationTest",
+          "name": "migrationCreatesEmptyNewTablesWithoutSeedingOrLosingRecallDeduplication",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenMigrationTest",
+          "name": "migratedFileReopensWithoutRerunningMigrationOrResettingNewData",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenMigrationTest",
+          "name": "upsertingAProfilePreservesOwnedRowsAndCascadeDeletionRemainsScoped",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.data.QuranGardenRepositoryTest.xml",
+      "sha256": "025b0e97e732260478b822d30af8f3b00bac3934b08a883b2748a06efb1b3f06",
+      "suite": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "parentUnconfirmedAndFailureCannotUnlockTheGarden",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "gardenUnlockIsUniqueAndSurvivesLaterReviewFailure",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "planAndProfileValidationDoesNotMutateExistingChildren",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "deletingAChildCascadesOnlyItsOwnMutableData",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "sameEventIsDurablyIdempotentWithoutAnExtraRecall",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "reusedEventCannotChangeEvidenceOrCrossChildren",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "completionFailureKeepsVerificationSessionAndRollsBackItsEvent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "changedSessionIdentityCannotCompleteOrWriteAnyRecall",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "aliasesWithSameNameHaveSeparateIdentitiesAndPlans",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "progressAndSessionsStayScopedAcrossChildren",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "invalidDomainTransitionRollsBackTheAttemptAndProgressTogether",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "revocationBeforePlanCommitPreservesThePriorDailyQuantity",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "revocationBeforeDeleteCommitPreservesChildAndOwnedHistory",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "completedSessionReplayAfterReopenUsesItsOriginalTimestamp",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "revokedParentGrantCannotCreateOrLeaveAPartialProfile",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "concurrentIdenticalEventsHaveOneCommittedEffect",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "expiredVerificationRollsBackCompletionCreditAndSessionTogether",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.data.QuranGardenRepositoryTest",
+          "name": "databaseReopenKeepsPlansSessionsProgressAndEventDeduplication",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.downloads.AudioDownloadStoreTest.xml",
+      "sha256": "1bfdcf1c1dfba1b833c94f08fe8fdb64fbb575b6a0bba1f6b6a09f45fbdabc60",
+      "suite": "com.qurangarden.app.downloads.AudioDownloadStoreTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.downloads.AudioDownloadStoreTest",
+          "name": "deniedParentCannotPersistNetworkApproval",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.downloads.AudioDownloadStoreTest",
+          "name": "emptyInitializationCannotCreateConsentOrStartWork",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.downloads.AudioDownloadStoreTest",
+          "name": "exactCompletedEditionPlaysOfflineButWrongEditionCannot",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.downloads.AudioDownloadStoreTest",
+          "name": "partialFileCannotBeSelectedEvenIfItsBytesArePlayable",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.downloads.AudioDownloadStoreTest",
+          "name": "alteredCompleteFileIsRejectedAndFailureIsPersisted",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.downloads.AudioDownloadStoreTest",
+          "name": "pausedTransferPersistsGenerationAndHasNoChildIdentity",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.downloads.AudioDownloadStoreTest",
+          "name": "corruptExistingMetadataNeverResetsConsentSilently",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.feature.AppPreferencesTest.xml",
+      "sha256": "2479bfd37a1080ef761f31310e20c47da836e9294ea4ea25f7fa811e2b591a89",
+      "suite": "com.qurangarden.app.feature.AppPreferencesTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.feature.AppPreferencesTest",
+          "name": "displayResetPersistsDefaultsWhileRetainingLanguageAndChildSelection",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.AppPreferencesTest",
+          "name": "displayChoicesSurviveWrapperRecreationAndReachDiskWithoutChangingUiIdentity",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.feature.ChildLanguageStateTest.xml",
+      "sha256": "e45040908ca3b9297c3c4ca158ca6730177bb5fd910bb862e8cfff1b7685f103",
+      "suite": "com.qurangarden.app.feature.ChildLanguageStateTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.feature.ChildLanguageStateTest",
+          "name": "deletingSelectedProfileRemovesStaleLanguageAndConfiguration",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildLanguageStateTest",
+          "name": "absentLegacyChoicesFollowBothParentLanguages",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildLanguageStateTest",
+          "name": "parentPreferenceChangeNeverRewritesChildOverride",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildLanguageStateTest",
+          "name": "onboardingRetainsParentLanguageEvenIfAChildConfigurationIsPresent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildLanguageStateTest",
+          "name": "childSwitchCannotReusePreviousOwnersPreferences",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildLanguageStateTest",
+          "name": "childOverrideReturnsAfterEachParentSurfaceCloses",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildLanguageStateTest",
+          "name": "parentDraftRejectsConfigurationForAnotherChild",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.feature.ChildOnboardingStateTest.xml",
+      "sha256": "76fe987d54b7490d529eb9417ef78f8ffaf52136968bf810240776eb8ddad4ad",
+      "suite": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+          "name": "anotherExistingChildDoesNotBlockAnIndependentNewDraftOrChangeParentLanguage",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+          "name": "revokedParentAndNewEpochInvalidateOldRequestEvenAfterReunlock",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+          "name": "oneAuthorizedDraftRemainsEligibleDuringSaveWithoutBecomingAStoredChild",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+          "name": "storedOrRestoredProfileWithTheDraftUuidPreventsRepeatedCreation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+          "name": "gateSettingsLoadingAndStorageFailureNeverExposeOrAuthorizeACreationDraft",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+          "name": "payloadIdentityEpochAndTokenCannotBeBorrowedFromAnotherDraft",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+          "name": "cancelInvalidatesTheLiveGuardEvenWhenSavingAndALaterRequestCannotReuseIt",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+          "name": "malformedOrNoncanonicalDraftIdentitiesAreRejectedBeforeTheyCanEnterState",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.feature.ChildProfileDraftTest.xml",
+      "sha256": "37c70e490194aefc26a375f38e5f2023be558ff7d41d19e6ebb80ed685ccbb69",
+      "suite": "com.qurangarden.app.feature.ChildProfileDraftTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.feature.ChildProfileDraftTest",
+          "name": "malformedWeeklyTargetCannotBeSavedAsAnAccidentalMissingGoal",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildProfileDraftTest",
+          "name": "disablingAndReenablingAnExistingPlanRetainsChoicesUntilFinalSave",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildProfileDraftTest",
+          "name": "separateDraftsDoNotReuseAliasesPreferencesOrPlanChoices",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildProfileDraftTest",
+          "name": "sourceUnavailableNeverConvertsAnEnabledPlanIntoAValidOptOut",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildProfileDraftTest",
+          "name": "unchangedExistingEditorKeepsItsPlanStampAndDoesNotOfferAnUnneededWrite",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildProfileDraftTest",
+          "name": "reviewOnlyDaysAreValidAndMasksOutsideTheSevenIsoBitsAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildProfileDraftTest",
+          "name": "newDraftStartsEmptyWithOptionalPlanOffAndNoPersistedChild",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildProfileDraftTest",
+          "name": "aliasesRejectEmptyOverlongAndEmbeddedControlValuesButAllowTrimmedAliases",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ChildProfileDraftTest",
+          "name": "enabledRangeRequiresRealCanonicalEndpointsInTheSameOrderedSurah",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.feature.ReviewPanelModelTest.xml",
+      "sha256": "928a92882d01d867e3981ae6d188c7af6b5c3e3ff349ed21755de0d3c32293e8",
+      "suite": "com.qurangarden.app.feature.ReviewPanelModelTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "centerMatchesActualNewJourneyTargetsIncludingFutureAndUnscheduledCare",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "mixedOwnersAreRejectedBeforeIneligibleRecordsCanBeFilteredOut",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "futureFooterIsAbsentWhenEveryScheduledAyahIsAlreadySuggestedNow",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "futureFooterSkipsTheEarlierScheduleOfAnAyahAlreadySuggestedNow",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "emptyModelNeverMatchesAnOwnerAndSelectedEmptyModelKeepsItsOwner",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "progressCannotBePresentedWithoutASelectedChild",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "wrongSelectedOwnerIsRejectedEvenWhenEveryRecordWouldBeEligible",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "parentPreviewIsBoundedWhileTheFullCenterAndJourneyQueueStayIntact",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "rebuildingAfterChildSwitchHasOnlyTheNewOwnerAndItsSchedule",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "duplicateEligibleAyahsCannotCreateRepeatedReviewCards",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "preparingAndRetainingThePanelDoesNotMutateInputOrExposeAWritableRecommendationList",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "timeRefreshMovesFutureToDueNowThenOverdueWithoutChangingTheStoredSchedule",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.feature.ReviewPanelModelTest",
+          "name": "duplicateFutureAyahsCannotHideBehindAnEmptyImmediateQueue",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.journey.JourneyRepositoryTest.xml",
+      "sha256": "17a56fc9d0ccfeeb9234b25c30949ebc9fba1abad0f70c54ab70895657399ed2",
+      "suite": "com.qurangarden.app.journey.JourneyRepositoryTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "authorizationLostBeforeHabitCommitRollsBackTheWrite",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "habitAndCompanionWritesRejectCrossChildOwnership",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "audioAcknowledgementNeverWritesProgressAndCannotSkipAhead",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "meaningActivityRequiresExplicitConfirmationOfEveryPresentedTarget",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "authorizationLostBeforeHabitDeletionCommitKeepsTheExistingAnchor",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "fileReopenRestoresJourneyAnchorAndBedtimeCursorWithoutAutoplay",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "concurrentGenerationCommitsExactlyOneImmutableDailyPlan",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "savedEveningTargetsStayImmutableAfterAnotherAyahIsLearned",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "orderedJourneyCompletionDoesNotDuplicateTheVerifiedRecallOrFarmMastery",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "evidenceBeforeTheJourneyCannotApproveItsNewRecallStep",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "childDeletionCascadesJourneysAnchorsAndCompanionOnlyForThatChild",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "emptyEveningPreviewAndOpeningDoNotFreezeTargetsBeforeMorningLearning",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "deniedParentCannotCreateAHabit",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "recallingRequiresFreshVerifiedEvidenceForEveryTargetOfTheSameChild",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "childDayAndJourneyTypeHaveIndependentPlans",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+          "name": "legacyCompletelyUnavailableEmptyEveningCanAcquireTheLearnedTargets",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.journey.PlanJourneyRepositoryTest.xml",
+      "sha256": "a4ce0d65eb14f3d668bad5b0b6a8548c1b2da381609655bf1bf65bf3bfea3eaf",
+      "suite": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "savedJourneyRemainsReadableWithoutRequiringTheNewProposalCatalog",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "daySelectionUsesTheJourneyLocalZoneAtTheMondayBoundary",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "anExplicitPlanStillYieldsToTheUnchangedCareBacklogRule",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "missingCatalogOrCorruptCanonicalBoundsCannotPersistAnUnsavedJourney",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "plannedNewTargetsReadTheCurrentProgressRatherThanTheCallersOldProposal",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "absentPlanKeepsTheExistingProposalAndQuantityBehavior",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "reviewOnlyDayRetainsDueReviewsWithoutNewLearningOrScheduleMutation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "storedPlanReplacesBrowserProposalsWithItsCanonicalRange",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "editingPlanAndQuantityKeepsTheStartedJourneySessionAndEvidenceIntact",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.journey.PlanJourneyRepositoryTest",
+          "name": "plansAndDaysRemainIndependentForTwoChildren",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.quran.AndroidAudioCatalogLoaderTest.xml",
+      "sha256": "8d800bda9deb7d174bc8c98fbf752499faa7b435d407aaeb47e71a13fd0f71d8",
+      "suite": "com.qurangarden.app.quran.AndroidAudioCatalogLoaderTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.quran.AndroidAudioCatalogLoaderTest",
+          "name": "alteredTimingBytesNeverBecomePlayable",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidAudioCatalogLoaderTest",
+          "name": "correctlyHashedMissingCanonicalRowsStillFail",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidAudioCatalogLoaderTest",
+          "name": "oneMissingChapterBlocksTheWholeAudioCatalog",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidAudioCatalogLoaderTest",
+          "name": "fractionalTimingValuesAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidAudioCatalogLoaderTest",
+          "name": "completeSourceUsesExactPublisherBoundsAndNeverMapsIntroduction",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidAudioCatalogLoaderTest",
+          "name": "unknownHostCleartextAndAssetTraversalAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.quran.AndroidQuranProviderTest.xml",
+      "sha256": "25f930472cc8609155b362ce497e7c9fb1753c1f9e029369ac030f1e5a1b1cd0",
+      "suite": "com.qurangarden.app.quran.AndroidQuranProviderTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.quran.AndroidQuranProviderTest",
+          "name": "wrongPublisherOrVersionIsRejectedBeforeAnyPayloadRead",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidQuranProviderTest",
+          "name": "textOrMetadataChecksumMismatchReturnsNoCatalog",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidQuranProviderTest",
+          "name": "absentSourceReturnsTypedStatusAndMayBeRetried",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidQuranProviderTest",
+          "name": "matchingHashDoesNotMakeAnIncompletePayloadValid",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidQuranProviderTest",
+          "name": "completeSourceIsCheckedBeforeItIsReturnedAndCached",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.AndroidQuranProviderTest",
+          "name": "trailingManifestDataIsRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.quran.PackagedSourceIntegrityTest.xml",
+      "sha256": "d2f5713fd2f70a5f05352929b730dca37ed0412d29e6906af40e0aef708bc357",
+      "suite": "com.qurangarden.app.quran.PackagedSourceIntegrityTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.quran.PackagedSourceIntegrityTest",
+          "name": "actualPublisherAudioMapsEveryCanonicalAyahWithoutGuessedBounds",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.PackagedSourceIntegrityTest",
+          "name": "androidPackagedQuranContainsCompleteVerbatimPublisherPayload",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest.xml",
+      "sha256": "0be03c67c95bd51459dd3b052fb156501ced07aedbcbe3dd7a14d86c8005696e",
+      "suite": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "draftContentUntrustedRightsAndFalseChildApprovalAreBlockedBeforePayloadRead",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "corruptOriginalPayloadReturnsNoPartialCatalog",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "languagesAreMappedIndependentlyWithoutMachineTranslationFallback",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "numericalVersionCannotBeCoercedIntoSourceAttribution",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "missingDatasetIsTypedAndCanBeRetriedAfterSourceInstallation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "droppedFootnotesOrEmptyTextCannotBeDisplayedEvenWithMatchingHash",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "originalArabicExplicitNullFootnotesRemainNullWithoutFabricatedText",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "validCompleteSourcePreservesTextAndFootnotesWithNoChildApprovalClaim",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "matchingChecksumDoesNotPermitWrongDuplicateOrMissingAyahKeys",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.quran.meanings.AndroidMeaningProviderTest",
+          "name": "packagedOriginalSourcesAreCompleteAndEveryDisplayedStringMatchesPublisherBytes",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.reminders.HabitReminderStoreTest.xml",
+      "sha256": "44cf6bd2ddd1bbe9005204425d10c933f6a1e8ec2e9ee5c5f1670cb4d9e83eeb",
+      "suite": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+          "name": "disablingOneAnchorLeavesAnotherDeviceOptInIntact",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+          "name": "metadataFromAnUnsupportedVersionFailsClosed",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+          "name": "sameAnchorUuidInAnotherChildDoesNotShareConsent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+          "name": "noStoredConsentMeansNoActiveReminder",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+          "name": "explicitDeviceConsentAndDeliveryDateSurviveRecreation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+          "name": "outOfBoundsClockTimeFailsClosed",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+          "name": "onlyPseudonymousSchedulingMetadataIsStored",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+          "name": "identityMismatchFailsClosed",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.reminders.HabitReminderStoreTest",
+          "name": "malformedMetadataDoesNotBecomeNotificationConsent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.sync.FamilyCloudSynchronizerTest.xml",
+      "sha256": "4aa7dc70fadde6a5f130adb2508413842ffd04a7ac37639b8f4c0f33d84423f1",
+      "suite": "com.qurangarden.app.sync.FamilyCloudSynchronizerTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.sync.FamilyCloudSynchronizerTest",
+          "name": "authorizationRevokedDuringSnapshotPreventsNetworkRequests",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.FamilyCloudSynchronizerTest",
+          "name": "explicitSyncWritesAuthenticatedEncryptedSnapshotAndReturnsReceipt",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.FamilyCloudSynchronizerTest",
+          "name": "repeatedRevisionConflictsNeverBlindlyOverwriteCloud",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.FamilyCloudSynchronizerTest",
+          "name": "remoteFamilyMismatchFailsBeforeLocalMergeOrUpload",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.FamilyCloudSynchronizerTest",
+          "name": "authorizationRevokedDuringEncryptionPreventsPutAndClearsPendingBytes",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.sync.RoomFamilySyncStoreTest.xml",
+      "sha256": "96d26a98888b4047f96c4425874de33bb71ee31798fd5242d7e436641ca24629",
+      "suite": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "childDeletionTombstoneSurvivesOldBackupWithoutTouchingASibling",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "ordinaryRestoreRejectsUnrelatedFamilyAndExplicitImportRejectsCollidingUUIDs",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "conflictingImmutableEvidenceAbortsProfileAndRevisionChangesTogether",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "sessionDeletionRemainsNewerThanAnImportedDeviceWithAFutureWallClock",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "authorizationExpiryAtCommitRollsBackRowsIdentityAndTrackingFlag",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "laterLocalProgressSurvivesRestoringAnOlderBackup",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "canceledImportCannotCommitEvenIfParentAuthorizationRemainsTrue",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "parentLockBlocksBothExportAndMutation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "invalidCanonicalAyahOrOrphanRowDoesNotMutateAnyTable",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "fullFamilyRoundTripPreservesUUIDProgressSessionAndImmutableDeduplication",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomFamilySyncStoreTest",
+          "name": "typedJourneyEvidenceHabitAndBedtimeCursorSurviveFullRoomRestoreWithoutExtraCredit",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.sync.RoomProfilePlanSyncTest.xml",
+      "sha256": "bb6638a87cae859132aede0e07ea59abb60eee399554cac7328beb3338dca40b",
+      "suite": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "encryptedRestoreRetainsConfigurationIdentityAndDoesNotInventLearning",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "permanentChildDeletionRemovesNewDescendantsDespiteNewerImportedStamps",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "bothOlderAndNewerV1ChildMetadataLeaveV2PreferencesAndPlanIntact",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "explicitForeignV1ImportAddsAnUnconfiguredChildWithoutErasingItsSibling",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "equalStampConflictsAbortMetadataAndAllConfigurationTogether",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "explicitClearsKeepDeletionRevisionsAndAnOldBackupCannotReviveThem",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "expiredParentGrantRollsBackNewTablesIdentityAndTrackingAsOneTransaction",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "parentEditsAdvanceBeyondImportedFutureConfigurationStamps",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "nullableChoicesAreRealRecordsAndRemainDistinctFromExplicitDeletion",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "noncanonicalOrOrphanNewRecordsRejectBeforeAnyDatabaseMutation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.RoomProfilePlanSyncTest",
+          "name": "canceledImportRollsBackNewTablesEvenWithAnOtherwiseValidParentGrant",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.sync.SupabaseAuthClientTest.xml",
+      "sha256": "e59bc34fa726de320049651271e36a2604ea8a5c8b78082c35dd8640135beae9",
+      "suite": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+          "name": "passwordLoginAndRefreshPreservePermanentOwnerAndRotateTokens",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+          "name": "accountDeletionUsesCurrentSessionAndConfirmedFamilyWithoutAnOwnerParameter",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+          "name": "malformedJsonAndUtf8CannotExposeResponsePayloadOrReplaceInvalidBytes",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+          "name": "invalidFamilyAndDeniedOrUnconfirmedDeletionCannotLookLikeSuccess",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+          "name": "accountCreationWaitsForEmailConfirmationWithoutInventingASession",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+          "name": "anonymousSessionAndChangedOwnerDuringRefreshAreRejected",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+          "name": "privilegedKeysAndUnsafeEndpointsAreRefusedBeforeAnyRequest",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+          "name": "unconfirmedEmailDoesNotLookLikeSuccessAndWrongPasswordIsNotHidden",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseAuthClientTest",
+          "name": "logoutUsesCurrentSessionAndLocalScope",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.sync.SupabaseCloudTransportTest.xml",
+      "sha256": "8b6ec354afd16895dd8c452a20e8e8f56d2772fa3ded90de6fd976868cc75ed4",
+      "suite": "com.qurangarden.app.sync.SupabaseCloudTransportTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.sync.SupabaseCloudTransportTest",
+          "name": "encryptedPayloadAndRevisionRoundTripWithoutOwnerParameter",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseCloudTransportTest",
+          "name": "absentBackupIsDistinctFromAuthorizationFailureAndMalformedPayload",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseCloudTransportTest",
+          "name": "remoteFamilyMetadataCanBeInspectedButForeignSnapshotIsNotFetchedAsLocal",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseCloudTransportTest",
+          "name": "invalidRevisionAndShortPayloadCannotReachServer",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseCloudTransportTest",
+          "name": "conflictIsVisibleAndUsesTheExactExpectedRevision",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.sync.SupabaseSessionVaultTest.xml",
+      "sha256": "688cd3da9f6a20e829f5e66405072bdd9e56020b62b9dc27e5ad60b474ddb919",
+      "suite": "com.qurangarden.app.sync.SupabaseSessionVaultTest",
+      "cases": [
+        {
+          "class": "com.qurangarden.app.sync.SupabaseSessionVaultTest",
+          "name": "successfulReceiptRequiresUnchangedConsentAndRevocationRemovesTokens",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseSessionVaultTest",
+          "name": "ciphertextDamageAndMissingKeysFailWithoutReplacingData",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseSessionVaultTest",
+          "name": "finalOperationGuardProtectsRefreshReceiptsAndRevocation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseSessionVaultTest",
+          "name": "malformedStoredRecordCannotLeakPrivateMaterialThroughExceptionCauses",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseSessionVaultTest",
+          "name": "disabledByDefaultAndRequiresBothParentAuthorizationAndExplicitConsent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseSessionVaultTest",
+          "name": "tokensAndEmailAreEncryptedAndRecoverableAfterVaultRecreation",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseSessionVaultTest",
+          "name": "rotationPersistsNewTokenButCannotReassignOwnerOrUseChangedConsent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        },
+        {
+          "class": "com.qurangarden.app.sync.SupabaseSessionVaultTest",
+          "name": "authorizationLostDuringEncryptionCannotSaveTokensOrEnableConsent",
+          "failed": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    }
+  ]
+}
