@@ -19,3 +19,9 @@ tasks.register<Exec>("verifyProductionContent") {
     description = "Fails closed when approved religious content or provenance is missing."
     commandLine("python3", "tools/verify_content.py", "--root", rootDir.absolutePath)
 }
+
+tasks.register<Exec>("verifyInternalContent") {
+    group = "verification"
+    description = "Verifies pinned official sources for internal preview without approving production."
+    commandLine("python3", "tools/verify_internal_content.py", "--root", rootDir.absolutePath)
+}

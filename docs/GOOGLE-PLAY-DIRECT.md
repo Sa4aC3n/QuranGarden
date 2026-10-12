@@ -2,7 +2,7 @@
 
 The Android source is back at the root of `Sa4aC3n/QuranGarden/main`. Publishing will use **Google Play Console and Google's Android Publisher API directly**. AI Studio and third-party publishing services are not needed.
 
-**Actual status: `PENDING_APP_CREATION_AND_AUTH`.** The owner confirmed that the app has not yet been created in Play Console. No developer ID, app-specific Console URL, service-account authorization, upload permission, or signing identity has been verified. The repository contains preparation only; it is not connected to the owner's Google account. No APK/AAB was built or uploaded, no app was published, and no paid resource was created.
+**Current status: `APP_CREATED_AUTH_NOT_CONFIGURED`.** The owner created the app and supplied its [internal-release preparation page](https://play.google.com/console/u/0/developers/6839550047456072292/app/4975960681615790394/tracks/4699950267559527101/releases/1/prepare), then requested the first internal-test AAB and a new upload key with a secure backup. The app-specific Console link and developer/app IDs are recorded in configuration from that owner-provided evidence; this does not prove authenticated account access or package ownership. There is no Google outbound identity or Play upload tool in this workspace. The first upload therefore remains a direct Console action in the owner's authenticated session. Production content approval and public release remain separate. No paid resource is needed.
 
 ## Create the app in the official Console
 
@@ -41,7 +41,7 @@ From the project root, the default command uses only the Python standard library
 python3 tools/play_console.py
 ```
 
-It currently reports that app creation and authentication are pending. Its configuration is [publishing/google-play.json](../publishing/google-play.json), with `app_created: false` and `publishing_enabled: false`. These are facts, not placeholders to toggle to claim a successful connection. After the app really exists, `app_created` can be changed to `true` and its ordinary app-specific Console URL/developer ID recorded; credentials stay outside this file.
+It now reports `AUTH_NOT_CHECKED`, `app_created: true`, and `connection_verified: false`, without contacting Google. Its configuration is [publishing/google-play.json](../publishing/google-play.json), with the owner-provided Console IDs and `publishing_enabled: false`. The owner's confirmed app creation is independent from API authentication, upload access and package ownership; credentials stay outside this file.
 
 For a later explicitly requested connection check, use Python 3.10+ and Google's optional official authentication library in an isolated environment:
 
@@ -65,4 +65,4 @@ Authentication can also contact the Google credential/token endpoints appropriat
 
 Google's [edit workflow guide](https://developers.google.com/android-publisher/edits) requires an existing app initialized through the Console before the normal API edit workflow can be used. Creating a new app is a Console task; the current applications API does not provide an app-creation operation. When the owner explicitly requests an Android release artifact, the first signed bundle should be uploaded directly through the Console and its package/signing identity confirmed there. Future authorized uploads can use the official API without AI Studio.
 
-This repository has **no upload or publication command and no automated publishing workflow**. `main` pushes continue to verify source without packaging. Internal/draft values in the config describe the intended first review stage, not an enabled release pipeline. The larger release remains blocked on the documented product/content/privacy/device/signing/store checks in [the implementation plan](REMAINING-IMPLEMENTATION-PLAN.md) and [release readiness](RELEASE-READINESS-2026-10-07.md). The owner's existing instruction still applies: **do not create APK/AAB until explicitly requested**.
+This repository has **no upload or publication command and no automated publishing workflow**. `main` pushes continue to verify source without packaging. Internal/draft values in the config describe the chosen review stage, not an enabled release pipeline. The owner has now explicitly requested the first internal-release AAB; this request permits that preparation, while the default no-packaging CI stays unchanged. Production promotion remains blocked on the documented product/content/privacy/device/store checks in [the implementation plan](REMAINING-IMPLEMENTATION-PLAN.md) and [release readiness](RELEASE-READINESS-2026-10-07.md).

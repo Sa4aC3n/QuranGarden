@@ -49,14 +49,14 @@ class PlayConsoleTest(unittest.TestCase):
     def setUp(self):
         self.config = play.PlayConfig(play.PACKAGE_NAME, True)
 
-    def test_current_configuration_is_truthfully_uncreated_disabled_and_offline(self):
+    def test_current_configuration_is_truthfully_created_disabled_and_offline(self):
         config = play.load_config(play.DEFAULT_CONFIG)
-        self.assertFalse(config.app_created)
+        self.assertTrue(config.app_created)
         output = io.StringIO()
         with mock.patch.object(play, "probe_connection", side_effect=AssertionError("network forbidden")), contextlib.redirect_stdout(output):
             self.assertEqual(0, play.main([]))
         result = json.loads(output.getvalue())
-        self.assertEqual("PENDING_APP_CREATION_AND_AUTH", result["status"])
+        self.assertEqual("AUTH_NOT_CHECKED", result["status"])
         self.assertFalse(result["network_requested"])
         self.assertFalse(result["publishing_enabled"])
         self.assertFalse(result["connection_verified"])
@@ -165,8 +165,12 @@ class PlayConsoleTest(unittest.TestCase):
 
     def test_cli_explicit_probe_without_created_app_is_safe_and_does_not_claim_connection(self):
         output, error = io.StringIO(), io.StringIO()
-        with mock.patch.object(play, "_google_access_token", side_effect=AssertionError("authentication forbidden")), contextlib.redirect_stdout(output), contextlib.redirect_stderr(error):
-            self.assertEqual(2, play.main(["--check-connection"]))
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "uncreated.json"
+            original = json.loads(play.DEFAULT_CONFIG.read_text())
+            path.write_text(json.dumps({**original, "app_created": False}))
+            with mock.patch.object(play, "_google_access_token", side_effect=AssertionError("authentication forbidden")), contextlib.redirect_stdout(output), contextlib.redirect_stderr(error):
+                self.assertEqual(2, play.main(["--config", str(path), "--check-connection"]))
         self.assertEqual("", output.getvalue())
         self.assertIn("PENDING_APP_CREATION_AND_AUTH", error.getvalue())
 

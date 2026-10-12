@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.qurangarden.app.BuildConfig
 import com.qurangarden.app.R
 import com.qurangarden.app.ui.LocalQuranTypography
 import com.qurangarden.app.quran.AudioAvailability
@@ -155,6 +156,12 @@ private fun Header(state: AppState, actions: AppActions) {
                     enabled = !state.busy, modifier = Modifier.heightIn(min = 56.dp)) {
                     Text(stringResource(if (state.parentOpen) R.string.f_lock_parent else R.string.f_parent))
                 }
+            }
+            if (BuildConfig.IS_INTERNAL_PREVIEW) {
+                Text(stringResource(R.string.f_internal_preview),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
             }
             if (!state.pinReady || state.parentOpen || state.settingsOpen || state.child == null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

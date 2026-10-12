@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="f_app_name">روضة القرآن: حفظ ومراجعة</string>
+    <string name="f_internal_preview">نسخة اختبار داخلي · مراجعة المحتوى النهائية لم تكتمل</string>
     <string name="f_arabic">العربية</string>
     <string name="f_english">English</string>
     <string name="f_loading">نفتح حديقتك…</string>
