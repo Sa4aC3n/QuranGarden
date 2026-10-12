@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-10-12",
+  "repository": "Sa4aC3n/QuranGarden",
+  "restoration": {
+    "commit": "cdadbce49b245fa67633f5f5e01a25f1f9b95ff9",
+    "parent": "515283baff48cd3868f23a151ba6d5b1cbcf6da3",
+    "exactSourceTree": "80f97ad6fdbb6b3127eb086891be8c241e2d39f1",
+    "originalFilesRestored": 668,
+    "blobHashesAndExecutableModesPreserved": true,
+    "sourceWritableAgain": true,
+    "archive01TestRemoved": true,
+    "backupBranch": "backup/native-before-ai-studio-2026-10-12",
+    "publishedMainIndependentlyRead": true,
+    "forcePushUsed": false
+  },
+  "concurrentWorkPreserved": {
+    "commit": "5059400fcdb00e2fa87a899d41b3a31dd52878dd",
+    "tree": "0304e08bf9b3f533047dc47f3692be9308c8d56b",
+    "change": "Existing licensed-meanings importer removed one redundant final blank line fromcontent/provenance.json; JSON data/assets unchanged."
+  },
+  "localChecks": {
+    "pythonTests": 100,
+    "priorPythonTests": 88,
+    "newGoogleReadOnlyCheckerTests": 12,
+    "failures": 0,
+    "sourceSafety": "PASS",
+    "noApkCiGate": "PASS",
+    "defaultPlayCLI": "PENDING_APP_CREATION_AND_AUTH; no network",
+    "explicitConnectionCLI": "Exit2 before credential/network access because app_created=false",
+    "unchangedCurrentSourceBlobsAndModes": 665,
+    "intentionalCurrentDocumentationAmendments": [
+      "README.md",
+      "docs/STATUS-AR.md",
+      "docs/RELEASE-READINESS-2026-10-07.md"
+    ]
+  },
+  "nativeWorkflowAfterStructuralRestore": {
+    "runId": 38244446600,
+    "sourceSha": "cdadbce49b245fa67633f5f5e01a25f1f9b95ff9",
+    "conclusion": "success",
+    "completedAtUTC": "2026-10-12T11:54:22Z",
+    "note": "Completed GitHub status read; no new artifact/XML totals inferred. Prior dated exact-source receipts retain their original native evidence."
+  },
+  "playPreparation": {
+    "packageName": "com.ajilika.qurangarden",
+    "provider": "Google official Android Publisher API",
+    "appCreated": false,
+    "developerIDKnown": false,
+    "authenticatedConnectionVerified": false,
+    "publishingEnabled": false,
+    "probeMethod": "GET",
+    "probeEndpoint": "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.ajilika.qurangarden/deviceTierConfigs?pageSize=1",
+    "scope": "https://www.googleapis.com/auth/androidpublisher",
+    "probeRefusesRedirects": true,
+    "perRequestTimeoutSeconds": 20,
+    "probeCredentialAndResponseDetailsRedacted": true,
+    "editsCreated": false,
+    "uploaderOrPublishingWorkflowImplemented": false,
+    "serviceIdentityOrProjectCreated": false,
+    "GoogleCredentialsAvailable": false,
+    "googleAuthSDKInstalled": false,
+    "optionalSDKPin": "google-auth[requests]==2.61.0",
+    "PyPIVersionVerified": "https://pypi.org/project/google-auth/2.61.0/",
+    "userReply": "App not yet created in Play Console."
+  },
+  "limits": {
+    "liveGooglePlayReadPerformed": false,
+    "artifactCreatedOrUploaded": false,
+    "apkCreated": false,
+    "aabCreated": false,
+    "signingKeysGenerated": false,
+    "PlayAccountOrPermissionsChanged": false,
+    "storePublicationPerformed": false,
+    "paidResourceEnabled": false,
+    "monthlyServiceBudgetUSD": 0,
+    "fullProduct": "PARTIAL",
+    "productionContentApproval": "BLOCKED",
+    "deviceAndTwoDeviceSyncAcceptance": "SEPARATE, notproved byrestore ormockedGoogle tests"
+  },
+  "sourceFilesSha256": {
+    "tools/play_console.py": "4b030f6c29496ee0a7882354f1fb40d27d94acd661470db1fc27261d25826620",
+    "tools/requirements-play.txt": "e120e0088b0925aacac0ba0c3d386cd86d7419a8410452bff9d836e5caaad55a",
+    "tools/tests/test_play_console.py": "d94223ac6f53c1b917c89cf214f17bbd45b34789fa74beaa36a16cd5e533d953",
+    "publishing/google-play.json": "3544c3529107ece1f53ddf3fd77787fdc70e38a5464b2ff66c2d41df4ad5c9c1"
+  }
+}

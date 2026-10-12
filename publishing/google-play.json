@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "provider": "google-play-direct",
+  "package_name": "com.ajilika.qurangarden",
+  "app_created": false,
+  "publishing_enabled": false,
+  "developer_id": null,
+  "app_console_url": null,
+  "default_locale": "ar",
+  "arabic_store_title": "روضة القرآن: حفظ ومراجعة",
+  "english_store_title": "Quran Garden Memorize & Review",
+  "support_email": "ajilika.tec@gmail.com",
+  "future_track": "internal",
+  "future_release_status": "draft",
+  "status": "PENDING_APP_CREATION_AND_AUTH"
+}
