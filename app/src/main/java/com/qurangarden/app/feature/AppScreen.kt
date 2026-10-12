@@ -85,7 +85,12 @@ fun AppScreen(state: AppState, actions: AppActions) {
             if (state.notice != null && state.gateAction == null) Notice(state.notice, actions)
             Box(Modifier.weight(1f)) {
                 when {
-                    !state.pinReady -> Page { item { PinSetup(state, actions) } }
+                    !state.pinReady -> when (state.firstRunStep) {
+                        FirstRunStep.WELCOME -> FirstRunWelcome(state.busy, actions::advanceFirstRun)
+                        FirstRunStep.PARENT_INTRO -> FirstRunParentIntroduction(state.busy,
+                            actions::advanceFirstRun, actions::backFirstRun)
+                        FirstRunStep.PIN -> Page { item { PinSetup(state, actions) } }
+                    }
                     state.settingsOpen -> Box(Modifier.fillMaxSize().padding(20.dp)) {
                         ReadingSettingsScreen(state.readingPreferences, state.language,
                             actions::updateReadingPreferences, actions::goBack, state.busy,
@@ -115,6 +120,10 @@ fun AppScreen(state: AppState, actions: AppActions) {
         }
     }
     if (state.gateAction != null) ParentGate(state, actions)
+    state.activeChildCreation?.let { request ->
+        ChildOnboardingDialog(request, state.busy, state.catalog, actions,
+            errorMessage = state.notice?.let { stringResource(it.title()) })
+    }
     state.profileEdit?.takeIf { state.parentOpen && it.securityEpoch == state.securityEpoch }?.let { request ->
         if (state.profiles.any { it.id == request.childId }) {
             ChildProfilePlanDialog(request, state.busy, state.catalog, actions)
@@ -155,7 +164,7 @@ private fun Header(state: AppState, actions: AppActions) {
                         label = { Text(stringResource(R.string.f_english)) }, modifier = Modifier.heightIn(min = 56.dp), enabled = !state.busy)
                 }
             }
-            Row(Modifier.fillMaxWidth()) {
+            if (state.pinReady) Row(Modifier.fillMaxWidth()) {
                 TextButton(actions::openReadingSettings, enabled = !state.busy && state.gateAction == null &&
                     !(state.sessionVisible && state.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
@@ -211,26 +220,8 @@ private fun PinSetup(state: AppState, actions: AppActions) {
         Action(stringResource(R.string.f_setup_save), !state.busy && pin.length == 6 && confirmation.length == 6) {
             actions.setupPin(pin, confirmation); pin = ""; confirmation = ""
         }
-    }
-}
-
-@Composable
-private fun ChildForm(busy: Boolean, actions: AppActions) {
-    var alias by remember { mutableStateOf("") }
-    var age by remember { mutableStateOf(AgeBand.AGES_7_TO_9) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Title(stringResource(R.string.f_profile_title))
-        Text(stringResource(R.string.f_profile_body))
-        OutlinedTextField(alias, { if (it.length <= 40) alias = it }, label = { Text(stringResource(R.string.f_alias)) },
-            singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !busy)
-        Text(stringResource(R.string.f_age), style = MaterialTheme.typography.titleMedium)
-        AgeBand.entries.forEach { band ->
-            FilterChip(age == band, { age = band }, label = { Text(stringResource(band.title())) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy)
-        }
-        Action(stringResource(R.string.f_add_child), !busy && alias.isNotBlank() && !alias.trim().any(Char::isISOControl)) {
-            actions.addChild(alias.trim(), age); alias = ""
-        }
+        OutlinedButton(actions::backFirstRun, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            enabled = !state.busy) { Text(stringResource(R.string.ob_back)) }
     }
 }
 
@@ -312,7 +303,10 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
             }
         } }
     }
-    item { ChildForm(state.busy, actions) }
+    item {
+        Panel(R.string.f_profile_title, R.string.ob_add_child_body)
+        Action(stringResource(R.string.f_add_child), !state.busy, actions::requestAddChild)
+    }
     if (state.child != null) item {
         HabitAnchorsPanel(state.content.habits, state.securityEpoch, actions::openParent,
             actions::saveHabit, actions::setHabitEnabled, actions::deleteHabit,

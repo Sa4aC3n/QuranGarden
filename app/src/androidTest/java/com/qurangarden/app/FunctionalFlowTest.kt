@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,6 +23,7 @@ import com.qurangarden.app.feature.AppState
 import com.qurangarden.app.feature.AppViewModel
 import com.qurangarden.app.feature.ChildTab
 import com.qurangarden.app.feature.GateAction
+import com.qurangarden.app.feature.FirstRunStep
 import com.qurangarden.app.quran.AudioAvailability
 import com.qurangarden.core.learning.QgmmStep
 import com.qurangarden.core.model.AgeBand
@@ -69,6 +71,12 @@ class FunctionalFlowTest {
             assertEquals(114, catalog.surahs.size)
             assertEquals(6_236, catalog.verseCount)
             assertTrue(checkNotNull(catalog.verse(AyahKey(1, 1))).arabic.isNotBlank())
+            compose.onNodeWithText(localizedString("ar", R.string.ob_welcome_title)).assertIsDisplayed()
+            compose.onNodeWithText(localizedString("ar", R.string.ob_continue)).performScrollTo().performClick()
+            awaitState("parent introduction") { it.firstRunStep == FirstRunStep.PARENT_INTRO }
+            compose.onNodeWithText(localizedString("ar", R.string.ob_parent_title)).assertIsDisplayed()
+            compose.onNodeWithText(localizedString("ar", R.string.ob_continue)).performScrollTo().performClick()
+            awaitState("PIN page") { it.firstRunStep == FirstRunStep.PIN }
             compose.onNodeWithText(localizedString("ar", R.string.f_setup_title)).assertIsDisplayed()
 
             act { model.setupPin(PIN, PIN) }
@@ -79,9 +87,17 @@ class FunctionalFlowTest {
             assertTrue(envelope!!.contains("ciphertext"))
             assertFalse(envelope.contains(PIN))
 
-            act { model.addChild("Device test seed A", AgeBand.AGES_7_TO_9) }
+            val creation = checkNotNull(model.state.value.activeChildCreation)
+            compose.onNodeWithText(localizedString("ar", R.string.f_alias)).performTextInput("Device test seed A")
+            compose.onNodeWithText(localizedString("ar", R.string.ob_next)).performClick()
+            assertTrue(model.state.value.profiles.isEmpty())
+            compose.onNodeWithText(localizedString("ar", R.string.ob_next)).performClick()
+            assertTrue(model.state.value.profiles.isEmpty())
+            compose.onNodeWithText(localizedString("ar", R.string.ob_save_child)).performClick()
             val firstState = awaitState("first profile") { it.profiles.size == 1 && it.child != null && !it.busy }
             val first = checkNotNull(firstState.child)
+            assertEquals(creation.childId, first.id)
+            assertNull(firstState.profileCreate)
             act { model.lockParent(); model.selectTab(ChildTab.LEARN); model.openSurah(1) }
             act { model.startSession(AyahKey(1, 1)) }
             awaitState("session start") { it.sessionVisible && it.session?.step == QgmmStep.WHY.name && !it.busy }

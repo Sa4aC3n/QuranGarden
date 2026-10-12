@@ -54,6 +54,46 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
             child
         }
 
+    /** A new draft UUID and its optional configuration commit once under one live parent grant. */
+    suspend fun createChildProfileAndPlan(
+        childId: String,
+        name: String,
+        ageBand: AgeBand,
+        dailyAyahs: Int,
+        settings: ChildSettings?,
+        plan: MemorizationPlan?,
+        catalog: QuranCatalog?,
+        commitGuard: () -> Unit,
+    ): ChildConfiguration = withContext(Dispatchers.IO) {
+        val owner = ChildId.parse(childId)
+        require(owner.toString() == childId) { "New child IDs must use their canonical lowercase UUID." }
+        val alias = validatedAlias(name)
+        require(dailyAyahs in 1..10) { "Daily quantity must be 1 to 10 ayahs." }
+        require(settings == null || settings.childId == owner) { "Settings belong to another child." }
+        require(plan == null || plan.childId == owner) { "Plan belongs to another child." }
+        if (plan != null) plan.validateCanonicalAyahs(requireNotNull(catalog) {
+            "Verified Quran source is required for a memorization plan."
+        })
+        childMutation.withLock {
+            val result = database.withTransaction {
+                checkMutation(commitGuard)
+                check(dao.getChild(childId) == null &&
+                    profilePlanDao.revisionTimestamp(SyncRecordKind.CHILD.name, childId) == null) {
+                    "A child UUID cannot be used more than once."
+                }
+                // Creation time is storage evidence, never the time or stamp of a UI draft.
+                val child = ChildRecord(childId, alias, ageBand, System.currentTimeMillis(), dailyAyahs)
+                dao.insertChild(child.toEntity())
+                saveSettingsInside(childId, child.createdAtMillis, settings)
+                saveMemorizationPlanInside(childId, child.createdAtMillis, plan)
+                checkMutation(commitGuard)
+                checkNotNull(configurationInside(childId))
+            }
+            refreshChildren()
+            result
+        }
+    }
+
     suspend fun getChild(childId: String): ChildRecord? = withContext(Dispatchers.IO) {
         validateChildId(childId)
         dao.getChild(childId)?.toRecord()

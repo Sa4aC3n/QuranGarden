@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qurangarden.app.R
+import com.qurangarden.app.data.ChildConfiguration
 import com.qurangarden.core.learning.MemorizationPlan
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AppLanguage
@@ -42,6 +43,52 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
+/** Private form values; no persisted child is constructed before the final authorized save. */
+internal class ChildProfileDraft(
+    private val childId: String,
+    initialAlias: String,
+    initialAge: AgeBand,
+    initialQuantity: Int,
+    initialLanguage: AppLanguage?,
+    initialAvatarRef: String?,
+    private val priorPlan: MemorizationPlan?,
+    catalog: QuranCatalog?,
+) {
+    var alias by mutableStateOf(initialAlias)
+    var age by mutableStateOf(initialAge)
+    var quantity by mutableStateOf(initialQuantity)
+    var language by mutableStateOf(initialLanguage)
+    var avatarRef by mutableStateOf(initialAvatarRef)
+    var planEnabled by mutableStateOf(priorPlan != null)
+    var surahNumber by mutableStateOf(priorPlan?.surah ?: catalog?.surahs?.lastOrNull()?.number ?: 114)
+    var startText by mutableStateOf((priorPlan?.startAyah ?: 1).toString())
+    var endText by mutableStateOf((priorPlan?.endAyah ?: catalog?.surahs?.lastOrNull()?.ayahCount ?: 1).toString())
+    var memorizationDays by mutableStateOf(priorPlan?.memorizationDaysMask ?: MemorizationPlan.ALL_DAYS_MASK)
+    var reviewDays by mutableStateOf(priorPlan?.reviewDaysMask ?: MemorizationPlan.ALL_DAYS_MASK)
+    var weeklyTargetText by mutableStateOf(priorPlan?.weeklyTargetAyahs?.toString().orEmpty())
+    var choosingSurah by mutableStateOf(false)
+
+    val validAlias: Boolean get() = alias.trim().isNotEmpty() && alias.trim().length <= 40 && !alias.trim().any(Char::isISOControl)
+    val weeklyTarget: Int? get() = weeklyTargetText.toIntOrNull()
+    val validWeeklyTarget: Boolean get() = weeklyTargetText.isEmpty() ||
+        (weeklyTarget?.let { it in 1..MemorizationPlan.MAX_WEEKLY_TARGET_AYAHS } == true)
+
+    // The repository supplies committed timestamps, preserving the editor's old draft stamp.
+    fun validatedPlan(catalog: QuranCatalog?): MemorizationPlan? = if (!planEnabled || catalog == null) null else runCatching {
+        MemorizationPlan(ChildId.parse(childId), surahNumber, startText.toInt(), endText.toInt(),
+            memorizationDays, reviewDays, weeklyTarget.takeIf { validWeeklyTarget }, priorPlan?.updatedAt ?: Instant.EPOCH)
+            .validateCanonicalAyahs(catalog)
+    }.getOrNull()
+
+    fun validPlan(catalog: QuranCatalog?): Boolean = !planEnabled ||
+        (validatedPlan(catalog) != null && validWeeklyTarget)
+
+    fun changedFrom(configuration: ChildConfiguration, catalog: QuranCatalog?): Boolean =
+        childId != configuration.child.id || alias.trim() != configuration.child.name || age != configuration.child.ageBand ||
+            quantity != configuration.child.dailyAyahs || language != configuration.settings?.uiLanguage ||
+            avatarRef != configuration.settings?.avatarRef || validatedPlan(catalog) != configuration.plan
+}
+
 /** An ephemeral draft owned by one child and one live parent authorization request. */
 @Composable
 internal fun ChildProfilePlanDialog(request: ChildProfileEditRequest, busy: Boolean,
@@ -49,36 +96,13 @@ internal fun ChildProfilePlanDialog(request: ChildProfileEditRequest, busy: Bool
     val configuration = request.configuration
     val child = configuration.child
     if (child.id != request.childId) return
-    val priorPlan = configuration.plan
-    val defaultSurah = catalog?.surahs?.lastOrNull()
     // No rememberSaveable: background/expiry closes the request and destroys these private drafts.
-    var alias by remember(request.requestId, request.securityEpoch) { mutableStateOf(child.name) }
-    var age by remember(request.requestId, request.securityEpoch) { mutableStateOf(child.ageBand) }
-    var quantity by remember(request.requestId, request.securityEpoch) { mutableStateOf(child.dailyAyahs) }
-    var language by remember(request.requestId, request.securityEpoch) { mutableStateOf(configuration.settings?.uiLanguage) }
-    var avatarRef by remember(request.requestId, request.securityEpoch) { mutableStateOf(configuration.settings?.avatarRef) }
-    var planEnabled by remember(request.requestId, request.securityEpoch) { mutableStateOf(priorPlan != null) }
-    var surahNumber by remember(request.requestId, request.securityEpoch) { mutableStateOf(priorPlan?.surah ?: defaultSurah?.number ?: 114) }
-    var startText by remember(request.requestId, request.securityEpoch) { mutableStateOf((priorPlan?.startAyah ?: 1).toString()) }
-    var endText by remember(request.requestId, request.securityEpoch) { mutableStateOf((priorPlan?.endAyah ?: defaultSurah?.ayahCount ?: 1).toString()) }
-    var memorizationDays by remember(request.requestId, request.securityEpoch) { mutableStateOf(priorPlan?.memorizationDaysMask ?: MemorizationPlan.ALL_DAYS_MASK) }
-    var reviewDays by remember(request.requestId, request.securityEpoch) { mutableStateOf(priorPlan?.reviewDaysMask ?: MemorizationPlan.ALL_DAYS_MASK) }
-    var weeklyTargetText by remember(request.requestId, request.securityEpoch) { mutableStateOf(priorPlan?.weeklyTargetAyahs?.toString().orEmpty()) }
-    var choosingSurah by remember(request.requestId, request.securityEpoch) { mutableStateOf(false) }
-    val validAlias = alias.trim().isNotEmpty() && alias.trim().length <= 40 && !alias.trim().any(Char::isISOControl)
-    val weeklyTarget = weeklyTargetText.toIntOrNull()
-    val validWeeklyTarget = weeklyTargetText.isEmpty() || (weeklyTarget != null && weeklyTarget in 1..MemorizationPlan.MAX_WEEKLY_TARGET_AYAHS)
-    // The repository owns committed timestamps; a draft preserves the old stamp until saved.
-    val draftPlan = if (!planEnabled || catalog == null) null else runCatching {
-        MemorizationPlan(ChildId.parse(child.id), surahNumber, startText.toInt(), endText.toInt(),
-            memorizationDays, reviewDays, weeklyTarget.takeIf { validWeeklyTarget }, priorPlan?.updatedAt ?: Instant.EPOCH)
-            .validateCanonicalAyahs(catalog)
-    }.getOrNull()
-    val validRange = !planEnabled || draftPlan != null
-    val validPlan = validRange && (!planEnabled || validWeeklyTarget)
-    val changed = alias.trim() != child.name || age != child.ageBand || quantity != child.dailyAyahs ||
-        language != configuration.settings?.uiLanguage || avatarRef != configuration.settings?.avatarRef ||
-        draftPlan != priorPlan
+    val draft = remember(request.requestId, request.securityEpoch) {
+        ChildProfileDraft(child.id, child.name, child.ageBand, child.dailyAyahs,
+            configuration.settings?.uiLanguage, configuration.settings?.avatarRef, configuration.plan, catalog)
+    }
+    val draftPlan = draft.validatedPlan(catalog)
+    val changed = draft.changedFrom(configuration, catalog)
     AlertDialog(onDismissRequest = { actions.cancelEditChild(request.requestId) },
         title = { Text(stringResource(R.string.p_edit_profile_title)) },
         text = {
@@ -86,91 +110,17 @@ internal fun ChildProfilePlanDialog(request: ChildProfileEditRequest, busy: Bool
                 Text(stringResource(R.string.p_edit_profile_body))
                 Text(stringResource(R.string.cp_editor_future_journeys))
                 EditorHeading(R.string.p_edit_profile)
-                OutlinedTextField(alias, { if (it.length <= 40) alias = it },
-                    label = { Text(stringResource(R.string.f_alias)) }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth(), enabled = !busy, isError = !validAlias,
-                    supportingText = { Text(stringResource(R.string.p_alias_guidance)) })
-                EditorHeading(R.string.f_age)
-                AgeBand.entries.forEach { band ->
-                    FilterChip(age == band, { age = band }, label = { Text(stringResource(band.profileAgeTitle())) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy)
-                }
-                EditorHeading(R.string.cp_daily_quantity)
-                Text(pluralStringResource(R.plurals.cp_daily_ayahs, quantity, quantity))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton({ quantity-- }, enabled = !busy && quantity > 1,
-                        modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text(stringResource(R.string.f_plan_less)) }
-                    OutlinedButton({ quantity++ }, enabled = !busy && quantity < 10,
-                        modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text(stringResource(R.string.f_plan_more)) }
-                }
-                EditorHeading(R.string.cp_child_language)
-                Text(stringResource(R.string.cp_language_parent_scope))
-                FilterChip(language == null, { language = null }, label = { Text(stringResource(R.string.cp_inherit_language)) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy)
-                AppLanguage.entries.forEach { option ->
-                    FilterChip(language == option, { language = option },
-                        label = { Text(stringResource(if (option == AppLanguage.ARABIC) R.string.f_arabic else R.string.f_english)) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy)
-                }
-                EditorHeading(R.string.cp_avatar)
-                FilterChip(avatarRef == null, { avatarRef = null }, label = { Text(stringResource(R.string.cp_default_avatar)) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy)
-                LocalChildAvatar.entries.forEach { avatar ->
-                    FilterChip(avatarRef == avatar.ref, { avatarRef = avatar.ref },
-                        label = { Text(stringResource(avatar.title)) },
-                        leadingIcon = { Text(avatar.glyph, Modifier.clearAndSetSemantics { }) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy)
-                }
-                EditorHeading(R.string.cp_plan_title)
-                val enablePlanLabel = stringResource(R.string.cp_enable_plan)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(planEnabled, { planEnabled = it }, enabled = !busy,
-                        modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = enablePlanLabel })
-                    Text(enablePlanLabel, Modifier.weight(1f))
-                }
-                if (!planEnabled) Text(stringResource(R.string.cp_plan_disabled))
-                if (planEnabled) {
-                    Text(stringResource(R.string.cp_single_surah))
-                    if (catalog == null) Text(stringResource(R.string.f_source_unavailable_body)) else {
-                        Column {
-                            val selectedSurah = catalog.surah(surahNumber)
-                            OutlinedButton({ choosingSurah = true }, enabled = !busy,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                                Text(stringResource(R.string.cp_choose_surah,
-                                    if (LocalConfiguration.current.locales[0].language == "ar") selectedSurah?.nameAr.orEmpty()
-                                    else selectedSurah?.nameEn.orEmpty()))
-                            }
-                            DropdownMenu(choosingSurah && !busy, { choosingSurah = false }, Modifier.heightIn(max = 320.dp)) {
-                                catalog.surahs.forEach { surah ->
-                                    DropdownMenuItem(text = { Text(if (LocalConfiguration.current.locales[0].language == "ar")
-                                        surah.nameAr else surah.nameEn) }, onClick = {
-                                        surahNumber = surah.number; startText = "1"; endText = surah.ayahCount.toString(); choosingSurah = false
-                                    })
-                                }
-                            }
-                        }
-                    }
-                    PlanNumberInput(startText, R.string.cp_start_ayah, !busy, !validRange) { startText = it }
-                    PlanNumberInput(endText, R.string.cp_end_ayah, !busy, !validRange) { endText = it }
-                    if (catalog != null && !validRange) Text(stringResource(R.string.cp_invalid_range), color = MaterialTheme.colorScheme.error)
-                    EditorHeading(R.string.cp_memorization_days)
-                    WeekdayChoices(memorizationDays, !busy) { memorizationDays = it }
-                    if (memorizationDays == 0) Text(stringResource(R.string.cp_review_only))
-                    EditorHeading(R.string.cp_review_days)
-                    WeekdayChoices(reviewDays, !busy) { reviewDays = it }
-                    Text(stringResource(R.string.cp_reviews_every_day))
-                    EditorHeading(R.string.cp_weekly_goal)
-                    PlanNumberInput(weeklyTargetText, R.string.cp_weekly_optional, !busy, !validWeeklyTarget) { weeklyTargetText = it }
-                    Text(stringResource(R.string.cp_weekly_goal_guidance), color = if (validWeeklyTarget)
-                        MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
-                }
+                ChildIdentityFields(draft, !busy)
+                ChildDailyQuantityFields(draft, !busy)
+                ChildPreferenceFields(draft, !busy)
+                ChildPlanFields(draft, !busy, catalog)
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                actions.saveChildProfileAndPlan(child.id, alias, age, quantity, language, avatarRef,
+                actions.saveChildProfileAndPlan(child.id, draft.alias, draft.age, draft.quantity, draft.language, draft.avatarRef,
                     draftPlan, request.securityEpoch, request.requestId)
-            }, enabled = !busy && validAlias && validPlan && changed, modifier = Modifier.heightIn(min = 56.dp)) {
+            }, enabled = !busy && draft.validAlias && draft.validPlan(catalog) && changed, modifier = Modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.p_save_profile))
             }
         },
@@ -182,8 +132,105 @@ internal fun ChildProfilePlanDialog(request: ChildProfileEditRequest, busy: Bool
 }
 
 @Composable
-private fun EditorHeading(title: Int) = Text(stringResource(title), style = MaterialTheme.typography.titleMedium,
+internal fun EditorHeading(title: Int) = Text(stringResource(title), style = MaterialTheme.typography.titleMedium,
     modifier = Modifier.semantics { heading() })
+
+@Composable
+internal fun ChildIdentityFields(draft: ChildProfileDraft, enabled: Boolean) {
+    OutlinedTextField(draft.alias, { if (it.length <= 40) draft.alias = it },
+        label = { Text(stringResource(R.string.f_alias)) }, singleLine = true,
+        modifier = Modifier.fillMaxWidth(), enabled = enabled, isError = !draft.validAlias,
+        supportingText = { Text(stringResource(R.string.p_alias_guidance)) })
+    EditorHeading(R.string.f_age)
+    AgeBand.entries.forEach { band ->
+        FilterChip(draft.age == band, { draft.age = band }, label = { Text(stringResource(band.profileAgeTitle())) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = enabled)
+    }
+}
+
+@Composable
+internal fun ChildDailyQuantityFields(draft: ChildProfileDraft, enabled: Boolean) {
+    EditorHeading(R.string.cp_daily_quantity)
+    Text(pluralStringResource(R.plurals.cp_daily_ayahs, draft.quantity, draft.quantity))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedButton({ draft.quantity-- }, enabled = enabled && draft.quantity > 1,
+            modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text(stringResource(R.string.f_plan_less)) }
+        OutlinedButton({ draft.quantity++ }, enabled = enabled && draft.quantity < 10,
+            modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text(stringResource(R.string.f_plan_more)) }
+    }
+}
+
+@Composable
+internal fun ChildPreferenceFields(draft: ChildProfileDraft, enabled: Boolean) {
+    EditorHeading(R.string.cp_child_language)
+    Text(stringResource(R.string.cp_language_parent_scope))
+    FilterChip(draft.language == null, { draft.language = null }, label = { Text(stringResource(R.string.cp_inherit_language)) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = enabled)
+    AppLanguage.entries.forEach { option ->
+        FilterChip(draft.language == option, { draft.language = option },
+            label = { Text(stringResource(if (option == AppLanguage.ARABIC) R.string.f_arabic else R.string.f_english)) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = enabled)
+    }
+    EditorHeading(R.string.cp_avatar)
+    FilterChip(draft.avatarRef == null, { draft.avatarRef = null }, label = { Text(stringResource(R.string.cp_default_avatar)) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = enabled)
+    LocalChildAvatar.entries.forEach { avatar ->
+        FilterChip(draft.avatarRef == avatar.ref, { draft.avatarRef = avatar.ref },
+            label = { Text(stringResource(avatar.title)) },
+            leadingIcon = { Text(avatar.glyph, Modifier.clearAndSetSemantics { }) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = enabled)
+    }
+}
+
+@Composable
+internal fun ChildPlanFields(draft: ChildProfileDraft, enabled: Boolean, catalog: QuranCatalog?) {
+    val validRange = !draft.planEnabled || draft.validatedPlan(catalog) != null
+    EditorHeading(R.string.cp_plan_title)
+    val enablePlanLabel = stringResource(R.string.cp_enable_plan)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(draft.planEnabled, { draft.planEnabled = it }, enabled = enabled,
+            modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = enablePlanLabel })
+        Text(enablePlanLabel, Modifier.weight(1f))
+    }
+    if (!draft.planEnabled) Text(stringResource(R.string.cp_plan_disabled))
+    if (draft.planEnabled) {
+        Text(stringResource(R.string.cp_single_surah))
+        if (catalog == null) Text(stringResource(R.string.f_source_unavailable_body)) else {
+            Column {
+                val selectedSurah = catalog.surah(draft.surahNumber)
+                val arabic = LocalConfiguration.current.locales[0].language == "ar"
+                OutlinedButton({ draft.choosingSurah = true }, enabled = enabled,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.cp_choose_surah,
+                        if (arabic) selectedSurah?.nameAr.orEmpty() else selectedSurah?.nameEn.orEmpty()))
+                }
+                DropdownMenu(draft.choosingSurah && enabled, { draft.choosingSurah = false }, Modifier.heightIn(max = 320.dp)) {
+                    catalog.surahs.forEach { surah ->
+                        DropdownMenuItem(text = { Text(if (arabic) surah.nameAr else surah.nameEn) }, onClick = {
+                            draft.surahNumber = surah.number
+                            draft.startText = "1"
+                            draft.endText = surah.ayahCount.toString()
+                            draft.choosingSurah = false
+                        }, modifier = Modifier.heightIn(min = 56.dp))
+                    }
+                }
+            }
+        }
+        PlanNumberInput(draft.startText, R.string.cp_start_ayah, enabled, !validRange) { draft.startText = it }
+        PlanNumberInput(draft.endText, R.string.cp_end_ayah, enabled, !validRange) { draft.endText = it }
+        if (catalog != null && !validRange) Text(stringResource(R.string.cp_invalid_range), color = MaterialTheme.colorScheme.error)
+        EditorHeading(R.string.cp_memorization_days)
+        WeekdayChoices(draft.memorizationDays, enabled) { draft.memorizationDays = it }
+        if (draft.memorizationDays == 0) Text(stringResource(R.string.cp_review_only))
+        EditorHeading(R.string.cp_review_days)
+        WeekdayChoices(draft.reviewDays, enabled) { draft.reviewDays = it }
+        Text(stringResource(R.string.cp_reviews_every_day))
+        EditorHeading(R.string.cp_weekly_goal)
+        PlanNumberInput(draft.weeklyTargetText, R.string.cp_weekly_optional, enabled, !draft.validWeeklyTarget) { draft.weeklyTargetText = it }
+        Text(stringResource(R.string.cp_weekly_goal_guidance), color = if (draft.validWeeklyTarget)
+            MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+    }
+}
 
 @Composable
 private fun PlanNumberInput(value: String, title: Int, enabled: Boolean, error: Boolean, change: (String) -> Unit) {
@@ -239,7 +286,7 @@ internal fun SelectedChildPlanSummary(state: AppState) {
 }
 
 @Composable
-private fun planDayNames(mask: Int): String {
+internal fun planDayNames(mask: Int): String {
     val days = DayOfWeek.values().filter { (mask and (1 shl (it.value - 1))) != 0 }
     return if (days.isEmpty()) stringResource(R.string.cp_no_days)
     else days.map { stringResource(it.profileDayTitle()) }.joinToString(stringResource(R.string.cp_day_separator))
@@ -253,14 +300,14 @@ internal fun SelectedChildAvatar(state: AppState, modifier: Modifier = Modifier)
     Text(avatar.glyph, modifier.clearAndSetSemantics { contentDescription = description }, fontSize = 56.sp)
 }
 
-private enum class LocalChildAvatar(val ref: String, val glyph: String, val title: Int) {
+internal enum class LocalChildAvatar(val ref: String, val glyph: String, val title: Int) {
     SEEDLING("seedling", "🌱", R.string.cp_avatar_seedling),
     LEAF("leaf", "🍃", R.string.cp_avatar_leaf),
     FLOWER("flower", "🌷", R.string.cp_avatar_flower),
     TREE("tree", "🌳", R.string.cp_avatar_tree),
 }
 
-private fun AgeBand.profileAgeTitle() = when (this) {
+internal fun AgeBand.profileAgeTitle() = when (this) {
     AgeBand.AGES_4_TO_6 -> R.string.f_age_4_6
     AgeBand.AGES_7_TO_9 -> R.string.f_age_7_9
     AgeBand.AGES_10_TO_12 -> R.string.f_age_10_12

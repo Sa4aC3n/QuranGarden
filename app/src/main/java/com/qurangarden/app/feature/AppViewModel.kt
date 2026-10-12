@@ -165,8 +165,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         contentFeatures.refreshChild()
     }
 
+    override fun advanceFirstRun() {
+        if (!foreground || !canNavigate() || credential != null || mutableState.value.pinReady) return
+        mutableState.update { it.copy(firstRunStep = when (it.firstRunStep) {
+            FirstRunStep.WELCOME -> FirstRunStep.PARENT_INTRO
+            FirstRunStep.PARENT_INTRO -> FirstRunStep.PIN
+            FirstRunStep.PIN -> FirstRunStep.PIN
+        }) }
+    }
+
+    override fun backFirstRun() {
+        if (!foreground || !canNavigate() || credential != null || mutableState.value.pinReady) return
+        mutableState.update { it.copy(firstRunStep = when (it.firstRunStep) {
+            FirstRunStep.WELCOME -> FirstRunStep.WELCOME
+            FirstRunStep.PARENT_INTRO -> FirstRunStep.WELCOME
+            FirstRunStep.PIN -> FirstRunStep.PARENT_INTRO
+        }) }
+    }
+
     override fun openReadingSettings() {
         if (!canNavigate() || !foreground || mutableState.value.gateAction != null) return
+        if (!mutableState.value.pinReady || mutableState.value.profileCreate != null) return
         val current = mutableState.value
         if (current.sessionVisible && current.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)) return
         contentFeatures.closeGuidedAudio()
@@ -183,6 +202,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     override fun setupPin(pin: String, confirmation: String) = action {
         if (credential != null || mutableState.value.pinReady) return@action
+        if (!foreground || mutableState.value.firstRunStep != FirstRunStep.PIN) return@action
         if (!validPin(pin) || !validPin(confirmation)) { notice(UiNotice.INVALID_PIN); return@action }
         if (pin != confirmation) { notice(UiNotice.PIN_MISMATCH); return@action }
         val generation = securityGeneration
@@ -205,6 +225,51 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         preferences.selectChild(child.id)
         refreshSelected(repository.listChildren(), child.id, false)
         invalidateParent()
+        notice(UiNotice.SAVED)
+    }
+
+    override fun requestAddChild() = action {
+        if (!guardParent()) return@action
+        audio.stop()
+        contentFeatures.stop()
+        mutableState.update { it.copy(profileCreate = newChildRequest(it.securityEpoch),
+            profileEdit = null, deleteChildId = null, settingsOpen = false, notice = null) }
+    }
+
+    override fun cancelAddChild(requestId: String) {
+        // Deliberately remains available while a save is busy; its live guard then rejects commit.
+        mutableState.update { if (it.profileCreate?.requestId == requestId) it.copy(profileCreate = null) else it }
+    }
+
+    override fun createChildProfileAndPlan(childId: String, name: String, age: AgeBand, dailyAyahs: Int,
+        uiLanguage: AppLanguage?, avatarRef: String?, plan: MemorizationPlan?, securityEpoch: Int,
+        requestId: String) = action {
+        val request = mutableState.value.activeChildCreation ?: return@action
+        if (!request.canCommit(mutableState.value, childId, securityEpoch, requestId) || !guardParent()) return@action
+        val catalog = mutableState.value.catalog
+        if (plan != null && catalog == null) { notice(UiNotice.SOURCE_ERROR); return@action }
+        if (name.trim().isEmpty() || name.trim().length > 40 || name.trim().any(Char::isISOControl) ||
+            dailyAyahs !in 1..10 || avatarRef != null && avatarRef !in ChildSettings.SUPPORTED_AVATAR_REFS ||
+            plan != null && plan.childId.toString() != childId) {
+            notice(UiNotice.INVALID_PROFILE); return@action
+        }
+        try { plan?.validateCanonicalAyahs(checkNotNull(catalog)) }
+        catch (_: IllegalArgumentException) { notice(UiNotice.INVALID_PROFILE); return@action }
+        val settings = if (uiLanguage == null && avatarRef == null) null
+            else ChildSettings(ChildId.parse(childId), uiLanguage, avatarRef, clock.instant())
+        val liveGuard = parentCommitGuard()
+        val created = repository.createChildProfileAndPlan(childId, name, age, dailyAyahs, settings, plan, catalog) {
+            liveGuard()
+            if (!request.canCommit(mutableState.value, childId, securityEpoch, requestId)) {
+                throw CancellationException("Child setup was cancelled.")
+            }
+        }
+        // The UUID is now occupied; retrying this draft can never insert a duplicate profile.
+        mutableState.update { if (it.profileCreate == request) it.copy(profileCreate = null) else it }
+        preferences.selectChild(created.child.id)
+        refreshSelected(repository.listChildren(), created.child.id, false)
+        invalidateParent()
+        mutableState.update { it.copy(tab = ChildTab.GARDEN, selectedSurah = null) }
         notice(UiNotice.SAVED)
     }
 
@@ -285,7 +350,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun closeGate() {
         gateRequest = null
         securityGeneration++
-        mutableState.update { it.copy(gateAction = null, notice = null, profileEdit = null,
+        mutableState.update { it.copy(gateAction = null, notice = null, profileEdit = null, profileCreate = null,
             securityEpoch = it.securityEpoch + 1) }
     }
 
@@ -403,6 +468,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         audio.stop()
         when {
             mutableState.value.gateAction != null -> closeGate()
+            mutableState.value.activeChildCreation != null ->
+                cancelAddChild(checkNotNull(mutableState.value.activeChildCreation).requestId)
+            !mutableState.value.pinReady -> backFirstRun()
             mutableState.value.settingsOpen -> mutableState.update { it.copy(settingsOpen = false) }
             mutableState.value.parentOpen -> invalidateParent()
             mutableState.value.content.guidedAudio != null -> contentFeatures.closeGuidedAudio()
@@ -434,7 +502,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         if (mutableState.value.securityEpoch != current.securityEpoch || !guardParent()) return@action
         mutableState.update { it.copy(profileEdit = ChildProfileEditRequest(childId, current.securityEpoch,
             UUID.randomUUID().toString(), configuration),
-            deleteChildId = null) }
+            deleteChildId = null, profileCreate = null) }
     }
 
     override fun saveChildProfile(childId: String, name: String, age: AgeBand, securityEpoch: Int,
@@ -491,7 +559,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun requestDeleteChild(childId: String) {
         if (!canNavigate() || !guardParent()) return
         if (mutableState.value.profiles.any { it.id == childId }) {
-            mutableState.update { it.copy(deleteChildId = childId, profileEdit = null) }
+            mutableState.update { it.copy(deleteChildId = childId, profileEdit = null, profileCreate = null) }
         }
     }
 
@@ -623,7 +691,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             }
         }
         gateRequest = null
-        mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null, profileEdit = null) }
+        mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null, profileEdit = null,
+            settingsOpen = false,
+            profileCreate = if (it.profiles.isEmpty()) newChildRequest(it.securityEpoch) else null) }
         backups.onParentUnlocked()
         refreshContentSoon()
     }
@@ -639,7 +709,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         parentAuthorizedUntil = 0
         securityGeneration++
         gateRequest = null
-        mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null, profileEdit = null,
+        mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null, profileEdit = null, profileCreate = null,
             securityEpoch = it.securityEpoch + 1) }
         backups.onBackground()
         refreshContentSoon()
@@ -649,8 +719,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         contentFeatures.stop()
         audio.stop()
         gateRequest = request
-        mutableState.update { it.copy(gateAction = request.action, notice = null, profileEdit = null) }
+        mutableState.update { it.copy(gateAction = request.action, notice = null, profileEdit = null, profileCreate = null) }
     }
+
+    private fun newChildRequest(epoch: Int) = ChildProfileCreateRequest(UUID.randomUUID().toString(),
+        epoch, UUID.randomUUID().toString())
 
     private fun canNavigate() = !mutableState.value.loading && !mutableState.value.busy && !mutableState.value.fatalStorageError
     private fun refreshContentSoon() {

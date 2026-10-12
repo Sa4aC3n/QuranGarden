@@ -32,6 +32,7 @@ data class AppState(
     val readingPreferences: ReadingPreferences = ReadingPreferences(),
     val settingsOpen: Boolean = false,
     val pinReady: Boolean = false,
+    val firstRunStep: FirstRunStep = FirstRunStep.WELCOME,
     val profiles: List<ChildRecord> = emptyList(),
     val selectedChildId: String? = null,
     val childConfiguration: ChildConfiguration? = null,
@@ -55,8 +56,13 @@ data class AppState(
     val gateAction: GateAction? = null,
     val deleteChildId: String? = null,
     val profileEdit: ChildProfileEditRequest? = null,
+    val profileCreate: ChildProfileCreateRequest? = null,
     val notice: UiNotice? = null,
 ) {
+    val activeChildCreation: ChildProfileCreateRequest?
+        get() = profileCreate?.takeIf { !loading && !fatalStorageError && pinReady && parentOpen &&
+            gateAction == null && !settingsOpen && profileEdit == null && deleteChildId == null &&
+            it.securityEpoch == securityEpoch && profiles.none { child -> child.id == it.childId } }
     val child: ChildRecord? get() = profiles.firstOrNull { it.id == selectedChildId }
     val selectedConfiguration: ChildConfiguration?
         get() = childConfiguration?.takeIf { child != null && it.child.id == selectedChildId }
@@ -68,10 +74,17 @@ data class AppState(
 
 interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAuthPanelActions {
     fun setLanguage(language: String)
+    fun advanceFirstRun()
+    fun backFirstRun()
     fun openReadingSettings()
     fun updateReadingPreferences(preferences: ReadingPreferences)
     fun setupPin(pin: String, confirmation: String)
     fun addChild(name: String, age: AgeBand)
+    fun requestAddChild()
+    fun createChildProfileAndPlan(childId: String, name: String, age: AgeBand, dailyAyahs: Int,
+        uiLanguage: AppLanguage?, avatarRef: String?, plan: MemorizationPlan?, securityEpoch: Int,
+        requestId: String)
+    fun cancelAddChild(requestId: String)
     fun selectChild(id: String)
     fun selectTab(tab: ChildTab)
     fun openParent()

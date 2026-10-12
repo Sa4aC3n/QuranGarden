@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import com.qurangarden.app.feature.FirstRunStep
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -110,7 +111,8 @@ private fun QuranGardenApp(model: AppViewModel) {
     val localizedContext = remember(context, localizedConfiguration) {
         context.createConfigurationContext(localizedConfiguration)
     }
-    BackHandler(enabled = state.gateAction != null || state.settingsOpen || state.parentOpen || state.sessionVisible ||
+    BackHandler(enabled = !state.pinReady && state.firstRunStep != FirstRunStep.WELCOME ||
+        state.gateAction != null || state.settingsOpen || state.parentOpen || state.sessionVisible ||
         state.selectedSurah != null || state.content.companion != null || state.content.guidedAudio != null) {
         model.goBack()
     }
