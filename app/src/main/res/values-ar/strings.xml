@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">حديقة القرآن</string>
+    <string name="app_name">روضة القرآن: حفظ ومراجعة</string>
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
     <string name="welcome_title">رحلة صغيرة، كل يوم</string>
@@ -14,10 +14,10 @@
     <string name="source_body">ستتاح الآيات والتلاوات والمعاني بعد توثيق مصادرها واعتمادها.</string>
     <string name="about_preview">عن هذه المعاينة</string>
     <string name="preview_footer">تجربة الحفظ والمراجعة ستتاح في المراحل التالية.</string>
-    <string name="preview_dialog_title">بداية حديقة القرآن</string>
+    <string name="preview_dialog_title">بداية روضة القرآن</string>
     <string name="preview_dialog_body">هذه نسخة أولية لعرض واجهة التطبيق بالعربية والإنجليزية. يمكنك تغيير اللغة وتجربة الواجهة. لم تُضف ملفات أطفال أو آيات أو تلاوات بعد.</string>
     <string name="close">إغلاق</string>
-    <string name="ob_welcome_title">أهلًا بك في حديقة القرآن</string>
+    <string name="ob_welcome_title">أهلًا بك في روضة القرآن</string>
     <string name="ob_welcome_body">رحلة هادئة للحفظ والمراجعة، يشارك فيها الطفل وأسرته خطوة بخطوة.</string>
     <string name="ob_welcome_local">تُحفظ ملفات الأطفال وتقدمهم على هذا الجهاز. لنبدأ بإعداد مساحة الأسرة.</string>
     <string name="ob_continue">متابعة</string>

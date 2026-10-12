@@ -124,6 +124,8 @@ jobs:
             app/build/reports/lint-results-debug.*
             app/build/reports/lint-results-release.*
             app/build/outputs/mapping/release/
+            app/build/intermediates/merged_manifests/debug/**/AndroidManifest.xml
+            app/build/intermediates/merged_manifests/release/**/AndroidManifest.xml
             artifacts/no-apk-task-graph.txt
             artifacts/content-readiness.txt
             app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
@@ -195,7 +197,7 @@ jobs:
           emulator-boot-timeout: 180
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: >-
-            bash -c './gradlew --no-daemon connectedDebugAndroidTest; device_test_exit=$?; mkdir -p artifacts/device; adb pull /sdcard/Android/data/com.qurangarden.app.debug/files/screenshots artifacts/device/flow-screenshots || true; adb exec-out screencap -p > artifacts/device/final-screen.png || true; adb logcat -d > artifacts/device/logcat.txt || true; exit "$device_test_exit"'
+            bash -c './gradlew --no-daemon connectedDebugAndroidTest; device_test_exit=$?; mkdir -p artifacts/device; adb pull /sdcard/Android/data/com.ajilika.qurangarden.debug/files/screenshots artifacts/device/flow-screenshots || true; adb exec-out screencap -p > artifacts/device/final-screen.png || true; adb logcat -d > artifacts/device/logcat.txt || true; exit "$device_test_exit"'
       - name: Preserve device reports and screenshots
         uses: actions/upload-artifact@v4
         if: always()

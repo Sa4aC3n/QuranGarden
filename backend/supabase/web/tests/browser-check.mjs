@@ -33,8 +33,9 @@ async function fixture({ originalFamily = family, currentFamily = originalFamily
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
-    if (configured && url.origin === origin && url.pathname === "/public-config.mjs") {
-      return route.fulfill({ contentType: "text/javascript", body: publicConfig });
+    if (url.origin === origin && url.pathname === "/public-config.mjs") {
+      const body = configured ? publicConfig : 'export default Object.freeze({url:"",publishableKey:""});';
+      return route.fulfill({ contentType: "text/javascript", body });
     }
     if (url.origin === origin) {
       const path = resolve(root, `.${decodeURIComponent(url.pathname)}`);

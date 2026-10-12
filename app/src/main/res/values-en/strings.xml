@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Quran Garden</string>
+    <string name="app_name">Quran Garden: Memorize &amp; Review</string>
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
     <string name="welcome_title">A small step, every day</string>

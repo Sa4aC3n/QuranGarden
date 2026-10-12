@@ -8,7 +8,7 @@ android {
     namespace = "com.qurangarden.app"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.qurangarden.app"
+        applicationId = "com.ajilika.qurangarden"
         minSdk = 26
         targetSdk = 36
         versionCode = 3

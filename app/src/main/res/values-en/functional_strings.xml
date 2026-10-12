@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="f_app_name">Quran Garden</string>
+    <string name="f_app_name">Quran Garden: Memorize &amp; Review</string>
     <string name="f_arabic">العربية</string>
     <string name="f_english">English</string>
     <string name="f_loading">Opening your garden…</string>

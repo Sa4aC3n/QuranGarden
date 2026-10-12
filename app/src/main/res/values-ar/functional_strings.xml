@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="f_app_name">حديقة القرآن</string>
+    <string name="f_app_name">روضة القرآن: حفظ ومراجعة</string>
     <string name="f_arabic">العربية</string>
     <string name="f_english">English</string>
     <string name="f_loading">نفتح حديقتك…</string>
