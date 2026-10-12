@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "status": "FROZEN_AWAITING_OWNER_AI_STUDIO_PUSH",
+  "requestedOn": "2026-10-12",
+  "repository": "Sa4aC3n/QuranGarden",
+  "archivePath": "01 test",
+  "applicationId": "com.ajilika.qurangarden",
+  "displayNames": {
+    "ar": "روضة القرآن: حفظ ومراجعة",
+    "en": "Quran Garden: Memorize & Review"
+  },
+  "sourceCommit": "d0857cdf1ac2298040549489166a52960ce1113a",
+  "sourceTree": "80f97ad6fdbb6b3127eb086891be8c241e2d39f1",
+  "sourceFiles": 668,
+  "backupBranch": "backup/native-before-ai-studio-2026-10-12",
+  "backupBranchURL": "https://github.com/Sa4aC3n/QuranGarden/tree/backup/native-before-ai-studio-2026-10-12",
+  "verification": {
+    "allSourceBlobHashesAndExecutableModesPreserved": true,
+    "localFilesAndDirectoriesReadOnly": true,
+    "githubFolderACLOrWriteLockApplied": false,
+    "verifiedSourceZipSha256": "3ff96ceeef9522db993266a334d21ed5ff7139bdf6ebac5d8de751f82f454a62",
+    "verifiedSourceZipBytes": 4200413,
+    "localSourceZipPath": "/workspace/handoff-backups/QuranGarden-native-before-ai-studio-d0857cd.zip"
+  },
+  "restore": {
+    "trigger": "Owner explicitly reports AI Studio push completed; not elapsed time.",
+    "destination": "Repository root on the current main branch",
+    "preserveAiStudioFilesAndHistory": true,
+    "method": "Inspect fresh main and path collisions, use archive/backup tree, create normal new commit on the resulting head; reconnect preserved native history where needed. Do not reset/force-push to old source.",
+    "ifArchiveWasRemoved": "Recover exact source from the separate backup branch or verified ZIP.",
+    "originalSourceMayNotBeModifiedWhileWaiting": true,
+    "completed": false
+  },
+  "limits": {
+    "archiveFolderDoesNotProtectAgainstForcePush": true,
+    "backupSurvivesMainOnlyPushWhileRecoveryBranchExists": true,
+    "nativeRootBuildAndRootCIIntentionallyPaused": true,
+    "newAppCodeWritten": false,
+    "apkOrAabCreatedByHandoff": false,
+    "packagingOrDeviceTasksRequested": false,
+    "cloudMutationOrDeploymentPerformed": false,
+    "paidServicesEnabled": false,
+    "monthlyServiceBudgetUSD": 0
+  }
+}
