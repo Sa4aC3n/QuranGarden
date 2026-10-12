@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "evidenceReviewedOn": "2026-10-12",
+  "repository": "Sa4aC3n/QuranGarden",
+  "publicationBranch": "main",
+  "testedBranch": "work/child-onboarding-2026-10-11",
+  "testedSourceSha": "21375f39cffad53d25f0bf1506b3650d96d76f27",
+  "testedSourceTree": "ef8f7f31efeb5c963a4eecac0ac23a0a80d53f68",
+  "startingMainSha": "554ff2f385429033969e254b4cd977484133b397",
+  "status": "PASS for bounded child-onboarding source integration",
+  "workflow": {
+    "runId": 38212984236,
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38212984236",
+    "event": "push",
+    "attempt": 1,
+    "conclusion": "success",
+    "createdAtUTC": "2026-10-12T06:32:02Z",
+    "completedAtUTC": "2026-10-12T06:42:31Z",
+    "verifyJobId": 114691140597,
+    "verifyJobConclusion": "success",
+    "deviceAndPackageJobs": [
+      {
+        "id": 114693897960,
+        "name": "device",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 114693898405,
+        "name": "package-debug",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "verificationArtifact": {
+    "id": 11730047793,
+    "name": "quran-garden-verification-reports",
+    "sizeBytes": 9302279,
+    "sha256": "dcb43deadd055a975d2902c96c7b81017e98e093423aedd3ff9da06e842b1c62",
+    "safeUniqueEntries": 126,
+    "apkOrAabEntries": 0,
+    "downloadCount": 1,
+    "review": "Primary agent and independent reviewer inspected the same downloaded genuine ZIP and completed run logs; XML, compiler schemas, lint, task graph and R8 mapping are actual CI outputs."
+  },
+  "checks": {
+    "pythonCases": 88,
+    "pythonResult": "PASS; repeated workflow invocation is not counted twice",
+    "jvmSuites": 48,
+    "jvm": {
+      "tests": 424,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "priorSuites": 45,
+    "priorNamedCases": 387,
+    "priorCaseNamesAndMultiplicitiesPreserved": true,
+    "debugAndReleaseKotlinAndJavaCompilation": "PASS",
+    "androidTestSourceCompilation": "PASS; not device execution",
+    "lintDebug": {
+      "errors": 0,
+      "warnings": 0,
+      "informationalHints": 20
+    },
+    "lintRelease": {
+      "errors": 0,
+      "warnings": 0,
+      "informationalHints": 20
+    },
+    "r8Minification": "PASS",
+    "r8MappingPresent": true,
+    "actualTaskGraphGate": "PASS",
+    "actualTaskGraphPassAtUTC": "2026-10-12T06:33:00.7845579Z",
+    "generatedOutputNoApkGate": "PASS",
+    "generatedOutputNoApkPassAtUTC": "2026-10-12T06:42:05.8994646Z",
+    "sourceSafetyAndMergedManifestGate": "PASS",
+    "nativeBuildDuration": "9m4s",
+    "gradleWrapperVerification": "PASS"
+  },
+  "newJVMTests": {
+    "total": 37,
+    "suites": [
+      {
+        "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.data.ChildCreationRepositoryTest.xml",
+        "name": "com.qurangarden.app.data.ChildCreationRepositoryTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "testNames": [
+          "cancellationWithinTheEntryGuardLeavesAllTablesAndTheFlowUnchanged",
+          "duplicateSubmissionCannotRewriteAnExistingConfigurationOrItsCreationTime",
+          "cancellationWithinThePrecommitGuardRollsBackAllInsertedRecords",
+          "crossChildOptionsNoncanonicalRangeAndUnavailableSourceRejectBeforeTheGuard",
+          "invalidAliasesQuantityAndUuidCannotWriteRowsOrTracking",
+          "anyHistoricalChildRevisionBlocksReuseEvenIfTheProfileAndDeletionFlagAreAbsent",
+          "concurrentSubmissionsOfOneDraftCommitExactlyOnce",
+          "fullCreationUsesTheDraftUuidAndStorageTimeAndTracksExactlyThreeOwnedRecords",
+          "explicitInheritedSettingsRemainARealRecordInsteadOfAnAbsentDefault",
+          "deletedDraftIdentityCannotReviveItsChildOrOptionalConfiguration",
+          "defaultCreationWithoutSourceKeepsOptionalRecordsAbsentAndAddsOneRevision",
+          "settingsOnlyCreationWorksWithoutSourceAndKeepsThePlanAbsent",
+          "encryptedBackupRoundtripPreservesAllFourCreationShapesWithoutInventingLearning",
+          "atomicCreationSurvivesDatabaseReopeningWithIdentityTimesAndRevisionsUnchanged",
+          "revokedPrecommitRollsBackChildOptionsRevisionsAndSequence",
+          "uppercaseEquivalentOfADeletedUuidCannotBypassItsPermanentHistory",
+          "creationPreservesAnotherChildsLearningSessionJourneyAndConfiguration",
+          "deniedEntryCannotInsertAPartialChildOrPublishIt",
+          "sameAliasWithDifferentDraftIdsCreatesIndependentOptionalChoices",
+          "planOnlyCreationSupportsAReviewOnlyRoutineAndPreservesAbsentSettings"
+        ]
+      },
+      {
+        "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.feature.ChildOnboardingStateTest.xml",
+        "name": "com.qurangarden.app.feature.ChildOnboardingStateTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "testNames": [
+          "anotherExistingChildDoesNotBlockAnIndependentNewDraftOrChangeParentLanguage",
+          "revokedParentAndNewEpochInvalidateOldRequestEvenAfterReunlock",
+          "oneAuthorizedDraftRemainsEligibleDuringSaveWithoutBecomingAStoredChild",
+          "storedOrRestoredProfileWithTheDraftUuidPreventsRepeatedCreation",
+          "gateSettingsLoadingAndStorageFailureNeverExposeOrAuthorizeACreationDraft",
+          "payloadIdentityEpochAndTokenCannotBeBorrowedFromAnotherDraft",
+          "cancelInvalidatesTheLiveGuardEvenWhenSavingAndALaterRequestCannotReuseIt",
+          "malformedOrNoncanonicalDraftIdentitiesAreRejectedBeforeTheyCanEnterState"
+        ]
+      },
+      {
+        "path": "app/build/test-results/testDebugUnitTest/TEST-com.qurangarden.app.feature.ChildProfileDraftTest.xml",
+        "name": "com.qurangarden.app.feature.ChildProfileDraftTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "testNames": [
+          "malformedWeeklyTargetCannotBeSavedAsAnAccidentalMissingGoal",
+          "disablingAndReenablingAnExistingPlanRetainsChoicesUntilFinalSave",
+          "separateDraftsDoNotReuseAliasesPreferencesOrPlanChoices",
+          "sourceUnavailableNeverConvertsAnEnabledPlanIntoAValidOptOut",
+          "unchangedExistingEditorKeepsItsPlanStampAndDoesNotOfferAnUnneededWrite",
+          "reviewOnlyDaysAreValidAndMasksOutsideTheSevenIsoBitsAreRejected",
+          "newDraftStartsEmptyWithOptionalPlanOffAndNoPersistedChild",
+          "aliasesRejectEmptyOverlongAndEmbeddedControlValuesButAllowTrimmedAliases",
+          "enabledRangeRequiresRealCanonicalEndpointsInTheSameOrderedSurah"
+        ]
+      }
+    ]
+  },
+  "roomSchemas": [
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/1.json",
+      "version": 1,
+      "sha256": "f186ad56b66253524ccc259d9f564af0b166db8f8ec1d5487ff6b702a5054fee",
+      "identityHash": "3c2c52e8a5ac074eeddea8824fc0e8fa",
+      "tableCount": 5
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/2.json",
+      "version": 2,
+      "sha256": "cf17123c2ff3f4c11246afa5acfb8ae09bbed4564cb27088f76a9d375e920616",
+      "identityHash": "9387c6d8b05a462e11168996dc919071",
+      "tableCount": 11
+    },
+    {
+      "path": "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/3.json",
+      "version": 3,
+      "sha256": "8002ef59974d018aa8291a2e2df057c1b34ff6a45c45204c465de45576c1b1bf",
+      "identityHash": "5e35de9b05ea6329f3f3dea55db9cf38",
+      "tableCount": 13
+    }
+  ],
+  "schemaAgreement": {
+    "sourceVersion": 3,
+    "tableCount": 13,
+    "migrationAddedThisBatch": false,
+    "actualCompilerExportsByteIdenticalToPublishedSchemas": true,
+    "migrationDdlMatchesCompilerSchema": true,
+    "sourceDeclarationsSha256": {
+      "app/src/main/java/com/qurangarden/app/data/QuranGardenDatabase.java": "5661c0c4da7360a59466d389673ac5576eaa950071fa83b20f51e38216951f0e",
+      "app/src/main/java/com/qurangarden/app/data/ChildSettingsEntity.java": "4a69961f5249a05c64a03e97b5dd4372d9d300bf82d26952f7ab9c4b23c5af82",
+      "app/src/main/java/com/qurangarden/app/data/MemorizationPlanEntity.java": "196f9b3a6a1338901b13f422d730529652567af7d407408e51ac84f10a607ef2",
+      "app/src/main/java/com/qurangarden/app/data/ChildProfilePlanSchema.java": "6c27eb3c50148aaf8e99dab29eeb328477407d43243d0998fd8500264024ce76",
+      "app/src/main/java/com/qurangarden/app/sync/SyncSchema.kt": "168c65be0915f10d7173e13674428580262f9a9b1e1f0cdec6f9622aeab1392d"
+    }
+  },
+  "sourcePreservation": {
+    "baselineFiles": 656,
+    "testedSourceFiles": 663,
+    "sourceDelta": {
+      "added": 7,
+      "modified": 10,
+      "unchangedBaseline": 646,
+      "deleted": 0,
+      "modeChanges": 0
+    },
+    "protectedFilesCompared": 542,
+    "protectedFilesMatching": 542,
+    "protectedCategoryCounts": {
+      "ci_no_apk_build_permissions_and_working_instructions": 29,
+      "original_contracts": 3,
+      "room_definitions_exports_migrations_and_journey_store": 28,
+      "source_assets_and_provenance": 349,
+      "pin_auth_keystore_app_sync_and_backup_security": 21,
+      "other_unchanged_production_and_existing_test_paths": 40,
+      "backend_encrypted_sync_and_supabase": 18,
+      "core_algorithms_models_snapshot_codecs_and_fixtures": 54
+    },
+    "frozenNativeInputBlobs": 559,
+    "nativeInputsMatchTestedSourceBeforeDocumentationPublication": true,
+    "nativeManifestSha256": "e7441d49f94d955efb81e05b88e644f8555534ce28bdc359ef01d2480cd449da",
+    "nativeManifestEncoding": "Sorted path/mode/Git-blob-SHA rows, compact UTF-8 JSON with sorted keys, one trailing LF; reconstructed from the tested Git tree using the CI/native-input selection.",
+    "selectedFileSha256": {
+      "REQUIREMENTS.md": "cfe0b9a0facc3794234dc2f4ba8a82ff1da2e85baeb3f0ad045e59509c37b707",
+      "SPEC-KIT.md": "bb5fc33707733df6af81a700045e17be947828775a2b8c6c40dcbd6212304f70",
+      "MASTER-PROMPT.md": "beea63edd1d3d9a548fa18d0340c850a807e4dd791e90cca6bd05f0585c30932",
+      "app/src/main/java/com/qurangarden/app/data/QuranGardenRepository.kt": "235b8685bd32835dee8ac85c3237195f9277f4eb68c1c411b75e5c8fcde337a2",
+      "app/src/test/java/com/qurangarden/app/data/ChildCreationRepositoryTest.kt": "b408d8e63c42ff02e3203725296742f18d9ff37667c5e03645a18dd845e7288b",
+      "core/model/src/main/kotlin/com/qurangarden/core/sync/FamilySnapshotCodec.kt": "fa94019ffe0d058e57fbe531ce1d377576276a925906b4599a6d7cb7d8d76a48",
+      "core/model/src/main/kotlin/com/qurangarden/core/sync/EncryptedFamilyBackup.kt": "b1eb0e0009b8893722a70072f1a00b3fe1384f9152529a43b5a8ef5ae1391da2",
+      ".github/workflows/android-baseline.yml": "c0cc2d860f4b4b369e3afcc1fe61a03d5fd9ea874f8612ec9011970b8338f4ad"
+    }
+  },
+  "supersededIntermediateRun": {
+    "sourceSha": "005b6269139945a07e8d32899afbcf75ff60e9cc",
+    "sourceTree": "04e8ba576ea81fa1cf7c8678490cc5d84f0763cf",
+    "runId": 38211639211,
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38211639211",
+    "conclusion": "failure",
+    "completedAtUTC": "2026-10-12T06:21:02Z",
+    "jvm": {
+      "tests": 424,
+      "suites": 48,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "prior387CasesPassed": true,
+    "failure": "Only new encryptedBackupRoundtripPreservesAllFourCreationShapesWithoutInventingLearning asserted full child lists in an unspecified database iteration order; actual records, fields and stamps matched.",
+    "correction": "Only the newly added test changed: sort complete child/settings/plan lists by stable identity while retaining multiplicity, cardinality and every field/stamp; add repeated-restore full child equality. No production change, removed testcase or weakened gate.",
+    "artifact": {
+      "id": 11730170715,
+      "sizeBytes": 155594,
+      "sha256": "dd88e77175ae6e0940d098c6afe615157dd2e87d357ea6f4e923608f31870f76"
+    },
+    "successfulLintR8OrOutputCompletionClaimed": false,
+    "mainPublishedBeforeCorrectedProof": false
+  },
+  "sourceFormatVersions": {
+    "room": 3,
+    "snapshotWriter": 2,
+    "snapshotReaders": [
+      1,
+      2
+    ],
+    "encryptionEnvelope": "QGE1; unchanged"
+  },
+  "scope": {
+    "boundedFirstRunAndAtomicChildCreation": "PASS for checked source",
+    "widerPhase2": "PARTIAL",
+    "fullProduct": "PARTIAL",
+    "installedDeviceAcceptance": "NOT RUN",
+    "liveParentAuthAndTwoDeviceSyncAcceptance": "NOT RUN",
+    "productionReligiousContentApproval": "BLOCKED",
+    "finalRelease": "PARTIAL",
+    "apkCreated": false,
+    "aabCreated": false,
+    "packagingOrDeviceTasksRun": false,
+    "cloudResourcesModified": false,
+    "paidServicesEnabled": false,
+    "monthlyServiceBudgetUSD": 0
+  },
+  "note": "This receipt proves the exact corrected source commit. A later documentation-only main commit does not create a new native test run. Before promotion, compare frozen source bytes/modes; afterward, reconcile the whole published tree with local files. Source compilation and Robolectric/SQLite tests do not establish installed-device or production-content approval."
+}
