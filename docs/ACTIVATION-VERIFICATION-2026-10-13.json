@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "0264ba46fe5df44c77eb7daa633608f84155f7e4",
+  "sourceTree": "401dab4c130d6021f8ffd48b442c2594f91384f7",
+  "workflowRun": 38356256130,
+  "workflowUrl": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38356256130",
+  "completedAtUtc": "2026-10-13T06:34:09Z",
+  "jvm": {
+    "tests": 619,
+    "groups": 69,
+    "core": 311,
+    "androidRoom": 308,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "previousCaseIdentitiesRetained": 424
+  },
+  "pythonDistinctCases": 142,
+  "checks": {
+    "debugReleaseCompile": true,
+    "androidTestSourceCompile": true,
+    "lintDebugRelease": true,
+    "releaseR8": true,
+    "noApplicationPackagingTaskGraph": true,
+    "noApplicationPackagingOutputs": true
+  },
+  "room": {
+    "version": 4,
+    "tables": 15,
+    "schemaSha256": "4a02791fd6c44d0b65c841d585fce58406507224441c7ae114933dc0778ab412",
+    "compilerProduced": true,
+    "oldSchemas123Unchanged": true
+  },
+  "familySnapshotVersion": 3,
+  "originalContractsUnchanged": true,
+  "religiousPayloadsAndApprovalLedgerUnchanged": true,
+  "artifactMetadata": {
+    "id": 11793390748,
+    "bytes": 9969882,
+    "sha256": "e5b9ada79e9772a58f0a5fc2acb7246e5c4c1455d987276140489b24b453a57d",
+    "zipDownloadedLocally": false
+  },
+  "independentEvidence": "Decoded complete runner-generated testcase identities/totals and compiler schema; checked old-case membership and exact schema bytes. Artifact ZIP metadata is provider-reported, not a local ZIP inspection.",
+  "packagingPerformed": false,
+  "deviceJobs": "skipped",
+  "realDeviceAccepted": false,
+  "authenticatedTwoDeviceSyncAccepted": false,
+  "humanReligiousApproval": false,
+  "productionPromotionAllowed": false,
+  "newServiceResourcesOrCosts": false,
+  "precedingFailedRuns": [
+    {
+      "run": 38344435636,
+      "source": "6c0aa79ff0afd4d8a9db8108a847a0937c83a478",
+      "reason": "Two old DB-version assertions and unordered complete-record list assertion"
+    },
+    {
+      "run": 38347246916,
+      "source": "a4503bb9f7ba4a3a965de4ceebc1eeb10dedee0d",
+      "reason": "All619JVM passed;13 lint modifier/resource format errors"
+    }
+  ]
+}
