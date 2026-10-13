@@ -110,7 +110,7 @@ class QuranGardenMigrationTest {
         assertFalse(checkNotNull(family.getSession(childB)).textRevealed)
         assertEquals("VERIFY", family.getSession(childB)?.step)
         assertEquals(listOf("verified-ayahs-1"), family.unlocks(childA))
-        assertEquals(4, db.openHelper.readableDatabase.version)
+        assertEquals(5, db.openHelper.readableDatabase.version)
         assertNull(family.getChildConfiguration(childA)?.settings)
         assertNull(family.getChildConfiguration(childA)?.plan)
         assertNull(family.getChildConfiguration(childB)?.settings)
@@ -177,7 +177,7 @@ class QuranGardenMigrationTest {
 
     private fun openMigrated(): QuranGardenDatabase = Room.databaseBuilder(context,
         QuranGardenDatabase::class.java, name)
-        .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4)
+        .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4, QuranGardenDatabase.MIGRATION_4_5)
         .allowMainThreadQueries().build().also { migrated = it }
 
     private fun journeys(db: QuranGardenDatabase) = JourneyRepository(db,

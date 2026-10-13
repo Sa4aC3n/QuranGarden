@@ -99,7 +99,7 @@ class JourneyGeneratorTest {
         assertEquals(listOf(AyahKey(2, 12)), atThreshold.items.single { it.kind == JourneyStepKind.NEW_MEMORIZATION }.targetAyahs)
         assertEquals(now.plusSeconds(86400), futureCare.nextReviewAt)
         assertNull(unscheduledCare.nextReviewAt)
-        assertEquals(1, morning.generationAlgorithmVersion)
+        assertEquals(JourneyGenerator.ALGORITHM_VERSION, morning.generationAlgorithmVersion)
         assertEquals(1, morning.reviewAlgorithmVersion)
     }
 

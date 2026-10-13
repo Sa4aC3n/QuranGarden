@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inline_meaning_heading">المعنى والترجمة</string>
+    <string name="inline_meaning_arabic">عرض المعنى العربي الأصلي</string>
+    <string name="inline_meaning_english">عرض الترجمة الإنجليزية المنشورة</string>
+    <string name="inline_meaning_parent_guidance">هذه مصادر أصلية عامة. اقرأها مع ولي أمرك؛ لم تُبسّط أو تُراجع خصيصًا للأطفال.</string>
+    <string name="inline_meaning_loading">جارٍ تحميل المصدر المتحقق منه…</string>
+    <string name="inline_meaning_unavailable">هذا المصدر غير متاح. لا يمكن استبدال نصه بشرح مولّد أو بلغة أخرى.</string>
+    <string name="inline_meaning_retry">إعادة التحقق من هذا المصدر</string>
+    <string name="inline_meaning_footnotes">حواشي المصدر الأصلية</string>
+    <string name="inline_meaning_source">المصدر: %1$s</string>
+    <string name="inline_meaning_publisher">الناشر: %1$s</string>
+    <string name="inline_meaning_version">إصدار المصدر: %1$s</string>
+    <string name="inline_meaning_open_source">فتح المصدر الأصلي</string>
+    <string name="inline_meaning_rights">حقوق استخدام المصدر</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.qurangarden.app.sync
 
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.qurangarden.app.data.ParentRewardSchema
 import com.qurangarden.core.sync.FamilySnapshot
 import java.util.UUID
 
@@ -31,10 +32,10 @@ object SyncSchema {
                 val row = if (operation == "DELETE") "OLD" else "NEW"
                 val child = table.child.replace("@", row)
                 val key = table.key.replace("@", row)
-                val timestamp = if (table.name in setOf("ayah_progress", "child_profiles", "child_settings", "memorization_plans") && operation != "DELETE")
+                val timestamp = if (table.name in setOf("ayah_progress", "child_profiles", "child_settings", "memorization_plans", "parent_reward_definitions", "garden_customizations") && operation != "DELETE")
                     "$row.updatedAtMillis" else """
                     MAX(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER),
-                        ${if (table.name in setOf("passage_attempts", "exercise_attempts") && operation != "DELETE") "$row.occurredAtMillis," else ""}
+                        ${if (table.name in setOf("passage_attempts", "exercise_attempts", "parent_reward_grants", "parent_reward_decisions") && operation != "DELETE") "$row.occurredAtMillis," else if (table.name == "parent_reward_redemptions" && operation != "DELETE") "$row.requestedAtMillis," else ""}
                         COALESCE((SELECT updatedAtMillis FROM sync_revisions
                           WHERE kind = '${table.kind}' AND childId = $child AND recordKey = $key), 0))
                     """.trimIndent()
@@ -57,8 +58,9 @@ object SyncSchema {
             val timestamp = when (table.name) {
                 "child_profiles" -> "MAX(source.createdAtMillis, source.updatedAtMillis)"
                 "ayah_progress" -> "source.updatedAtMillis"
-                "child_settings", "memorization_plans" -> "source.updatedAtMillis"
-                "recall_attempts", "passage_attempts", "exercise_attempts" -> "source.occurredAtMillis"
+                "child_settings", "memorization_plans", "parent_reward_definitions", "garden_customizations" -> "source.updatedAtMillis"
+                "recall_attempts", "passage_attempts", "exercise_attempts", "parent_reward_grants", "parent_reward_decisions" -> "source.occurredAtMillis"
+                "parent_reward_redemptions" -> "source.requestedAtMillis"
                 "session_state" -> "COALESCE(source.completedAtMillis, source.startedAtMillis)"
                 "daily_journeys" -> "COALESCE(source.completedAtMillis, source.generatedAtMillis)"
                 "daily_journey_items" -> "COALESCE(source.completedAtMillis, 0)"
@@ -76,6 +78,7 @@ object SyncSchema {
             WHEN EXISTS(SELECT 1 FROM sync_revisions WHERE kind='CHILD' AND childId=NEW.id AND deleted=1)
             BEGIN SELECT RAISE(ABORT, 'Deleted child UUID cannot be reused'); END
         """.trimIndent())
+        if (tableExists(database, "parent_reward_definitions")) ParentRewardSchema.installGuards(database)
     }
 
     private fun tableExists(database: SupportSQLiteDatabase, name: String): Boolean =
@@ -98,5 +101,10 @@ object SyncSchema {
         Tracked("memorization_plans", "MEMORIZATION_PLAN", "@.childId", "@.childId", optionalInEarlierVersions = true),
         Tracked("passage_attempts", "PASSAGE_ATTEMPT", "@.childId", "@.eventId", optionalInEarlierVersions = true),
         Tracked("exercise_attempts", "EXERCISE_ATTEMPT", "@.childId", "@.exerciseId", optionalInEarlierVersions = true),
+        Tracked("parent_reward_definitions", "REWARD_DEFINITION", "@.childId", "@.id", optionalInEarlierVersions = true),
+        Tracked("parent_reward_grants", "REWARD_GRANT", "@.childId", "@.grantKey", optionalInEarlierVersions = true),
+        Tracked("parent_reward_redemptions", "REWARD_REDEMPTION", "@.childId", "@.id", optionalInEarlierVersions = true),
+        Tracked("parent_reward_decisions", "REWARD_DECISION", "@.childId", "@.id", optionalInEarlierVersions = true),
+        Tracked("garden_customizations", "GARDEN_CUSTOMIZATION", "@.childId", "@.childId", optionalInEarlierVersions = true),
     )
 }

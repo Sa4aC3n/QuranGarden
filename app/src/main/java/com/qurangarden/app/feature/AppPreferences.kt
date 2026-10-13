@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.qurangarden.core.settings.ReadingPreferences
+import com.qurangarden.core.settings.InlineMeaningPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -22,6 +23,7 @@ data class AppPreferenceSnapshot(
     val language: String,
     val selectedChildId: String?,
     val readingPreferences: ReadingPreferences = ReadingPreferences(),
+    val inlineMeaningPreferences: InlineMeaningPreferences = InlineMeaningPreferences(),
 )
 
 /** Non-secret UI preferences only; progress is in Room and credentials are in PinVault. */
@@ -35,6 +37,8 @@ class AppPreferences internal constructor(private val store: DataStore<Preferenc
     private val highContrastKey = booleanPreferencesKey("reading-high-contrast")
     private val reducedMotionKey = booleanPreferencesKey("reading-reduced-motion")
     private val focusModeKey = booleanPreferencesKey("reading-focus-mode")
+    private val arabicMeaningKey = booleanPreferencesKey("inline-meaning-arabic-original")
+    private val englishMeaningKey = booleanPreferencesKey("inline-meaning-english-translation")
 
     val snapshots: Flow<AppPreferenceSnapshot> = store.data.map(::decode).distinctUntilChanged()
     val readingPreferences: Flow<ReadingPreferences> = snapshots.map { it.readingPreferences }.distinctUntilChanged()
@@ -50,6 +54,8 @@ class AppPreferences internal constructor(private val store: DataStore<Preferenc
             reducedMotion = values[reducedMotionKey],
             focusMode = values[focusModeKey],
         ),
+        inlineMeaningPreferences = InlineMeaningPreferences(values[arabicMeaningKey] ?: false,
+            values[englishMeaningKey] ?: false),
     )
 
     suspend fun setLanguage(language: String) {
@@ -73,6 +79,18 @@ class AppPreferences internal constructor(private val store: DataStore<Preferenc
                 it[highContrastKey] = preferences.highContrast
                 it[reducedMotionKey] = preferences.reducedMotion
                 it[focusModeKey] = preferences.focusMode
+            }
+        }
+    }
+
+    /** Independent device display choices; source text and learning evidence stay in their owners. */
+    suspend fun setInlineMeaningPreferences(preferences: InlineMeaningPreferences, commitGuard: () -> Unit = {}) {
+        writeMutex.withLock {
+            store.edit {
+                commitGuard()
+                it[arabicMeaningKey] = preferences.showArabicOriginal
+                it[englishMeaningKey] = preferences.showEnglishTranslation
+                commitGuard()
             }
         }
     }

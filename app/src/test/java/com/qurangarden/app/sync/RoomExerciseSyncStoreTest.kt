@@ -74,7 +74,8 @@ class RoomExerciseSyncStoreTest {
             true, true, false, true, true, Instant.ofEpochMilli(System.currentTimeMillis())), catalog)
         val original = store.snapshot()
         listOf(1, 2).forEach { version ->
-            val legacy = original.copy(schemaVersion = version, exerciseAttempts = emptyList(), passageAttempts = emptyList())
+            val legacy = original.copy(schemaVersion = version, rewardDefinitions = emptyList(), rewardGrants = emptyList(),
+            rewardRedemptions = emptyList(), rewardDecisions = emptyList(), gardenCustomizations = emptyList(), exerciseAttempts = emptyList(), passageAttempts = emptyList())
             val bytes = FamilySnapshotCodec.encode(legacy)
             store.restore(FamilySnapshotCodec.decode(bytes))
             assertEquals(original.exerciseAttempts, store.snapshot().exerciseAttempts)
@@ -106,7 +107,8 @@ class RoomExerciseSyncStoreTest {
             PassageRecallTarget(PassageRecallKind.CONTINUOUS, 1, 1, 2, 2),
             true, true, false, true, true, Instant.ofEpochMilli(System.currentTimeMillis())), catalog)
         val before = store.snapshot()
-        val deleted = before.copy(schemaVersion = 1, sequence = before.sequence + 1, children = emptyList(),
+        val deleted = before.copy(schemaVersion = 1, rewardDefinitions = emptyList(), rewardGrants = emptyList(),
+            rewardRedemptions = emptyList(), rewardDecisions = emptyList(), gardenCustomizations = emptyList(), sequence = before.sequence + 1, children = emptyList(),
             progress = emptyList(), attempts = emptyList(), exerciseAttempts = emptyList(), passageAttempts = emptyList(),
             tombstones = listOf(SyncTombstone(SyncRecordKind.CHILD, child.id, child.id,
                 SyncStamp(before.sequence + 1, before.deviceId, before.createdAtMillis + 1))))

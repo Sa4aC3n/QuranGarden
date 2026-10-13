@@ -22,6 +22,8 @@ import com.qurangarden.core.journey.JourneyUnavailableReason
 import com.qurangarden.core.journey.PassageJourneyRequirements
 import com.qurangarden.core.learning.PassageRecallTarget
 import com.qurangarden.core.learning.PassageRecallEvidence
+import com.qurangarden.core.learning.PassageRecallKind
+import com.qurangarden.core.learning.PassageCareQueue
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.model.ChildId
@@ -98,14 +100,19 @@ class JourneyRepository(
         val childId = key.childId.toString()
         val profile = checkNotNull(database.dao().getChild(childId)) { "Child no longer exists." }
         val progress = database.dao().listProgress(childId).map { it.progress() }
+        val passageRows = database.passageRecallDao().list(childId)
+        val catalog = catalogProvider()
+        val passageCare = if (passageRows.isEmpty()) emptyList() else PassageCareQueue.recommendations(
+            key.childId, passageRows.map { it.toEvidence() },
+            checkNotNull(catalog) { "Passage care requires the canonical Quran catalog." }, now)
         val plan = database.childProfilePlanDao().getPlan(childId)?.toPlan()
         val proposed = if (plan == null) proposedNewAyahs else plan.proposedNewAyahs(
-            checkNotNull(catalogProvider()) { "A stored plan requires the canonical Quran catalog." },
+            checkNotNull(catalog) { "A stored plan requires the canonical Quran catalog." },
             progress, key.localDate, profile.dailyAyahs,
         )
         val generated = JourneyGenerator.generate(key, now, zoneId,
             progress, proposed,
-            profile.dailyAyahs, content, backlogThreshold)
+            profile.dailyAyahs, content, backlogThreshold, passageCare, catalog)
         return if (generated.isUntouchedEmptyEvening()) generated.copy(completedAt = null) else generated
     }
 
@@ -145,7 +152,7 @@ class JourneyRepository(
                     "Complete the current available journey step first."
                 }
                 val catalog = checkNotNull(catalogProvider()) { "Passage recall requires the canonical Quran catalog." }
-                val requirements = PassageJourneyRequirements.targets(item.kind, item.targetAyahs, catalog)
+                val requirements = item.passageRequirements(catalog)
                 check(requirements.isNotEmpty()) { "Passage recall requires a canonical adjacent range." }
                 PassageJourneyRequirements.missingRequirements(requirements,
                     passageEvidenceInside(key.childId.toString(), catalog),
@@ -231,7 +238,7 @@ class JourneyRepository(
                     !useStoredRecall -> emptySet()
                     item.kind.isPassageStep() -> {
                         val catalog = checkNotNull(catalogProvider()) { "Passage recall requires the canonical Quran catalog." }
-                        val requirements = PassageJourneyRequirements.targets(item.kind, item.targetAyahs, catalog)
+                        val requirements = item.passageRequirements(catalog)
                         check(requirements.isNotEmpty()) { "Passage recall requires a canonical adjacent range." }
                         val evidence = passageEvidenceInside(key.childId.toString(), catalog)
                         check(PassageJourneyRequirements.missingRequirements(requirements, evidence,
@@ -268,6 +275,10 @@ class JourneyRepository(
 
 private fun JourneyStepKind.isPassageStep() = this == JourneyStepKind.LINK || this == JourneyStepKind.CONNECTED_RECITATION
 
+private fun JourneyItem.passageRequirements(catalog: QuranCatalog): List<PassageRecallTarget> =
+    if (passageRecallTargets.isEmpty()) PassageJourneyRequirements.targets(kind, targetAyahs, catalog)
+    else passageRecallTargets.onEach { it.validateAgainst(catalog) }
+
 private fun DailyJourney.entity() = JourneyEntity().also {
     it.childId = key.childId.toString(); it.localDate = key.localDate.toString(); it.journeyType = key.type.name
     it.zoneId = zoneId; it.generatedAtMillis = generatedAt.toEpochMilli(); it.reviewOnly = reviewOnly
@@ -285,6 +296,7 @@ private fun JourneyItem.entity(key: JourneyKey) = JourneyItemEntity().also {
     it.stepIndex = index; it.kind = kind.name; it.targetAyahs = encodeAyahs(targetAyahs); it.status = status.name
     it.unavailableReason = unavailableReason?.name; it.contentId = contentId
     it.completedAtMillis = completedAt?.toEpochMilli(); it.evidenceEventIds = JSONArray(evidenceEventIds.sorted()).toString()
+    it.passageRecallTargets = writeJourneyPassageTargets(passageRecallTargets)
 }
 
 private fun JourneyItemEntity.record(): JourneyItem {
@@ -292,7 +304,37 @@ private fun JourneyItemEntity.record(): JourneyItem {
     return JourneyItem(stepIndex, JourneyStepKind.valueOf(kind), decodeAyahs(targetAyahs),
         JourneyItemStatus.valueOf(status), unavailableReason?.let(JourneyUnavailableReason::valueOf),
         contentId, completedAtMillis?.let(Instant::ofEpochMilli),
-        (0 until evidence.length()).map { evidence.getString(it) }.toSet())
+        (0 until evidence.length()).map { evidence.getString(it) }.toSet(),
+        readJourneyPassageTargets(passageRecallTargets))
+}
+
+/** Shared with Room backup import/export; bounded metadata is references only, never source text. */
+fun writeJourneyPassageTargets(targets: List<PassageRecallTarget>): String {
+    require(targets.size <= JourneyItem.MAX_PASSAGE_TARGETS && targets.distinct().size == targets.size)
+    return JSONArray().apply {
+        targets.forEach { put(JSONArray().put(it.kind.name).put(it.surah).put(it.startAyah)
+            .put(it.endAyah).put(it.anchorAyah)) }
+    }.toString()
+}
+
+fun readJourneyPassageTargets(value: String): List<PassageRecallTarget> {
+    require(value.length <= 4_096) { "Journey passage metadata is too large." }
+    val array = JSONArray(value)
+    require(array.length() <= JourneyItem.MAX_PASSAGE_TARGETS) { "Too many journey passage targets." }
+    val targets = (0 until array.length()).map { index ->
+        val target = array.getJSONArray(index)
+        require(target.length() == 5 && target.get(0) is String) { "Journey passage target has invalid fields." }
+        fun number(field: Int): Int {
+            val item = target.get(field)
+            require(item is Int || item is Long) { "Journey passage references must be integer values." }
+            val integer = (item as Number).toLong()
+            require(integer in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong())
+            return integer.toInt()
+        }
+        PassageRecallTarget(PassageRecallKind.valueOf(target.getString(0)), number(1), number(2), number(3), number(4))
+    }
+    require(targets.distinct().size == targets.size) { "Journey passage targets must be unique." }
+    return targets
 }
 
 private fun HabitAnchor.entity() = HabitAnchorEntity().also {

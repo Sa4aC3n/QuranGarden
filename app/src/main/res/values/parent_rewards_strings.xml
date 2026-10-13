@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rewards_parent_title">مكافآت الأسرة</string>
+    <string name="rewards_child_title">نجومي ومكافآتي</string>
+    <string name="rewards_balance">نجوم متاحة: %1$d · مجموع النجوم المكتسبة: %2$d</string>
+    <string name="rewards_basis">نجمة واحدة لكل تسميع آية مستحق يضيف رصيد مراجعة فعليًا ويؤكده الوالد. الاستماع والتدريب والتكرار قبل موعد المراجعة لا يضيفون نجومًا.</string>
+    <string name="rewards_optional">المكافآت اختيارية. وقت الأسرة والتشجيع كافيان، وأيام الراحة لا تسحب النجوم أو الحفظ.</string>
+    <string name="rewards_add">أضف مكافأة لهذا الطفل</string>
+    <string name="rewards_kind_gift">هدية</string>
+    <string name="rewards_kind_family_time">وقت مع الأسرة</string>
+    <string name="rewards_kind_custom">مكافأة يحددها الوالد</string>
+    <string name="rewards_title_label">عنوان قصير للمكافأة</string>
+    <string name="rewards_no_personal_details">حتى ٨٠ حرفًا، ولا حاجة لاسم كامل أو عنوان أو أي بيانات شخصية.</string>
+    <string name="rewards_cost_label">عدد النجوم</string>
+    <string name="rewards_cost_bounds">من نجمة واحدة إلى %1$d نجمة.</string>
+    <string name="rewards_save">احفظ المكافأة</string>
+    <string name="rewards_none">لم تضف مكافآت اختيارية لهذا الطفل بعد.</string>
+    <string name="rewards_option">%1$s — %2$d نجمة</string>
+    <string name="rewards_archive">أوقف الطلبات الجديدة لهذه المكافأة</string>
+    <string name="rewards_requests">طلبات المكافآت</string>
+    <string name="rewards_child_basis">كل تسميع مستحق أكّده الوالد يمنحك نجمة. يمكنك طلب مكافأة اختارتها أسرتك، والوالد يؤكدها معك.</string>
+    <string name="rewards_child_none">النجوم تنمو مع تعلمك. يمكنك الحديث مع أسرتك عن مكافأة اختيارية.</string>
+    <string name="rewards_request">اطلب هذه المكافأة</string>
+    <string name="rewards_no_requests">لا توجد طلبات مكافآت محفوظة بعد.</string>
+    <string name="rewards_pending">بانتظار تأكيد الوالد؛ النجوم محجوزة لهذا الطلب.</string>
+    <string name="rewards_approved">أكد الوالد الطلب. لم يؤكد تسليم المكافأة بعد.</string>
+    <string name="rewards_delivered">سجّل الوالد تسليم هذه المكافأة.</string>
+    <string name="rewards_cancelled">أُلغي الطلب وأصبحت نجومه متاحة.</string>
+    <string name="rewards_needs_review">هذا الطلب يحتاج مراجعة الوالد، ونجومه محجوزة.</string>
+    <string name="rewards_confirm_pin">أكد الطلب برمز الوالد من جديد</string>
+    <string name="rewards_delivery_pin">سجّل التسليم الفعلي برمز الوالد من جديد</string>
+    <string name="rewards_cancel">ألغِ الطلب وأعد نجومه المتاحة</string>
+    <string name="rewards_conflict_parent">استخدم أكثر من طلب النجوم نفسها على أجهزة مختلفة، أو تعارض قراران. تبقى النجوم محجوزة. ألغِ الطلب الذي لم يُسلَّم؛ لا تُعد المزامنة تأكيدًا للتسليم.</string>
+    <string name="rewards_conflict_child">يحتاج الوالد مراجعة الطلب معك. نجومك المكتسبة محفوظة.</string>
+    <string name="rewards_show_more">عرض المزيد</string>
+</resources>

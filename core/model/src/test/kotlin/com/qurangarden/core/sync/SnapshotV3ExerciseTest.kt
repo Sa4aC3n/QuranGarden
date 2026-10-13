@@ -44,7 +44,7 @@ class SnapshotV3ExerciseTest {
         return checkNotNull(state.result)
     }
     private fun snapshot(records: List<BackupExerciseAttempt> = listOf(result().backup(stamp()))) =
-        FamilySnapshot(familyId = family, deviceId = device, sequence = 10, createdAtMillis = 100,
+        FamilySnapshot(schemaVersion = 3, familyId = family, deviceId = device, sequence = 10, createdAtMillis = 100,
             children = listOf(BackupChild(child, "Fixture child", "AGES_7_TO_9", 10, 3, stamp())),
             progress = emptyList(), attempts = emptyList(), sessions = emptyList(), unlocks = emptyList(),
             exerciseAttempts = records)

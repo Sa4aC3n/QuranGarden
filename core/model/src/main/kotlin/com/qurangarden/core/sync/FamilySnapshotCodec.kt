@@ -58,6 +58,9 @@ object FamilySnapshotCodec {
                 text(j.childId); text(j.localDate); text(j.journeyType); writeInt(j.stepIndex); text(j.kind)
                 ayahs(j.targetAyahs); text(j.status); nullableText(j.unavailableReason); nullableText(j.contentId)
                 nullableLong(j.completedAtMillis); records(j.evidenceEventIds) { text(it) }; stamp(j.stamp)
+                if (snapshot.schemaVersion >= FamilySnapshot.REWARD_SCHEMA_VERSION) records(j.passageRecallTargets) { t ->
+                    text(t.kind.name); writeInt(t.surah); writeInt(t.startAyah); writeInt(t.endAyah); writeInt(t.anchorAyah)
+                }
             }
             out.records(snapshot.habits) { h ->
                 text(h.childId); text(h.id); text(h.anchorType); text(h.labelAr); text(h.labelEn)
@@ -94,6 +97,25 @@ object FamilySnapshotCodec {
                     ayahs(a.orderedAyahs); writeLong(a.occurredAtMillis); stamp(a.stamp)
                 }
             }
+            if (snapshot.schemaVersion >= FamilySnapshot.REWARD_SCHEMA_VERSION) {
+                out.records(snapshot.rewardDefinitions) { r ->
+                    text(r.id); text(r.childId); text(r.kind); text(r.title)
+                    writeInt(r.costStars); writeBoolean(r.active); stamp(r.stamp)
+                }
+                out.records(snapshot.rewardGrants) { r ->
+                    text(r.grantKey); text(r.childId); text(r.recallEventId); writeInt(r.surah); writeInt(r.ayah)
+                    writeInt(r.reviewAlgorithmVersion); writeInt(r.creditedRecallCount); writeLong(r.occurredAtMillis); stamp(r.stamp)
+                }
+                out.records(snapshot.rewardRedemptions) { r ->
+                    text(r.id); text(r.childId); text(r.rewardId); text(r.kind); text(r.title)
+                    writeInt(r.costStars); records(r.grantKeys) { text(it) }; writeLong(r.requestedAtMillis); stamp(r.stamp)
+                }
+                out.records(snapshot.rewardDecisions) { r ->
+                    text(r.id); text(r.childId); text(r.redemptionId); text(r.kind)
+                    writeLong(r.occurredAtMillis); nullableText(r.approvalId); stamp(r.stamp)
+                }
+                out.records(snapshot.gardenCustomizations) { r -> text(r.childId); nullableText(r.selectedRuleId); stamp(r.stamp) }
+            }
         }
         return bytes.toByteArray()
     }
@@ -128,6 +150,7 @@ object FamilySnapshotCodec {
                 val supportedKinds = when (version) {
                     FamilySnapshot.LEGACY_SCHEMA_VERSION -> FamilySnapshot.LEGACY_SYNC_KIND_COUNT
                     FamilySnapshot.SETTINGS_SCHEMA_VERSION -> FamilySnapshot.SETTINGS_SYNC_KIND_COUNT
+                    FamilySnapshot.PASSAGE_SCHEMA_VERSION -> FamilySnapshot.PASSAGE_SYNC_KIND_COUNT
                     else -> SyncRecordKind.entries.size
                 }
                 require(ordinal in 0 until supportedKinds) { "Unknown deletion type." }
@@ -137,8 +160,17 @@ object FamilySnapshotCodec {
                 BackupJourney(text(), text(), text(), text(), readLong(), bool(), readInt(), readInt(), nullableLong(), stamp())
             }
             val journeyItems = input.records {
-                BackupJourneyItem(text(), text(), text(), readInt(), text(), ayahs(), text(), nullableText(),
-                    nullableText(), nullableLong(), records(20) { text() }, stamp())
+                val child = text(); val date = text(); val type = text(); val index = readInt(); val kind = text()
+                val ayahs = ayahs(if (version >= FamilySnapshot.REWARD_SCHEMA_VERSION)
+                    com.qurangarden.core.learning.PassageRecallTarget.MAX_PASSAGE_AYAH_COUNT else 20)
+                val status = text(); val unavailable = nullableText(); val content = nullableText()
+                val completed = nullableLong(); val evidence = records(20) { text() }; val stamp = stamp()
+                val targets = if (version >= FamilySnapshot.REWARD_SCHEMA_VERSION) records(20) {
+                    com.qurangarden.core.learning.PassageRecallTarget(com.qurangarden.core.learning.PassageRecallKind.valueOf(text()),
+                        readInt(), readInt(), readInt(), readInt())
+                } else emptyList()
+                BackupJourneyItem(child, date, type, index, kind, ayahs, status, unavailable, content,
+                    completed, evidence, stamp, targets)
             }
             val habits = input.records {
                 BackupHabit(text(), text(), text(), text(), text(), if (bool()) readInt() else null,
@@ -164,10 +196,31 @@ object FamilySnapshotCodec {
                     BackupExerciseAttempt(text(), text(), text(), text(), readInt(), readInt(), readInt(),
                         readInt(), readInt(), bool(), bool(), bool(), nullableText(), ayahs(BackupExerciseAttempt.MAX_ORDERED_AYAHS), readLong(), stamp())
                 } else emptyList()
+            val rewardDefinitions = if (version >= FamilySnapshot.REWARD_SCHEMA_VERSION) input.records {
+                BackupRewardDefinition(text(), text(), text(), text(), readInt(), bool(), stamp())
+            } else emptyList()
+            val rewardGrants = if (version >= FamilySnapshot.REWARD_SCHEMA_VERSION) input.records {
+                BackupRewardGrant(text(), text(), text(), readInt(), readInt(), readInt(), readInt(), readLong(), stamp())
+            } else emptyList()
+            var rewardClaims = 0
+            val rewardRedemptions = if (version >= FamilySnapshot.REWARD_SCHEMA_VERSION) input.records {
+                val id = text(); val childId = text(); val rewardId = text(); val kind = text(); val title = text(); val cost = readInt()
+                val keys = records(minOf(com.qurangarden.core.learning.ParentRewards.MAX_REWARD_COST,
+                    FamilySnapshot.MAX_RECORDS - rewardClaims)) { text() }
+                rewardClaims += keys.size
+                BackupRewardRedemption(id, childId, rewardId, kind, title, cost, keys, readLong(), stamp())
+            } else emptyList()
+            val rewardDecisions = if (version >= FamilySnapshot.REWARD_SCHEMA_VERSION) input.records {
+                BackupRewardDecision(text(), text(), text(), text(), readLong(), nullableText(), stamp())
+            } else emptyList()
+            val gardenCustomizations = if (version >= FamilySnapshot.REWARD_SCHEMA_VERSION) input.records(FamilySnapshot.MAX_CHILDREN) {
+                BackupGardenCustomization(text(), nullableText(), stamp())
+            } else emptyList()
             require(input.read() == -1) { "Trailing data in family payload." }
             return FamilySnapshot(version, familyId, deviceId, sequence, createdAt, children,
                 progress, attempts, sessions, unlocks, tombstones, journeys, journeyItems, habits, companions,
-                childSettings, memorizationPlans, passageAttempts, exerciseAttempts).validate()
+                childSettings, memorizationPlans, passageAttempts, exerciseAttempts, rewardDefinitions,
+                rewardGrants, rewardRedemptions, rewardDecisions, gardenCustomizations).validate()
         }
     }
 

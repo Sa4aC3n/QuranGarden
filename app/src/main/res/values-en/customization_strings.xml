@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="garden_customization_title">Choose your garden decoration</string>
+    <string name="garden_customization_basis">Choose from the decorations in your bag.</string>
+    <string name="garden_customization_selected">Selected decoration: %1$s</string>
+    <string name="garden_customization_no_selection">You have not chosen a garden decoration yet.</string>
+    <string name="garden_customization_clear">No selected decoration</string>
+    <string name="garden_customization_empty">Decorations you earn will appear here.</string>
+    <string name="garden_customization_unavailable">The saved decoration is no longer available in your bag. Choose an available decoration or clear the selection.</string>
+</resources>

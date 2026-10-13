@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="challenge_parent_title">Private family challenges</string>
+    <string name="challenge_child_title">Learn with our family</string>
+    <string name="challenge_local_audience">Only existing children in this app’s family can participate. Invitation codes work within this family; there are no invitations to other families or public boards.</string>
+    <string name="challenge_child_audience">Only participants in this family can see aliases and progress. There is no public board.</string>
+    <string name="challenge_parent_consent">Creating, inviting and managing participation need fresh parent PIN confirmation. A parent approves a private alias before inviting.</string>
+    <string name="challenge_optional">Taking part is optional. You can decline or leave; your memorization achievements and rewards stay with you.</string>
+    <string name="challenge_verified_recall">Parent-confirmed recall</string>
+    <string name="challenge_connected_passage">Parent-confirmed connected passages</string>
+    <string name="challenge_duration">%1$d days</string>
+    <string name="challenge_target_label">Verified practice goal</string>
+    <string name="challenge_target_bounds">Choose 1 to %1$d. This goal does not change ayah memorization status.</string>
+    <string name="challenge_create_pin">Create with PIN confirmation</string>
+    <string name="challenge_alias_label">Private alias for selected child</string>
+    <string name="challenge_no_personal_details">Use an alias different from children’s real names, without a phone, email, address or birthdate.</string>
+    <string name="challenge_none_parent">No challenges yet. Choose a small goal that suits your family.</string>
+    <string name="challenge_none_child">No invitation right now. You can continue your usual journey.</string>
+    <string name="challenge_invite_selected_pin">Invite selected child with consent</string>
+    <string name="challenge_alias_value">Private alias: %1$s</string>
+    <string name="challenge_revoke_pin">End participation with PIN</string>
+    <string name="challenge_update_goal_pin">Update goal before anyone joins</string>
+    <string name="challenge_cancel_pin">Cancel challenge with PIN</string>
+    <string name="challenge_accept">I would like to join</string>
+    <string name="challenge_decline">I would rather follow my own journey</string>
+    <string name="challenge_submit_stored">Add stored confirmed practice</string>
+    <string name="challenge_leave">Leave challenge</string>
+    <string name="challenge_more">Show more</string>
+    <string name="challenge_goal">Goal: %1$d confirmed practices per participant</string>
+    <string name="challenge_ends">Ends on %1$s</string>
+    <string name="challenge_cancelled">This challenge was cancelled. Memorization progress is kept.</string>
+    <string name="challenge_private_progress">Private family progress</string>
+    <string name="challenge_no_ranking">Everyone learns at their own pace. Aliases appear alphabetically, without ranks or comparisons between children.</string>
+    <string name="challenge_progress_value">%1$s: %2$d of %3$d</string>
+    <string name="challenge_status_invited">Optional invitation awaiting your choice</string>
+    <string name="challenge_status_active">Taking part</string>
+    <string name="challenge_status_declined">Invitation declined</string>
+    <string name="challenge_status_left">Child chose to leave</string>
+    <string name="challenge_status_revoked">Parent ended participation</string>
+    <string name="challenge_status_expired">Invitation expired</string>
+</resources>

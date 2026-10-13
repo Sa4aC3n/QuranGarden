@@ -20,7 +20,7 @@ class SnapshotV3CompatibilityTest {
         (1..7).map { QuranVerse(AyahKey(1, it), "synthetic fixture") })
     private fun passage(event: String = "passage-1") = BackupPassageAttempt(event, child, "CONTINUOUS",
         1, 1, 3, 3, true, true, false, true, true, 100, stamp())
-    private fun snapshot() = FamilySnapshot(familyId = family, deviceId = device, sequence = 10,
+    private fun snapshot() = FamilySnapshot(schemaVersion = 3, familyId = family, deviceId = device, sequence = 10,
         createdAtMillis = 100, children = listOf(BackupChild(child, "fixture child", "AGES_7_TO_9", 10, 3, stamp())),
         progress = emptyList(), attempts = emptyList(), sessions = emptyList(), unlocks = emptyList(),
         passageAttempts = listOf(passage()))

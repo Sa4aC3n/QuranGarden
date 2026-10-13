@@ -7,6 +7,13 @@ import com.qurangarden.core.learning.MemorizationPlan
 import com.qurangarden.core.learning.PassageRecallEvidence
 import com.qurangarden.core.learning.PassageRecallKind
 import com.qurangarden.core.learning.PassageRecallTarget
+import com.qurangarden.core.learning.EarnedStarGrant
+import com.qurangarden.core.learning.ParentRewardDefinition
+import com.qurangarden.core.learning.ParentRewardKind
+import com.qurangarden.core.learning.ParentRewardRedemption
+import com.qurangarden.core.learning.ParentRewardDecision
+import com.qurangarden.core.learning.ParentRewardDecisionKind
+import com.qurangarden.core.learning.ParentRewardWallet
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AppLanguage
 import com.qurangarden.core.model.AyahKey
@@ -52,7 +59,8 @@ data class BackupJourney(val childId: String, val localDate: String, val journey
 data class BackupJourneyItem(val childId: String, val localDate: String, val journeyType: String,
     val stepIndex: Int, val kind: String, val targetAyahs: List<AyahKey>, val status: String,
     val unavailableReason: String?, val contentId: String?, val completedAtMillis: Long?,
-    val evidenceEventIds: List<String>, val stamp: SyncStamp)
+    val evidenceEventIds: List<String>, val stamp: SyncStamp,
+    val passageRecallTargets: List<PassageRecallTarget> = emptyList())
 data class BackupHabit(val childId: String, val id: String, val anchorType: String,
     val labelAr: String, val labelEn: String, val clockMinutes: Int?, val enabled: Boolean,
     val journeyType: String, val stamp: SyncStamp)
@@ -70,10 +78,23 @@ data class BackupPassageAttempt(val eventId: String, val childId: String, val ki
     val hiddenText: Boolean, val continuous: Boolean, val assisted: Boolean,
     val succeeded: Boolean, val parentConfirmed: Boolean, val occurredAtMillis: Long,
     val stamp: SyncStamp)
+/** V4 transports existing reward ledger evidence; importing it never issues a star. */
+data class BackupRewardDefinition(val id: String, val childId: String, val kind: String,
+    val title: String, val costStars: Int, val active: Boolean, val stamp: SyncStamp)
+data class BackupRewardGrant(val grantKey: String, val childId: String, val recallEventId: String,
+    val surah: Int, val ayah: Int, val reviewAlgorithmVersion: Int, val creditedRecallCount: Int,
+    val occurredAtMillis: Long, val stamp: SyncStamp)
+data class BackupRewardRedemption(val id: String, val childId: String, val rewardId: String,
+    val kind: String, val title: String, val costStars: Int, val grantKeys: List<String>,
+    val requestedAtMillis: Long, val stamp: SyncStamp)
+data class BackupRewardDecision(val id: String, val childId: String, val redemptionId: String,
+    val kind: String, val occurredAtMillis: Long, val approvalId: String?, val stamp: SyncStamp)
+data class BackupGardenCustomization(val childId: String, val selectedRuleId: String?, val stamp: SyncStamp)
 /** V1 ordinals 0..8 are wire identities. Append new kinds without reordering old entries. */
 enum class SyncRecordKind {
     CHILD, PROGRESS, ATTEMPT, SESSION, UNLOCK, JOURNEY, JOURNEY_ITEM, HABIT, COMPANION,
     CHILD_SETTINGS, MEMORIZATION_PLAN, PASSAGE_ATTEMPT, EXERCISE_ATTEMPT,
+    REWARD_DEFINITION, REWARD_GRANT, REWARD_REDEMPTION, REWARD_DECISION, GARDEN_CUSTOMIZATION,
 }
 data class SyncTombstone(val kind: SyncRecordKind, val childId: String, val recordKey: String,
     val stamp: SyncStamp)
@@ -89,7 +110,12 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
     val childSettings: List<BackupChildSettings> = emptyList(),
     val memorizationPlans: List<BackupMemorizationPlan> = emptyList(),
     val passageAttempts: List<BackupPassageAttempt> = emptyList(),
-    val exerciseAttempts: List<BackupExerciseAttempt> = emptyList()) {
+    val exerciseAttempts: List<BackupExerciseAttempt> = emptyList(),
+    val rewardDefinitions: List<BackupRewardDefinition> = emptyList(),
+    val rewardGrants: List<BackupRewardGrant> = emptyList(),
+    val rewardRedemptions: List<BackupRewardRedemption> = emptyList(),
+    val rewardDecisions: List<BackupRewardDecision> = emptyList(),
+    val gardenCustomizations: List<BackupGardenCustomization> = emptyList()) {
     /** Run before exporting and before ANY database mutation. */
     fun validate(): FamilySnapshot = apply {
         require(schemaVersion in LEGACY_SCHEMA_VERSION..CURRENT_SCHEMA_VERSION) { "Unsupported family backup version." }
@@ -105,6 +131,14 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
                 "Earlier versions cannot carry passage or exercise records or deletions."
             }
         }
+        if (schemaVersion < REWARD_SCHEMA_VERSION) {
+            require(rewardDefinitions.isEmpty() && rewardGrants.isEmpty() && rewardRedemptions.isEmpty() &&
+                rewardDecisions.isEmpty() && gardenCustomizations.isEmpty() &&
+                journeyItems.all { it.passageRecallTargets.isEmpty() } &&
+                tombstones.none { it.kind.ordinal >= PASSAGE_SYNC_KIND_COUNT }) {
+                "Earlier versions cannot carry reward records, garden customization or their deletions."
+            }
+        }
         canonicalUuid(familyId); canonicalUuid(deviceId)
         require(sequence in 0..MAX_PORTABLE_SEQUENCE && createdAtMillis >= 0) {
             "Family revision clock is invalid or exhausted."
@@ -115,7 +149,9 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
             journeys.size <= MAX_RECORDS && journeyItems.size <= MAX_RECORDS && habits.size <= MAX_RECORDS &&
             companions.size <= MAX_CHILDREN && childSettings.size <= MAX_CHILDREN &&
             memorizationPlans.size <= MAX_CHILDREN && passageAttempts.size <= MAX_RECORDS &&
-            exerciseAttempts.size <= MAX_EXERCISE_ATTEMPTS)
+            exerciseAttempts.size <= MAX_EXERCISE_ATTEMPTS && rewardDefinitions.size <= MAX_RECORDS &&
+            rewardGrants.size <= MAX_RECORDS && rewardRedemptions.size <= MAX_RECORDS &&
+            rewardDecisions.size <= MAX_RECORDS && gardenCustomizations.size <= MAX_CHILDREN)
         val childIds = children.map { canonicalUuid(it.id) }
         require(childIds.distinct().size == childIds.size) { "Duplicate child UUID." }
         val owners = childIds.toSet()
@@ -248,7 +284,8 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         journeyItems.forEach {
             owner(it.childId)
             require(journeyKey(it.childId, it.localDate, it.journeyType) in journeyMap)
-            require(it.targetAyahs.size <= 20 && it.evidenceEventIds.size <= 20)
+            require(it.targetAyahs.size <= if (schemaVersion >= REWARD_SCHEMA_VERSION) MAX_JOURNEY_AYAHS else 20)
+            require(it.evidenceEventIds.size <= 20)
             require(it.contentId == null || it.contentId.length <= 160)
             require(it.evidenceEventIds.distinct().size == it.evidenceEventIds.size)
             it.evidenceEventIds.forEach { id ->
@@ -260,9 +297,17 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
                 if (passage != null) require(passage.childId == it.childId && passage.domainEvidence().verifiedSuccess)
             }
             val kind = JourneyStepKind.valueOf(it.kind)
+            val owningJourney = journeyMap.getValue(journeyKey(it.childId, it.localDate, it.journeyType))
+            validateJourneyPassageTargets(it, owningJourney)
             if (it.status == JourneyItemStatus.COMPLETED.name && kind.requiresVerifiedRecall) {
-                val journey = requireNotNull(journeyMap[journeyKey(it.childId, it.localDate, it.journeyType)])
+                val journey = owningJourney
                 require(it.targetAyahs.isNotEmpty())
+                if (journey.generationAlgorithmVersion >= 2 &&
+                    kind in setOf(JourneyStepKind.LINK, JourneyStepKind.CONNECTED_RECITATION)) {
+                    require(it.evidenceEventIds.isNotEmpty() && it.evidenceEventIds.all { id -> id in passagesById }) {
+                        "Current passage journeys require typed passage proof, never legacy per-ayah booleans."
+                    }
+                }
                 if (it.evidenceEventIds.any { id -> id in passagesById }) {
                     require(kind in setOf(JourneyStepKind.LINK, JourneyStepKind.CONNECTED_RECITATION))
                     require(it.evidenceEventIds.all { id -> id in passagesById }) { "Passage proof cannot mix with legacy per-ayah events." }
@@ -281,7 +326,7 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         }
         journeys.forEach {
             owner(it.childId); require(it.generatedAtMillis >= 0); ZoneId.of(it.zoneId)
-            require(it.generationAlgorithmVersion == JourneyGenerator.ALGORITHM_VERSION &&
+            require(it.generationAlgorithmVersion in 1..JourneyGenerator.ALGORITHM_VERSION &&
                 it.reviewAlgorithmVersion == JourneyGenerator.REVIEW_ALGORITHM_VERSION)
             DailyJourney(JourneyKey(com.qurangarden.core.model.ChildId.parse(it.childId),
                 LocalDate.parse(it.localDate), JourneyType.valueOf(it.journeyType)), it.zoneId,
@@ -307,14 +352,19 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         require(tombstones.map { tombstoneKey(it) }.distinct().size == tombstones.size)
         tombstones.forEach {
             canonicalUuid(it.childId)
-            require(it.recordKey.isNotBlank() && it.recordKey.length <= 180)
+            require(it.recordKey.isNotBlank() && it.recordKey.length <=
+                if (it.kind == SyncRecordKind.REWARD_GRANT) 184 else 180)
             if (it.kind in setOf(SyncRecordKind.ATTEMPT, SyncRecordKind.PASSAGE_ATTEMPT, SyncRecordKind.EXERCISE_ATTEMPT)) require(it.recordKey.length <= 128 &&
                 it.recordKey.none(Char::isISOControl))
             if (it.kind in setOf(SyncRecordKind.CHILD, SyncRecordKind.SESSION, SyncRecordKind.COMPANION,
-                    SyncRecordKind.CHILD_SETTINGS, SyncRecordKind.MEMORIZATION_PLAN)) {
+                    SyncRecordKind.CHILD_SETTINGS, SyncRecordKind.MEMORIZATION_PLAN, SyncRecordKind.GARDEN_CUSTOMIZATION)) {
                 require(it.recordKey == it.childId)
             }
+            if (it.kind in REWARD_UUID_KINDS) canonicalUuid(it.recordKey)
+            if (it.kind == SyncRecordKind.REWARD_GRANT) validateRewardGrantKey(it.childId, it.recordKey)
         }
+        validateRewardRecords(this)
+        validateRewardIdentities(rewardDefinitions, rewardRedemptions, rewardDecisions, tombstones)
         validateLegacyEventIdentities(attempts, tombstones)
         validatePassageEventIdentities(attempts, passageAttempts, tombstones)
         validateExerciseEventIdentities(attempts, passageAttempts, exerciseAttempts, tombstones)
@@ -334,18 +384,22 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         validate()
         val references = progress.map { AyahKey(it.surah, it.ayah) } + attempts.map { AyahKey(it.surah, it.ayah) } +
             sessions.flatMap { listOf(AyahKey(it.surah, it.rangeStart), AyahKey(it.surah, it.rangeEnd)) } +
-            journeyItems.flatMap { it.targetAyahs } + companions.flatMap { it.ayahs }
+            journeyItems.flatMap { it.targetAyahs } + companions.flatMap { it.ayahs } +
+            rewardGrants.map { AyahKey(it.surah, it.ayah) }
         require(references.all { catalog.verse(it) != null }) { "Backup references a nonexistent canonical ayah." }
         // Check source endpoints before any range iteration; an untrusted Int.MAX_VALUE
         // endpoint must not allocate a range while validating a portable file.
         memorizationPlans.forEach { it.domainPlan().validateCanonicalAyahs(catalog) }
         passageAttempts.forEach { it.domainEvidence().validateAgainst(catalog) }
         exerciseAttempts.forEach { it.validateAgainst(catalog) }
+        journeyItems.flatMap { it.passageRecallTargets }.forEach { it.validateAgainst(catalog) }
         val passageById = passageAttempts.associateBy { it.eventId }
         val journeyByKey = journeys.associateBy { journeyKey(it.childId, it.localDate, it.journeyType) }
         journeyItems.filter { item -> item.evidenceEventIds.any { it in passageById } }.forEach { item ->
             val journey = journeyByKey.getValue(journeyKey(item.childId, item.localDate, item.journeyType))
-            val requirements = PassageJourneyRequirements.targets(JourneyStepKind.valueOf(item.kind), item.targetAyahs, catalog)
+            val requirements = item.passageRecallTargets.ifEmpty {
+                PassageJourneyRequirements.targets(JourneyStepKind.valueOf(item.kind), item.targetAyahs, catalog)
+            }
             val evidence = item.evidenceEventIds.map { passageById.getValue(it).domainEvidence() }
             val verified = PassageJourneyRequirements.verifiedEvidence(requirements, evidence, ChildId.parse(item.childId),
                 Instant.ofEpochMilli(journey.generatedAtMillis), Instant.ofEpochMilli(requireNotNull(item.completedAtMillis)))
@@ -359,22 +413,149 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         attempts.map { it.stamp } + sessions.map { it.stamp } + unlocks.map { it.stamp } + tombstones.map { it.stamp } +
         journeys.map { it.stamp } + journeyItems.map { it.stamp } + habits.map { it.stamp } + companions.map { it.stamp } +
         childSettings.map { it.stamp } + memorizationPlans.map { it.stamp } + passageAttempts.map { it.stamp } +
-        exerciseAttempts.map { it.stamp }
+        exerciseAttempts.map { it.stamp } + rewardDefinitions.map { it.stamp } + rewardGrants.map { it.stamp } +
+        rewardRedemptions.map { it.stamp } + rewardDecisions.map { it.stamp } + gardenCustomizations.map { it.stamp }
 
     companion object {
         const val LEGACY_SCHEMA_VERSION = 1
         const val SETTINGS_SCHEMA_VERSION = 2
         const val PASSAGE_SCHEMA_VERSION = 3
-        const val CURRENT_SCHEMA_VERSION = PASSAGE_SCHEMA_VERSION
+        const val REWARD_SCHEMA_VERSION = 4
+        const val CURRENT_SCHEMA_VERSION = REWARD_SCHEMA_VERSION
         const val LEGACY_SYNC_KIND_COUNT = 9
         const val SETTINGS_SYNC_KIND_COUNT = 11
+        const val PASSAGE_SYNC_KIND_COUNT = 13
         const val MAX_CHILDREN = 100
         const val MAX_RECORDS = 100_000
         const val MAX_EXERCISE_ATTEMPTS = 10_000
+        const val MAX_JOURNEY_AYAHS = PassageRecallTarget.MAX_PASSAGE_AYAH_COUNT
         /** Leave integer headroom; SQL also stops local writes at this bound before incrementing. */
         const val MAX_MUTATION_SEQUENCE = Long.MAX_VALUE - MAX_RECORDS
         /** Imported clocks leave at least one bounded batch of local mutations before SQL's stop. */
         const val MAX_PORTABLE_SEQUENCE = MAX_MUTATION_SEQUENCE - MAX_RECORDS
+    }
+}
+
+internal val REWARD_UUID_KINDS = setOf(SyncRecordKind.REWARD_DEFINITION,
+    SyncRecordKind.REWARD_REDEMPTION, SyncRecordKind.REWARD_DECISION)
+internal val PERMANENT_REWARD_DELETION_KINDS = setOf(SyncRecordKind.REWARD_DEFINITION, SyncRecordKind.REWARD_GRANT,
+    SyncRecordKind.REWARD_REDEMPTION, SyncRecordKind.REWARD_DECISION)
+
+/** Request snapshots retain the definition's UUID reservation even after its editable row is erased. */
+internal fun validateRewardIdentities(definitions: List<BackupRewardDefinition>,
+    redemptions: List<BackupRewardRedemption>, decisions: List<BackupRewardDecision>,
+    tombstones: List<SyncTombstone>) {
+    val identities = definitions.map { Triple(it.id, it.childId, SyncRecordKind.REWARD_DEFINITION) } +
+        redemptions.flatMap { listOf(Triple(it.id, it.childId, SyncRecordKind.REWARD_REDEMPTION),
+            Triple(it.rewardId, it.childId, SyncRecordKind.REWARD_DEFINITION)) } +
+        decisions.map { Triple(it.id, it.childId, SyncRecordKind.REWARD_DECISION) } +
+        tombstones.filter { it.kind in REWARD_UUID_KINDS }.map { Triple(it.recordKey, it.childId, it.kind) }
+    identities.forEach { canonicalUuid(it.first); canonicalUuid(it.second) }
+    identities.groupBy { it.first }.values.forEach { rows ->
+        require(rows.map { it.second to it.third }.distinct().size == 1) {
+            "A reward UUID cannot change owning child or ledger kind, including after deletion."
+        }
+    }
+}
+
+internal fun validateRewardGrantKey(childId: String, key: String) {
+    canonicalUuid(childId)
+    val prefix = "$childId:credited-recall:"
+    require(key.startsWith(prefix) && key.length <= 184)
+    val eventId = key.substring(prefix.length)
+    require(eventId.isNotBlank() && eventId.length <= 128 && eventId.none(Char::isISOControl))
+}
+
+private fun validateRewardTitleBytes(title: String) {
+    val bytes = title.toByteArray(Charsets.UTF_8)
+    require(bytes.size <= 320 && bytes.toString(Charsets.UTF_8) == title) {
+        "Reward title must be bounded, valid UTF-8."
+    }
+}
+
+private fun validateRewardRecords(snapshot: FamilySnapshot) {
+    val children = snapshot.children.associateBy { it.id }
+    fun owner(childId: String) {
+        canonicalUuid(childId)
+        require(childId in children) { "Reward record has no owning child." }
+    }
+    fun atOrAfterCreation(childId: String, time: Long) {
+        require(time >= children.getValue(childId).createdAtMillis)
+    }
+    fun unique(keys: List<String>) { require(keys.distinct().size == keys.size) { "Duplicate reward ledger identity." } }
+    unique(snapshot.rewardDefinitions.map { it.id }); unique(snapshot.rewardGrants.map { it.grantKey })
+    unique(snapshot.rewardRedemptions.map { it.id }); unique(snapshot.rewardDecisions.map { it.id })
+    unique(snapshot.gardenCustomizations.map { it.childId })
+    require(snapshot.rewardRedemptions.sumOf { it.grantKeys.size.toLong() } <= FamilySnapshot.MAX_RECORDS)
+    val attempts = snapshot.attempts.associateBy { it.eventId }
+    val progress = snapshot.progress.associateBy { progressKey(it.childId, it.surah, it.ayah) }
+    snapshot.rewardDefinitions.forEach {
+        owner(it.childId); canonicalUuid(it.id); validateRewardTitleBytes(it.title)
+        atOrAfterCreation(it.childId, it.stamp.updatedAtMillis)
+        ParentRewardDefinition(UUID.fromString(it.id), ChildId.parse(it.childId), ParentRewardKind.valueOf(it.kind),
+            it.title, it.costStars, it.active, Instant.ofEpochMilli(it.stamp.updatedAtMillis))
+    }
+    val grants = snapshot.rewardGrants.map {
+        owner(it.childId); validateRewardGrantKey(it.childId, it.grantKey)
+        val grant = EarnedStarGrant(ChildId.parse(it.childId), it.recallEventId, AyahKey(it.surah, it.ayah),
+            it.reviewAlgorithmVersion, Instant.ofEpochMilli(it.occurredAtMillis), it.creditedRecallCount)
+        require(it.grantKey == grant.key && it.reviewAlgorithmVersion == ReviewEngine.ALGORITHM_VERSION)
+        require(it.stamp.updatedAtMillis >= it.occurredAtMillis)
+        val attempt = requireNotNull(attempts[it.recallEventId]) { "Earned star needs its actual recall evidence." }
+        require(attempt.childId == it.childId && attempt.surah == it.surah && attempt.ayah == it.ayah &&
+            attempt.occurredAtMillis == it.occurredAtMillis && attempt.recalledWithoutText &&
+            attempt.connectedRecall && attempt.parentConfirmed) { "Earned star disagrees with its owning verified recall." }
+        val credited = requireNotNull(progress[progressKey(it.childId, it.surah, it.ayah)]) {
+            "Earned star needs its stored credited progress."
+        }
+        require(credited.reviewAlgorithmVersion == it.reviewAlgorithmVersion &&
+            it.creditedRecallCount <= credited.successfulRecallCount && it.occurredAtMillis <= credited.updatedAtMillis)
+        grant
+    }
+    val requests = snapshot.rewardRedemptions.map {
+        owner(it.childId); canonicalUuid(it.id); canonicalUuid(it.rewardId); validateRewardTitleBytes(it.title)
+        require(it.grantKeys.size == it.costStars && it.grantKeys.distinct().size == it.grantKeys.size)
+        it.grantKeys.forEach { key -> validateRewardGrantKey(it.childId, key) }
+        atOrAfterCreation(it.childId, it.requestedAtMillis)
+        require(it.stamp.updatedAtMillis >= it.requestedAtMillis)
+        ParentRewardRedemption(UUID.fromString(it.id), ChildId.parse(it.childId), UUID.fromString(it.rewardId),
+            ParentRewardKind.valueOf(it.kind), it.title, it.costStars, it.grantKeys.toSet(),
+            Instant.ofEpochMilli(it.requestedAtMillis))
+    }
+    val decisions = snapshot.rewardDecisions.map {
+        owner(it.childId); canonicalUuid(it.id); canonicalUuid(it.redemptionId); it.approvalId?.let(::canonicalUuid)
+        atOrAfterCreation(it.childId, it.occurredAtMillis)
+        require(it.stamp.updatedAtMillis >= it.occurredAtMillis)
+        ParentRewardDecision(UUID.fromString(it.id), ChildId.parse(it.childId), UUID.fromString(it.redemptionId),
+            ParentRewardDecisionKind.valueOf(it.kind), Instant.ofEpochMilli(it.occurredAtMillis),
+            it.approvalId?.let(UUID::fromString))
+    }
+    // Wallet validation accepts concurrent holds, not manufactured delivery or negative balances.
+    // It checks exact owned keys, distinct logical credit slots, chronology and explicit approval.
+    val grantsByChild = grants.groupBy { it.childId }
+    val requestsByChild = requests.groupBy { it.childId }
+    val decisionsByChild = decisions.groupBy { it.childId }
+    (grantsByChild.keys + requestsByChild.keys + decisionsByChild.keys).forEach { child ->
+        ParentRewardWallet(child, grantsByChild[child].orEmpty(), requestsByChild[child].orEmpty(),
+            decisionsByChild[child].orEmpty())
+    }
+    val unlocks = snapshot.unlocks.groupBy { it.childId }
+    val allowedRules = setOf("verified-ayahs-1", "verified-ayahs-3", "verified-ayahs-5",
+        "verified-ayahs-10", "verified-ayahs-25")
+    snapshot.gardenCustomizations.forEach {
+        owner(it.childId); atOrAfterCreation(it.childId, it.stamp.updatedAtMillis)
+        require(it.selectedRuleId == null || (it.selectedRuleId in allowedRules &&
+            unlocks[it.childId].orEmpty().any { unlock -> unlock.ruleId == it.selectedRuleId })) {
+            "Garden customization requires an actually earned owning-child decoration."
+        }
+    }
+    val erased = snapshot.tombstones.filter { it.kind in PERMANENT_REWARD_DELETION_KINDS }
+        .map { it.kind to it.recordKey }.toSet()
+    require(snapshot.rewardDefinitions.none { (SyncRecordKind.REWARD_DEFINITION to it.id) in erased } &&
+        snapshot.rewardGrants.none { (SyncRecordKind.REWARD_GRANT to it.grantKey) in erased } &&
+        snapshot.rewardRedemptions.none { (SyncRecordKind.REWARD_REDEMPTION to it.id) in erased } &&
+        snapshot.rewardDecisions.none { (SyncRecordKind.REWARD_DECISION to it.id) in erased }) {
+        "Deleted reward identities cannot be resurrected; archive definitions to retain editable records."
     }
 }
 
@@ -422,6 +603,17 @@ private fun validatePassageJourney(item: BackupJourneyItem, journey: BackupJourn
     val kind = JourneyStepKind.valueOf(item.kind)
     val generated = Instant.ofEpochMilli(journey.generatedAtMillis)
     val completed = Instant.ofEpochMilli(requireNotNull(item.completedAtMillis))
+    if (item.passageRecallTargets.isNotEmpty()) {
+        require(evidence.all { it.childId == ChildId.parse(item.childId) && it.verifiedSuccess &&
+            it.occurredAt >= generated && it.occurredAt <= completed &&
+            item.passageRecallTargets.any { required -> PassageJourneyRequirements.isSatisfied(required, it) }
+        }) { "Exact care requirements need fresh owned typed proof of the full planned direction and range." }
+        require(PassageJourneyRequirements.missingRequirements(item.passageRecallTargets, evidence,
+            ChildId.parse(item.childId), generated, completed).isEmpty()) {
+            "Exact passage care requirements are incomplete."
+        }
+        return
+    }
     require(evidence.all { it.childId == ChildId.parse(item.childId) && it.verifiedSuccess &&
         it.occurredAt >= generated && it.occurredAt <= completed &&
         if (kind == JourneyStepKind.CONNECTED_RECITATION) {
@@ -433,6 +625,24 @@ private fun validatePassageJourney(item: BackupJourneyItem, journey: BackupJourn
     }) { "Passage journey evidence is stale, unowned or irrelevant." }
     require(PassageJourneyRequirements.hasVerifiedCoverage(kind, item.targetAyahs, evidence,
         ChildId.parse(item.childId), generated, completed)) { "Passage journey evidence is incomplete." }
+}
+
+private fun validateJourneyPassageTargets(item: BackupJourneyItem, journey: BackupJourney) {
+    require(item.passageRecallTargets.size <= 20 &&
+        item.passageRecallTargets.distinct().size == item.passageRecallTargets.size)
+    if (journey.generationAlgorithmVersion == 1) require(item.passageRecallTargets.isEmpty()) {
+        "Historical generation-one journeys cannot be reclassified as exact passage care."
+    }
+    if (item.passageRecallTargets.isEmpty()) return
+    val kind = JourneyStepKind.valueOf(item.kind)
+    require(kind in setOf(JourneyStepKind.LINK, JourneyStepKind.CONNECTED_RECITATION))
+    require(item.passageRecallTargets.all {
+        if (kind == JourneyStepKind.CONNECTED_RECITATION) it.kind == PassageRecallKind.CONTINUOUS
+        else it.kind != PassageRecallKind.CONTINUOUS
+    }) { "Passage care metadata disagrees with its journey kind." }
+    require(item.passageRecallTargets.flatMap { it.ayahs }.distinct() == item.targetAyahs) {
+        "Passage care must retain its exact full ordered range, not a partial target subset."
+    }
 }
 
 private fun BackupChildSettings.domainSettings() = ChildSettings(ChildId.parse(childId),
@@ -466,7 +676,7 @@ private fun historicalEarnedAyahCounts(historyByAyah: Map<String, List<BackupAtt
 
 private fun BackupJourneyItem.domainItem() = JourneyItem(stepIndex, JourneyStepKind.valueOf(kind), targetAyahs,
     JourneyItemStatus.valueOf(status), unavailableReason?.let(JourneyUnavailableReason::valueOf), contentId,
-    completedAtMillis?.let(Instant::ofEpochMilli), evidenceEventIds.toSet())
+    completedAtMillis?.let(Instant::ofEpochMilli), evidenceEventIds.toSet(), passageRecallTargets)
 
 internal fun canonicalUuid(value: String): String = value.also {
     require(UUID.fromString(value).toString() == value) { "UUID must be canonical." }

@@ -6,6 +6,7 @@ import com.qurangarden.core.audio.RepetitionMode
 
 data class ContentFeatureState(
     val meaning: MeaningPanelModel = MeaningPanelModel(),
+    val inlineMeanings: Map<AyahKey, InlineMeaningPanelModel> = emptyMap(),
     val journeyMeanings: JourneyMeaningsPanelModel? = null,
     val journeys: JourneysPanelModel = JourneysPanelModel(),
     val habits: HabitAnchorsPanelModel = HabitAnchorsPanelModel(),

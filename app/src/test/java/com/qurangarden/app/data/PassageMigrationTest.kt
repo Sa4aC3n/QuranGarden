@@ -100,15 +100,18 @@ class PassageMigrationTest {
 
     @Test fun threeToFourAddsOnlyEmptyPassageAndExerciseTablesAndPreservesAllThirteenTableRowsAndDefinitions() {
         val db = open()
-        assertEquals(4, db.openHelper.readableDatabase.version)
+        assertEquals(5, db.openHelper.readableDatabase.version)
         assertEquals(beforeRows, tableNames.associateWith { rows(db, it) })
         assertEquals(beforeDefinitions, tableNames.associateWith { table ->
             db.openHelper.readableDatabase.query("SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
-                arrayOf(table)).use { cursor -> check(cursor.moveToFirst()); cursor.getString(0) }
+                arrayOf(table)).use { cursor -> check(cursor.moveToFirst()); cursor.getString(0).replace(" passageRecallTargets TEXT NOT NULL DEFAULT '[]',", "") }
+        })
+        assertEquals("[]", db.openHelper.readableDatabase.query("SELECT passageRecallTargets FROM daily_journey_items").use {
+            check(it.moveToFirst()); it.getString(0)
         })
         assertTrue(db.passageRecallDao().list(child).isEmpty())
         assertTrue(db.exerciseAttemptDao().list(child).isEmpty())
-        assertEquals(15, db.openHelper.readableDatabase.query(
+        assertEquals(20, db.openHelper.readableDatabase.query(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('room_master_table','android_metadata','sqlite_sequence')"
         ).use { it.count })
         assertTrue(db.syncDao().revisions().none { it.kind in setOf("PASSAGE_ATTEMPT", "EXERCISE_ATTEMPT") })
@@ -180,13 +183,13 @@ class PassageMigrationTest {
     }
 
     private fun open() = Room.databaseBuilder(context, QuranGardenDatabase::class.java, name)
-        .addMigrations(QuranGardenDatabase.MIGRATION_3_4).addCallback(QuranGardenDatabase.CALLBACK)
+        .addMigrations(QuranGardenDatabase.MIGRATION_3_4, QuranGardenDatabase.MIGRATION_4_5).addCallback(QuranGardenDatabase.CALLBACK)
         .allowMainThreadQueries().build().also { database = it }
 
     private fun rows(db: QuranGardenDatabase, table: String): List<List<String?>> =
         db.openHelper.readableDatabase.query("SELECT * FROM $table ORDER BY 1, 2").use { cursor ->
-            buildList { while (cursor.moveToNext()) add((0 until cursor.columnCount).map {
-                if (cursor.isNull(it)) null else cursor.getString(it)
-            }) }
+            buildList { while (cursor.moveToNext()) add((0 until cursor.columnCount).filter {
+                cursor.getColumnName(it) != "passageRecallTargets"
+            }.map { if (cursor.isNull(it)) null else cursor.getString(it) }) }
         }
 }

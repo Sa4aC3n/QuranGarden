@@ -15,6 +15,9 @@ object FamilySnapshotMerger {
         validateExerciseEventIdentities(local.attempts + incoming.attempts,
             local.passageAttempts + incoming.passageAttempts, local.exerciseAttempts + incoming.exerciseAttempts,
             local.tombstones + incoming.tombstones)
+        validateRewardIdentities(local.rewardDefinitions + incoming.rewardDefinitions,
+            local.rewardRedemptions + incoming.rewardRedemptions, local.rewardDecisions + incoming.rewardDecisions,
+            local.tombstones + incoming.tombstones)
         val existingTombstones = union(local.tombstones, incoming.tombstones, ::tombstoneKey, { it.stamp })
         // Child UUID deletion is permanent. A new profile must receive a new UUID.
         val childDeletions = existingTombstones.filter { it.kind == SyncRecordKind.CHILD }.associateBy { it.childId }
@@ -47,7 +50,37 @@ object FamilySnapshotMerger {
                     childDeletion.stamp.copy(updatedAtMillis = maxOf(childDeletion.stamp.updatedAtMillis,
                         events.maxOf { it.stamp.updatedAtMillis }))).takeIf { tombstoneKey(it) !in knownDeletionKeys }
             }
-        val tombstones = (existingTombstones + derivedAttemptDeletions + derivedPassageDeletions + derivedExerciseDeletions)
+        // Older clients know neither reward rows nor customization. Keep identity reservations
+        // when they permanently delete the owning child, including an erased definition still
+        // referenced by an immutable request snapshot.
+        val derivedRewardDeletions = buildList {
+            fun retain(kind: SyncRecordKind, childId: String, key: String, stamp: SyncStamp) {
+                val childDeletion = childDeletions[childId] ?: return
+                val deletion = SyncTombstone(kind, childId, key, childDeletion.stamp.copy(
+                    updatedAtMillis = maxOf(childDeletion.stamp.updatedAtMillis, stamp.updatedAtMillis)))
+                if (tombstoneKey(deletion) !in knownDeletionKeys) add(deletion)
+            }
+            (local.rewardDefinitions + incoming.rewardDefinitions).forEach {
+                retain(SyncRecordKind.REWARD_DEFINITION, it.childId, it.id, it.stamp)
+            }
+            (local.rewardGrants + incoming.rewardGrants).forEach {
+                retain(SyncRecordKind.REWARD_GRANT, it.childId, it.grantKey, it.stamp)
+            }
+            (local.rewardRedemptions + incoming.rewardRedemptions).forEach {
+                retain(SyncRecordKind.REWARD_REDEMPTION, it.childId, it.id, it.stamp)
+                retain(SyncRecordKind.REWARD_DEFINITION, it.childId, it.rewardId, it.stamp)
+            }
+            (local.rewardDecisions + incoming.rewardDecisions).forEach {
+                retain(SyncRecordKind.REWARD_DECISION, it.childId, it.id, it.stamp)
+            }
+            (local.gardenCustomizations + incoming.gardenCustomizations).forEach {
+                retain(SyncRecordKind.GARDEN_CUSTOMIZATION, it.childId, it.childId, it.stamp)
+            }
+        }.groupBy(::tombstoneKey).values.map { revisions -> revisions.maxWith(compareBy<SyncTombstone> {
+            it.stamp.updatedAtMillis
+        }.thenBy { it.stamp }) }
+        val tombstones = (existingTombstones + derivedAttemptDeletions + derivedPassageDeletions + derivedExerciseDeletions +
+            derivedRewardDeletions)
             .sortedBy(::tombstoneKey)
         val deletionByKey = tombstones.associateBy(::tombstoneKey)
         fun visible(kind: SyncRecordKind, childId: String, key: String, stamp: SyncStamp): Boolean {
@@ -55,7 +88,8 @@ object FamilySnapshotMerger {
             val deletion = deletionByKey["${kind.name}:$childId:$key"] ?: return true
             // An immutable evidence ID is never freed by deletion. The erased payload
             // cannot be compared with a later purported replacement of the same event.
-            if (kind in setOf(SyncRecordKind.ATTEMPT, SyncRecordKind.PASSAGE_ATTEMPT, SyncRecordKind.EXERCISE_ATTEMPT)) return false
+            if (kind in setOf(SyncRecordKind.ATTEMPT, SyncRecordKind.PASSAGE_ATTEMPT, SyncRecordKind.EXERCISE_ATTEMPT) ||
+                kind in PERMANENT_REWARD_DELETION_KINDS) return false
             return compareMutation(stamp, deletion.stamp) > 0
         }
         val children = union(local.children, incoming.children, { it.id }, { it.stamp })
@@ -111,6 +145,36 @@ object FamilySnapshotMerger {
             .filter { it.childId in alive && visible(SyncRecordKind.CHILD_SETTINGS, it.childId, it.childId, it.stamp) }
         val memorizationPlans = union(local.memorizationPlans, incoming.memorizationPlans, { it.childId }, { it.stamp })
             .filter { it.childId in alive && visible(SyncRecordKind.MEMORIZATION_PLAN, it.childId, it.childId, it.stamp) }
+        val rewardDefinitions = union(local.rewardDefinitions, incoming.rewardDefinitions, { it.id }, { it.stamp },
+            choose = { a, b ->
+                require(a.stamp.updatedAtMillis != b.stamp.updatedAtMillis || a.copy(stamp = b.stamp) == b) {
+                    "A definition update time identifies different reward payloads."
+                }
+                latest(a, b, a.stamp, b.stamp)
+            }).filter { it.childId in alive && visible(SyncRecordKind.REWARD_DEFINITION, it.childId, it.id, it.stamp) }
+        val rewardGrants = union(local.rewardGrants, incoming.rewardGrants, { it.grantKey }, { it.stamp },
+            choose = { a, b ->
+                require(a.copy(stamp = b.stamp) == b) { "Star grant identity has conflicting credit evidence." }
+                latest(a, b, a.stamp, b.stamp)
+            }).filter { it.childId in alive && visible(SyncRecordKind.REWARD_GRANT, it.childId, it.grantKey, it.stamp) }
+        val rewardRedemptions = union(local.rewardRedemptions.map { it.copy(grantKeys = it.grantKeys.sorted()) },
+            incoming.rewardRedemptions.map { it.copy(grantKeys = it.grantKeys.sorted()) }, { it.id }, { it.stamp },
+            choose = { a, b ->
+                require(a.copy(stamp = b.stamp) == b) { "Reward request identity has conflicting immutable evidence." }
+                latest(a, b, a.stamp, b.stamp)
+            }).filter { it.childId in alive && visible(SyncRecordKind.REWARD_REDEMPTION, it.childId, it.id, it.stamp) }
+        val rewardDecisions = union(local.rewardDecisions, incoming.rewardDecisions, { it.id }, { it.stamp },
+            choose = { a, b ->
+                require(a.copy(stamp = b.stamp) == b) { "Parent decision identity has conflicting immutable evidence." }
+                latest(a, b, a.stamp, b.stamp)
+            }).filter { it.childId in alive && visible(SyncRecordKind.REWARD_DECISION, it.childId, it.id, it.stamp) }
+        val gardenCustomizations = union(local.gardenCustomizations, incoming.gardenCustomizations,
+            { it.childId }, { it.stamp }, choose = { a, b ->
+                require(a.stamp.updatedAtMillis != b.stamp.updatedAtMillis || a.copy(stamp = b.stamp) == b) {
+                    "A garden update time identifies different customization payloads."
+                }
+                latest(a, b, a.stamp, b.stamp)
+            }).filter { it.childId in alive && visible(SyncRecordKind.GARDEN_CUSTOMIZATION, it.childId, it.childId, it.stamp) }
         // This final validation happens before the importer starts its transaction. Incoherent
         // journey evidence/order aborts rather than silently manufacturing completion.
         return FamilySnapshot(schemaVersion = maxOf(local.schemaVersion, incoming.schemaVersion),
@@ -121,7 +185,9 @@ object FamilySnapshotMerger {
             unlocks = unlocks, tombstones = tombstones, journeys = journeys, journeyItems = items,
             habits = habits, companions = companions, childSettings = childSettings,
             memorizationPlans = memorizationPlans, passageAttempts = passageAttempts,
-            exerciseAttempts = exerciseAttempts).validate()
+            exerciseAttempts = exerciseAttempts, rewardDefinitions = rewardDefinitions, rewardGrants = rewardGrants,
+            rewardRedemptions = rewardRedemptions, rewardDecisions = rewardDecisions,
+            gardenCustomizations = gardenCustomizations).validate()
     }
 
     /** Caller must obtain explicit fresh authorization for this separate import action. */

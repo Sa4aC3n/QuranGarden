@@ -155,7 +155,7 @@ class SnapshotV2CompatibilityTest {
         listOf(SyncRecordKind.CHILD_SETTINGS, SyncRecordKind.MEMORIZATION_PLAN).forEach { kind ->
             refuses { legacy().copy(tombstones = listOf(SyncTombstone(kind, child, child, stamp()))).validate() }
         }
-        refuses { snapshot().copy(schemaVersion = 4).validate() }
+        refuses { snapshot().copy(schemaVersion = FamilySnapshot.CURRENT_SCHEMA_VERSION + 1).validate() }
     }
 
     @Test fun newRecordsRequireCanonicalOwnedUniqueChildKeysAndScopedDeletionKeys() {

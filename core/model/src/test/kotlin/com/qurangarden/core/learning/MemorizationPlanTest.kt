@@ -66,7 +66,7 @@ class MemorizationPlanTest {
         assertTrue(proposed.isEmpty())
         assertEquals(listOf(due.ayah), journey.items.single { it.kind == JourneyStepKind.OLD_REVIEW }.targetAyahs)
         assertEquals(listOf(due.ayah), journey.items.single { it.kind == JourneyStepKind.REVIEW_CARE }.targetAyahs)
-        assertEquals(1, journey.generationAlgorithmVersion)
+        assertEquals(JourneyGenerator.ALGORITHM_VERSION, journey.generationAlgorithmVersion)
         assertEquals(now, due.nextReviewAt)
     }
 

@@ -110,7 +110,7 @@ class ChildProfilePlanMigrationTest {
     @Test fun actualV2MigrationPreservesEveryHistoricalRowIdentityAndAbsentFallback() = runBlocking {
         val db = open()
         val repository = QuranGardenRepository(db)
-        assertEquals(4, db.openHelper.readableDatabase.version)
+        assertEquals(5, db.openHelper.readableDatabase.version)
         assertEquals(before, tables.associateWith { rows(db, it) })
         assertEquals(family, db.syncDao().identity().familyId)
         assertEquals(device, db.syncDao().identity().deviceId)
@@ -162,7 +162,7 @@ class ChildProfilePlanMigrationTest {
         db = open()
         assertEquals(saved, QuranGardenRepository(db).getChildConfiguration(childA))
         assertEquals(expected, expected.keys.associateWith { rows(db, it) })
-        assertEquals(4, db.openHelper.readableDatabase.version)
+        assertEquals(5, db.openHelper.readableDatabase.version)
     }
 
     @Test fun newOwnedTablesEnforceRealForeignKeysAfterMigration() = runBlocking {
@@ -188,7 +188,7 @@ class ChildProfilePlanMigrationTest {
     }
 
     private fun open() = Room.databaseBuilder(context, QuranGardenDatabase::class.java, name)
-        .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4)
+        .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4, QuranGardenDatabase.MIGRATION_4_5)
         .addCallback(QuranGardenDatabase.CALLBACK).allowMainThreadQueries().build().also { migrated = it }
 
     private suspend fun save(repository: QuranGardenRepository, childId: String): ChildConfiguration {
@@ -206,9 +206,9 @@ class ChildProfilePlanMigrationTest {
         val args = if (owner == null) emptyArray() else arrayOf(owner)
         return db.openHelper.readableDatabase.query("SELECT * FROM $table$where ORDER BY 1, 2", args).use { cursor ->
             buildList {
-                while (cursor.moveToNext()) add((0 until cursor.columnCount).map {
-                    if (cursor.isNull(it)) null else cursor.getString(it)
-                })
+                while (cursor.moveToNext()) add((0 until cursor.columnCount).filter {
+                    cursor.getColumnName(it) != "passageRecallTargets"
+                }.map { if (cursor.isNull(it)) null else cursor.getString(it) })
             }
         }
     }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="garden_customization_title">اختر زينة الروضة</string>
+    <string name="garden_customization_basis">اختر من الزينة الموجودة في حقيبتك.</string>
+    <string name="garden_customization_selected">الزينة المختارة: %1$s</string>
+    <string name="garden_customization_no_selection">لم تختر زينة للروضة بعد.</string>
+    <string name="garden_customization_clear">بلا زينة مختارة</string>
+    <string name="garden_customization_empty">ستظهر الزينة التي تكتسبها هنا.</string>
+    <string name="garden_customization_unavailable">الزينة المحفوظة لم تعد متاحة في حقيبتك. اختر زينة موجودة أو أزل الاختيار.</string>
+</resources>

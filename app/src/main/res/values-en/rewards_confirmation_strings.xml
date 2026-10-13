@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rewards_approval_body">Review this child’s request, then enter a fresh parent PIN to approve it. Stars stay reserved until delivery or cancellation.</string>
+    <string name="rewards_delivery_body">Confirm that you actually delivered this reward to this child. Approval and synchronization alone do not record delivery.</string>
+    <string name="rewards_approval_checked">I reviewed and approve this request.</string>
+    <string name="rewards_delivery_checked">I actually delivered this reward to this child.</string>
+    <string name="rewards_unavailable">The reward or its available stars changed. Review the latest requests and try again.</string>
+    <string name="rewards_physical_conflict">Actual delivery records conflict. The history and stars remain held for family review; delivery cannot be automatically undone.</string>
+</resources>

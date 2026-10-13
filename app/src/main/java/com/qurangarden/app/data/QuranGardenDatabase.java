@@ -23,7 +23,10 @@ import com.qurangarden.app.sync.SyncSchema;
         SessionEntity.class, GardenUnlockEntity.class, JourneyEntity.class, JourneyItemEntity.class,
         HabitAnchorEntity.class, CompanionEntity.class, SyncIdentityEntity.class,
         SyncRevisionEntity.class, ChildSettingsEntity.class,
-        MemorizationPlanEntity.class, PassageAttemptEntity.class, ExerciseAttemptEntity.class}, version = 4, exportSchema = true)
+        MemorizationPlanEntity.class, PassageAttemptEntity.class, ExerciseAttemptEntity.class,
+        ParentRewardDefinitionEntity.class, ParentRewardGrantEntity.class,
+        ParentRewardRedemptionEntity.class, ParentRewardDecisionEntity.class,
+        GardenCustomizationEntity.class}, version = 5, exportSchema = true)
 public abstract class QuranGardenDatabase extends RoomDatabase {
     public abstract QuranGardenDao dao();
     public abstract JourneyDao journeyDao();
@@ -31,6 +34,8 @@ public abstract class QuranGardenDatabase extends RoomDatabase {
     public abstract ChildProfilePlanDao childProfilePlanDao();
     public abstract PassageRecallDao passageRecallDao();
     public abstract ExerciseAttemptDao exerciseAttemptDao();
+    public abstract ParentRewardDao parentRewardDao();
+    public abstract GardenCustomizationDao gardenCustomizationDao();
 
     /** Adds new owned-data tables while retaining the original children and all recall history. */
     public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
@@ -60,6 +65,16 @@ public abstract class QuranGardenDatabase extends RoomDatabase {
         }
     };
 
+    /** Optional earned rewards are separate ledgers. Existing learning rows receive no grants. */
+    public static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase database) {
+            ParentRewardSchema.create(database);
+            GardenCustomizationSchema.create(database);
+            database.execSQL("ALTER TABLE daily_journey_items ADD COLUMN passageRecallTargets TEXT NOT NULL DEFAULT '[]'");
+            SyncSchema.INSTANCE.initialize(database);
+        }
+    };
+
     /** Family/device identity and tracking are local metadata, never a cloud opt-in or login. */
     public static final Callback CALLBACK = new Callback() {
         @Override public void onCreate(@NonNull SupportSQLiteDatabase database) {
@@ -73,7 +88,7 @@ public abstract class QuranGardenDatabase extends RoomDatabase {
 
     public static QuranGardenDatabase open(Context context) {
         return Room.databaseBuilder(context.getApplicationContext(), QuranGardenDatabase.class,
-                "quran-garden.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                "quran-garden.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .addCallback(CALLBACK).build();
     }
 }

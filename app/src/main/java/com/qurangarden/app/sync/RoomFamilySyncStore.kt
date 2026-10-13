@@ -8,7 +8,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.qurangarden.app.data.QuranGardenDatabase
 import com.qurangarden.app.data.readExerciseAyahs
 import com.qurangarden.app.data.writeExerciseAyahs
+import com.qurangarden.app.data.readRewardGrantKeys
+import com.qurangarden.app.data.writeRewardGrantKeys
+import com.qurangarden.app.journey.readJourneyPassageTargets
+import com.qurangarden.app.journey.writeJourneyPassageTargets
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.learning.PassageRecallTarget
 import com.qurangarden.core.quran.QuranCatalog
 import com.qurangarden.core.sync.*
 import kotlinx.coroutines.Dispatchers
@@ -131,9 +136,10 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
         }
         val journeyItems = sql.rows("daily_journey_items") { c ->
             val id = c.text("childId"); val date = c.text("localDate"); val type = c.text("journeyType"); val index = c.int("stepIndex")
-            BackupJourneyItem(id, date, type, index, c.text("kind"), readAyahs(c.text("targetAyahs")), c.text("status"),
+            BackupJourneyItem(id, date, type, index, c.text("kind"), readAyahs(c.text("targetAyahs"), PassageRecallTarget.MAX_PASSAGE_AYAH_COUNT), c.text("status"),
                 c.optionalText("unavailableReason"), c.optionalText("contentId"), c.optionalLong("completedAtMillis"),
-                readIds(c.text("evidenceEventIds")), stamp(SyncRecordKind.JOURNEY_ITEM, id, "${journeyKey(id, date, type)}:$index"))
+                readIds(c.text("evidenceEventIds")), stamp(SyncRecordKind.JOURNEY_ITEM, id, "${journeyKey(id, date, type)}:$index"),
+                readJourneyPassageTargets(c.text("passageRecallTargets")))
         }
         val habits = sql.rows("habit_anchors") { c ->
             val id = c.text("childId"); val key = c.text("id")
@@ -159,6 +165,36 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
                 c.int("memorizationDaysMask"), c.int("reviewDaysMask"), c.optionalInt("weeklyTargetAyahs"),
                 c.int("planAlgorithmVersion"), revision)
         }
+        val rewardDefinitions = sql.rows("parent_reward_definitions") { c ->
+            val child = c.text("childId"); val id = c.text("id")
+            val revision = stamp(SyncRecordKind.REWARD_DEFINITION, child, id)
+            check(revision.updatedAtMillis == c.long("updatedAtMillis"))
+            BackupRewardDefinition(id, child, c.text("kind"), c.text("title"), c.int("costStars"), c.bool("active"), revision)
+        }
+        val rewardGrants = sql.rows("parent_reward_grants") { c ->
+            val child = c.text("childId"); val key = c.text("grantKey")
+            BackupRewardGrant(key, child, c.text("recallEventId"), c.int("surah"), c.int("ayah"),
+                c.int("reviewAlgorithmVersion"), c.int("creditedRecallCount"), c.long("occurredAtMillis"),
+                stamp(SyncRecordKind.REWARD_GRANT, child, key))
+        }
+        var claimCount = 0
+        val rewardRedemptions = sql.rows("parent_reward_redemptions") { c ->
+            val child = c.text("childId"); val id = c.text("id")
+            val keys = readRewardGrantKeys(c.text("grantKeys")).sorted()
+            require(claimCount <= FamilySnapshot.MAX_RECORDS - keys.size); claimCount += keys.size
+            BackupRewardRedemption(id, child, c.text("rewardId"), c.text("kind"), c.text("title"),
+                c.int("costStars"), keys, c.long("requestedAtMillis"), stamp(SyncRecordKind.REWARD_REDEMPTION, child, id))
+        }
+        val rewardDecisions = sql.rows("parent_reward_decisions") { c ->
+            val child = c.text("childId"); val id = c.text("id")
+            BackupRewardDecision(id, child, c.text("redemptionId"), c.text("kind"), c.long("occurredAtMillis"),
+                c.optionalText("approvalId"), stamp(SyncRecordKind.REWARD_DECISION, child, id))
+        }
+        val gardenCustomizations = sql.rows("garden_customizations", FamilySnapshot.MAX_CHILDREN) { c ->
+            val child = c.text("childId"); val revision = stamp(SyncRecordKind.GARDEN_CUSTOMIZATION, child, child)
+            check(revision.updatedAtMillis == c.long("updatedAtMillis"))
+            BackupGardenCustomization(child, c.optionalText("selectedRuleId"), revision)
+        }
         val tombstones = revisions.values.filter { it.deleted }.map {
             SyncTombstone(SyncRecordKind.valueOf(it.kind), it.childId, it.recordKey,
                 SyncStamp(it.counter, it.deviceId, it.updatedAtMillis))
@@ -168,7 +204,9 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             sessions = sessions, unlocks = unlocks, tombstones = tombstones, journeys = journeys,
             journeyItems = journeyItems, habits = habits, companions = companions,
             childSettings = childSettings, memorizationPlans = memorizationPlans, passageAttempts = passageAttempts,
-            exerciseAttempts = exerciseAttempts)
+            exerciseAttempts = exerciseAttempts, rewardDefinitions = rewardDefinitions,
+            rewardGrants = rewardGrants, rewardRedemptions = rewardRedemptions,
+            rewardDecisions = rewardDecisions, gardenCustomizations = gardenCustomizations)
     }
 
     private fun applyInside(value: FamilySnapshot) {
@@ -260,7 +298,8 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
                 "childId" to j.childId, "localDate" to j.localDate, "journeyType" to j.journeyType, "stepIndex" to j.stepIndex,
                 "kind" to j.kind, "targetAyahs" to writeAyahs(j.targetAyahs), "status" to j.status,
                 "unavailableReason" to j.unavailableReason, "contentId" to j.contentId, "completedAtMillis" to j.completedAtMillis,
-                "evidenceEventIds" to JSONArray(j.evidenceEventIds).toString()))
+                "evidenceEventIds" to JSONArray(j.evidenceEventIds).toString(),
+                "passageRecallTargets" to writeJourneyPassageTargets(j.passageRecallTargets)))
             revision(SyncRecordKind.JOURNEY_ITEM, j.childId, "${journeyKey(j.childId, j.localDate, j.journeyType)}:${j.stepIndex}", j.stamp)
         }
         value.habits.forEach { h ->
@@ -274,6 +313,36 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
                 "ayahs" to writeAyahs(c.ayahs), "repeatCount" to c.repeatCount, "currentAyahIndex" to c.currentAyahIndex,
                 "currentRepeatIndex" to c.currentRepeatIndex))
             revision(SyncRecordKind.COMPANION, c.childId, c.childId, c.stamp)
+        }
+        value.rewardDefinitions.forEach { r ->
+            sql.upsert("parent_reward_definitions", listOf("id"), mapOf("id" to r.id, "childId" to r.childId,
+                "kind" to r.kind, "title" to r.title, "costStars" to r.costStars, "active" to r.active,
+                "updatedAtMillis" to r.stamp.updatedAtMillis))
+            revision(SyncRecordKind.REWARD_DEFINITION, r.childId, r.id, r.stamp)
+        }
+        value.rewardGrants.forEach { r ->
+            sql.upsert("parent_reward_grants", listOf("grantKey"), mapOf("grantKey" to r.grantKey,
+                "childId" to r.childId, "recallEventId" to r.recallEventId, "surah" to r.surah, "ayah" to r.ayah,
+                "reviewAlgorithmVersion" to r.reviewAlgorithmVersion, "creditedRecallCount" to r.creditedRecallCount,
+                "occurredAtMillis" to r.occurredAtMillis))
+            revision(SyncRecordKind.REWARD_GRANT, r.childId, r.grantKey, r.stamp)
+        }
+        value.rewardRedemptions.forEach { r ->
+            sql.upsert("parent_reward_redemptions", listOf("id"), mapOf("id" to r.id, "childId" to r.childId,
+                "rewardId" to r.rewardId, "kind" to r.kind, "title" to r.title, "costStars" to r.costStars,
+                "grantKeys" to writeRewardGrantKeys(r.grantKeys.toSet()), "requestedAtMillis" to r.requestedAtMillis))
+            revision(SyncRecordKind.REWARD_REDEMPTION, r.childId, r.id, r.stamp)
+        }
+        value.rewardDecisions.forEach { r ->
+            sql.upsert("parent_reward_decisions", listOf("id"), mapOf("id" to r.id, "childId" to r.childId,
+                "redemptionId" to r.redemptionId, "kind" to r.kind, "occurredAtMillis" to r.occurredAtMillis,
+                "approvalId" to r.approvalId))
+            revision(SyncRecordKind.REWARD_DECISION, r.childId, r.id, r.stamp)
+        }
+        value.gardenCustomizations.forEach { r ->
+            sql.upsert("garden_customizations", listOf("childId"), mapOf("childId" to r.childId,
+                "selectedRuleId" to r.selectedRuleId, "updatedAtMillis" to r.stamp.updatedAtMillis))
+            revision(SyncRecordKind.GARDEN_CUSTOMIZATION, r.childId, r.childId, r.stamp)
         }
         value.tombstones.forEach { t ->
             if (tombstoneKey(t) !in live) deleteTombstone(sql, t)
@@ -303,6 +372,11 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             SyncRecordKind.MEMORIZATION_PLAN -> "memorization_plans" to "childId"
             SyncRecordKind.PASSAGE_ATTEMPT -> "passage_attempts" to "eventId"
             SyncRecordKind.EXERCISE_ATTEMPT -> "exercise_attempts" to "exerciseId"
+            SyncRecordKind.REWARD_DEFINITION -> "parent_reward_definitions" to "id"
+            SyncRecordKind.REWARD_GRANT -> "parent_reward_grants" to "grantKey"
+            SyncRecordKind.REWARD_REDEMPTION -> "parent_reward_redemptions" to "id"
+            SyncRecordKind.REWARD_DECISION -> "parent_reward_decisions" to "id"
+            SyncRecordKind.GARDEN_CUSTOMIZATION -> "garden_customizations" to "childId"
         }
         val ownerColumn = if (t.kind == SyncRecordKind.CHILD) "id" else "childId"
         sql.delete(table, "$ownerColumn = ? AND ($expression) = ?", arrayOf(t.childId, t.recordKey))
@@ -323,9 +397,9 @@ private fun Cursor.optionalLong(column: String): Long? = getColumnIndexOrThrow(c
 private fun Cursor.optionalInt(column: String): Int? = optionalLong(column)?.also { require(it in Int.MIN_VALUE..Int.MAX_VALUE) }?.toInt()
 private fun Cursor.double(column: String) = getDouble(getColumnIndexOrThrow(column))
 private fun Cursor.bool(column: String) = int(column).also { require(it in 0..1) } == 1
-private fun readAyahs(serialized: String): List<AyahKey> {
-    require(serialized.length <= 4096)
-    val array = JSONArray(serialized); require(array.length() <= 20)
+private fun readAyahs(serialized: String, maximum: Int = 20): List<AyahKey> {
+    require(serialized.length <= if (maximum == PassageRecallTarget.MAX_PASSAGE_AYAH_COUNT) 32768 else 4096)
+    val array = JSONArray(serialized); require(array.length() <= maximum)
     return List(array.length()) { i -> array.getJSONArray(i).also { require(it.length() == 2) }.let { AyahKey(it.getInt(0), it.getInt(1)) } }
 }
 private fun writeAyahs(values: List<AyahKey>) = JSONArray().apply {

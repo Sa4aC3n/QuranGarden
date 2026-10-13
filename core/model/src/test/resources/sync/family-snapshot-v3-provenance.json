@@ -1,0 +1,22 @@
+{
+  "capturedAtUtc": "2026-10-13",
+  "method": "Actual prior compiled schema-3 FamilySnapshotCodec; no reimplementation or synthesized old encoder. Standalone capture invoked the existing prior compiled SnapshotV3ExerciseTest factories and added one typed passage with existing compiled domain constructor.",
+  "frozenPhase5CandidateCommit": "0264ba46fe5df44c77eb7daa633608f84155f7e4",
+  "priorClassSha256": {
+    "FamilySnapshotCodec.class": "d41bcf7856572411393d18030d9cd50ccac1ee7f2743e8ab133f03b944420e4b",
+    "FamilySnapshot.class": "03a142d95d1f2ea87ca592f4bbae2ef2288bbc0c3a2763651be132f4a79456fe",
+    "SnapshotV3ExerciseTest.class": "1158ac5cf710f549be730959a87b1a1eb6b330731ad39e3c18522190b51007a9"
+  },
+  "vectors": {
+    "empty": {
+      "bytes": 300,
+      "sha256": "ad352b94dcde861cefbc3748273647f5ac7d102cb68a99e6be99e9f2e1fa8995"
+    },
+    "representative": {
+      "bytes": 1826,
+      "sha256": "6f47b5bd00266d570bdc275a3f513279cf197eb9a945903818ef5c94ed3e16c1",
+      "contains": "one typed passage and all five exercise kinds, honest assisted wrong-answer results"
+    }
+  },
+  "acceptanceLimit": "Wire fixture capture is source compatibility evidence, not deployed synchronization or device acceptance."
+}

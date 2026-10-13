@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rewards_parent_title">Family rewards</string>
+    <string name="rewards_child_title">My stars and rewards</string>
+    <string name="rewards_balance">Available stars: %1$d · Total earned stars: %2$d</string>
+    <string name="rewards_basis">One star for a due, parent-confirmed ayah recall that earns actual review credit. Listening, practice and repeats before the review date do not add stars.</string>
+    <string name="rewards_optional">Rewards are optional. Family time and encouragement are enough. Rest days never remove stars or learned progress.</string>
+    <string name="rewards_add">Add a reward for this child</string>
+    <string name="rewards_kind_gift">Gift</string>
+    <string name="rewards_kind_family_time">Family time</string>
+    <string name="rewards_kind_custom">Parent-created reward</string>
+    <string name="rewards_title_label">Short reward title</string>
+    <string name="rewards_no_personal_details">Up to 80 characters. No full name, address or personal details are needed.</string>
+    <string name="rewards_cost_label">Star cost</string>
+    <string name="rewards_cost_bounds">From 1 to %1$d stars.</string>
+    <string name="rewards_save">Save reward</string>
+    <string name="rewards_none">No optional rewards have been added for this child yet.</string>
+    <string name="rewards_option">%1$s — %2$d stars</string>
+    <string name="rewards_archive">Stop new requests for this reward</string>
+    <string name="rewards_requests">Reward requests</string>
+    <string name="rewards_child_basis">Each due recall confirmed by your parent earns a star. You can request a reward chosen by your family, and your parent confirms it with you.</string>
+    <string name="rewards_child_none">Your stars grow as you learn. You can talk with your family about an optional reward.</string>
+    <string name="rewards_request">Request this reward</string>
+    <string name="rewards_no_requests">No saved reward requests yet.</string>
+    <string name="rewards_pending">Waiting for parent confirmation. These stars are reserved.</string>
+    <string name="rewards_approved">Your parent approved the request. Delivery has not been confirmed.</string>
+    <string name="rewards_delivered">Your parent recorded delivery of this reward.</string>
+    <string name="rewards_cancelled">The request was cancelled and its stars became available.</string>
+    <string name="rewards_needs_review">This request needs parent review. Its stars stay reserved.</string>
+    <string name="rewards_confirm_pin">Confirm request with a fresh parent PIN</string>
+    <string name="rewards_delivery_pin">Record actual delivery with a fresh parent PIN</string>
+    <string name="rewards_cancel">Cancel request and release its stars</string>
+    <string name="rewards_conflict_parent">Different devices used the same stars for multiple requests, or two decisions conflict. Stars stay reserved. Cancel the undelivered request. Synchronizing does not confirm delivery.</string>
+    <string name="rewards_conflict_child">Your parent needs to review this request with you. Your earned stars are saved.</string>
+    <string name="rewards_show_more">Show more</string>
+</resources>

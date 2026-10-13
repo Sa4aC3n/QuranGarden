@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rewards_approval_body">راجع طلب هذا الطفل، ثم أدخل رمز الوالد للموافقة. ستظل النجوم محجوزة حتى التسليم أو إلغاء الطلب.</string>
+    <string name="rewards_delivery_body">أكد أنك سلّمت هذه المكافأة فعلاً لهذا الطفل. الموافقة والمزامنة وحدهما لا تسجلان التسليم.</string>
+    <string name="rewards_approval_checked">راجعت هذا الطلب وأوافق عليه.</string>
+    <string name="rewards_delivery_checked">سلّمت هذه المكافأة فعلاً لهذا الطفل.</string>
+    <string name="rewards_unavailable">تغيّرت المكافأة أو نجومها. راجع أحدث الطلبات وحاول مجدداً.</string>
+    <string name="rewards_physical_conflict">يوجد سجل تسليم فعلي متعارض. يظل السجل والنجوم محفوظين للمراجعة الأسرية؛ لا يمكن إلغاء التسليم تلقائياً.</string>
+</resources>

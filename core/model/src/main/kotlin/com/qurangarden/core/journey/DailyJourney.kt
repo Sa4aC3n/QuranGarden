@@ -2,6 +2,8 @@ package com.qurangarden.core.journey
 
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
+import com.qurangarden.core.learning.PassageRecallKind
+import com.qurangarden.core.learning.PassageRecallTarget
 import java.time.Instant
 import java.time.LocalDate
 
@@ -30,6 +32,8 @@ data class JourneyItem(
     val contentId: String? = null,
     val completedAt: Instant? = null,
     val evidenceEventIds: Set<String> = emptySet(),
+    /** Exact directed care requirements; empty preserves historical generated passage behavior. */
+    val passageRecallTargets: List<PassageRecallTarget> = emptyList(),
 ) {
     init {
         require(index >= 0)
@@ -39,7 +43,20 @@ data class JourneyItem(
         require(contentId == null || contentId.isNotBlank())
         require(evidenceEventIds.all { it.isNotBlank() })
         require(status == JourneyItemStatus.COMPLETED || evidenceEventIds.isEmpty())
+        require(passageRecallTargets.size <= MAX_PASSAGE_TARGETS)
+        require(passageRecallTargets.distinct().size == passageRecallTargets.size)
+        if (passageRecallTargets.isNotEmpty()) {
+            require(kind == JourneyStepKind.LINK || kind == JourneyStepKind.CONNECTED_RECITATION)
+            require(passageRecallTargets.all {
+                (it.kind == PassageRecallKind.CONTINUOUS) == (kind == JourneyStepKind.CONNECTED_RECITATION)
+            }) { "A passage requirement must match the activity's linking direction." }
+            require(passageRecallTargets.flatMap { it.ayahs }.distinct() == targetAyahs) {
+                "Explicit passage requirements must cover exactly the presented range."
+            }
+        }
     }
+
+    companion object { const val MAX_PASSAGE_TARGETS = 20 }
 }
 
 data class DailyJourney(
@@ -56,6 +73,9 @@ data class DailyJourney(
         require(items.isNotEmpty())
         require(items.map { it.index } == items.indices.toList()) { "Journey step order must be contiguous." }
         require(generationAlgorithmVersion > 0 && reviewAlgorithmVersion > 0)
+        require(generationAlgorithmVersion != 1 || items.all { it.passageRecallTargets.isEmpty() }) {
+            "Historical generation-one journeys cannot acquire new directed care requirements."
+        }
         require(completedAt == null || items.none { it.status == JourneyItemStatus.PENDING })
     }
 

@@ -385,6 +385,7 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
             ?.toRecord() ?: emptyProgress(evidence)
         val result = ReviewEngine.apply(prior, evidence)
         dao.upsertProgress(result.progress.toEntity(result.reviewAlgorithmVersion))
+        ParentRewardRepository(database).recordCreditedReviewInside(result)
         persistEligibleUnlocks(childId, evidence.eventId)
         return RecallCommit(true, result.progress, dao.listUnlocks(childId).map { it.ruleId })
     }

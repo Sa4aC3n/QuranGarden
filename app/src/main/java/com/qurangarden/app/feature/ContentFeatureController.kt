@@ -158,7 +158,39 @@ class ContentFeatureController(
         )
     }
 
+    /** Only current visible source stages receive original, independently checked language records. */
+    fun inlineMeaningFor(identity: InlineMeaningScope): InlineMeaningPanelModel? = catalog?.takeIf {
+        it.verse(identity.ayah) != null
+    }?.let { InlineMeaningPanelModel.prepare(identity, it, meanings[MeaningLanguage.AR], meanings[MeaningLanguage.EN]) }
+
+    fun refreshInlineMeanings() {
+        val current = appState()
+        val quran = catalog
+        val child = current.child
+        val keys = when {
+            quran == null || child == null -> emptyList()
+            current.sessionVisible -> current.session?.let {
+                listOf(AyahKey(it.surah, it.rangeStart))
+            }.orEmpty()
+            current.tab == ChildTab.LEARN -> current.selectedSurah?.let { quran.verses(it).map { verse -> verse.key } }.orEmpty()
+            else -> emptyList()
+        }
+        val panels = if (quran == null || child == null) emptyMap() else keys.mapNotNull { key ->
+            val identity = InlineMeaningScope(ChildId.parse(child.id), current.securityEpoch, key)
+            if (!InlineMeaningAccess.canShow(current, identity, isForeground())) null else key to
+                InlineMeaningPanelModel.prepare(identity, quran, meanings[MeaningLanguage.AR], meanings[MeaningLanguage.EN])
+        }.toMap()
+        mutable.update { it.copy(inlineMeanings = panels) }
+    }
+
+    fun retryInlineMeanings(identity: InlineMeaningScope) = mutate {
+        if (!InlineMeaningAccess.canShow(appState(), identity, isForeground())) return@mutate
+        loadMeanings()
+        refreshInlineMeanings()
+    }
+
     suspend fun refreshChild() {
+        refreshInlineMeanings()
         val snapshot = appState()
         val child = snapshot.child
         if (guided != null && hiddenRecallVisible(snapshot)) closeGuidedAudio()

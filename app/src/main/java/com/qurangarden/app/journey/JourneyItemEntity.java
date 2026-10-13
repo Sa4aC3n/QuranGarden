@@ -2,6 +2,7 @@ package com.qurangarden.app.journey;
 
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
+import androidx.room.ColumnInfo;
 import androidx.room.ForeignKey;
 import androidx.room.Index;
 
@@ -22,4 +23,5 @@ public final class JourneyItemEntity {
     public String contentId;
     public Long completedAtMillis;
     @NonNull public String evidenceEventIds = "[]";
+    @NonNull @ColumnInfo(defaultValue = "'[]'") public String passageRecallTargets = "[]";
 }

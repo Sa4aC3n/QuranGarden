@@ -303,7 +303,7 @@ class ChildCreationRepositoryTest {
     @Test fun atomicCreationSurvivesDatabaseReopeningWithIdentityTimesAndRevisionsUnchanged() = runBlocking {
         val name = "child-creation-${UUID.randomUUID()}.db"
         fun open() = Room.databaseBuilder(context, QuranGardenDatabase::class.java, name)
-            .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4)
+            .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4, QuranGardenDatabase.MIGRATION_4_5)
             .addCallback(QuranGardenDatabase.CALLBACK).allowMainThreadQueries().build()
         var durable = open()
         var repo = QuranGardenRepository(durable)
@@ -317,7 +317,7 @@ class ChildCreationRepositoryTest {
             assertEquals(saved, repo.getChildConfiguration(id))
             assertEquals(before, fingerprint(durable))
             assertEquals(listOf(saved.child), repo.listChildren())
-            assertEquals(4, durable.openHelper.readableDatabase.version)
+            assertEquals(5, durable.openHelper.readableDatabase.version)
         } finally { repo.close(); durable.close(); context.deleteDatabase(name) }
     }
 

@@ -327,7 +327,7 @@ class ChildProfilePlanRepositoryTest {
     @Test fun durableConfigurationAndSessionReopenWithTheSameIdentityAndRevisions() = runBlocking {
         val name = "profile-plan-${UUID.randomUUID()}.db"
         fun open() = Room.databaseBuilder(context, QuranGardenDatabase::class.java, name)
-            .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4)
+            .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4, QuranGardenDatabase.MIGRATION_4_5)
             .addCallback(QuranGardenDatabase.CALLBACK).allowMainThreadQueries().build()
         var durable = open()
         var repo = QuranGardenRepository(durable)
@@ -351,7 +351,7 @@ class ChildProfilePlanRepositoryTest {
             assertEquals(identity.familyId, durable.syncDao().identity().familyId)
             assertEquals(identity.deviceId, durable.syncDao().identity().deviceId)
             assertEquals(identity.sequence, durable.syncDao().identity().sequence)
-            assertEquals(4, durable.openHelper.readableDatabase.version)
+            assertEquals(5, durable.openHelper.readableDatabase.version)
         } finally { repo.close(); durable.close(); context.deleteDatabase(name) }
     }
 

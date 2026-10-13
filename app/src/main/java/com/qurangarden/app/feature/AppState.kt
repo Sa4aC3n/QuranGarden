@@ -12,16 +12,20 @@ import com.qurangarden.core.learning.ParentLearningReport
 import com.qurangarden.core.learning.GardenMapOverview
 import com.qurangarden.core.learning.LearningExerciseKind
 import com.qurangarden.core.learning.LearningExerciseResult
+import com.qurangarden.core.learning.GardenCustomizationSelection
+import com.qurangarden.core.learning.GardenCustomization
+import com.qurangarden.core.learning.GardenCustomizationRequest
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.quran.QuranCatalog
 import com.qurangarden.core.settings.ReadingPreferences
+import com.qurangarden.core.settings.InlineMeaningPreferences
 import com.qurangarden.app.quran.AyahAudioState
 import java.time.Instant
 
 enum class ChildTab { GARDEN, LEARN, REVIEW, ACHIEVEMENTS, BAG }
-enum class GateAction { OPEN_PARENT, VERIFY_SESSION, VERIFY_PASSAGE }
-enum class UiNotice { INVALID_PIN, PIN_MISMATCH, WRONG_PIN, PIN_LOCKED, INVALID_PROFILE, STORAGE_ERROR, SOURCE_ERROR, SAVED, COMPLETED, REVIEW_FAILED, SESSION_IN_PROGRESS, PARENT_ACCESS_EXPIRED, PASSAGE_SAVED, PASSAGE_NEEDS_PRACTICE }
+enum class GateAction { OPEN_PARENT, VERIFY_SESSION, VERIFY_PASSAGE, VERIFY_REWARD_APPROVAL, VERIFY_REWARD_DELIVERY }
+enum class UiNotice { INVALID_PIN, PIN_MISMATCH, WRONG_PIN, PIN_LOCKED, INVALID_PROFILE, STORAGE_ERROR, SOURCE_ERROR, SAVED, COMPLETED, REVIEW_FAILED, SESSION_IN_PROGRESS, PARENT_ACCESS_EXPIRED, PASSAGE_SAVED, PASSAGE_NEEDS_PRACTICE, REWARD_UNAVAILABLE }
 
 /** A draft belongs to one live parent grant; a new grant cannot reuse it. */
 data class ChildProfileEditRequest(val childId: String, val securityEpoch: Int, val requestId: String,
@@ -35,6 +39,8 @@ data class AppState(
     val fatalStorageError: Boolean = false,
     val language: String = "ar",
     val readingPreferences: ReadingPreferences = ReadingPreferences(),
+    val inlineMeaningPreferences: InlineMeaningPreferences = InlineMeaningPreferences(),
+    val sourceMeaningOverlay: InlineMeaningScope? = null,
     val settingsOpen: Boolean = false,
     val pinReady: Boolean = false,
     val firstRunStep: FirstRunStep = FirstRunStep.WELCOME,
@@ -55,6 +61,9 @@ data class AppState(
     val practice: LearningPracticeRequest? = null,
     val gardenMap: GardenMapOverview? = null,
     val parentReport: ParentLearningReport? = null,
+    val rewards: ParentRewardsPanelState? = null,
+    val rewardConfirmation: RewardConfirmationRequest? = null,
+    val gardenCustomizationSelection: GardenCustomizationSelection? = null,
     val securityEpoch: Int = 0,
     val now: Instant = Instant.now(),
     val audio: AyahAudioState = AyahAudioState(),
@@ -73,6 +82,11 @@ data class AppState(
             gateAction == null && !settingsOpen && profileEdit == null && deleteChildId == null &&
             it.securityEpoch == securityEpoch && profiles.none { child -> child.id == it.childId } }
     val child: ChildRecord? get() = profiles.firstOrNull { it.id == selectedChildId }
+    val gardenCustomization get() = gardenCustomizationSelection?.takeIf {
+        it.childId.toString() == selectedChildId
+    }?.let { selection -> gardenMap?.takeIf { it.childId == selection.childId }?.let {
+        GardenCustomization.resolve(selection, it)
+    } }
     val selectedConfiguration: ChildConfiguration?
         get() = childConfiguration?.takeIf { child != null && it.child.id == selectedChildId }
     /** Parent controls and PIN always keep the device/parent preference. */
@@ -81,12 +95,19 @@ data class AppState(
         else selectedConfiguration?.settings?.uiLanguage?.languageTag ?: language
 }
 
-interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAuthPanelActions {
+interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAuthPanelActions, ParentRewardsPanelActions {
     fun setLanguage(language: String)
     fun advanceFirstRun()
     fun backFirstRun()
     fun openReadingSettings()
     fun updateReadingPreferences(preferences: ReadingPreferences)
+    fun updateInlineMeaningPreferences(scope: InlineMeaningScope, preferences: InlineMeaningPreferences)
+    fun retryInlineMeanings(scope: InlineMeaningScope)
+    fun isInlineMeaningSourceAllowed(scope: InlineMeaningScope, url: String): Boolean
+    fun openSourceMeaning(scope: InlineMeaningScope)
+    fun closeSourceMeaning(scope: InlineMeaningScope)
+    fun isSourceMeaningLinkAllowed(scope: InlineMeaningScope, url: String): Boolean
+    fun chooseGardenCustomization(request: GardenCustomizationRequest)
     fun setupPin(pin: String, confirmation: String)
     fun addChild(name: String, age: AgeBand)
     fun requestAddChild()

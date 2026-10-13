@@ -60,7 +60,7 @@ class RoomPassageSyncTest {
         val evidence = proof(child.id)
         passages.record(evidence, catalog)
         val before = store.snapshot()
-        assertEquals(3, before.schemaVersion)
+        assertEquals(4, before.schemaVersion)
         assertEquals(1, before.passageAttempts.size)
         assertEquals(evidence.target.kind.name, before.passageAttempts.single().kind)
         val phrase = "synthetic passage restore phrase".toCharArray()
@@ -87,7 +87,8 @@ class RoomPassageSyncTest {
         passages.record(proof(child.id), catalog)
         val before = store.snapshot()
         listOf(1, 2).forEach { version ->
-            store.restore(before.copy(schemaVersion = version, passageAttempts = emptyList(),
+            store.restore(before.copy(schemaVersion = version, rewardDefinitions = emptyList(), rewardGrants = emptyList(),
+            rewardRedemptions = emptyList(), rewardDecisions = emptyList(), gardenCustomizations = emptyList(), passageAttempts = emptyList(),
                 childSettings = emptyList(), memorizationPlans = emptyList()))
             assertEquals(before.passageAttempts, store.snapshot().passageAttempts)
             assertEquals(before.sequence, store.snapshot().sequence)
@@ -129,7 +130,8 @@ class RoomPassageSyncTest {
         passages.record(proof(child.id, "deleted-passage-identity"), catalog)
         val before = store.snapshot()
         val deletionStamp = SyncStamp(before.sequence + 10, before.deviceId, before.createdAtMillis + 1_000)
-        val oldDeviceDeletion = before.copy(schemaVersion = 1, sequence = deletionStamp.counter,
+        val oldDeviceDeletion = before.copy(schemaVersion = 1, rewardDefinitions = emptyList(), rewardGrants = emptyList(),
+            rewardRedemptions = emptyList(), rewardDecisions = emptyList(), gardenCustomizations = emptyList(), sequence = deletionStamp.counter,
             children = before.children.filter { it.id != child.id }, passageAttempts = emptyList(),
             tombstones = listOf(SyncTombstone(SyncRecordKind.CHILD, child.id, child.id, deletionStamp)))
         store.restore(oldDeviceDeletion)

@@ -55,6 +55,7 @@ fun GardenMapPanel(
     onJump: (AyahKey) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    selectedDecoration: GardenDecoration? = null,
 ) {
     var mapOpen by remember(overview.childId) { mutableStateOf(false) }
     var mapView by remember(overview.childId) { mutableStateOf(GardenMapView.SURAHS) }
@@ -64,7 +65,10 @@ fun GardenMapPanel(
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.garden_map_title), style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() })
-            if (!LocalReadingPreferences.current.focusMode) GardenIllustration(overview.inventory.map { it.decoration }.toSet())
+            val earned = overview.inventory.map { it.decoration }.toSet()
+            val selectedEarned = selectedDecoration?.takeIf { it in earned }
+            if (!LocalReadingPreferences.current.focusMode) GardenIllustration(earned, selectedEarned)
+            selectedEarned?.let { Text(stringResource(R.string.garden_customization_selected, stringResource(it.label()))) }
             Text(stringResource(R.string.garden_map_growth, overview.inventory.size))
             Text(stringResource(R.string.garden_map_totals, overview.memorizedAyahs, overview.stableAyahs,
                 overview.completedSurahs, overview.reviewAyahs))
@@ -180,7 +184,7 @@ private fun GardenDecoration.label(): Int = when (this) {
 }
 
 @Composable
-private fun GardenIllustration(decorations: Set<GardenDecoration>) {
+private fun GardenIllustration(decorations: Set<GardenDecoration>, selectedDecoration: GardenDecoration?) {
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val surface = MaterialTheme.colorScheme.surface
@@ -191,6 +195,15 @@ private fun GardenIllustration(decorations: Set<GardenDecoration>) {
         val groundY = size.height * 0.8f
         val stroke = 3.dp.toPx()
         drawLine(secondary, Offset(size.width * 0.06f, groundY), Offset(size.width * 0.94f, groundY), stroke)
+        val highlight = when (selectedDecoration?.takeIf { it in decorations }) {
+            GardenDecoration.SPROUT -> Offset(size.width * 0.19f, groundY - size.height * 0.16f)
+            GardenDecoration.FLOWER -> Offset(size.width * 0.43f, groundY - size.height * 0.26f)
+            GardenDecoration.TREE -> Offset(size.width * 0.7f, groundY - size.height * 0.34f)
+            GardenDecoration.POND -> Offset(size.width * 0.59f, groundY + size.height * 0.10f)
+            GardenDecoration.GATE -> Offset(size.width * 0.915f, groundY - size.height * 0.15f)
+            null -> null
+        }
+        highlight?.let { drawCircle(primary.copy(alpha = 0.15f), size.height * 0.26f, it) }
         if (GardenDecoration.SPROUT in decorations) {
             val x = size.width * 0.19f
             drawLine(primary, Offset(x, groundY), Offset(x, groundY - size.height * 0.27f), stroke)

@@ -14,6 +14,8 @@ import com.qurangarden.app.data.SessionRecord
 import com.qurangarden.app.data.PassageRecallRepository
 import com.qurangarden.app.data.ParentReportRepository
 import com.qurangarden.app.data.ExerciseAttemptRepository
+import com.qurangarden.app.data.ParentRewardRepository
+import com.qurangarden.app.data.GardenCustomizationRepository
 import com.qurangarden.app.quran.AndroidQuranProvider
 import com.qurangarden.app.quran.AndroidAyahAudio
 import com.qurangarden.app.quran.AudioAvailability
@@ -40,10 +42,16 @@ import com.qurangarden.core.learning.LearningExerciseKind
 import com.qurangarden.core.learning.LearningExerciseResult
 import com.qurangarden.core.learning.LearningExercisePreparation
 import com.qurangarden.core.learning.LearningExercises
+import com.qurangarden.core.learning.ParentRewardDraft
+import com.qurangarden.core.learning.ParentRewardDecisionKind
+import com.qurangarden.core.learning.ParentRewardRedemptionStatus
+import com.qurangarden.core.learning.GardenCustomizationRequest
+import com.qurangarden.core.learning.GardenCustomizationSelection
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.audio.RepetitionMode
 import com.qurangarden.core.settings.ReadingPreferences
+import com.qurangarden.core.settings.InlineMeaningPreferences
 import com.qurangarden.core.journey.CompanionMode
 import com.qurangarden.core.journey.HabitAnchorType
 import com.qurangarden.core.journey.JourneyType
@@ -74,6 +82,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     private val passageRepository = PassageRecallRepository(database)
     private val exerciseRepository = ExerciseAttemptRepository(database)
     private val parentReports = ParentReportRepository(database)
+    private val parentRewards = ParentRewardRepository(database)
+    private val gardenCustomization = GardenCustomizationRepository(database)
     private val vault = PinVault(application)
     private val preferences = AppPreferences(application)
     private val provider = AndroidQuranProvider(application.assets)
@@ -126,6 +136,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                     mutableState.update { current -> current.copy(
                         profiles = profiles, language = preference.language,
                         readingPreferences = preference.readingPreferences,
+                        inlineMeaningPreferences = preference.inlineMeaningPreferences,
                         pinReady = credential != null,
                         catalog = (source as? QuranLoadResult.Available)?.catalog,
                         sourceUnavailable = source is QuranLoadResult.Unavailable,
@@ -217,6 +228,141 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         this@AppViewModel.preferences.setReadingPreferences(preferences)
         mutableState.update { it.copy(readingPreferences = preferences) }
     }
+
+    override fun updateInlineMeaningPreferences(scope: InlineMeaningScope, preferences: InlineMeaningPreferences) = action {
+        if (!InlineMeaningAccess.canShow(mutableState.value, scope, foreground)) return@action
+        this@AppViewModel.preferences.setInlineMeaningPreferences(preferences) {
+            if (!InlineMeaningAccess.canShow(mutableState.value, scope, foreground))
+                throw ParentOperationRejectedException()
+        }
+        mutableState.update { it.copy(inlineMeaningPreferences = preferences) }
+    }
+
+    override fun retryInlineMeanings(scope: InlineMeaningScope) {
+        if (!canNavigate() || !InlineMeaningAccess.canShow(mutableState.value, scope, foreground)) return
+        contentFeatures.retryInlineMeanings(scope)
+    }
+
+    override fun isInlineMeaningSourceAllowed(scope: InlineMeaningScope, url: String): Boolean {
+        val current = mutableState.value
+        if (!InlineMeaningAccess.canShow(current, scope, foreground)) return false
+        val panel = current.content.inlineMeanings[scope.ayah]?.takeIf { it.belongsTo(scope) } ?: return false
+        return listOfNotNull(panel.arabicOriginal.provenance, panel.englishTranslation.provenance)
+            .any { url == it.sourceUrl || url == it.rightsUrl }
+    }
+
+    override fun openSourceMeaning(scope: InlineMeaningScope) {
+        if (!canNavigate() || !InlineMeaningAccess.canShow(mutableState.value, scope, foreground)) return
+        mutableState.update { it.copy(sourceMeaningOverlay = scope) }
+        contentFeatures.showMeaning(scope.ayah)
+    }
+
+    override fun closeSourceMeaning(scope: InlineMeaningScope) {
+        mutableState.update { if (it.sourceMeaningOverlay == scope) it.copy(sourceMeaningOverlay = null) else it }
+        contentFeatures.refreshInlineMeanings()
+    }
+
+    override fun isSourceMeaningLinkAllowed(scope: InlineMeaningScope, url: String): Boolean {
+        val current = mutableState.value
+        if (current.sourceMeaningOverlay != scope ||
+            !InlineMeaningAccess.canShow(current.copy(sourceMeaningOverlay = null), scope, foreground)) return false
+        val panel = contentFeatures.inlineMeaningFor(scope) ?: return false
+        return listOfNotNull(panel.arabicOriginal.provenance, panel.englishTranslation.provenance)
+            .any { url == it.sourceUrl || url == it.rightsUrl }
+    }
+
+    override fun saveParentReward(scope: RewardsScope, draft: ParentRewardDraft) = rewardAction {
+        if (!mayManageRewards(scope)) return@rewardAction
+        parentRewards.saveDefinition(scope.childId.toString(), UUID.randomUUID(), draft,
+            Instant.ofEpochMilli(clock.millis()), rewardParentGuard(scope))
+        refreshRewards()
+        notice(UiNotice.SAVED)
+    }
+
+    override fun archiveParentReward(scope: RewardsScope, rewardId: UUID) = rewardAction {
+        if (!mayManageRewards(scope)) return@rewardAction
+        parentRewards.archive(scope.childId.toString(), rewardId, Instant.ofEpochMilli(clock.millis()), rewardParentGuard(scope))
+        refreshRewards()
+        notice(UiNotice.SAVED)
+    }
+
+    override fun requestReward(scope: RewardsScope, rewardId: UUID) = rewardAction {
+        if (!ParentRewardAccess.canRequest(mutableState.value, scope, foreground)) return@rewardAction
+        val wallet = mutableState.value.rewards?.wallet ?: return@rewardAction
+        // A delayed repeat callback cannot reserve a second copy of the same pending option.
+        if (wallet.redemptions.any { it.rewardId == rewardId && wallet.status(it.id) in setOf(
+                ParentRewardRedemptionStatus.PENDING_PARENT, ParentRewardRedemptionStatus.APPROVED,
+                ParentRewardRedemptionStatus.NEEDS_PARENT_REVIEW) }) return@rewardAction
+        parentRewards.request(scope.childId.toString(), rewardId, UUID.randomUUID(), Instant.ofEpochMilli(clock.millis())) {
+            if (!ParentRewardAccess.canRequest(mutableState.value, scope, foreground))
+                throw ParentOperationRejectedException()
+        }
+        refreshRewards()
+        notice(UiNotice.SAVED)
+    }
+
+    override fun requestParentRewardConfirmation(scope: RewardsScope, redemptionId: UUID) =
+        openRewardGate(scope, redemptionId, ParentRewardDecisionKind.APPROVE)
+
+    override fun requestParentRewardDelivery(scope: RewardsScope, redemptionId: UUID) =
+        openRewardGate(scope, redemptionId, ParentRewardDecisionKind.DELIVER)
+
+    override fun cancelReward(scope: RewardsScope, redemptionId: UUID) = rewardAction {
+        if (!mayManageRewards(scope)) return@rewardAction
+        parentRewards.cancel(scope.childId.toString(), redemptionId, UUID.randomUUID(),
+            Instant.ofEpochMilli(clock.millis()), rewardParentGuard(scope))
+        refreshRewards()
+        notice(UiNotice.SAVED)
+    }
+
+    private fun openRewardGate(scope: RewardsScope, redemptionId: UUID, kind: ParentRewardDecisionKind) {
+        if (!canNavigate() || !mayManageRewards(scope)) return
+        val wallet = mutableState.value.rewards?.wallet ?: return
+        val redemption = wallet.redemptions.firstOrNull { it.id == redemptionId } ?: return
+        val required = if (kind == ParentRewardDecisionKind.APPROVE) ParentRewardRedemptionStatus.PENDING_PARENT
+            else ParentRewardRedemptionStatus.APPROVED
+        if (wallet.status(redemptionId) != required) { notice(UiNotice.REWARD_UNAVAILABLE); return }
+        val request = RewardConfirmationRequest(scope, UUID.randomUUID(), UUID.randomUUID(), redemption, kind,
+            minOf(parentAuthorizedUntil, SystemClock.elapsedRealtime() + PARENT_SESSION_MILLIS))
+        mutableState.update { it.copy(rewardConfirmation = request) }
+        requestGate(GateRequest(request.gateAction, childId = scope.childId.toString(), generation = securityGeneration,
+            rewardNonce = request.nonce))
+    }
+
+    private fun mayManageRewards(scope: RewardsScope): Boolean =
+        extendedParentAuthorized() && ParentRewardAccess.canManage(mutableState.value, scope, foreground)
+
+    private fun rewardParentGuard(scope: RewardsScope): () -> Unit = {
+        if (!mayManageRewards(scope)) throw ParentOperationRejectedException()
+    }
+
+    private fun rewardAction(block: suspend () -> Unit) = action {
+        try { block() }
+        catch (rejected: ParentOperationRejectedException) { throw rejected }
+        catch (_: IllegalArgumentException) { refreshRewards(); notice(UiNotice.REWARD_UNAVAILABLE) }
+        catch (_: IllegalStateException) { refreshRewards(); notice(UiNotice.REWARD_UNAVAILABLE) }
+    }
+
+    override fun chooseGardenCustomization(request: GardenCustomizationRequest) = action {
+        val current = mutableState.value
+        if (!mayCustomizeGarden(current, request)) return@action
+        val selection = request.selectionFor(current.child?.id?.let(ChildId::parse), current.securityEpoch,
+            current.gardenMap, foreground)
+        gardenCustomization.selectCustomization(request.childId.toString(), selection.selectedRuleId,
+            Instant.ofEpochMilli(clock.millis())) {
+            if (!mayCustomizeGarden(mutableState.value, request)) throw ParentOperationRejectedException()
+        }
+        mutableState.update { if (it.selectedChildId == request.childId.toString() && it.securityEpoch == request.securityEpoch)
+            it.copy(gardenCustomizationSelection = selection) else it }
+        notice(UiNotice.SAVED)
+    }
+
+    private fun mayCustomizeGarden(current: AppState, request: GardenCustomizationRequest): Boolean =
+        !current.parentOpen && current.gateAction == null && !current.settingsOpen && !current.sessionVisible &&
+            current.passageRecall == null && current.practice == null && current.content.guidedAudio == null &&
+            current.content.companion == null && current.content.journeyMeanings == null &&
+            current.tab in setOf(ChildTab.BAG, ChildTab.GARDEN) &&
+            request.canApply(current.child?.id?.let(ChildId::parse), current.securityEpoch, current.gardenMap, foreground)
 
     override fun setupPin(pin: String, confirmation: String) = action {
         if (credential != null || mutableState.value.pinReady) return@action
@@ -321,7 +467,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun confirmPin(pin: String, parentConfirmed: Boolean) = action {
         val request = gateRequest ?: return@action
         val savedCredential = credential ?: return@action
-        if (request.action in setOf(GateAction.VERIFY_SESSION, GateAction.VERIFY_PASSAGE) && !parentConfirmed) return@action
+        if (request.action != GateAction.OPEN_PARENT && !parentConfirmed) return@action
         if (!validPin(pin)) { notice(UiNotice.INVALID_PIN); return@action }
         val characters = pin.toCharArray()
         val result = try {
@@ -343,6 +489,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         val verifiedUntil = SystemClock.elapsedRealtime() + PARENT_SESSION_MILLIS
         if (request.action == GateAction.OPEN_PARENT) {
             grantParent()
+            return@action
+        }
+        if (request.action in setOf(GateAction.VERIFY_REWARD_APPROVAL, GateAction.VERIFY_REWARD_DELIVERY)) {
+            val confirmation = mutableState.value.rewardConfirmation ?: return@action
+            if (request.rewardNonce != confirmation.nonce || request.childId != confirmation.scope.childId.toString() ||
+                !confirmation.canCommit(mutableState.value, foreground, SystemClock.elapsedRealtime()) ||
+                !extendedParentAuthorized()) {
+                closeGate()
+                return@action
+            }
+            val liveGuard = {
+                if (!confirmation.canCommit(mutableState.value, foreground, SystemClock.elapsedRealtime()) ||
+                    request.generation != securityGeneration || gateRequest != request ||
+                    !extendedParentAuthorized() || SystemClock.elapsedRealtime() >= verifiedUntil)
+                    throw ParentOperationRejectedException()
+            }
+            try {
+                val at = Instant.ofEpochMilli(clock.millis())
+                if (confirmation.kind == ParentRewardDecisionKind.APPROVE)
+                    parentRewards.approve(confirmation.scope.childId.toString(), confirmation.redemption.id,
+                        confirmation.decisionId, at, liveGuard)
+                else parentRewards.deliver(confirmation.scope.childId.toString(), confirmation.redemption.id,
+                    confirmation.decisionId, at, liveGuard)
+                gateRequest = null
+                mutableState.update { it.copy(gateAction = null, rewardConfirmation = null) }
+                refreshRewards()
+                notice(UiNotice.SAVED)
+            } catch (rejected: ParentOperationRejectedException) { throw rejected }
+            catch (_: IllegalArgumentException) { closeGate(); refreshRewards(); notice(UiNotice.REWARD_UNAVAILABLE) }
+            catch (_: IllegalStateException) { closeGate(); refreshRewards(); notice(UiNotice.REWARD_UNAVAILABLE) }
             return@action
         }
         if (request.action == GateAction.VERIFY_PASSAGE) {
@@ -390,8 +566,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         gateRequest = null
         securityGeneration++
         mutableState.update { it.copy(gateAction = null, notice = null, profileEdit = null, profileCreate = null,
-            parentReport = null,
+            parentReport = null, rewardConfirmation = null, rewards = null, sourceMeaningOverlay = null,
             passageRecall = null, practice = null, securityEpoch = it.securityEpoch + 1) }
+        refreshContentSoon()
     }
 
     override fun lockParent() { invalidateParent() }
@@ -404,6 +581,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         discardPassage()
         discardPractice()
         mutableState.update { it.copy(selectedSurah = number, tab = ChildTab.LEARN, sessionVisible = false) }
+        refreshContentSoon()
     }
 
     override fun startSession(key: AyahKey): Unit = action {
@@ -576,7 +754,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     private fun discardPassage() {
-        mutableState.update { it.copy(passageRecall = null) }
+        mutableState.update { it.copy(passageRecall = null, sourceMeaningOverlay = null) }
     }
 
     override fun requestExercise(key: AyahKey) {
@@ -653,6 +831,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     override fun goBack() {
+        mutableState.value.sourceMeaningOverlay?.let {
+            closeSourceMeaning(it)
+            return
+        }
+        if (mutableState.value.rewardConfirmation != null) {
+            closeGate()
+            return
+        }
         if (mutableState.value.practice != null) {
             cancelExercise(checkNotNull(mutableState.value.practice).requestId.toString())
             return
@@ -864,7 +1050,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             review = review, childConfiguration = configuration, weeklyProgress = weeklyProgress,
             gardenUnlocks = unlocks, session = session, sessionVisible = visible && session != null,
             gardenMap = garden, practice = if (childChanged) null else it.practice,
+            sourceMeaningOverlay = if (childChanged) null else it.sourceMeaningOverlay,
+            rewards = null, gardenCustomizationSelection = null,
             now = now) }
+        refreshRewards()
+        val customization = selected?.let { gardenCustomization.customization(it) }
+        mutableState.update { if (it.selectedChildId == selected) it.copy(gardenCustomizationSelection =
+            selected?.let { id -> GardenCustomizationSelection(ChildId.parse(id), customization) }) else it }
         contentFeatures.refreshChild()
         refreshParentReport()
     }
@@ -931,7 +1123,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         }
         gateRequest = null
         mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null, profileEdit = null,
-            passageRecall = null, practice = null,
+            passageRecall = null, practice = null, sourceMeaningOverlay = null,
             settingsOpen = false,
             profileCreate = if (it.profiles.isEmpty()) newChildRequest(it.securityEpoch) else null) }
         backups.onParentUnlocked()
@@ -951,7 +1143,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         parentReportGeneration++
         gateRequest = null
         mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null, profileEdit = null, profileCreate = null,
-            passageRecall = null, practice = null, parentReport = null, securityEpoch = it.securityEpoch + 1) }
+            passageRecall = null, practice = null, parentReport = null, rewardConfirmation = null, rewards = null,
+            sourceMeaningOverlay = null,
+            securityEpoch = it.securityEpoch + 1) }
         backups.onBackground()
         refreshContentSoon()
     }
@@ -961,7 +1155,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         audio.stop()
         gateRequest = request
         mutableState.update { it.copy(gateAction = request.action, notice = null, profileEdit = null, profileCreate = null,
-            practice = null, passageRecall = if (request.action == GateAction.VERIFY_PASSAGE) it.passageRecall else null) }
+            practice = null, sourceMeaningOverlay = null,
+            passageRecall = if (request.action == GateAction.VERIFY_PASSAGE) it.passageRecall else null,
+            rewardConfirmation = if (request.action in setOf(GateAction.VERIFY_REWARD_APPROVAL,
+                GateAction.VERIFY_REWARD_DELIVERY)) it.rewardConfirmation else null) }
     }
 
     private fun newChildRequest(epoch: Int) = ChildProfileCreateRequest(UUID.randomUUID().toString(),
@@ -985,7 +1182,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             try { refreshParentReport() }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { mutableState.update { it.copy(parentReport = null) } }
+            try { refreshRewards() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { mutableState.update { it.copy(rewards = null) } }
         }
+    }
+
+    private suspend fun refreshRewards() {
+        val current = mutableState.value
+        val childId = current.child?.id
+        if (childId == null) {
+            mutableState.update { it.copy(rewards = null) }
+            return
+        }
+        val inventory = parentRewards.inventory(childId)
+        mutableState.update { if (it.selectedChildId == childId && it.securityEpoch == current.securityEpoch && it.child != null)
+            it.copy(rewards = ParentRewardsPanelState(RewardsScope(ChildId.parse(childId), current.securityEpoch),
+                inventory.wallet, inventory.definitions)) else it }
     }
     private fun notice(notice: UiNotice) { mutableState.update { it.copy(notice = notice) } }
 
@@ -1021,7 +1234,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     private data class GateRequest(val action: GateAction, val childId: String? = null,
         val startedAtMillis: Long? = null, val key: AyahKey? = null, val generation: Long,
-        val passageEventId: String? = null)
+        val passageEventId: String? = null, val rewardNonce: UUID? = null)
 
     companion object { private const val PARENT_SESSION_MILLIS = 5 * 60_000L }
 
@@ -1093,7 +1306,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         discardPassage()
         discardPractice()
         parentReportGeneration++
-        mutableState.update { it.copy(parentReport = null, review = ReviewPanelModel.empty(), gardenMap = null) }
+        // Restore may replace reward evidence; revoke any old immutable decision draft before handing off.
+        if (mutableState.value.rewardConfirmation != null) closeGate()
+        mutableState.update { it.copy(parentReport = null, review = ReviewPanelModel.empty(), gardenMap = null,
+            rewards = null, rewardConfirmation = null, gardenCustomizationSelection = null, sourceMeaningOverlay = null) }
         backups.confirmRestore(previewId, approvedForeignImport)
     }
     override fun cancelRestore() = backups.cancelRestore()

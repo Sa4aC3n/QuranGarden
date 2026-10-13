@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="challenge_parent_title">تحديات الأسرة الخاصة</string>
+    <string name="challenge_child_title">نتعلم مع أسرتنا</string>
+    <string name="challenge_local_audience">المشاركة خاصة بأطفال هذه الأسرة الموجودين في التطبيق. رمز الدعوة محلي؛ لا توجد دعوات لأسر أخرى أو لوحة عامة.</string>
+    <string name="challenge_child_audience">الاسم المستعار والتقدم يظهران للمشاركين في هذه الأسرة فقط. لا توجد لوحة عامة.</string>
+    <string name="challenge_parent_consent">إنشاء التحدي والدعوة وإدارة المشاركة تحتاج تأكيد ولي الأمر برقم PIN جديد. يوافق على اسم مستعار خاص قبل الدعوة.</string>
+    <string name="challenge_optional">المشاركة اختيارية. يمكن رفض الدعوة أو المغادرة؛ لا تتغير إنجازات الحفظ أو المكافآت.</string>
+    <string name="challenge_verified_recall">تسميع أكد ولي الأمر نجاحه</string>
+    <string name="challenge_connected_passage">مقاطع متصلة أكد ولي الأمر نجاحها</string>
+    <string name="challenge_duration">%1$d أيام</string>
+    <string name="challenge_target_label">هدف التدريب المؤكد</string>
+    <string name="challenge_target_bounds">اختر من 1 إلى %1$d. الهدف لا يغيّر حالة حفظ الآيات.</string>
+    <string name="challenge_create_pin">إنشاء بعد تأكيد PIN</string>
+    <string name="challenge_alias_label">اسم مستعار للطفل المختار</string>
+    <string name="challenge_no_personal_details">اسم مختلف عن أسماء الأطفال الحقيقية، دون هاتف أو بريد أو عنوان أو تاريخ ميلاد.</string>
+    <string name="challenge_none_parent">لا توجد تحديات بعد. اختر هدفًا صغيرًا يناسب أسرتك.</string>
+    <string name="challenge_none_child">لا توجد دعوة الآن. يمكنك متابعة رحلتك المعتادة.</string>
+    <string name="challenge_invite_selected_pin">دعوة الطفل المختار وتأكيد الموافقة</string>
+    <string name="challenge_alias_value">الاسم المستعار: %1$s</string>
+    <string name="challenge_revoke_pin">إنهاء المشاركة بعد تأكيد PIN</string>
+    <string name="challenge_update_goal_pin">تعديل الهدف قبل قبول المشاركة</string>
+    <string name="challenge_cancel_pin">إلغاء التحدي بعد تأكيد PIN</string>
+    <string name="challenge_accept">أرغب في المشاركة</string>
+    <string name="challenge_decline">أفضل متابعة رحلتي وحدي</string>
+    <string name="challenge_submit_stored">إضافة التدريب المؤكد المحفوظ</string>
+    <string name="challenge_leave">مغادرة التحدي</string>
+    <string name="challenge_more">عرض المزيد</string>
+    <string name="challenge_goal">الهدف: %1$d تدريبات مؤكدة لكل مشارك</string>
+    <string name="challenge_ends">ينتهي في %1$s</string>
+    <string name="challenge_cancelled">أُلغي هذا التحدي. تقدم الحفظ محفوظ.</string>
+    <string name="challenge_private_progress">تقدم الأسرة الخاص</string>
+    <string name="challenge_no_ranking">كل طفل يتقدم على مهل. الترتيب بالأسماء المستعارة، دون مراكز أو مقارنة بين الأطفال.</string>
+    <string name="challenge_progress_value">%1$s: %2$d من %3$d</string>
+    <string name="challenge_status_invited">دعوة اختيارية تنتظر قرارك</string>
+    <string name="challenge_status_active">مشارك في التحدي</string>
+    <string name="challenge_status_declined">تم رفض الدعوة</string>
+    <string name="challenge_status_left">انتهت المشاركة باختيار الطفل</string>
+    <string name="challenge_status_revoked">أنهى ولي الأمر المشاركة</string>
+    <string name="challenge_status_expired">انتهت صلاحية الدعوة</string>
+</resources>

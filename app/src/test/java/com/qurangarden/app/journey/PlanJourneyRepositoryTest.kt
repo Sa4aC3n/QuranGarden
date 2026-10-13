@@ -52,7 +52,7 @@ class PlanJourneyRepositoryTest {
         savePlan(child.id, start = 2, end = 6)
         val journey = journeys().today(child.id, JourneyType.MORNING, listOf(AyahKey(114, 1)))
         assertEquals(listOf(AyahKey(1, 2), AyahKey(1, 3)), newTargets(journey))
-        assertEquals(1, journey.generationAlgorithmVersion)
+        assertEquals(JourneyGenerator.ALGORITHM_VERSION, journey.generationAlgorithmVersion)
         assertEquals(1, journey.reviewAlgorithmVersion)
         assertTrue(family.getProgress(child.id).isEmpty())
         assertEquals(0, database.dao().countAttempts(child.id))
@@ -158,7 +158,7 @@ class PlanJourneyRepositoryTest {
         assertTrue(newTargets(journey).isEmpty())
         assertEquals(listOf(AyahKey(2, 1), AyahKey(2, 2)),
             journey.items.single { it.kind == JourneyStepKind.REVIEW_CARE }.targetAyahs)
-        assertEquals(1, journey.generationAlgorithmVersion)
+        assertEquals(JourneyGenerator.ALGORITHM_VERSION, journey.generationAlgorithmVersion)
         assertEquals(1, journey.reviewAlgorithmVersion)
     }
 

@@ -59,14 +59,15 @@ class RoomProfilePlanSyncTest {
             MemorizationPlan(owner, 1, 1, 7, 31, 127, 12, Instant.EPOCH), catalog) { }
     }
 
-    private fun legacy(snapshot: FamilySnapshot) = snapshot.copy(schemaVersion = 1,
+    private fun legacy(snapshot: FamilySnapshot) = snapshot.copy(schemaVersion = 1, rewardDefinitions = emptyList(), rewardGrants = emptyList(),
+            rewardRedemptions = emptyList(), rewardDecisions = emptyList(), gardenCustomizations = emptyList(),
         childSettings = emptyList(), memorizationPlans = emptyList(),
         tombstones = snapshot.tombstones.filter { it.kind.ordinal <= 8 })
 
     @Test fun encryptedRestoreRetainsConfigurationIdentityAndDoesNotInventLearning() = runBlocking {
         val configured = configured()
         val original = store.snapshot()
-        assertEquals(3, original.schemaVersion)
+        assertEquals(4, original.schemaVersion)
         assertEquals("en", original.childSettings.single().uiLanguageTag)
         assertEquals(12, original.memorizationPlans.single().weeklyTargetAyahs)
         val phrase = "synthetic family roundtrip phrase".toCharArray()

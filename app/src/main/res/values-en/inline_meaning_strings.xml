@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inline_meaning_heading">Explanation and translation</string>
+    <string name="inline_meaning_arabic">Show the original Arabic explanation</string>
+    <string name="inline_meaning_english">Show the published English translation</string>
+    <string name="inline_meaning_parent_guidance">These are original general sources. Read them with a parent; they have not been adapted or reviewed specifically for children.</string>
+    <string name="inline_meaning_loading">Loading the checked source…</string>
+    <string name="inline_meaning_unavailable">This source is unavailable. Its text cannot be replaced with a generated explanation or another language.</string>
+    <string name="inline_meaning_retry">Check this source again</string>
+    <string name="inline_meaning_footnotes">Original source notes</string>
+    <string name="inline_meaning_source">Source: %1$s</string>
+    <string name="inline_meaning_publisher">Publisher: %1$s</string>
+    <string name="inline_meaning_version">Source version: %1$s</string>
+    <string name="inline_meaning_open_source">Open the original source</string>
+    <string name="inline_meaning_rights">Source usage rights</string>
+</resources>
