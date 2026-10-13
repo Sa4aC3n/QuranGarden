@@ -1,0 +1,32 @@
+name: Additional reciter source acquisition
+on:
+  push:
+    branches: ['verify/additional-reciter-acquisition-2026-10-13']
+    paths:
+      - 'tools/acquire_additional_reciter.py'
+      - 'tools/tests/test_additional_reciter_acquisition.py'
+      - '.github/workflows/additional-reciter-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact reader selection and byte transport
+        run: python3 -m unittest discover -s tools/tests -p test_additional_reciter_acquisition.py -v
+      - name: Acquire unchanged official metadata and rights evidence
+        run: python3 tools/acquire_additional_reciter.py --output /tmp/additional-reciter-artifacts --emit-log-payload
+      - name: Retain original source evidence and rejections
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: additional-reciter-original-source
+          path: /tmp/additional-reciter-artifacts/
+          retention-days: 14
+          if-no-files-found: warn
