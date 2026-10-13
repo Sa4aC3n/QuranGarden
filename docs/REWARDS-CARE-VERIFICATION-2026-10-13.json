@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "2d44d02863fc8fb9a3dad0c8b3172d3b37ce7810",
+  "sourceTree": "3b9a7f1d5fa87e59eec1d54ee3094b56b0edb2ae",
+  "workflowRun": 38388015853,
+  "workflowUrl": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38388015853",
+  "completedAtUtc": "2026-10-13T11:20:06Z",
+  "jvm": {
+    "tests": 808,
+    "groups": 83,
+    "core": 425,
+    "androidRoom": 383,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "previousCaseIdentitiesRetained": 619
+  },
+  "pythonDistinctCases": 142,
+  "checks": {
+    "debugReleaseCompile": true,
+    "androidTestSourceCompile": true,
+    "lintDebugRelease": true,
+    "lintErrors": 0,
+    "lintWarnings": 0,
+    "lintInformationalCount": "Not independently recovered: the old summary omitted Informational severity; corrected for the next batch.",
+    "releaseR8": true,
+    "noApplicationPackagingTaskGraph": true,
+    "noApplicationPackagingOutputs": true
+  },
+  "room": {
+    "version": 5,
+    "tables": 20,
+    "schemaSha256": "a989296ff9f1a9a54fd61cdd2d6f91f4966141879d167fddee918d120a56cd30",
+    "compilerProduced": true,
+    "oldSchemas1234Unchanged": true
+  },
+  "familySnapshotVersion": 4,
+  "journeyGeneratorVersion": 2,
+  "reviewEngineVersion": 1,
+  "originalContractsUnchanged": true,
+  "religiousPayloadsAndApprovalLedgerUnchanged": true,
+  "artifactMetadata": {
+    "id": 11808080923,
+    "bytes": 10270343,
+    "sha256": "8258bef87c699567c9a3535bef6cfda73e3239e72596fbec9cd1788436ff4889",
+    "zipDownloadedLocally": false
+  },
+  "independentEvidence": "Decoded all complete runner-generated testcase identities, totals and compiler Room schema; checked all619 previous test identities and exact schema bytes. ZIP metadata is provider-reported, not local archive inspection.",
+  "packagingPerformed": false,
+  "deviceJobs": "skipped",
+  "realDeviceAccepted": false,
+  "authenticatedTwoDeviceSyncAccepted": false,
+  "humanReligiousApproval": false,
+  "productionPromotionAllowed": false,
+  "newServiceResourcesOrCosts": false,
+  "precedingFailedRun": {
+    "run": 38360956340,
+    "source": "4db433992fed9028172925bfc409905578421da8",
+    "reason": "JUnit initialization rejected one non-void expression-body method, preventing17 reward repository cases from running. Explicit Unit return fixed; all cases now pass."
+  },
+  "concurrentUnpublishedWork": "Room6/Snapshot5 family challenges, age density, reviewed-library runtime and opt-in passive background listening are a separate unverified batch."
+}
