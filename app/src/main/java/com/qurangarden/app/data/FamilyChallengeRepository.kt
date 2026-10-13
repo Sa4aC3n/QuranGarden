@@ -211,7 +211,13 @@ class FamilyChallengeRepository(private val database: QuranGardenDatabase, priva
         checkNotNull(database.dao().getChild(childId)) { "Child no longer exists." }
     }
 
-    private fun identity(): UUID = UUID.fromString(database.syncDao().identity().familyId)
+    private fun identity(): UUID {
+        // Repositories also support Room instances supplied without the application callback.
+        // Initializing local metadata never opts the family into a cloud account or sharing.
+        if (database.syncDao().identity() == null)
+            com.qurangarden.app.sync.SyncSchema.initialize(database.openHelper.writableDatabase)
+        return UUID.fromString(checkNotNull(database.syncDao().identity()).familyId)
+    }
 
     private fun readInside(familyId: UUID): FamilyChallengeLedger = dao.get(familyId.toString())?.let {
         FamilyChallengeCodec.decode(it.ledger).also { ledger -> require(ledger.familyId == familyId) }

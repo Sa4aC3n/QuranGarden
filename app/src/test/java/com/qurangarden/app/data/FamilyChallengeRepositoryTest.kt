@@ -143,7 +143,7 @@ class FamilyChallengeRepositoryTest {
         assertEquals(sequence, database.syncDao().identity().sequence)
     }
 
-    @Test fun optedOutParticipantNeverReceivesNewAutomaticContributions() = runBlocking {
+    @Test fun optedOutParticipantNeverReceivesNewAutomaticContributions(): Unit = runBlocking {
         val child = child(); val invitation = active(child)
         learning.recordRecall(recall(child, "before-leave"))
         challenges.leave(familyId, child, invitation, UUID.randomUUID(), at.plusSeconds(4)) {}

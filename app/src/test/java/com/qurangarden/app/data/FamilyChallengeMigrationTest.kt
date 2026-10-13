@@ -49,8 +49,8 @@ class FamilyChallengeMigrationTest {
             oldTables = (0 until entities.length()).map { index ->
                 val entity = entities.getJSONObject(index); val table = entity.getString("tableName")
                 old.execSQL(entity.getString("createSql").replace("\${TABLE_NAME}", table))
-                val indices = entity.getJSONArray("indices")
-                for (i in 0 until indices.length()) old.execSQL(indices.getJSONObject(i).getString("createSql").replace("\${TABLE_NAME}", table))
+                val indices = entity.optJSONArray("indices")
+                if (indices != null) for (i in 0 until indices.length()) old.execSQL(indices.getJSONObject(i).getString("createSql").replace("\${TABLE_NAME}", table))
                 table
             }
             assertEquals(20, oldTables.size)
