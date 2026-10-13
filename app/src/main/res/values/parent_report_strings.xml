@@ -14,7 +14,7 @@
     <string name="pr_show_all_care">عرض جميع الآيات التي تحتاج عناية</string>
     <string name="pr_history">آخر ٢٠ محاولة محفوظة</string>
     <string name="pr_no_history">لا توجد محاولات محفوظة بعد.</string>
-    <string name="pr_ayah_history">سورة %1$d، آية %2$d — %4$s</string>
+    <string name="pr_ayah_history">سورة %1$d، آية %2$d — %3$s</string>
     <string name="pr_passage_history">سورة %1$d، الآيات %2$d–%3$d — %4$s</string>
     <string name="pr_verified">تسميع ناجح دون النص أكّده الوالد</string>
     <string name="pr_practice">محاولة تدريب أو مساعدة أو تأكيد غير مكتمل</string>

@@ -53,8 +53,8 @@ fun GardenMapPanel(
     catalog: QuranCatalog,
     languageTag: String,
     onJump: (AyahKey) -> Unit,
-    enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     var mapOpen by remember(overview.childId) { mutableStateOf(false) }
     var mapView by remember(overview.childId) { mutableStateOf(GardenMapView.SURAHS) }

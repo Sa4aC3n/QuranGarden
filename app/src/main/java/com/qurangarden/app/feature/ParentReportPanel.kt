@@ -66,8 +66,10 @@ fun ParentReportPanel(report: ParentLearningReport, catalog: QuranCatalog?) {
             Text(stringResource(R.string.pr_history), modifier = Modifier.semantics { heading() })
             if (report.recentHistory.isEmpty()) Text(stringResource(R.string.pr_no_history))
             report.recentHistory.forEach { item ->
-                Text(stringResource(if (item.passageKind == null) R.string.pr_ayah_history else R.string.pr_passage_history,
-                    item.surah, item.startAyah, item.endAyah, times.format(item.occurredAt)))
+                Text(if (item.passageKind == null) stringResource(R.string.pr_ayah_history,
+                    item.surah, item.startAyah, times.format(item.occurredAt))
+                    else stringResource(R.string.pr_passage_history,
+                        item.surah, item.startAyah, item.endAyah, times.format(item.occurredAt)))
                 Text(stringResource(if (item.verified) R.string.pr_verified else R.string.pr_practice))
             }
             Text(stringResource(R.string.pr_limits), style = MaterialTheme.typography.bodySmall)

@@ -10,7 +10,7 @@
     <string name="garden_map_dialog_title">Quran stations</string>
     <string name="garden_map_basis">Each station shows your saved memorization and review. You can choose any surah to practise.</string>
     <string name="garden_map_surah_reference">%1$d · %2$s</string>
-    <string name="garden_map_station_counts">Memorized %1$d of %2$d ayahs · Stable: %3$d · To review: %4$d</string>
+    <string name="garden_map_station_counts">Memorized ayahs: %1$d / %2$d · Stable: %3$d · To review: %4$d</string>
     <string name="garden_map_close">Close</string>
     <string name="garden_station_future">A station waiting for you</string>
     <string name="garden_station_growing">Starting to grow</string>
@@ -25,7 +25,7 @@
     <string name="garden_collection_title">Decorations in my bag</string>
     <string name="garden_collection_basis">These decorations come from your saved achievements. A difficult day does not remove them.</string>
     <string name="garden_collection_empty">The garden is ready for your first step. Decorations come with stable memorization.</string>
-    <string name="garden_collection_earned">Saved achievement: %1$d stable ayahs when earned</string>
+    <string name="garden_collection_earned">Saved achievement · Stable ayahs when earned: %1$d</string>
     <string name="garden_decoration_sprout">Little sprout</string>
     <string name="garden_decoration_flower">Garden flower</string>
     <string name="garden_decoration_tree">Garden tree</string>
