@@ -35,6 +35,7 @@ import com.qurangarden.core.journey.JourneyStepKind
 import com.qurangarden.core.journey.JourneyType
 import com.qurangarden.core.journey.JourneyUnavailableReason
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.app.quran.PassiveListeningState
 import com.qurangarden.core.reminders.HabitReminderSchedule
 import java.time.Instant
 import java.time.LocalDate
@@ -79,7 +80,9 @@ data class HabitAnchorsPanelModel(val anchors: List<HabitAnchorPanelModel> = emp
 data class CompanionPanelModel(val mode: CompanionMode, val targets: List<AyahKey>,
     val selectedIndex: Int, val sourceText: String? = null, val canPlay: Boolean = false,
     val playing: Boolean = false, val buffering: Boolean = false, val repeatCount: Int = 1,
-    val busy: Boolean = false, val audioError: Boolean = false)
+    val busy: Boolean = false, val audioError: Boolean = false,
+    val childId: String? = null, val securityEpoch: Int = 0,
+    val passiveListening: PassiveListeningState? = null)
 
 data class AudioSurahPanelModel(val number: Int, val name: String, val estimateBytes: Long)
 data class AudioDownloadItemPanelModel(val id: String, val surah: Int, val surahName: String,
@@ -527,7 +530,11 @@ private fun HabitReminderNotice.habitMessage() = when (this) {
 
 @Composable
 fun CompanionPanel(model: CompanionPanelModel, onPlay: () -> Unit, onPause: () -> Unit,
-    onSelectAyah: (Int) -> Unit, onSetRepeatCount: (Int) -> Unit, onClose: () -> Unit) {
+    onSelectAyah: (Int) -> Unit, onSetRepeatCount: (Int) -> Unit, onClose: () -> Unit,
+    onStartPassive: (String, Int, Int) -> Unit = { _, _, _ -> },
+    onPausePassive: (String, Int) -> Unit = { _, _ -> },
+    onResumePassive: (String, Int) -> Unit = { _, _ -> },
+    onStopPassive: (String, Int) -> Unit = { _, _ -> }) {
     ExtendedCard {
         ExtendedTitle(stringResource(if (model.mode == CompanionMode.BEDTIME) R.string.x_companion_bedtime else R.string.x_companion_day))
         Text(stringResource(R.string.x_companion_body))
@@ -555,6 +562,7 @@ fun CompanionPanel(model: CompanionPanelModel, onPlay: () -> Unit, onPause: () -
         ExtendedAction(stringResource(R.string.x_companion_next), !model.busy && model.selectedIndex < model.targets.lastIndex) {
             onSelectAyah(model.selectedIndex + 1)
         }
+        PassiveListeningPanel(model, onStartPassive, onPausePassive, onResumePassive, onStopPassive)
         ExtendedAction(stringResource(R.string.x_companion_close), !model.busy, onClose)
     }
 }

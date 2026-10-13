@@ -82,6 +82,15 @@ class DailyPurposeCardTest {
         assertNull(library.daily(LocalDate.of(2026, 1, 1), ReviewedContentUse.WHY, AgeBand.AGES_13_AND_UP, AppLanguage.ARABIC))
     }
 
+    @Test fun reviewedLessonsAreIndependentOfWhyRotationAndDoNotFillItsTarget() {
+        val lesson = reviewed().copy(uses = setOf(ReviewedContentUse.LESSON))
+        val library = ReviewedContentLibrary("fixture-v1", listOf(lesson))
+        assertEquals(listOf(lesson), library.query(ReviewedContentUse.LESSON, AgeBand.AGES_7_TO_9, AppLanguage.ENGLISH))
+        assertNull(library.daily(LocalDate.of(2026, 10, 13), ReviewedContentUse.WHY,
+            AgeBand.AGES_7_TO_9, AppLanguage.ENGLISH))
+        assertEquals(0, library.verifiedWhyCardCount)
+    }
+
     @Test fun duplicateIdsInvalidPathsAndMixedVersionsAreRejected() {
         assertThrows(IllegalArgumentException::class.java) { ReviewedContentLibrary("fixture-v1", listOf(reviewed(), reviewed())) }
         assertThrows(IllegalArgumentException::class.java) { ReviewedContentLibrary("different", listOf(reviewed())) }

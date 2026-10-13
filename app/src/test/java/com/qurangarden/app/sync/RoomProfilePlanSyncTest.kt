@@ -67,7 +67,7 @@ class RoomProfilePlanSyncTest {
     @Test fun encryptedRestoreRetainsConfigurationIdentityAndDoesNotInventLearning() = runBlocking {
         val configured = configured()
         val original = store.snapshot()
-        assertEquals(4, original.schemaVersion)
+        assertEquals(FamilySnapshot.CURRENT_SCHEMA_VERSION, original.schemaVersion)
         assertEquals("en", original.childSettings.single().uiLanguageTag)
         assertEquals(12, original.memorizationPlans.single().weeklyTargetAyahs)
         val phrase = "synthetic family roundtrip phrase".toCharArray()

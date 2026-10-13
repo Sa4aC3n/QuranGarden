@@ -70,6 +70,18 @@ class ReviewedCardsImportTests(unittest.TestCase):
         self.assertFalse(report["productionAdmissionGranted"])
         self.assertEqual(before, {str(path.relative_to(self.root)): path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
 
+    def test_lesson_records_require_the_same_actual_editorial_and_rights_binding(self):
+        card = self.library["cards"][0]
+        card["uses"] = ["LESSON"]
+        self.seal(card)
+        library, _, report = self.validate()
+        self.assertEqual(["LESSON"], library["cards"][0]["uses"])
+        self.assertEqual(0, report["verifiedWhyCards"])
+        self.assertFalse(report["meets365CardTarget"])
+        card["childExplanationEn"] += " changed fixture"
+        with self.assertRaisesRegex(importer.CardImportBlocked, "does not bind"):
+            self.validate()
+
     def test_cli_defaults_to_dry_run_and_never_adds_android_assets(self):
         self.write("fixtures/input.json", importer.canonical_body(self.library))
         result = subprocess.run([sys.executable, str(PROJECT / "tools/import_reviewed_cards.py"), "--root", str(self.root),
@@ -177,6 +189,20 @@ class ReviewedCardsImportTests(unittest.TestCase):
         self.assertEqual(365, report["verifiedWhyCards"])
         self.assertTrue(report["meets365CardTarget"])
         self.assertFalse(report["productionAdmissionGranted"])
+
+    def test_year_target_cannot_substitute_individual_ages_for_eligible_whole_profile_bands(self):
+        library = deepcopy(self.library)
+        library["cards"] = []
+        for number in range(365):
+            card = self.card(f"secular-single-age-{number:03}")
+            age = 4 + number % 96
+            card["ageBandMin"] = age
+            card["ageBandMax"] = age
+            card["reviewer"]["documentPath"] = f"fixtures/single-age-reviews/{number:03}.json"
+            self.seal(card)
+            library["cards"].append(card)
+        with self.assertRaisesRegex(importer.CardImportBlocked, "whole-band"):
+            self.validate(library, require_year_library=True)
 
     def test_quran_source_text_must_match_canonical_bytes_without_paraphrase(self):
         card = self.library["cards"][0]

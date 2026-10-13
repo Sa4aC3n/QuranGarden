@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reviewed_library_title">المكتبة المعتمدة للطفل</string>
+    <string name="reviewed_library_scope">يظهر المحتوى الذي اعتمدت مراجعته لهذا العمر واللغة فقط.</string>
+    <string name="reviewed_library_unavailable">المحتوى المعتمد لهذا العمر واللغة غير متاح حاليًا. اقرأ المعاني الأصلية مع ولي أمرك عند توفر مصدرها.</string>
+    <string name="reviewed_use_why">لماذا أحفظ القرآن؟</string>
+    <string name="reviewed_use_closing">تأمل نهاية الرحلة</string>
+    <string name="reviewed_use_vocabulary">المفردات المعتمدة</string>
+    <string name="reviewed_use_child_meaning">معنى مناسب للطفل</string>
+    <string name="reviewed_use_lesson">الدروس المعتمدة</string>
+    <string name="reviewed_card_source">المصدر: %1$s — المرجع: %2$s — الإصدار: %3$s</string>
+    <string name="reviewed_card_review">المراجع: %1$s — تاريخ الاعتماد: %2$s</string>
+    <string name="reviewed_card_rights">دليل حقوق التوزيع: %1$s</string>
+    <string name="reviewed_card_no_credit">قراءة البطاقة لا تثبت الحفظ أو التسميع ولا تمنح نجومًا.</string>
+    <string name="reviewed_card_read">قرأت البطاقة</string>
+    <string name="reviewed_card_position">البطاقة %1$d من %2$d</string>
+</resources>

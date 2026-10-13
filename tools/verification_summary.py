@@ -58,9 +58,11 @@ def main():
             if path.stat().st_size > 8_000_000:
                 raise ValueError("Unexpected lint report size")
             issues = list(ET.parse(path).getroot().iter("issue"))
+            severities = sorted({issue.get("severity", "Unknown") for issue in issues} |
+                {"Fatal", "Error", "Warning", "Informational"})
             lint.append({"variant": variant, "counts": {
-                severity: sum(issue.get("severity") == severity for issue in issues)
-                for severity in ("Fatal", "Error", "Warning", "Information")}})
+                severity: sum(issue.get("severity", "Unknown") == severity for issue in issues)
+                for severity in severities}})
     report = {"source_sha": os.environ.get("GITHUB_SHA"), "groups": groups,
         "identities": identities, "failure_messages": failures, "room_schema": schema, "lint": lint,
         "totals": {name: sum(group[name] for group in groups) for name in ("tests", "failures", "errors", "skipped")}}

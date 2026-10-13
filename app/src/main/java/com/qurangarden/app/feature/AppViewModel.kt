@@ -15,6 +15,7 @@ import com.qurangarden.app.data.PassageRecallRepository
 import com.qurangarden.app.data.ParentReportRepository
 import com.qurangarden.app.data.ExerciseAttemptRepository
 import com.qurangarden.app.data.ParentRewardRepository
+import com.qurangarden.app.data.FamilyChallengeRepository
 import com.qurangarden.app.data.GardenCustomizationWriteResult
 import com.qurangarden.app.data.GardenCustomizationRepository
 import com.qurangarden.app.quran.AndroidQuranProvider
@@ -53,6 +54,8 @@ import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.audio.RepetitionMode
 import com.qurangarden.core.settings.ReadingPreferences
 import com.qurangarden.core.settings.InlineMeaningPreferences
+import com.qurangarden.core.content.ReviewedContentUse
+import com.qurangarden.core.journey.FamilyChallengeCapacityException
 import com.qurangarden.core.journey.CompanionMode
 import com.qurangarden.core.journey.HabitAnchorType
 import com.qurangarden.core.journey.JourneyType
@@ -109,6 +112,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     private val contentFeatures: ContentFeatureController = ContentFeatureController(application, database, viewModelScope,
         { mutableState.value }, audio, ::extendedParentAuthorized, { foreground }, ::startSession,
         { notice(UiNotice.SOURCE_ERROR) }, ::openParent, ::startPassage)
+    private val familyChallenges = FamilyChallengeFeatureController(database,
+        FamilyChallengeRepository(database, database.familyChallengeDao()), viewModelScope,
+        { mutableState.value }, { foreground }, ::extendedParentAuthorized, { parentAuthorizedUntil },
+        { confirmation ->
+            mutableState.update { it.copy(familyChallenges = it.familyChallenges.copy(confirmation = confirmation)) }
+            requestGate(GateRequest(GateAction.VERIFY_FAMILY_CHALLENGE,
+                childId = confirmation.scope.childId.toString(), generation = securityGeneration,
+                familyChallengeNonce = confirmation.nonce))
+        }, ::notice, clock)
     private val backups: BackupFeatureController = BackupFeatureController(application, database, viewModelScope,
         { mutableState.value.catalog }, ::extendedParentAuthorized, ::openParent,
         { actionMutex.withLock {
@@ -157,6 +169,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                     if (selected != preference.selectedChildId) preferences.selectChild(selected)
                     refreshSelected(profiles, selected, false)
                     mutableState.update { it.copy(loading = false) }
+                    familyChallenges.refresh()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -166,6 +179,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         }
         viewModelScope.launch {
             contentFeatures.state.collect { content -> mutableState.update { it.copy(content = content) } }
+        }
+        viewModelScope.launch {
+            familyChallenges.state.collect { challenges -> mutableState.update { it.copy(familyChallenges = challenges) } }
         }
         viewModelScope.launch {
             backups.state.collect { backup -> mutableState.update { it.copy(backup = backup) } }
@@ -358,6 +374,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         !current.parentOpen && current.gateAction == null && !current.settingsOpen && !current.sessionVisible &&
             current.passageRecall == null && current.practice == null && current.content.guidedAudio == null &&
             current.content.companion == null && current.content.journeyMeanings == null &&
+            current.content.reviewedCard == null &&
             current.tab in setOf(ChildTab.BAG, ChildTab.GARDEN) &&
             request.canApply(current.child?.id?.let(ChildId::parse), current.securityEpoch, current.gardenMap, foreground)
 
@@ -488,6 +505,28 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             grantParent()
             return@action
         }
+        if (request.action == GateAction.VERIFY_FAMILY_CHALLENGE) {
+            val confirmation = mutableState.value.familyChallenges.confirmation ?: return@action
+            if (request.familyChallengeNonce != confirmation.nonce || request.childId != confirmation.scope.childId.toString() ||
+                !confirmation.canCommit(mutableState.value, foreground, extendedParentAuthorized(),
+                    SystemClock.elapsedRealtime(), clock.instant())) {
+                closeGate(); return@action
+            }
+            try {
+                familyChallenges.commitParent(confirmation, verifiedUntil) {
+                    if (request.generation != securityGeneration || gateRequest != request)
+                        throw ParentOperationRejectedException()
+                }
+                gateRequest = null
+                mutableState.update { it.copy(gateAction = null,
+                    familyChallenges = it.familyChallenges.copy(confirmation = null)) }
+                familyChallenges.refresh()
+                notice(UiNotice.SAVED)
+            } catch (rejected: ParentOperationRejectedException) { throw rejected }
+            catch (_: FamilyChallengeCapacityException) { closeGate(); notice(UiNotice.CHALLENGE_SHARING_DEFERRED) }
+            catch (_: IllegalArgumentException) { closeGate(); notice(UiNotice.CHALLENGE_UNAVAILABLE) }
+            return@action
+        }
         if (request.action in setOf(GateAction.VERIFY_REWARD_APPROVAL, GateAction.VERIFY_REWARD_DELIVERY)) {
             val confirmation = mutableState.value.rewardConfirmation ?: return@action
             if (request.rewardNonce != confirmation.nonce || request.childId != confirmation.scope.childId.toString() ||
@@ -560,11 +599,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     override fun closeGate() {
+        familyChallenges.invalidate()
         gateRequest = null
         securityGeneration++
         mutableState.update { it.copy(gateAction = null, notice = null, profileEdit = null, profileCreate = null,
             parentReport = null, rewardConfirmation = null, rewards = null, sourceMeaningOverlay = null,
-            passageRecall = null, practice = null, securityEpoch = it.securityEpoch + 1) }
+            passageRecall = null, practice = null, familyChallenges = FamilyChallengeFeatureState(), securityEpoch = it.securityEpoch + 1) }
         refreshContentSoon()
     }
 
@@ -828,6 +868,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     override fun goBack() {
+        if (mutableState.value.content.reviewedCard != null) {
+            contentFeatures.closeReviewedContent()
+            return
+        }
+        if (mutableState.value.familyChallenges.confirmation != null) {
+            closeGate()
+            return
+        }
         mutableState.value.sourceMeaningOverlay?.let {
             closeSourceMeaning(it)
             return
@@ -963,10 +1011,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     fun onForeground() {
         foreground = true
+        contentFeatures.onAudioForeground()
         updateTime()
         viewModelScope.launch {
             if (mutableState.value.loading || mutableState.value.fatalStorageError) return@launch
-            try { contentFeatures.refreshReminderSchedules() }
+            try { contentFeatures.refreshReminderSchedules(); familyChallenges.refresh() }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { notice(UiNotice.SOURCE_ERROR) }
         }
@@ -997,8 +1046,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     fun onBackground() {
         foreground = false
-        contentFeatures.stop()
-        invalidateParent()
+        contentFeatures.onAudioBackground()
+        invalidateParent(preservePassiveListening = true)
     }
 
     private fun action(block: suspend () -> Unit) {
@@ -1056,6 +1105,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             selected?.let { id -> GardenCustomizationSelection(ChildId.parse(id), customization) }) else it }
         contentFeatures.refreshChild()
         refreshParentReport()
+        familyChallenges.refresh()
     }
 
     private suspend fun refreshParentReport() {
@@ -1110,13 +1160,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     private fun grantParent() {
         parentAuthorizedUntil = SystemClock.elapsedRealtime() + PARENT_SESSION_MILLIS
         parentExpiryJob?.cancel()
-        val generation = securityGeneration
         val deadline = parentAuthorizedUntil
         parentExpiryJob = viewModelScope.launch {
-            delay(PARENT_SESSION_MILLIS)
-            if (generation == securityGeneration && parentAuthorizedUntil == deadline && !parentAuthorized()) {
-                invalidateParent()
-            }
+            awaitParentGrantExpiry(deadline, { parentAuthorizedUntil }, SystemClock::elapsedRealtime, { invalidateParent() })
         }
         gateRequest = null
         mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null, profileEdit = null,
@@ -1131,8 +1177,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         if (parentAuthorizedUntil != 0L && !parentAuthorized()) invalidateParent()
     }
 
-    private fun invalidateParent() {
-        contentFeatures.stop()
+    private fun invalidateParent(preservePassiveListening: Boolean = false) {
+        familyChallenges.invalidate()
+        contentFeatures.stop(preservePassiveListening)
         parentExpiryJob?.cancel()
         parentExpiryJob = null
         parentAuthorizedUntil = 0
@@ -1142,6 +1189,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null, profileEdit = null, profileCreate = null,
             passageRecall = null, practice = null, parentReport = null, rewardConfirmation = null, rewards = null,
             sourceMeaningOverlay = null,
+            familyChallenges = FamilyChallengeFeatureState(),
             securityEpoch = it.securityEpoch + 1) }
         backups.onBackground()
         refreshContentSoon()
@@ -1155,7 +1203,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             practice = null, sourceMeaningOverlay = null,
             passageRecall = if (request.action == GateAction.VERIFY_PASSAGE) it.passageRecall else null,
             rewardConfirmation = if (request.action in setOf(GateAction.VERIFY_REWARD_APPROVAL,
-                GateAction.VERIFY_REWARD_DELIVERY)) it.rewardConfirmation else null) }
+                GateAction.VERIFY_REWARD_DELIVERY)) it.rewardConfirmation else null,
+            familyChallenges = it.familyChallenges.copy(confirmation = if (request.action == GateAction.VERIFY_FAMILY_CHALLENGE)
+                it.familyChallenges.confirmation else null)) }
     }
 
     private fun newChildRequest(epoch: Int) = ChildProfileCreateRequest(UUID.randomUUID().toString(),
@@ -1182,6 +1232,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             try { refreshRewards() }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { mutableState.update { it.copy(rewards = null) } }
+            try { familyChallenges.refresh() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: ParentOperationRejectedException) { }
+            catch (_: Exception) { familyChallenges.invalidate() }
         }
     }
 
@@ -1222,6 +1276,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     override fun onCleared() {
         foreground = false
+        familyChallenges.invalidate()
+        contentFeatures.detachPassiveListening()
         backups.close()
         audio.release()
         repository.close()
@@ -1231,7 +1287,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     private data class GateRequest(val action: GateAction, val childId: String? = null,
         val startedAtMillis: Long? = null, val key: AyahKey? = null, val generation: Long,
-        val passageEventId: String? = null, val rewardNonce: UUID? = null)
+        val passageEventId: String? = null, val rewardNonce: UUID? = null, val familyChallengeNonce: UUID? = null)
 
     companion object { private const val PARENT_SESSION_MILLIS = 5 * 60_000L }
 
@@ -1241,6 +1297,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun requestParentAccess() = openParent()
     override fun reloadMeanings() = contentFeatures.reloadMeanings()
     override fun showMeaning(key: AyahKey) = contentFeatures.showMeaning(key)
+    override fun startPassiveListening(childId: String, securityEpoch: Int, timerMinutes: Int) =
+        contentFeatures.startPassiveListening(childId, securityEpoch, timerMinutes)
+    override fun pausePassiveListening(childId: String, securityEpoch: Int) =
+        contentFeatures.pausePassiveListening(childId, securityEpoch)
+    override fun resumePassiveListening(childId: String, securityEpoch: Int) =
+        contentFeatures.resumePassiveListening(childId, securityEpoch)
+    override fun stopPassiveListening(childId: String, securityEpoch: Int) =
+        contentFeatures.stopPassiveListening(childId, securityEpoch)
+    override fun openReviewedContent(use: ReviewedContentUse, ayah: AyahKey?) = contentFeatures.openReviewedContent(use, ayah)
+    override fun selectReviewedCard(requestId: String, position: Int) = contentFeatures.selectReviewedCard(requestId, position)
+    override fun acknowledgeReviewedCard(requestId: String) = contentFeatures.acknowledgeReviewedCard(requestId)
+    override fun closeReviewedContent() = contentFeatures.closeReviewedContent()
+    override fun requestCreateFamilyChallenge(scope: FamilyChallengePanelScope, draft: FamilyChallengeDraft) =
+        familyChallenges.requestCreateFamilyChallenge(scope, draft)
+    override fun requestFamilyChallengeInviteConsent(scope: FamilyChallengePanelScope, challengeId: UUID, proposedAlias: String) =
+        familyChallenges.requestFamilyChallengeInviteConsent(scope, challengeId, proposedAlias)
+    override fun requestFamilyChallengeGoalUpdate(scope: FamilyChallengePanelScope, challengeId: UUID, targetCount: Int) =
+        familyChallenges.requestFamilyChallengeGoalUpdate(scope, challengeId, targetCount)
+    override fun requestFamilyChallengeRevoke(scope: FamilyChallengePanelScope, invitationId: UUID) =
+        familyChallenges.requestFamilyChallengeRevoke(scope, invitationId)
+    override fun requestFamilyChallengeCancel(scope: FamilyChallengePanelScope, challengeId: UUID) =
+        familyChallenges.requestFamilyChallengeCancel(scope, challengeId)
+    override fun acceptFamilyChallenge(scope: FamilyChallengePanelScope, invitationId: UUID, localOpaqueCode: String, displayedTargetCount: Int) =
+        familyChallenges.acceptFamilyChallenge(scope, invitationId, localOpaqueCode, displayedTargetCount)
+    override fun declineFamilyChallenge(scope: FamilyChallengePanelScope, invitationId: UUID) =
+        familyChallenges.declineFamilyChallenge(scope, invitationId)
+    override fun leaveFamilyChallenge(scope: FamilyChallengePanelScope, invitationId: UUID) =
+        familyChallenges.leaveFamilyChallenge(scope, invitationId)
+    override fun submitStoredFamilyChallengeEvidence(scope: FamilyChallengePanelScope, invitationId: UUID) =
+        familyChallenges.submitStoredFamilyChallengeEvidence(scope, invitationId)
     override fun openJourney(type: JourneyType) = contentFeatures.openJourney(type)
     override fun runJourneyStep(type: JourneyType, index: Int) = contentFeatures.runJourneyStep(type, index)
     override fun confirmJourneyMeanings(previewId: String) = contentFeatures.confirmJourneyMeanings(previewId)
@@ -1300,6 +1386,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun exportEncryptedBackup(passphrase: CharArray) = backups.exportEncryptedBackup(passphrase)
     override fun selectEncryptedBackup(passphrase: CharArray) = backups.selectEncryptedBackup(passphrase)
     override fun confirmRestore(previewId: String, approvedForeignImport: Boolean) {
+        contentFeatures.stop()
+        familyChallenges.invalidate()
         discardPassage()
         discardPractice()
         parentReportGeneration++
@@ -1311,13 +1399,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
     override fun cancelRestore() = backups.cancelRestore()
     override fun configureCloud(endpoint: String, bearerToken: CharArray, consent: Boolean) = backups.configureCloud(endpoint, bearerToken, consent)
-    override fun syncNow(passphrase: CharArray) = backups.syncNow(passphrase)
+    override fun syncNow(passphrase: CharArray) {
+        contentFeatures.stop()
+        familyChallenges.invalidate()
+        if (mutableState.value.gateAction == GateAction.VERIFY_FAMILY_CHALLENGE) closeGate()
+        backups.syncNow(passphrase)
+    }
     override fun disconnectCloud() = backups.disconnectCloud()
     override fun signUp(email: String, password: CharArray, consent: Boolean) = backups.signUp(email, password, consent)
     override fun signIn(email: String, password: CharArray, consent: Boolean) = backups.signIn(email, password, consent)
-    override fun signOut() = backups.signOut()
+    override fun signOut() { contentFeatures.stop(); backups.signOut() }
     override fun clearLocalCloudSettings() = backups.clearLocalCloudSettings()
-    override fun deleteParentAccount(confirmationEmail: String) = backups.deleteParentAccount(confirmationEmail)
+    override fun deleteParentAccount(confirmationEmail: String) { contentFeatures.stop(); backups.deleteParentAccount(confirmationEmail) }
     fun onDocumentResult(id: String, uri: android.net.Uri?) = backups.onDocumentResult(id, uri)
     fun claimNotificationPermissionRequest(id: String): Boolean = contentFeatures.claimNotificationPermissionRequest(id)
     fun onNotificationPermissionResult(id: String, granted: Boolean) = contentFeatures.onNotificationPermissionResult(id, granted)

@@ -10,6 +10,9 @@ import com.qurangarden.app.data.readExerciseAyahs
 import com.qurangarden.app.data.writeExerciseAyahs
 import com.qurangarden.app.data.readRewardGrantKeys
 import com.qurangarden.app.data.writeRewardGrantKeys
+import com.qurangarden.app.data.FamilyChallengeRepository
+import com.qurangarden.app.data.FamilyChallengeLedgerEntity
+import com.qurangarden.core.journey.FamilyChallengeCodec
 import com.qurangarden.app.journey.readJourneyPassageTargets
 import com.qurangarden.app.journey.writeJourneyPassageTargets
 import com.qurangarden.core.model.AyahKey
@@ -76,6 +79,7 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
     private fun snapshotInside(): FamilySnapshot {
         val sql = database.openHelper.writableDatabase
         SyncSchema.initialize(sql) // Also supports test builders without an Android callback.
+        val familyChallenges = FamilyChallengeRepository(database, database.familyChallengeDao()).snapshotLedgerInside()
         val identity = database.syncDao().identity()
         val revisions = database.syncDao().revisions().associateBy { "${it.kind}:${it.childId}:${it.recordKey}" }
         fun stamp(kind: SyncRecordKind, childId: String, key: String): SyncStamp {
@@ -206,7 +210,8 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             childSettings = childSettings, memorizationPlans = memorizationPlans, passageAttempts = passageAttempts,
             exerciseAttempts = exerciseAttempts, rewardDefinitions = rewardDefinitions,
             rewardGrants = rewardGrants, rewardRedemptions = rewardRedemptions,
-            rewardDecisions = rewardDecisions, gardenCustomizations = gardenCustomizations)
+            rewardDecisions = rewardDecisions, gardenCustomizations = gardenCustomizations,
+            familyChallenges = familyChallenges)
     }
 
     private fun applyInside(value: FamilySnapshot) {
@@ -214,6 +219,12 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
         val identity = database.syncDao().identity()
         identity.familyId = value.familyId; identity.sequence = value.sequence; identity.suppressTracking = true
         database.syncDao().upsertIdentity(identity)
+        database.familyChallengeDao().deleteOtherFamilies(value.familyId)
+        value.familyChallenges?.let { ledger ->
+            database.familyChallengeDao().upsert(FamilyChallengeLedgerEntity().also {
+                it.familyId = value.familyId; it.ledger = FamilyChallengeCodec.encode(ledger)
+            })
+        }
         // Only merged, active tombstones delete rows; a stale deletion cannot erase a newer row.
         val live = mutableSetOf<String>()
         fun revision(kind: SyncRecordKind, id: String, key: String, stamp: SyncStamp) {

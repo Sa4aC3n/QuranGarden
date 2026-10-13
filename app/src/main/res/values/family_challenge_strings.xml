@@ -6,7 +6,7 @@
     <string name="challenge_child_audience">الاسم المستعار والتقدم يظهران للمشاركين في هذه الأسرة فقط. لا توجد لوحة عامة.</string>
     <string name="challenge_parent_consent">إنشاء التحدي والدعوة وإدارة المشاركة تحتاج تأكيد ولي الأمر برقم PIN جديد. يوافق على اسم مستعار خاص قبل الدعوة.</string>
     <string name="challenge_optional">المشاركة اختيارية. يمكن رفض الدعوة أو المغادرة؛ لا تتغير إنجازات الحفظ أو المكافآت.</string>
-    <string name="challenge_verified_recall">تسميع أكد ولي الأمر نجاحه</string>
+    <string name="challenge_verified_recall">مراجعة آية مستحقة أضافت رصيدًا بعد تأكيد الوالد</string>
     <string name="challenge_connected_passage">مقاطع متصلة أكد ولي الأمر نجاحها</string>
     <string name="challenge_duration">المدة بالأيام: %1$d</string>
     <string name="challenge_target_label">هدف التدريب المؤكد</string>
@@ -38,4 +38,17 @@
     <string name="challenge_status_left">انتهت المشاركة باختيار الطفل</string>
     <string name="challenge_status_revoked">أنهى ولي الأمر المشاركة</string>
     <string name="challenge_status_expired">انتهت صلاحية الدعوة</string>
+    <string name="challenge_alias_review">الاسم المستعار يحتاج مراجعتك بعد تغيير بيانات الأسرة. لوحة المشاركين محجوبة؛ يمكنك إنهاء المشاركة أو بدء تحدٍ جديد باسم خاص.</string>
+    <string name="challenge_alias_hidden">يحتاج الاسم المستعار مراجعة الوالد قبل عرضه. يمكنك رفض الدعوة أو مغادرة التحدي في أي وقت.</string>
+    <string name="challenge_alias_board_held">لوحة الأسرة محجوبة مؤقتًا حتى يراجع الوالد الأسماء المستعارة. تقدمك محفوظ.</string>
+    <string name="challenge_confirm_create">أوافق على إنشاء هذا التحدي الاختياري الخاص بأطفال أسرتي، بالمدة والهدف الظاهرين.</string>
+    <string name="challenge_confirm_invite">أوافق على دعوة هذا الطفل إلى هذا التحدي بالاسم المستعار والهدف الظاهرين. له حرية الرفض أو المغادرة؛ لا تظهر هويته للعامة.</string>
+    <string name="challenge_confirm_goal">أوافق على تعديل الهدف قبل قبول أي طفل المشاركة. هذا لا يغير رصيد حفظ الآيات.</string>
+    <string name="challenge_confirm_revoke">أوافق على إنهاء مشاركة هذا الطفل وسحب موافقة عرض اسمه المستعار في لوحة التحدي. إنجازات حفظه محفوظة.</string>
+    <string name="challenge_confirm_cancel">أوافق على إلغاء هذا التحدي الخاص. إنجازات الحفظ والمكافآت محفوظة.</string>
+    <string name="challenge_goal_new">الهدف الجديد لكل مشارك: %1$d</string>
+    <string name="challenge_confirm_checked">راجعت هذا الإجراء وأوافق عليه بصفتي ولي الأمر.</string>
+    <string name="challenge_for_child">الطفل المختار: %1$s</string>
+    <string name="challenge_unavailable">تغيّر التحدي أو الدعوة أو إذن المشاركة. راجع أحدث البيانات ثم حاول مجددًا.</string>
+    <string name="challenge_sharing_deferred">تعلمك وإنجازاتك المكتسبة محفوظة. تحديث المشاركة الأسرية ينتظر مراجعة الوالد؛ قد لا تعرض اللوحة آخر تدريب لك بعد.</string>
 </resources>

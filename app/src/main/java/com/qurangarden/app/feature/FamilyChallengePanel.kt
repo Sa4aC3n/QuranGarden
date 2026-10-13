@@ -57,6 +57,8 @@ class FamilyChallengePanelItem(
     progress: List<FamilyChallengePrivateProgress> = emptyList(),
     val cancelled: Boolean = false,
     val canUpdateGoal: Boolean = false,
+    val privateProgressUnavailable: Boolean = false,
+    val aliasNeedsParentReview: Boolean = false,
 ) {
     val progress: List<FamilyChallengePrivateProgress> = Collections.unmodifiableList(progress.toList())
     init {
@@ -76,6 +78,7 @@ class ParentFamilyChallengePanelState(
     items: List<FamilyChallengePanelItem>,
     val now: Instant,
     val busy: Boolean = false,
+    val sharingDeferred: Boolean = false,
 ) {
     val items: List<FamilyChallengePanelItem> = Collections.unmodifiableList(items.toList())
     init {
@@ -84,6 +87,7 @@ class ParentFamilyChallengePanelState(
             item.challenge.ownerParentId == ownerParentId &&
             (item.invitation == null || item.invitation.childId == scope.childId) })
     }
+    fun copyWithBusy(busy: Boolean) = ParentFamilyChallengePanelState(scope, ownerParentId, items, now, busy, sharingDeferred)
 }
 
 class ChildFamilyChallengePanelState(
@@ -91,14 +95,18 @@ class ChildFamilyChallengePanelState(
     items: List<FamilyChallengePanelItem>,
     val now: Instant,
     val busy: Boolean = false,
+    val hiddenUnsafeInvitations: Int = 0,
+    val sharingDeferred: Boolean = false,
 ) {
     val items: List<FamilyChallengePanelItem> = Collections.unmodifiableList(items.toList())
     init {
+        require(hiddenUnsafeInvitations >= 0)
         require(this.items.distinctBy { it.challenge.id }.size == this.items.size)
         require(this.items.all { item -> item.challenge.familyId == scope.familyId &&
             item.invitation?.childId == scope.childId && !item.canUpdateGoal &&
             (item.progress.isEmpty() || item.membership == FamilyChallengeMembershipStatus.ACTIVE && !item.cancelled) })
     }
+    fun copyWithBusy(busy: Boolean) = ChildFamilyChallengePanelState(scope, items, now, busy, hiddenUnsafeInvitations, sharingDeferred)
 }
 
 interface FamilyChallengePanelActions {
@@ -132,6 +140,7 @@ fun ParentFamilyChallengePanel(state: ParentFamilyChallengePanelState, actions: 
             Text(stringResource(R.string.challenge_local_audience))
             Text(stringResource(R.string.challenge_parent_consent))
             Text(stringResource(R.string.challenge_optional))
+            if (state.sharingDeferred) Text(stringResource(R.string.challenge_sharing_deferred))
             FamilyChallengeFocus.entries.forEach { option ->
                 FilterChip(focus == option, { focus = option }, enabled = !state.busy,
                     label = { Text(stringResource(option.challengeTitle())) })
@@ -167,6 +176,7 @@ fun ParentFamilyChallengePanel(state: ParentFamilyChallengePanelState, actions: 
                 }
                 item.invitation?.let { invite ->
                     Text(stringResource(R.string.challenge_alias_value, invite.alias))
+                    if (item.aliasNeedsParentReview) Text(stringResource(R.string.challenge_alias_review))
                     Text(stringResource(requireNotNull(item.membership).challengeTitle()))
                     if (item.membership == FamilyChallengeMembershipStatus.INVITED || item.membership == FamilyChallengeMembershipStatus.ACTIVE) {
                         ChallengeButton(R.string.challenge_revoke_pin, !state.busy) {
@@ -196,22 +206,26 @@ fun ChildFamilyChallengePanel(state: ChildFamilyChallengePanelState, actions: Fa
             ChallengeHeading(R.string.challenge_child_title)
             Text(stringResource(R.string.challenge_child_audience))
             Text(stringResource(R.string.challenge_optional))
+            if (state.sharingDeferred) Text(stringResource(R.string.challenge_sharing_deferred))
+            if (state.hiddenUnsafeInvitations > 0) Text(stringResource(R.string.challenge_alias_hidden))
             if (state.items.isEmpty()) Text(stringResource(R.string.challenge_none_child))
             state.items.take(shown).forEach { item ->
                 val invite = requireNotNull(item.invitation)
                 ChallengeDetails(item)
-                Text(stringResource(R.string.challenge_alias_value, invite.alias))
+                if (item.aliasNeedsParentReview) Text(stringResource(R.string.challenge_alias_hidden))
+                else Text(stringResource(R.string.challenge_alias_value, invite.alias))
                 Text(stringResource(requireNotNull(item.membership).challengeTitle()))
                 val open = !item.cancelled && state.now < item.challenge.endsAt
                 if (open && item.membership == FamilyChallengeMembershipStatus.INVITED && state.now < invite.expiresAt) {
-                    ChallengeButton(R.string.challenge_accept, !state.busy) {
+                    ChallengeButton(R.string.challenge_accept, !state.busy && !item.aliasNeedsParentReview) {
                         actions.acceptFamilyChallenge(state.scope, invite.id, invite.code, item.targetCount)
                     }
-                    ChallengeButton(R.string.challenge_decline, !state.busy) { actions.declineFamilyChallenge(state.scope, invite.id) }
                 }
-                if (item.membership == FamilyChallengeMembershipStatus.ACTIVE && !item.cancelled) {
-                    ChallengeProgress(item)
-                    if (open) ChallengeButton(R.string.challenge_submit_stored, !state.busy) {
+                if (item.membership == FamilyChallengeMembershipStatus.INVITED || item.membership == FamilyChallengeMembershipStatus.EXPIRED)
+                    ChallengeButton(R.string.challenge_decline, !state.busy) { actions.declineFamilyChallenge(state.scope, invite.id) }
+                if (item.membership == FamilyChallengeMembershipStatus.ACTIVE) {
+                    if (!item.cancelled) ChallengeProgress(item)
+                    if (open && !item.aliasNeedsParentReview) ChallengeButton(R.string.challenge_submit_stored, !state.busy) {
                         actions.submitStoredFamilyChallengeEvidence(state.scope, invite.id)
                     }
                     ChallengeButton(R.string.challenge_leave, !state.busy) { actions.leaveFamilyChallenge(state.scope, invite.id) }
@@ -233,6 +247,7 @@ fun ChildFamilyChallengePanel(state: ChildFamilyChallengePanelState, actions: Fa
 }
 
 @Composable private fun ChallengeProgress(item: FamilyChallengePanelItem) {
+    if (item.privateProgressUnavailable) Text(stringResource(R.string.challenge_alias_board_held))
     if (item.progress.isNotEmpty()) {
         ChallengeHeading(R.string.challenge_private_progress)
         Text(stringResource(R.string.challenge_no_ranking))

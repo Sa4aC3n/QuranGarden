@@ -24,8 +24,8 @@ import com.qurangarden.app.quran.AyahAudioState
 import java.time.Instant
 
 enum class ChildTab { GARDEN, LEARN, REVIEW, ACHIEVEMENTS, BAG }
-enum class GateAction { OPEN_PARENT, VERIFY_SESSION, VERIFY_PASSAGE, VERIFY_REWARD_APPROVAL, VERIFY_REWARD_DELIVERY }
-enum class UiNotice { INVALID_PIN, PIN_MISMATCH, WRONG_PIN, PIN_LOCKED, INVALID_PROFILE, STORAGE_ERROR, SOURCE_ERROR, SAVED, COMPLETED, REVIEW_FAILED, SESSION_IN_PROGRESS, PARENT_ACCESS_EXPIRED, PASSAGE_SAVED, PASSAGE_NEEDS_PRACTICE, REWARD_UNAVAILABLE, CUSTOMIZATION_UNAVAILABLE }
+enum class GateAction { OPEN_PARENT, VERIFY_SESSION, VERIFY_PASSAGE, VERIFY_REWARD_APPROVAL, VERIFY_REWARD_DELIVERY, VERIFY_FAMILY_CHALLENGE }
+enum class UiNotice { INVALID_PIN, PIN_MISMATCH, WRONG_PIN, PIN_LOCKED, INVALID_PROFILE, STORAGE_ERROR, SOURCE_ERROR, SAVED, COMPLETED, REVIEW_FAILED, SESSION_IN_PROGRESS, PARENT_ACCESS_EXPIRED, PASSAGE_SAVED, PASSAGE_NEEDS_PRACTICE, REWARD_UNAVAILABLE, CUSTOMIZATION_UNAVAILABLE, CHALLENGE_UNAVAILABLE, CHALLENGE_SHARING_DEFERRED }
 
 /** A draft belongs to one live parent grant; a new grant cannot reuse it. */
 data class ChildProfileEditRequest(val childId: String, val securityEpoch: Int, val requestId: String,
@@ -63,6 +63,7 @@ data class AppState(
     val parentReport: ParentLearningReport? = null,
     val rewards: ParentRewardsPanelState? = null,
     val rewardConfirmation: RewardConfirmationRequest? = null,
+    val familyChallenges: FamilyChallengeFeatureState = FamilyChallengeFeatureState(),
     val gardenCustomizationSelection: GardenCustomizationSelection? = null,
     val securityEpoch: Int = 0,
     val now: Instant = Instant.now(),
@@ -95,7 +96,7 @@ data class AppState(
         else selectedConfiguration?.settings?.uiLanguage?.languageTag ?: language
 }
 
-interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAuthPanelActions, ParentRewardsPanelActions {
+interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAuthPanelActions, ParentRewardsPanelActions, FamilyChallengePanelActions {
     fun setLanguage(language: String)
     fun advanceFirstRun()
     fun backFirstRun()

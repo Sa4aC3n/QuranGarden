@@ -60,7 +60,7 @@ class RoomPassageSyncTest {
         val evidence = proof(child.id)
         passages.record(evidence, catalog)
         val before = store.snapshot()
-        assertEquals(4, before.schemaVersion)
+        assertEquals(FamilySnapshot.CURRENT_SCHEMA_VERSION, before.schemaVersion)
         assertEquals(1, before.passageAttempts.size)
         assertEquals(evidence.target.kind.name, before.passageAttempts.single().kind)
         val phrase = "synthetic passage restore phrase".toCharArray()

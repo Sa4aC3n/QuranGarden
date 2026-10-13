@@ -1,0 +1,10 @@
+{
+  "fixtureOnly": true,
+  "librarySha256": "3d3fe1e263ee22dc2bd5ef9e5cfa39e58ac7a392b626eb4c061fb67aca53a2e9",
+  "evidenceSha256": {
+    "fixtures/rights.txt": "677b75904083675029c7d6a451801ac5d5e75feed5053ebad8f8cc7aae086686",
+    "fixtures/review.json": "dd7ee1e7135427dffeaef1d8b89f3787a676ba4428d4317d0aee87ea29369294"
+  },
+  "cardContentSha256": "ddf2b8e7f0775b5c83d798d6124377decec5999a097230fe97397fd08602a222",
+  "generator": "Python offline importer canonical_body; secular disposable fixture only"
+}

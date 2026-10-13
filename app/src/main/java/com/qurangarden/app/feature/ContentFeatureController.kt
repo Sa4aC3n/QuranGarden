@@ -8,6 +8,9 @@ import com.qurangarden.core.downloads.AudioDownloadError
 import com.qurangarden.app.journey.JourneyRepository
 import com.qurangarden.app.quran.*
 import com.qurangarden.app.quran.meanings.*
+import com.qurangarden.app.content.*
+import com.qurangarden.core.content.*
+import com.qurangarden.core.model.AppLanguage
 import com.qurangarden.app.reminders.HabitReminderEnableResult
 import com.qurangarden.app.reminders.HabitReminderScheduler
 import com.qurangarden.core.journey.*
@@ -77,13 +80,19 @@ class ContentFeatureController(
     private var guidedRequestId: Long? = null
     private var guidedWasPlaying = false
     private var guidedOpeningId = 0L
+    private val passiveListening = PassiveListeningController(context, ::passiveEligibility)
+    private var passivePanelChild: String? = null
     private val guidedPreferences = GuidedAudioPreferencesStore(context)
+    private var reviewedLibrary: ReviewedContentLibrary? = null
+    @Volatile private var reviewedRequest: ReviewedCardPanelModel? = null
+    @Volatile private var reviewedJourney: Pair<JourneyKey, Int>? = null
 
     private data class PendingMeaningReview(val id: String, val key: JourneyKey, val index: Int,
         val targets: List<AyahKey>, val securityEpoch: Int)
     private class HabitReminderAuthorizationException : IllegalStateException("Fresh parent authorization is required.")
 
     init {
+        scope.launch { passiveListening.state.collect { renderCompanion() } }
         scope.launch { downloads.state.collect { refreshDownloads() } }
         scope.launch { audio.state.collect { playback ->
             renderCompanion()
@@ -123,6 +132,8 @@ class ContentFeatureController(
         sourceSections = (AndroidQuranProvider(context.assets).load() as? QuranLoadResult.Available)
             ?.sections?.takeIf { runCatching { it.validateAgainst(quran) }.isSuccess }
         loadMeanings()
+        reviewedLibrary = (AndroidReviewedContentProvider(context.assets).load(quran) as?
+            ReviewedContentLoadResult.Available)?.library
         audioCatalog = try { withContext(Dispatchers.IO) { AndroidAudioCatalogLoader(context.assets).load(quran) } }
             catch (_: Exception) { null }
         try { downloads.initialize() } catch (_: Exception) { /* typed unavailable source shown */ }
@@ -193,6 +204,7 @@ class ContentFeatureController(
         refreshInlineMeanings()
         val snapshot = appState()
         val child = snapshot.child
+        if (reviewedRequest?.scope?.belongsTo(snapshot, isForeground()) != true) closeReviewedContent()
         if (guided != null && hiddenRecallVisible(snapshot)) closeGuidedAudio()
         if (pendingNotificationPermission?.let { it.childId != child?.id ||
             it.securityEpoch != snapshot.securityEpoch || !isParentAuthorized() || !isForeground() } == true) {
@@ -203,15 +215,24 @@ class ContentFeatureController(
         }
         refreshDownloads()
         if (child == null || catalog == null) {
-            stop()
+            // Loading a recreated Activity does not revoke a process-live, explicitly started
+            // service. Once loading finishes, absent owner/source data is a real revocation.
+            stop(preservePassiveListening = snapshot.loading && !snapshot.fatalStorageError)
             companion = null
             clearGuidedAudio()
             mutable.update { it.copy(journeys = JourneysPanelModel(), habits = HabitAnchorsPanelModel(),
-                companion = null, meaning = meaningFor(null), selectedJourneyType = null) }
+                companion = null, meaning = meaningFor(null), selectedJourneyType = null, reviewedLibrary = null) }
             return
         }
-        if (companionChild != child.id) {
-            stop(); companion = null; selectedMeaning = null; companionChild = child.id
+        val activePassive = passiveListening.state.value.takeIf { it.childId?.toString() == child.id &&
+            it.phase in setOf(PassiveListeningPhase.PLAYING, PassiveListeningPhase.PAUSED) }
+        if (companionChild != child.id || companion == null && activePassive != null) {
+            val active = activePassive
+            val saved = active?.let { journeys.companion(child.id) }?.takeIf { saved ->
+                saved.session.mode == active?.mode && saved.session.ayahs.all { catalog?.verse(it) != null }
+            }
+            stop(preservePassiveListening = saved != null)
+            companion = saved; selectedMeaning = null; companionChild = child.id
             clearGuidedAudio()
             mutable.update { it.copy(companion = null, selectedJourneyType = null) }
         }
@@ -220,7 +241,7 @@ class ContentFeatureController(
         val candidates = (proposed + snapshot.progress.map { it.ayah }).toSet()
         // Stored plans are read atomically by JourneyRepository. Content availability must not
         // depend on an older UI proposal, a browser range, or a clock boundary between the calls.
-        val content = JourneyContentAvailability(verifiedMeaningAyahs = availableMeaningAyahs())
+        val content = journeyContent(snapshot)
         val plans = JourneyType.entries.map { type ->
             if (type == JourneyType.EVENING) journeys.previewToday(child.id, type, proposed, content)
             else journeys.today(child.id, type, proposed, content)
@@ -231,6 +252,11 @@ class ContentFeatureController(
         val selected = mutable.value.selectedJourneyType?.let { type -> plans.firstOrNull { it.key.type == type } }
         val key = snapshot.session?.takeIf { snapshot.sessionVisible }?.let { AyahKey(it.surah, it.rangeStart) } ?: selectedMeaning
         mutable.update { it.copy(
+            reviewedLibrary = reviewedScope(snapshot)?.let { identity ->
+                ReviewedLibraryPanelModel(identity, ReviewedContentUse.entries.associateWith { use ->
+                    reviewedLibrary?.query(use, identity.ageBand, identity.language)?.size ?: 0
+                }, reviewedLibrary?.contentVersion)
+            },
             meaning = meaningFor(key),
             journeys = JourneysPanelModel(plans.map { JourneyChoicePanelModel(it.key.type, it.key.localDate,
                 it.completedCount, it.items.size, it.completedAt != null) }, selected?.panel(),
@@ -246,6 +272,7 @@ class ContentFeatureController(
                 permissionPending = pendingNotificationPermission != null),
         ) }
         renderCompanion()
+        if (!snapshot.loading && isForeground()) passiveListening.onForeground()
         renderJourneyMeanings()
     }
 
@@ -267,21 +294,35 @@ class ContentFeatureController(
     override fun reloadMeanings() = mutate { loadMeanings(); refreshChild() }
     override fun showMeaning(key: AyahKey) = mutate {
         if (catalog?.verse(key) == null) return@mutate
+        revokePassiveListening()
         selectedMeaning = key; mutable.update { it.copy(meaning = meaningFor(key)) }
     }
     override fun openJourney(type: JourneyType) = mutate {
+        revokePassiveListening()
         mutable.update { it.copy(selectedJourneyType = type) }; refreshChild()
     }
     override fun runJourneyStep(type: JourneyType, index: Int) = mutate {
         val snapshot = appState()
         val child = snapshot.child ?: return@mutate
         val proposed = proposedAyahs(snapshot, checkNotNull(catalog))
-        val content = JourneyContentAvailability(verifiedMeaningAyahs = availableMeaningAyahs())
+        val content = journeyContent(snapshot)
         val plan = journeys.today(child.id, type, proposed, content)
         if (!isForeground() || appState().selectedChildId != child.id ||
             appState().securityEpoch != snapshot.securityEpoch) return@mutate
         val key = plan.key
         val item = plan.currentItem?.takeIf { it.index == index } ?: return@mutate
+        revokePassiveListening()
+        if (item.kind == JourneyStepKind.WHY_CARD || item.kind == JourneyStepKind.CLOSING_CARD) {
+            val identity = reviewedScope(snapshot)?.takeIf { it.belongsTo(appState(), isForeground()) } ?: return@mutate
+            val use = if (item.kind == JourneyStepKind.WHY_CARD) ReviewedContentUse.WHY else ReviewedContentUse.CLOSING
+            val card = reviewedLibrary?.query(use, identity.ageBand, identity.language)
+                ?.firstOrNull { it.id == item.contentId } ?: return@mutate
+            reviewedJourney = key to index
+            reviewedRequest = ReviewedCardPanelModel(UUID.randomUUID().toString(), identity, use,
+                listOf(card), journeyActivity = true)
+            mutable.update { it.copy(reviewedCard = reviewedRequest) }
+            return@mutate
+        }
         if (item.kind == JourneyStepKind.LINK || item.kind == JourneyStepKind.CONNECTED_RECITATION) {
             val missing = journeys.missingPassageTargets(key, index)
             if (!isForeground() || appState().selectedChildId != child.id ||
@@ -330,6 +371,68 @@ class ContentFeatureController(
     override fun closeJourneyMeanings() {
         pendingMeaningReview = null
         mutable.update { it.copy(journeyMeanings = null) }
+    }
+
+    private fun reviewedScope(snapshot: AppState): ReviewedContentScope? = snapshot.child?.let { child ->
+        ReviewedContentScope(ChildId.parse(child.id), snapshot.securityEpoch, child.ageBand,
+            if (snapshot.displayLanguage == "ar") AppLanguage.ARABIC else AppLanguage.ENGLISH)
+    }
+
+    private fun journeyContent(snapshot: AppState): JourneyContentAvailability {
+        val identity = reviewedScope(snapshot)
+        val date = snapshot.now.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        fun daily(use: ReviewedContentUse) = identity?.let {
+            reviewedLibrary?.daily(date, use, it.ageBand, it.language)?.id
+        }
+        return JourneyContentAvailability(daily(ReviewedContentUse.WHY), daily(ReviewedContentUse.CLOSING),
+            availableMeaningAyahs())
+    }
+
+    override fun openReviewedContent(use: ReviewedContentUse, ayah: AyahKey?) = mutate {
+        val identity = reviewedScope(appState())?.takeIf { it.belongsTo(appState(), isForeground()) } ?: return@mutate
+        if (ayah != null && catalog?.verse(ayah) == null) return@mutate
+        val cards = reviewedLibrary?.query(use, identity.ageBand, identity.language)
+            ?.filter { ayah == null || ayah in it.ayahReferences }.orEmpty()
+        if (cards.isEmpty()) return@mutate
+        revokePassiveListening()
+        reviewedJourney = null
+        reviewedRequest = ReviewedCardPanelModel(UUID.randomUUID().toString(), identity, use, cards, ayah)
+        mutable.update { it.copy(reviewedCard = reviewedRequest) }
+    }
+
+    override fun selectReviewedCard(requestId: String, position: Int) = mutate {
+        val request = reviewedRequest?.takeIf { it.requestId == requestId && !it.journeyActivity &&
+            it.scope.belongsTo(appState(), isForeground()) && position in it.cards.indices } ?: return@mutate
+        reviewedRequest = request.copy(requestId = UUID.randomUUID().toString(), position = position)
+        mutable.update { it.copy(reviewedCard = reviewedRequest) }
+    }
+
+    override fun acknowledgeReviewedCard(requestId: String) = mutate {
+        val request = reviewedRequest?.takeIf { it.requestId == requestId &&
+            it.scope.belongsTo(appState(), isForeground()) } ?: return@mutate
+        val supplied = reviewedLibrary?.query(request.use, request.scope.ageBand, request.scope.language).orEmpty()
+        if (request.cards.any { card -> supplied.none { it == card } }) return@mutate
+        reviewedJourney?.let { (key, index) ->
+            val plan = journeys.get(key) ?: return@mutate
+            val item = plan.currentItem?.takeIf { it.index == index } ?: return@mutate
+            val use = when (item.kind) {
+                JourneyStepKind.WHY_CARD -> ReviewedContentUse.WHY
+                JourneyStepKind.CLOSING_CARD -> ReviewedContentUse.CLOSING
+                else -> return@mutate
+            }
+            if (key.childId != request.scope.childId || use != request.use ||
+                request.cards.singleOrNull()?.id != item.contentId) return@mutate
+            journeys.completeReviewedCard(key, index, checkNotNull(item.contentId), item.kind) {
+                check(reviewedRequest == request && request.scope.belongsTo(appState(), isForeground()))
+            }
+        }
+        closeReviewedContent()
+        refreshChild()
+    }
+
+    override fun closeReviewedContent() {
+        reviewedRequest = null; reviewedJourney = null
+        mutable.update { it.copy(reviewedCard = null) }
     }
 
     override fun saveHabit(type: HabitAnchorType, journeyType: JourneyType, labelAr: String, labelEn: String,
@@ -501,16 +604,19 @@ class ContentFeatureController(
     }
     private fun mayPlay() = isForeground() && appState().selectedChildId == companionChild &&
         !appState().parentOpen && appState().gateAction == null && appState().passageRecall == null &&
+        appState().practice == null && !appState().sessionVisible && !appState().settingsOpen &&
         mutable.value.companion != null
     override fun playCompanion() {
         val current = companion ?: return
-        if (mayPlay()) { playbackEpoch++; continuePlayback = true; audio.play(current.currentAyah)
+        if (mayPlay()) { revokePassiveListening(); playbackEpoch++; continuePlayback = true; audio.play(current.currentAyah)
             companionRequestId = audio.state.value.requestId }
     }
     override fun pauseCompanion() { playbackEpoch++; continuePlayback = false; companionRequestId = null
         audio.pause(); renderCompanion() }
     override fun closeCompanion() { stop(); companion = null; listeningJourney = null; mutable.update { it.copy(companion = null) } }
-    fun stop() {
+    fun stop(preservePassiveListening: Boolean = false) {
+        if (!preservePassiveListening) revokePassiveListening()
+        closeReviewedContent()
         discardNotificationPermission()
         guidedOpeningId++
         playbackEpoch++; continuePlayback = false; companionRequestId = null
@@ -518,16 +624,68 @@ class ContentFeatureController(
         guided = guided?.let(GuidedRepetition::pause)
         audio.stop(); renderGuidedAudio()
     }
+
+    private fun passiveEligibility(): PassiveListeningEligibility {
+        val current = appState()
+        return PassiveListeningAccess.eligibility(current, isForeground(), companion != null, guided != null)
+    }
+
+    fun passiveListeningPlan(timerMinutes: Int): PassiveListeningPlan? {
+        val current = companion ?: return null
+        if (timerMinutes !in 1..60 || current.session.childId.toString() != companionChild) return null
+        return PassiveListeningPlan(current, timerMinutes).takeIf { passiveEligibility().mayStart(it) }
+    }
+
+    private fun passiveScopeMatches(childId: String, epoch: Int): Boolean = PassiveListeningAccess.mayUseControls(
+        appState(), isForeground(), companionChild, companion != null, guided != null, childId, epoch)
+
+    override fun startPassiveListening(childId: String, securityEpoch: Int, timerMinutes: Int) {
+        if (!passiveScopeMatches(childId, securityEpoch)) return
+        val plan = passiveListeningPlan(timerMinutes) ?: return
+        stop(preservePassiveListening = true)
+        listeningJourney = null
+        passivePanelChild = childId
+        passiveListening.start(plan)
+        renderCompanion()
+    }
+
+    override fun pausePassiveListening(childId: String, securityEpoch: Int) {
+        if (passiveScopeMatches(childId, securityEpoch)) passiveListening.pause()
+    }
+
+    override fun resumePassiveListening(childId: String, securityEpoch: Int) {
+        if (passiveScopeMatches(childId, securityEpoch)) passiveListening.resume()
+    }
+
+    override fun stopPassiveListening(childId: String, securityEpoch: Int) {
+        if (passiveScopeMatches(childId, securityEpoch)) { revokePassiveListening(); renderCompanion() }
+    }
+
+    fun revokePassiveListening() {
+        passiveListening.stop()
+        passivePanelChild = null
+    }
+
+    fun onAudioBackground() { passiveListening.onBackground(); stop(preservePassiveListening = true) }
+    fun onAudioForeground() {
+        if (!appState().loading) passiveListening.onForeground()
+        renderCompanion()
+    }
+    fun detachPassiveListening() { passiveListening.detach() }
     private fun renderCompanion() {
         val current = companion ?: return
         if (appState().selectedChildId != companionChild) return
         val playback = audio.state.value
+        val passive = passiveListening.state.value.takeIf {
+            it.childId?.toString() == companionChild || it.childId == null && passivePanelChild == companionChild
+        }
         mutable.update { it.copy(companion = CompanionPanelModel(current.session.mode, current.session.ayahs,
             current.currentAyahIndex, catalog?.verse(current.currentAyah)?.arabic,
             playback.availability == AudioAvailability.AVAILABLE,
             playback.key == current.currentAyah && playback.phase == AudioPlaybackPhase.PLAYING,
             playback.phase == AudioPlaybackPhase.BUFFERING, current.session.repeatCount,
-            audioError = playback.error != null)) }
+            audioError = playback.error != null, childId = companionChild, securityEpoch = appState().securityEpoch,
+            passiveListening = passive)) }
     }
 
     override fun openGuidedAudio(key: AyahKey) {
@@ -703,6 +861,8 @@ class ContentFeatureController(
             buffering = current.phase == GuidedPlaybackPhase.PLAYING && playback.phase == AudioPlaybackPhase.BUFFERING,
             downloaded = playback.key == current.currentAyah && playback.playbackSource == AudioPlaybackSource.DOWNLOADED,
             audioError = current.phase == GuidedPlaybackPhase.ERROR,
+            ageBand = owner.child?.ageBand,
+            childId = guidedChild, securityEpoch = guidedSecurityEpoch,
         )) }
     }
 

@@ -1,5 +1,8 @@
 package com.qurangarden.core.sync
 
+import com.qurangarden.core.journey.FamilyChallenges
+import com.qurangarden.core.model.ChildId
+
 import com.qurangarden.core.model.MemorizationStatus
 
 /** Deterministic, idempotent snapshot union. Never adds recall counts or awards progress. */
@@ -186,6 +189,16 @@ object FamilySnapshotMerger {
                 }
                 latest(a, b, a.stamp, b.stamp)
             }).filter { it.childId in alive && visible(SyncRecordKind.GARDEN_CUSTOMIZATION, it.childId, it.childId, it.stamp) }
+        // An old client may know only child deletion. Apply that permanent privacy boundary to
+        // the family-owned challenge aggregate without erasing another participant's records.
+        val familyChallenges = when {
+            local.familyChallenges == null -> incoming.familyChallenges
+            incoming.familyChallenges == null -> local.familyChallenges
+            else -> FamilyChallenges.merge(local.familyChallenges, incoming.familyChallenges)
+        }?.let { ledger ->
+            val relevant = ledger.invitations.map { it.childId }.toSet() + ledger.deletedChildren
+            FamilyChallenges.forgetChildren(ledger, deadChildren.map(ChildId::parse).toSet().intersect(relevant))
+        }
         // This final validation happens before the importer starts its transaction. Incoherent
         // journey evidence/order aborts rather than silently manufacturing completion.
         return FamilySnapshot(schemaVersion = maxOf(local.schemaVersion, incoming.schemaVersion),
@@ -198,7 +211,7 @@ object FamilySnapshotMerger {
             memorizationPlans = memorizationPlans, passageAttempts = passageAttempts,
             exerciseAttempts = exerciseAttempts, rewardDefinitions = rewardDefinitions, rewardGrants = rewardGrants,
             rewardRedemptions = rewardRedemptions, rewardDecisions = rewardDecisions,
-            gardenCustomizations = gardenCustomizations).validate()
+            gardenCustomizations = gardenCustomizations, familyChallenges = familyChallenges).validate()
     }
 
     /** Caller must obtain explicit fresh authorization for this separate import action. */
@@ -211,7 +224,9 @@ object FamilySnapshotMerger {
         require(owned(local).intersect(owned(incoming)).isEmpty()) {
             "Unrelated families contain colliding child UUIDs; import is refused."
         }
-        return merge(local, incoming.copy(familyId = local.familyId))
+        // Private participation/alias consent applies to its original family audience only.
+        // An authorized educational-data import does not silently transfer that social consent.
+        return merge(local, incoming.copy(familyId = local.familyId, familyChallenges = null))
     }
 
     private fun compareMutation(a: SyncStamp, b: SyncStamp): Int =

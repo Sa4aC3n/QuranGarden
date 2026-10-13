@@ -3,6 +3,7 @@ package com.qurangarden.app.feature
 import com.qurangarden.core.journey.*
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.audio.RepetitionMode
+import com.qurangarden.core.content.ReviewedContentUse
 
 data class ContentFeatureState(
     val meaning: MeaningPanelModel = MeaningPanelModel(),
@@ -15,6 +16,8 @@ data class ContentFeatureState(
     val guidedAudio: GuidedAudioPanelModel? = null,
     val selectedJourneyType: JourneyType? = null,
     val notificationPermissionRequest: HabitReminderPermissionRequest? = null,
+    val reviewedLibrary: ReviewedLibraryPanelModel? = null,
+    val reviewedCard: ReviewedCardPanelModel? = null,
 )
 
 /** Transient, explicit parent intent. It never survives a revoked parent grant or app restart. */
@@ -35,6 +38,10 @@ data class JourneyMeaningsPanelModel(
 )
 
 interface ContentFeatureActions : AudioDownloadPanelActions {
+    fun openReviewedContent(use: ReviewedContentUse, ayah: AyahKey? = null)
+    fun selectReviewedCard(requestId: String, position: Int)
+    fun acknowledgeReviewedCard(requestId: String)
+    fun closeReviewedContent()
     fun reloadMeanings()
     fun showMeaning(key: AyahKey)
     fun openJourney(type: JourneyType)
@@ -53,6 +60,10 @@ interface ContentFeatureActions : AudioDownloadPanelActions {
     fun playCompanion()
     fun pauseCompanion()
     fun closeCompanion()
+    fun startPassiveListening(childId: String, securityEpoch: Int, timerMinutes: Int)
+    fun pausePassiveListening(childId: String, securityEpoch: Int)
+    fun resumePassiveListening(childId: String, securityEpoch: Int)
+    fun stopPassiveListening(childId: String, securityEpoch: Int)
     fun openGuidedAudio(key: AyahKey)
     fun configureGuidedAudio(startAyah: Int, endAyah: Int, mode: RepetitionMode,
         repeatCount: Int, pauseMillis: Long, playbackRate: Float)

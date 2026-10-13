@@ -26,7 +26,7 @@ import com.qurangarden.app.sync.SyncSchema;
         MemorizationPlanEntity.class, PassageAttemptEntity.class, ExerciseAttemptEntity.class,
         ParentRewardDefinitionEntity.class, ParentRewardGrantEntity.class,
         ParentRewardRedemptionEntity.class, ParentRewardDecisionEntity.class,
-        GardenCustomizationEntity.class}, version = 5, exportSchema = true)
+        GardenCustomizationEntity.class, FamilyChallengeLedgerEntity.class}, version = 6, exportSchema = true)
 public abstract class QuranGardenDatabase extends RoomDatabase {
     public abstract QuranGardenDao dao();
     public abstract JourneyDao journeyDao();
@@ -36,6 +36,7 @@ public abstract class QuranGardenDatabase extends RoomDatabase {
     public abstract ExerciseAttemptDao exerciseAttemptDao();
     public abstract ParentRewardDao parentRewardDao();
     public abstract GardenCustomizationDao gardenCustomizationDao();
+    public abstract FamilyChallengeDao familyChallengeDao();
 
     /** Adds new owned-data tables while retaining the original children and all recall history. */
     public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
@@ -75,6 +76,14 @@ public abstract class QuranGardenDatabase extends RoomDatabase {
         }
     };
 
+    /** Private challenges are family-owned; deletion of a child never cascades another child. */
+    public static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase database) {
+            FamilyChallengeSchema.INSTANCE.create(database);
+            SyncSchema.INSTANCE.initialize(database);
+        }
+    };
+
     /** Family/device identity and tracking are local metadata, never a cloud opt-in or login. */
     public static final Callback CALLBACK = new Callback() {
         @Override public void onCreate(@NonNull SupportSQLiteDatabase database) {
@@ -88,7 +97,7 @@ public abstract class QuranGardenDatabase extends RoomDatabase {
 
     public static QuranGardenDatabase open(Context context) {
         return Room.databaseBuilder(context.getApplicationContext(), QuranGardenDatabase.class,
-                "quran-garden.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                "quran-garden.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .addCallback(CALLBACK).build();
     }
 }

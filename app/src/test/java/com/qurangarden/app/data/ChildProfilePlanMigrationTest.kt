@@ -110,7 +110,7 @@ class ChildProfilePlanMigrationTest {
     @Test fun actualV2MigrationPreservesEveryHistoricalRowIdentityAndAbsentFallback() = runBlocking {
         val db = open()
         val repository = QuranGardenRepository(db)
-        assertEquals(5, db.openHelper.readableDatabase.version)
+        assertEquals(6, db.openHelper.readableDatabase.version)
         assertEquals(before, tables.associateWith { rows(db, it) })
         assertEquals(family, db.syncDao().identity().familyId)
         assertEquals(device, db.syncDao().identity().deviceId)
@@ -162,7 +162,7 @@ class ChildProfilePlanMigrationTest {
         db = open()
         assertEquals(saved, QuranGardenRepository(db).getChildConfiguration(childA))
         assertEquals(expected, expected.keys.associateWith { rows(db, it) })
-        assertEquals(5, db.openHelper.readableDatabase.version)
+        assertEquals(6, db.openHelper.readableDatabase.version)
     }
 
     @Test fun newOwnedTablesEnforceRealForeignKeysAfterMigration() = runBlocking {
@@ -188,7 +188,7 @@ class ChildProfilePlanMigrationTest {
     }
 
     private fun open() = Room.databaseBuilder(context, QuranGardenDatabase::class.java, name)
-        .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4, QuranGardenDatabase.MIGRATION_4_5)
+        .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4, QuranGardenDatabase.MIGRATION_4_5, QuranGardenDatabase.MIGRATION_5_6)
         .addCallback(QuranGardenDatabase.CALLBACK).allowMainThreadQueries().build().also { migrated = it }
 
     private suspend fun save(repository: QuranGardenRepository, childId: String): ChildConfiguration {

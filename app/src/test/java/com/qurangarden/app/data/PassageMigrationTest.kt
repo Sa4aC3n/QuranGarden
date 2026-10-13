@@ -100,7 +100,7 @@ class PassageMigrationTest {
 
     @Test fun threeToFourAddsOnlyEmptyPassageAndExerciseTablesAndPreservesAllThirteenTableRowsAndDefinitions() {
         val db = open()
-        assertEquals(5, db.openHelper.readableDatabase.version)
+        assertEquals(6, db.openHelper.readableDatabase.version)
         assertEquals(beforeRows, tableNames.associateWith { rows(db, it) })
         assertEquals(beforeDefinitions, tableNames.associateWith { table ->
             db.openHelper.readableDatabase.query("SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
@@ -111,7 +111,7 @@ class PassageMigrationTest {
         })
         assertTrue(db.passageRecallDao().list(child).isEmpty())
         assertTrue(db.exerciseAttemptDao().list(child).isEmpty())
-        assertEquals(20, db.openHelper.readableDatabase.query(
+        assertEquals(21, db.openHelper.readableDatabase.query(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('room_master_table','android_metadata','sqlite_sequence')"
         ).use { it.count })
         assertTrue(db.syncDao().revisions().none { it.kind in setOf("PASSAGE_ATTEMPT", "EXERCISE_ATTEMPT") })
@@ -183,7 +183,7 @@ class PassageMigrationTest {
     }
 
     private fun open() = Room.databaseBuilder(context, QuranGardenDatabase::class.java, name)
-        .addMigrations(QuranGardenDatabase.MIGRATION_3_4, QuranGardenDatabase.MIGRATION_4_5).addCallback(QuranGardenDatabase.CALLBACK)
+        .addMigrations(QuranGardenDatabase.MIGRATION_3_4, QuranGardenDatabase.MIGRATION_4_5, QuranGardenDatabase.MIGRATION_5_6).addCallback(QuranGardenDatabase.CALLBACK)
         .allowMainThreadQueries().build().also { database = it }
 
     private fun rows(db: QuranGardenDatabase, table: String): List<List<String?>> =

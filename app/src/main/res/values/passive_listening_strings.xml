@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="passive_listening_day_title">Quran companion</string>
+    <string name="passive_listening_bedtime_title">Bedtime Quran listening</string>
+    <string name="passive_listening_ayah_reference">Quran • %1$d:%2$d</string>
+    <string name="passive_listening_opt_in">Listen with the screen off</string>
+    <string name="passive_listening_hint">Start this optional listening mode to continue with the screen off. It stops when the timer ends. Listening does not count as memorization.</string>
+    <string name="passive_listening_timer">Listening timer in minutes: %1$d</string>
+    <string name="passive_listening_stop">Stop screen-off listening</string>
+    <string name="passive_listening_finished">The listening timer has finished.</string>
+    <string name="passive_listening_error">Listening could not continue. Check the verified recording or connection, then tap to try again.</string>
+    <string name="passive_listening_remaining">Listening time remaining: %1$d:%2$02d</string>
+</resources>

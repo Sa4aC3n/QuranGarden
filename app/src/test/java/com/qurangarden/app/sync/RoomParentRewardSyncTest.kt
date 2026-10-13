@@ -53,7 +53,7 @@ class RoomParentRewardSyncTest {
     @Test fun encryptedFullAdoptionPreservesActualCreditsRequestsExplicitDeliveryAndEarnedDecoration() = runBlocking {
         val fixture = fullFamily()
         val before = store.snapshot()
-        assertEquals(4, before.schemaVersion)
+        assertEquals(FamilySnapshot.CURRENT_SCHEMA_VERSION, before.schemaVersion)
         assertEquals(3, before.rewardGrants.size)
         assertEquals(1, before.rewardRedemptions.size)
         assertEquals(2, before.rewardDecisions.size)

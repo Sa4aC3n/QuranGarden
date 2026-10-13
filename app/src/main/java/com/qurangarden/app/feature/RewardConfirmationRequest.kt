@@ -29,7 +29,7 @@ data class RewardConfirmationRequest(
             state.child == null || state.gateAction != gateAction || state.rewardConfirmation != this ||
             state.settingsOpen || state.profileEdit != null || state.profileCreate != null ||
             state.deleteChildId != null || state.passageRecall != null || state.practice != null ||
-            state.sourceMeaningOverlay != null) return false
+            state.sourceMeaningOverlay != null || state.content.reviewedCard != null) return false
         val panel = state.rewards?.takeIf { it.scope == scope } ?: return false
         if (panel.wallet.redemptions.none { it == redemption }) return false
         val status = panel.wallet.status(redemption.id)
@@ -49,6 +49,7 @@ object ParentRewardAccess {
             !state.sessionVisible && state.passageRecall == null && state.practice == null &&
             state.content.companion == null && state.content.guidedAudio == null &&
             state.content.journeyMeanings == null && state.sourceMeaningOverlay == null &&
+            state.content.reviewedCard == null &&
             state.tab in setOf(ChildTab.ACHIEVEMENTS, ChildTab.BAG)
 
     private fun common(state: AppState, scope: RewardsScope, foreground: Boolean): Boolean =

@@ -42,6 +42,8 @@ class PassageRecallRepository(private val database: QuranGardenDatabase) {
                 return@withTransaction false
             }
             dao.insert(evidence.toEntity())
+            if (evidence.verifiedSuccess) FamilyChallengeRepository(database, database.familyChallengeDao())
+                .contributeStoredEvidenceInside(evidence.childId.toString(), evidence.occurredAt)
             checkMutation(commitGuard)
             true
         }

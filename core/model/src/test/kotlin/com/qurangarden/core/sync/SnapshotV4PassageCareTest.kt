@@ -18,7 +18,7 @@ class SnapshotV4PassageCareTest {
     private fun passage(value: PassageRecallTarget = target) = BackupPassageAttempt("range-proof", child,
         value.kind.name, value.surah, value.startAyah, value.endAyah, value.anchorAyah,
         true, true, false, true, true, 100, stamp())
-    private fun snapshot(value: PassageRecallTarget = target) = FamilySnapshot(familyId = family, deviceId = device,
+    private fun snapshot(value: PassageRecallTarget = target) = FamilySnapshot(schemaVersion = 4, familyId = family, deviceId = device,
         sequence = 10, createdAtMillis = 100,
         children = listOf(BackupChild(child, "Fixture child", "AGES_7_TO_9", 10, 3, stamp())),
         progress = emptyList(), attempts = emptyList(), sessions = emptyList(), unlocks = emptyList(),

@@ -151,6 +151,8 @@ internal fun ChildIdentityFields(draft: ChildProfileDraft, enabled: Boolean) {
 @Composable
 internal fun ChildDailyQuantityFields(draft: ChildProfileDraft, enabled: Boolean) {
     EditorHeading(R.string.cp_daily_quantity)
+    AgeSessionSuggestionPanel(draft.age, enabled = enabled,
+        onApplySuggestedQuantity = { draft.quantity = it })
     Text(pluralStringResource(R.plurals.cp_daily_ayahs, draft.quantity, draft.quantity))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton({ draft.quantity-- }, enabled = enabled && draft.quantity > 1,

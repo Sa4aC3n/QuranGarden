@@ -65,6 +65,51 @@ class JourneyRepositoryTest {
 
     @After fun teardown() { database.close() }
 
+    @Test fun admittedCardReadingCompletesOnlyItsBoundJourneyAndCreatesNoRecallProgress() = runBlocking {
+        val child = family.createChild("Card fixture", AgeBand.AGES_7_TO_9)
+        val plan = journeys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 1)),
+            JourneyContentAvailability(whyCardId = "secular-fixture-card"))
+        val completed = journeys.completeReviewedCard(plan.key, 0, "secular-fixture-card", JourneyStepKind.WHY_CARD) {}
+        assertEquals(JourneyItemStatus.COMPLETED, completed.items.first().status)
+        assertTrue(completed.items.first().evidenceEventIds.isEmpty())
+        assertTrue(database.dao().listProgress(child.id).isEmpty())
+        assertEquals(1, completed.completedCount)
+        assertNull(completed.completedAt)
+    }
+
+    @Test fun wrongCardIdentityOrActivityCannotCompleteAStoredPurposeCard() = runBlocking {
+        val child = family.createChild("Card fixture", AgeBand.AGES_7_TO_9)
+        val plan = journeys.today(child.id, JourneyType.MORNING, content =
+            JourneyContentAvailability(whyCardId = "secular-fixture-card"))
+        reject { journeys.completeReviewedCard(plan.key, 0, "other-fixture", JourneyStepKind.WHY_CARD) {} }
+        reject { journeys.completeReviewedCard(plan.key, 0, "secular-fixture-card", JourneyStepKind.CLOSING_CARD) {} }
+        assertEquals(plan, journeys.get(plan.key))
+    }
+
+    @Test fun revokedCardScopeBeforeOrAfterWritesRollsBackTheWholeAcknowledgement() = runBlocking {
+        val child = family.createChild("Card fixture", AgeBand.AGES_7_TO_9)
+        val plan = journeys.today(child.id, JourneyType.MORNING, content =
+            JourneyContentAvailability(whyCardId = "secular-fixture-card"))
+        reject { journeys.completeReviewedCard(plan.key, 0, "secular-fixture-card", JourneyStepKind.WHY_CARD) {
+            error("Synthetic scope revoked before entry")
+        } }
+        assertEquals(plan, journeys.get(plan.key))
+        var checks = 0
+        reject { journeys.completeReviewedCard(plan.key, 0, "secular-fixture-card", JourneyStepKind.WHY_CARD) {
+            check(++checks == 1) { "Synthetic scope revoked before commit" }
+        } }
+        assertEquals(2, checks)
+        assertEquals(plan, journeys.get(plan.key))
+    }
+
+    @Test fun replayingTheSameValidCardReadIsIdempotent() = runBlocking {
+        val child = family.createChild("Card fixture", AgeBand.AGES_7_TO_9)
+        val plan = journeys.today(child.id, JourneyType.MORNING, content =
+            JourneyContentAvailability(whyCardId = "secular-fixture-card"))
+        val first = journeys.completeReviewedCard(plan.key, 0, "secular-fixture-card", JourneyStepKind.WHY_CARD) {}
+        assertEquals(first, journeys.completeReviewedCard(plan.key, 0, "secular-fixture-card", JourneyStepKind.WHY_CARD) {})
+    }
+
     @Test fun concurrentGenerationCommitsExactlyOneImmutableDailyPlan() = runBlocking {
         val child = family.createChild("Seed", AgeBand.AGES_7_TO_9, 2)
         val first = listOf(async { journeys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 1))) },

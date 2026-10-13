@@ -10,7 +10,7 @@ import java.net.URI
 import java.util.Collections
 
 enum class PurposeCardType { QURAN, HADITH, SCHOLAR, REFLECTION }
-enum class ReviewedContentUse { WHY, CLOSING, VOCABULARY, CHILD_MEANING }
+enum class ReviewedContentUse { WHY, CLOSING, VOCABULARY, CHILD_MEANING, LESSON }
 enum class HadithGrade { SAHIH, HASAN }
 
 data class HumanContentReview(

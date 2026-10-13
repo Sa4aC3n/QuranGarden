@@ -27,7 +27,8 @@ import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
 
 /** The caller supplies its live authorization guard, checked inside atomic mutations. */
-class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoCloseable {
+class QuranGardenRepository(private val database: QuranGardenDatabase,
+    private val automaticChallengeRecordBudget: Int = com.qurangarden.core.journey.FamilyChallenges.MAX_RECORDS) : AutoCloseable {
     private val dao = database.dao()
     private val profilePlanDao = database.childProfilePlanDao()
     private val childMutation = Mutex()
@@ -195,6 +196,7 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         childMutation.withLock {
             database.withTransaction {
                 checkMutation(commitGuard)
+                FamilyChallengeRepository(database, database.familyChallengeDao()).purgeDeletedChildInside(childId)
                 dao.deleteChild(childId)
                 checkMutation(commitGuard)
             }
@@ -386,6 +388,8 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
         val result = ReviewEngine.apply(prior, evidence)
         dao.upsertProgress(result.progress.toEntity(result.reviewAlgorithmVersion))
         ParentRewardRepository(database).recordCreditedReviewInside(result)
+        if (result.creditedRecall) FamilyChallengeRepository(database, database.familyChallengeDao(), automaticChallengeRecordBudget)
+            .contributeStoredEvidenceInside(childId, evidence.occurredAt)
         persistEligibleUnlocks(childId, evidence.eventId)
         return RecallCommit(true, result.progress, dao.listUnlocks(childId).map { it.ruleId })
     }

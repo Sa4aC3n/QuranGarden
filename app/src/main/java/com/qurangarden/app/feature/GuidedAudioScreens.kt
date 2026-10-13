@@ -18,6 +18,8 @@ import com.qurangarden.app.ui.LocalQuranTypography
 import com.qurangarden.core.audio.GuidedPlaybackPhase
 import com.qurangarden.core.audio.GuidedPlaybackState
 import com.qurangarden.core.audio.RepetitionMode
+import com.qurangarden.core.model.AgeBand
+import com.qurangarden.core.settings.LearningAgePolicy
 
 data class GuidedAudioPanelModel(
     val playback: GuidedPlaybackState,
@@ -28,6 +30,9 @@ data class GuidedAudioPanelModel(
     val buffering: Boolean = false,
     val downloaded: Boolean = false,
     val audioError: Boolean = false,
+    val ageBand: AgeBand? = null,
+    val childId: String? = null,
+    val securityEpoch: Int = 0,
 )
 
 /** Inputs configure finite playback; none of these controls save learning events. */
@@ -42,6 +47,9 @@ fun GuidedAudioPanel(model: GuidedAudioPanelModel, actions: ContentFeatureAction
     var mode by remember(settings) { mutableStateOf(settings.mode) }
     var rate by remember(settings) { mutableStateOf(settings.playbackRate) }
     var hideText by remember(settings) { mutableStateOf(settings.mode == RepetitionMode.CONSOLIDATION) }
+    var expandedSettings by remember(model.childId, model.securityEpoch, model.ageBand) {
+        mutableStateOf(LearningAgePolicy.initiallyExpandPlaybackSettings(model.ageBand))
+    }
     val start = startText.toIntOrNull()
     val end = endText.toIntOrNull()
     val repeats = repeatsText.toIntOrNull()
@@ -100,6 +108,11 @@ fun GuidedAudioPanel(model: GuidedAudioPanelModel, actions: ContentFeatureAction
         HorizontalDivider()
         Text(stringResource(R.string.g_audio_settings), style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.semantics { heading() })
+        if (!expandedSettings) {
+            Text(stringResource(R.string.age_learning_playback_simple))
+            AudioAction(stringResource(R.string.age_learning_show_audio_settings), true) { expandedSettings = true }
+        }
+        if (expandedSettings) {
         Text(stringResource(R.string.g_audio_settings_hint))
         RepetitionMode.entries.forEach { choice ->
             FilterChip(mode == choice, {
@@ -125,6 +138,7 @@ fun GuidedAudioPanel(model: GuidedAudioPanelModel, actions: ContentFeatureAction
         AudioAction(stringResource(R.string.g_audio_apply), valid) {
             if (valid) actions.configureGuidedAudio(checkNotNull(start), checkNotNull(end), mode,
                 checkNotNull(repeats), checkNotNull(pause) * 1_000, rate)
+        }
         }
         AudioAction(stringResource(R.string.g_audio_close), true, actions::closeGuidedAudio)
     }

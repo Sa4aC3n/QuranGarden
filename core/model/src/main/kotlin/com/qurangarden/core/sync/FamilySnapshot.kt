@@ -115,7 +115,8 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
     val rewardGrants: List<BackupRewardGrant> = emptyList(),
     val rewardRedemptions: List<BackupRewardRedemption> = emptyList(),
     val rewardDecisions: List<BackupRewardDecision> = emptyList(),
-    val gardenCustomizations: List<BackupGardenCustomization> = emptyList()) {
+    val gardenCustomizations: List<BackupGardenCustomization> = emptyList(),
+    val familyChallenges: FamilyChallengeLedger? = null) {
     /** Run before exporting and before ANY database mutation. */
     fun validate(): FamilySnapshot = apply {
         require(schemaVersion in LEGACY_SCHEMA_VERSION..CURRENT_SCHEMA_VERSION) { "Unsupported family backup version." }
@@ -140,6 +141,9 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
             }
         }
         canonicalUuid(familyId); canonicalUuid(deviceId)
+        require(schemaVersion >= CHALLENGE_SCHEMA_VERSION || familyChallenges == null) {
+            "Earlier family snapshots cannot carry private challenges."
+        }
         require(sequence in 0..MAX_PORTABLE_SEQUENCE && createdAtMillis >= 0) {
             "Family revision clock is invalid or exhausted."
         }
@@ -376,6 +380,24 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         require(exerciseAttempts.none { it.exerciseId in deletedExerciseIds }) { "A deleted exercise event cannot be resurrected." }
         val dead = tombstones.filter { it.kind == SyncRecordKind.CHILD }.map { it.childId }.toSet()
         require(childIds.none { it in dead }) { "A deleted UUID cannot be resurrected." }
+        familyChallenges?.let { ledger ->
+            require(ledger.familyId.toString() == familyId && ledger.challenges.all { it.ownerParentId == ledger.familyId }) {
+                "Private challenge consent belongs to another family authority."
+            }
+            require(ledger.deletedChildren.all { it.toString() in dead } &&
+                ledger.invitations.all { it.childId.toString() in owners && it.childId.toString() !in dead }) {
+                "Private challenge membership requires a current child profile; deleted aliases cannot return."
+            }
+            ledger.invitations.forEach { invite ->
+                require(invite.consentAt.toEpochMilli() >= childrenById.getValue(invite.childId.toString()).createdAtMillis)
+            }
+            ledger.validateAgainst(FamilyChallengeEvidenceStore(attempts.map { RecallEvidence(it.eventId,
+                ProgressKey(ChildId.parse(it.childId), AyahKey(it.surah, it.ayah)), it.recalledWithoutText,
+                it.connectedRecall, it.parentConfirmed, Instant.ofEpochMilli(it.occurredAtMillis)) },
+                passageAttempts.map { it.domainEvidence() }, rewardGrants.map { EarnedStarGrant(ChildId.parse(it.childId),
+                    it.recallEventId, AyahKey(it.surah, it.ayah), it.reviewAlgorithmVersion,
+                    Instant.ofEpochMilli(it.occurredAtMillis), it.creditedRecallCount) }))
+        }
         require(allStamps().all { it.counter <= sequence }) { "Snapshot sequence precedes a record revision." }
     }
 
@@ -421,7 +443,8 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         const val SETTINGS_SCHEMA_VERSION = 2
         const val PASSAGE_SCHEMA_VERSION = 3
         const val REWARD_SCHEMA_VERSION = 4
-        const val CURRENT_SCHEMA_VERSION = REWARD_SCHEMA_VERSION
+        const val CHALLENGE_SCHEMA_VERSION = 5
+        const val CURRENT_SCHEMA_VERSION = CHALLENGE_SCHEMA_VERSION
         const val LEGACY_SYNC_KIND_COUNT = 9
         const val SETTINGS_SYNC_KIND_COUNT = 11
         const val PASSAGE_SYNC_KIND_COUNT = 13

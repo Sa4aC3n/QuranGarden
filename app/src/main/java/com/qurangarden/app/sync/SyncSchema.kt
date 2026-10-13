@@ -2,6 +2,7 @@ package com.qurangarden.app.sync
 
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.qurangarden.app.data.ParentRewardSchema
+import com.qurangarden.app.data.FamilyChallengeSchema
 import com.qurangarden.core.sync.FamilySnapshot
 import java.util.UUID
 
@@ -79,6 +80,7 @@ object SyncSchema {
             BEGIN SELECT RAISE(ABORT, 'Deleted child UUID cannot be reused'); END
         """.trimIndent())
         if (tableExists(database, "parent_reward_definitions")) ParentRewardSchema.installGuards(database)
+        FamilyChallengeSchema.initialize(database)
     }
 
     private fun tableExists(database: SupportSQLiteDatabase, name: String): Boolean =

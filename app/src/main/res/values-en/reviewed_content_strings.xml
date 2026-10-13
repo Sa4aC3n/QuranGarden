@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reviewed_library_title">Reviewed learning library</string>
+    <string name="reviewed_library_scope">Only supplied content reviewed for this age and language appears here.</string>
+    <string name="reviewed_library_unavailable">Reviewed content for this age and language is currently unavailable. Read original source meanings with your parent when their source is available.</string>
+    <string name="reviewed_use_why">Why do I memorize Quran?</string>
+    <string name="reviewed_use_closing">Closing reflection</string>
+    <string name="reviewed_use_vocabulary">Reviewed vocabulary</string>
+    <string name="reviewed_use_child_meaning">Meaning reviewed for children</string>
+    <string name="reviewed_use_lesson">Reviewed lessons</string>
+    <string name="reviewed_card_source">Source: %1$s; reference: %2$s; version: %3$s</string>
+    <string name="reviewed_card_review">Reviewer: %1$s; approval date: %2$s</string>
+    <string name="reviewed_card_rights">Distribution rights evidence: %1$s</string>
+    <string name="reviewed_card_no_credit">Reading a card does not prove memorization or recitation and does not award stars.</string>
+    <string name="reviewed_card_read">I have read the card</string>
+    <string name="reviewed_card_position">Card %1$d of %2$d</string>
+</resources>

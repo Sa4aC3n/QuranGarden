@@ -8,6 +8,7 @@ import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.journey.FamilyChallengeCodec
 
 /** Length-prefixed, strictly bounded schema; no Java serialization, compression or executable data. */
 object FamilySnapshotCodec {
@@ -116,6 +117,13 @@ object FamilySnapshotCodec {
                 }
                 out.records(snapshot.gardenCustomizations) { r -> text(r.childId); nullableText(r.selectedRuleId); stamp(r.stamp) }
             }
+            if (snapshot.schemaVersion >= FamilySnapshot.CHALLENGE_SCHEMA_VERSION) {
+                out.writeBoolean(snapshot.familyChallenges != null)
+                snapshot.familyChallenges?.let { ledger ->
+                    val value = FamilyChallengeCodec.encode(ledger)
+                    out.writeInt(value.size); out.write(value)
+                }
+            }
         }
         return bytes.toByteArray()
     }
@@ -216,11 +224,18 @@ object FamilySnapshotCodec {
             val gardenCustomizations = if (version >= FamilySnapshot.REWARD_SCHEMA_VERSION) input.records(FamilySnapshot.MAX_CHILDREN) {
                 BackupGardenCustomization(text(), nullableText(), stamp())
             } else emptyList()
+            val familyChallenges = if (version >= FamilySnapshot.CHALLENGE_SCHEMA_VERSION && input.bool()) {
+                val count = input.readInt()
+                require(count in 56..FamilyChallengeCodec.MAX_BYTES && count <= input.available()) {
+                    "Invalid private challenge section size."
+                }
+                FamilyChallengeCodec.decode(ByteArray(count).also(input::readFully))
+            } else null
             require(input.read() == -1) { "Trailing data in family payload." }
             return FamilySnapshot(version, familyId, deviceId, sequence, createdAt, children,
                 progress, attempts, sessions, unlocks, tombstones, journeys, journeyItems, habits, companions,
                 childSettings, memorizationPlans, passageAttempts, exerciseAttempts, rewardDefinitions,
-                rewardGrants, rewardRedemptions, rewardDecisions, gardenCustomizations).validate()
+                rewardGrants, rewardRedemptions, rewardDecisions, gardenCustomizations, familyChallenges).validate()
         }
     }
 

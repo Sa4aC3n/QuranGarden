@@ -120,7 +120,7 @@ class ParentRewardMigrationTest {
 
     @Test fun fourToFivePreservesEveryHistoricalValueAndOnlyAddsOptionalTablesAndTargetColumn() = runBlocking {
         val db = open()
-        assertEquals(5, db.openHelper.readableDatabase.version)
+        assertEquals(6, db.openHelper.readableDatabase.version)
         assertEquals(originalRows, originalColumns.mapValues { (table, columns) -> rows(db, table, columns) })
         originalDefinitions.filterKeys { it != "daily_journey_items" }.forEach { (table, definition) ->
             assertEquals(table, definition, db.openHelper.readableDatabase.query(
@@ -140,7 +140,7 @@ class ParentRewardMigrationTest {
             assertEquals("'[]'", cursor.getString(cursor.getColumnIndexOrThrow("dflt_value")))
         }
         assertEquals(listOf(listOf("[]")), rows(db, "daily_journey_items", listOf("passageRecallTargets")))
-        assertEquals(20, db.openHelper.readableDatabase.query(
+        assertEquals(21, db.openHelper.readableDatabase.query(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('room_master_table','android_metadata','sqlite_sequence')"
         ).use { it.count })
         newTables.forEach { assertTrue(it, rows(db, it).isEmpty()) }
@@ -242,7 +242,7 @@ class ParentRewardMigrationTest {
     }
 
     private fun open() = Room.databaseBuilder(context, QuranGardenDatabase::class.java, name)
-        .addMigrations(QuranGardenDatabase.MIGRATION_4_5).addCallback(QuranGardenDatabase.CALLBACK)
+        .addMigrations(QuranGardenDatabase.MIGRATION_4_5, QuranGardenDatabase.MIGRATION_5_6).addCallback(QuranGardenDatabase.CALLBACK)
         .allowMainThreadQueries().build().also { database = it }
 
     private fun allTableColumns(db: QuranGardenDatabase) = (originalColumns.keys + newTables).associateWith { table ->
