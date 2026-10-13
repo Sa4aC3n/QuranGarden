@@ -1,6 +1,7 @@
 package com.qurangarden.app.sync
 
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.qurangarden.core.sync.FamilySnapshot
 import java.util.UUID
 
 /** Additive sync metadata and SQL tracking of EVERY ordinary local owned-data mutation. */
@@ -14,16 +15,26 @@ object SyncSchema {
         database.execSQL("INSERT OR IGNORE INTO sync_identity(id, familyId, deviceId, sequence, suppressTracking) VALUES(1, ?, ?, 0, 0)",
             arrayOf(UUID.randomUUID().toString(), UUID.randomUUID().toString()))
         tracked.forEach { table ->
-            // Migration 1->2 initializes tracking before migration 2->3 creates these
-            // optional tables. Existing required tables retain their original checks.
-            if (table.optionalSinceV3 && !tableExists(database, table.name)) return@forEach
+            // Earlier migrations initialize tracking before later additive tables exist.
+            // Existing required tables retain their original checks.
+            if (table.optionalInEarlierVersions && !tableExists(database, table.name)) return@forEach
             listOf("INSERT", "UPDATE", "DELETE").forEach { operation ->
+                // SQLite promotes an overflowing integer to REAL, which destroys revision
+                // uniqueness. Abort before any owned-data change rather than clamp or wrap.
+                database.execSQL("""
+                    CREATE TRIGGER IF NOT EXISTS qg_sync_clock_guard_${table.name}_${operation.lowercase()}
+                    BEFORE $operation ON ${table.name}
+                    WHEN (SELECT suppressTracking FROM sync_identity WHERE id = 1) = 0
+                      AND (SELECT sequence FROM sync_identity WHERE id = 1) >= ${FamilySnapshot.MAX_MUTATION_SEQUENCE}
+                    BEGIN SELECT RAISE(ABORT, 'Family revision clock exhausted'); END
+                """.trimIndent())
                 val row = if (operation == "DELETE") "OLD" else "NEW"
                 val child = table.child.replace("@", row)
                 val key = table.key.replace("@", row)
                 val timestamp = if (table.name in setOf("ayah_progress", "child_profiles", "child_settings", "memorization_plans") && operation != "DELETE")
                     "$row.updatedAtMillis" else """
                     MAX(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER),
+                        ${if (table.name in setOf("passage_attempts", "exercise_attempts") && operation != "DELETE") "$row.occurredAtMillis," else ""}
                         COALESCE((SELECT updatedAtMillis FROM sync_revisions
                           WHERE kind = '${table.kind}' AND childId = $child AND recordKey = $key), 0))
                     """.trimIndent()
@@ -47,7 +58,7 @@ object SyncSchema {
                 "child_profiles" -> "MAX(source.createdAtMillis, source.updatedAtMillis)"
                 "ayah_progress" -> "source.updatedAtMillis"
                 "child_settings", "memorization_plans" -> "source.updatedAtMillis"
-                "recall_attempts" -> "source.occurredAtMillis"
+                "recall_attempts", "passage_attempts", "exercise_attempts" -> "source.occurredAtMillis"
                 "session_state" -> "COALESCE(source.completedAtMillis, source.startedAtMillis)"
                 "daily_journeys" -> "COALESCE(source.completedAtMillis, source.generatedAtMillis)"
                 "daily_journey_items" -> "COALESCE(source.completedAtMillis, 0)"
@@ -72,7 +83,7 @@ object SyncSchema {
             .use { it.moveToFirst() }
 
     private data class Tracked(val name: String, val kind: String, val child: String, val key: String,
-        val optionalSinceV3: Boolean = false)
+        val optionalInEarlierVersions: Boolean = false)
     private val tracked = listOf(
         Tracked("child_profiles", "CHILD", "@.id", "@.id"),
         Tracked("ayah_progress", "PROGRESS", "@.childId", "@.childId || ':' || @.surah || ':' || @.ayah"),
@@ -83,7 +94,9 @@ object SyncSchema {
         Tracked("daily_journey_items", "JOURNEY_ITEM", "@.childId", "@.childId || ':' || @.localDate || ':' || @.journeyType || ':' || @.stepIndex"),
         Tracked("habit_anchors", "HABIT", "@.childId", "@.childId || ':' || @.id"),
         Tracked("companion_state", "COMPANION", "@.childId", "@.childId"),
-        Tracked("child_settings", "CHILD_SETTINGS", "@.childId", "@.childId", optionalSinceV3 = true),
-        Tracked("memorization_plans", "MEMORIZATION_PLAN", "@.childId", "@.childId", optionalSinceV3 = true),
+        Tracked("child_settings", "CHILD_SETTINGS", "@.childId", "@.childId", optionalInEarlierVersions = true),
+        Tracked("memorization_plans", "MEMORIZATION_PLAN", "@.childId", "@.childId", optionalInEarlierVersions = true),
+        Tracked("passage_attempts", "PASSAGE_ATTEMPT", "@.childId", "@.eventId", optionalInEarlierVersions = true),
+        Tracked("exercise_attempts", "EXERCISE_ATTEMPT", "@.childId", "@.exerciseId", optionalInEarlierVersions = true),
     )
 }

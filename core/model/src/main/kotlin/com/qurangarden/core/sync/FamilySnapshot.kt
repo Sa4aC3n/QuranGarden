@@ -4,6 +4,9 @@ import com.qurangarden.core.learning.QgmmStep
 import com.qurangarden.core.learning.RecallEvidence
 import com.qurangarden.core.learning.ReviewEngine
 import com.qurangarden.core.learning.MemorizationPlan
+import com.qurangarden.core.learning.PassageRecallEvidence
+import com.qurangarden.core.learning.PassageRecallKind
+import com.qurangarden.core.learning.PassageRecallTarget
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AppLanguage
 import com.qurangarden.core.model.AyahKey
@@ -61,10 +64,16 @@ data class BackupChildSettings(val childId: String, val uiLanguageTag: String?, 
 data class BackupMemorizationPlan(val childId: String, val surah: Int, val startAyah: Int, val endAyah: Int,
     val memorizationDaysMask: Int, val reviewDaysMask: Int, val weeklyTargetAyahs: Int?,
     val planAlgorithmVersion: Int, val stamp: SyncStamp)
+/** V3 immutable passage evidence. This never creates individual-ayah mastery credit. */
+data class BackupPassageAttempt(val eventId: String, val childId: String, val kind: String,
+    val surah: Int, val startAyah: Int, val endAyah: Int, val anchorAyah: Int,
+    val hiddenText: Boolean, val continuous: Boolean, val assisted: Boolean,
+    val succeeded: Boolean, val parentConfirmed: Boolean, val occurredAtMillis: Long,
+    val stamp: SyncStamp)
 /** V1 ordinals 0..8 are wire identities. Append new kinds without reordering old entries. */
 enum class SyncRecordKind {
     CHILD, PROGRESS, ATTEMPT, SESSION, UNLOCK, JOURNEY, JOURNEY_ITEM, HABIT, COMPANION,
-    CHILD_SETTINGS, MEMORIZATION_PLAN,
+    CHILD_SETTINGS, MEMORIZATION_PLAN, PASSAGE_ATTEMPT, EXERCISE_ATTEMPT,
 }
 data class SyncTombstone(val kind: SyncRecordKind, val childId: String, val recordKey: String,
     val stamp: SyncStamp)
@@ -78,7 +87,9 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
     val journeyItems: List<BackupJourneyItem> = emptyList(), val habits: List<BackupHabit> = emptyList(),
     val companions: List<BackupCompanion> = emptyList(),
     val childSettings: List<BackupChildSettings> = emptyList(),
-    val memorizationPlans: List<BackupMemorizationPlan> = emptyList()) {
+    val memorizationPlans: List<BackupMemorizationPlan> = emptyList(),
+    val passageAttempts: List<BackupPassageAttempt> = emptyList(),
+    val exerciseAttempts: List<BackupExerciseAttempt> = emptyList()) {
     /** Run before exporting and before ANY database mutation. */
     fun validate(): FamilySnapshot = apply {
         require(schemaVersion in LEGACY_SCHEMA_VERSION..CURRENT_SCHEMA_VERSION) { "Unsupported family backup version." }
@@ -88,14 +99,23 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
                 "Version one cannot carry version two records or deletions."
             }
         }
+        if (schemaVersion < PASSAGE_SCHEMA_VERSION) {
+            require(passageAttempts.isEmpty() && exerciseAttempts.isEmpty() &&
+                tombstones.none { it.kind in setOf(SyncRecordKind.PASSAGE_ATTEMPT, SyncRecordKind.EXERCISE_ATTEMPT) }) {
+                "Earlier versions cannot carry passage or exercise records or deletions."
+            }
+        }
         canonicalUuid(familyId); canonicalUuid(deviceId)
-        require(sequence >= 0 && createdAtMillis >= 0)
+        require(sequence in 0..MAX_PORTABLE_SEQUENCE && createdAtMillis >= 0) {
+            "Family revision clock is invalid or exhausted."
+        }
         require(children.size <= MAX_CHILDREN)
         require(progress.size <= MAX_RECORDS && attempts.size <= MAX_RECORDS &&
             sessions.size <= MAX_CHILDREN && unlocks.size <= MAX_RECORDS && tombstones.size <= MAX_RECORDS &&
             journeys.size <= MAX_RECORDS && journeyItems.size <= MAX_RECORDS && habits.size <= MAX_RECORDS &&
             companions.size <= MAX_CHILDREN && childSettings.size <= MAX_CHILDREN &&
-            memorizationPlans.size <= MAX_CHILDREN)
+            memorizationPlans.size <= MAX_CHILDREN && passageAttempts.size <= MAX_RECORDS &&
+            exerciseAttempts.size <= MAX_EXERCISE_ATTEMPTS)
         val childIds = children.map { canonicalUuid(it.id) }
         require(childIds.distinct().size == childIds.size) { "Duplicate child UUID." }
         val owners = childIds.toSet()
@@ -139,6 +159,21 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
             require(it.occurredAtMillis >= 0)
         }
         val attemptsById = attempts.associateBy { it.eventId }
+        require(passageAttempts.map { it.eventId }.distinct().size == passageAttempts.size)
+        require(passageAttempts.none { it.eventId in attemptsById }) { "Passage and single-ayah events cannot share an identifier." }
+        passageAttempts.forEach {
+            owner(it.childId)
+            require(it.occurredAtMillis >= childrenById.getValue(it.childId).createdAtMillis)
+            require(it.stamp.updatedAtMillis >= it.occurredAtMillis)
+            it.domainEvidence()
+        }
+        val passagesById = passageAttempts.associateBy { it.eventId }
+        require(exerciseAttempts.map { it.exerciseId }.distinct().size == exerciseAttempts.size)
+        exerciseAttempts.forEach {
+            owner(it.childId)
+            require(it.occurredAtMillis >= childrenById.getValue(it.childId).createdAtMillis)
+            it.validate()
+        }
         // Conservative evidence bounds, not automatic replay awards. Merging concurrent event
         // logs must not sum snapshots or recalculate extra review credit without a due assessment.
         val historyByAyah = attempts.groupBy { progressKey(it.childId, it.surah, it.ayah) }
@@ -217,19 +252,30 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
             require(it.contentId == null || it.contentId.length <= 160)
             require(it.evidenceEventIds.distinct().size == it.evidenceEventIds.size)
             it.evidenceEventIds.forEach { id ->
-                val evidence = requireNotNull(attemptsById[id]) { "Journey evidence missing from backup." }
-                require(evidence.childId == it.childId && evidence.parentConfirmed &&
-                    evidence.recalledWithoutText && evidence.connectedRecall)
+                val legacy = attemptsById[id]
+                val passage = passagesById[id]
+                require(legacy != null || passage != null) { "Journey evidence missing from backup." }
+                if (legacy != null) require(legacy.childId == it.childId && legacy.parentConfirmed &&
+                    legacy.recalledWithoutText && legacy.connectedRecall)
+                if (passage != null) require(passage.childId == it.childId && passage.domainEvidence().verifiedSuccess)
             }
             val kind = JourneyStepKind.valueOf(it.kind)
             if (it.status == JourneyItemStatus.COMPLETED.name && kind.requiresVerifiedRecall) {
                 val journey = requireNotNull(journeyMap[journeyKey(it.childId, it.localDate, it.journeyType)])
-                val evidence = it.evidenceEventIds.map { id -> requireNotNull(attemptsById[id]) }
                 require(it.targetAyahs.isNotEmpty())
-                require(it.targetAyahs.all { ayah -> evidence.any { attempt -> attempt.surah == ayah.surah && attempt.ayah == ayah.ayah } })
-                require(evidence.all { attempt -> AyahKey(attempt.surah, attempt.ayah) in it.targetAyahs &&
-                    attempt.occurredAtMillis >= journey.generatedAtMillis &&
-                    attempt.occurredAtMillis <= requireNotNull(it.completedAtMillis) })
+                if (it.evidenceEventIds.any { id -> id in passagesById }) {
+                    require(kind in setOf(JourneyStepKind.LINK, JourneyStepKind.CONNECTED_RECITATION))
+                    require(it.evidenceEventIds.all { id -> id in passagesById }) { "Passage proof cannot mix with legacy per-ayah events." }
+                    validatePassageJourney(it, journey, it.evidenceEventIds.map { id -> passagesById.getValue(id).domainEvidence() })
+                } else {
+                    // Already completed legacy journeys remain history. The current repository
+                    // requires typed passage evidence for new LINK/CONNECTED completion.
+                    val evidence = it.evidenceEventIds.map { id -> requireNotNull(attemptsById[id]) }
+                    require(it.targetAyahs.all { ayah -> evidence.any { attempt -> attempt.surah == ayah.surah && attempt.ayah == ayah.ayah } })
+                    require(evidence.all { attempt -> AyahKey(attempt.surah, attempt.ayah) in it.targetAyahs &&
+                        attempt.occurredAtMillis >= journey.generatedAtMillis &&
+                        attempt.occurredAtMillis <= requireNotNull(it.completedAtMillis) })
+                }
             } else require(it.evidenceEventIds.isEmpty()) { "Acknowledgement cannot manufacture recall evidence." }
             it.domainItem()
         }
@@ -262,11 +308,22 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         tombstones.forEach {
             canonicalUuid(it.childId)
             require(it.recordKey.isNotBlank() && it.recordKey.length <= 180)
+            if (it.kind in setOf(SyncRecordKind.ATTEMPT, SyncRecordKind.PASSAGE_ATTEMPT, SyncRecordKind.EXERCISE_ATTEMPT)) require(it.recordKey.length <= 128 &&
+                it.recordKey.none(Char::isISOControl))
             if (it.kind in setOf(SyncRecordKind.CHILD, SyncRecordKind.SESSION, SyncRecordKind.COMPANION,
                     SyncRecordKind.CHILD_SETTINGS, SyncRecordKind.MEMORIZATION_PLAN)) {
                 require(it.recordKey == it.childId)
             }
         }
+        validateLegacyEventIdentities(attempts, tombstones)
+        validatePassageEventIdentities(attempts, passageAttempts, tombstones)
+        validateExerciseEventIdentities(attempts, passageAttempts, exerciseAttempts, tombstones)
+        val deletedAttemptIds = tombstones.filter { it.kind == SyncRecordKind.ATTEMPT }.map { it.recordKey }.toSet()
+        require(attempts.none { it.eventId in deletedAttemptIds }) { "A deleted individual-ayah event cannot be resurrected." }
+        val deletedPassageIds = tombstones.filter { it.kind == SyncRecordKind.PASSAGE_ATTEMPT }.map { it.recordKey }.toSet()
+        require(passageAttempts.none { it.eventId in deletedPassageIds }) { "A deleted passage event cannot be resurrected." }
+        val deletedExerciseIds = tombstones.filter { it.kind == SyncRecordKind.EXERCISE_ATTEMPT }.map { it.recordKey }.toSet()
+        require(exerciseAttempts.none { it.exerciseId in deletedExerciseIds }) { "A deleted exercise event cannot be resurrected." }
         val dead = tombstones.filter { it.kind == SyncRecordKind.CHILD }.map { it.childId }.toSet()
         require(childIds.none { it in dead }) { "A deleted UUID cannot be resurrected." }
         require(allStamps().all { it.counter <= sequence }) { "Snapshot sequence precedes a record revision." }
@@ -282,20 +339,100 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         // Check source endpoints before any range iteration; an untrusted Int.MAX_VALUE
         // endpoint must not allocate a range while validating a portable file.
         memorizationPlans.forEach { it.domainPlan().validateCanonicalAyahs(catalog) }
+        passageAttempts.forEach { it.domainEvidence().validateAgainst(catalog) }
+        exerciseAttempts.forEach { it.validateAgainst(catalog) }
+        val passageById = passageAttempts.associateBy { it.eventId }
+        val journeyByKey = journeys.associateBy { journeyKey(it.childId, it.localDate, it.journeyType) }
+        journeyItems.filter { item -> item.evidenceEventIds.any { it in passageById } }.forEach { item ->
+            val journey = journeyByKey.getValue(journeyKey(item.childId, item.localDate, item.journeyType))
+            val requirements = PassageJourneyRequirements.targets(JourneyStepKind.valueOf(item.kind), item.targetAyahs, catalog)
+            val evidence = item.evidenceEventIds.map { passageById.getValue(it).domainEvidence() }
+            val verified = PassageJourneyRequirements.verifiedEvidence(requirements, evidence, ChildId.parse(item.childId),
+                Instant.ofEpochMilli(journey.generatedAtMillis), Instant.ofEpochMilli(requireNotNull(item.completedAtMillis)))
+            require(requirements.isNotEmpty() && verified.map { it.eventId }.toSet() == item.evidenceEventIds.toSet())
+            require(PassageJourneyRequirements.missingRequirements(requirements, evidence, ChildId.parse(item.childId),
+                Instant.ofEpochMilli(journey.generatedAtMillis), Instant.ofEpochMilli(requireNotNull(item.completedAtMillis))).isEmpty())
+        }
     }
 
     fun allStamps(): List<SyncStamp> = children.map { it.stamp } + progress.map { it.stamp } +
         attempts.map { it.stamp } + sessions.map { it.stamp } + unlocks.map { it.stamp } + tombstones.map { it.stamp } +
         journeys.map { it.stamp } + journeyItems.map { it.stamp } + habits.map { it.stamp } + companions.map { it.stamp } +
-        childSettings.map { it.stamp } + memorizationPlans.map { it.stamp }
+        childSettings.map { it.stamp } + memorizationPlans.map { it.stamp } + passageAttempts.map { it.stamp } +
+        exerciseAttempts.map { it.stamp }
 
     companion object {
         const val LEGACY_SCHEMA_VERSION = 1
-        const val CURRENT_SCHEMA_VERSION = 2
+        const val SETTINGS_SCHEMA_VERSION = 2
+        const val PASSAGE_SCHEMA_VERSION = 3
+        const val CURRENT_SCHEMA_VERSION = PASSAGE_SCHEMA_VERSION
         const val LEGACY_SYNC_KIND_COUNT = 9
+        const val SETTINGS_SYNC_KIND_COUNT = 11
         const val MAX_CHILDREN = 100
         const val MAX_RECORDS = 100_000
+        const val MAX_EXERCISE_ATTEMPTS = 10_000
+        /** Leave integer headroom; SQL also stops local writes at this bound before incrementing. */
+        const val MAX_MUTATION_SEQUENCE = Long.MAX_VALUE - MAX_RECORDS
+        /** Imported clocks leave at least one bounded batch of local mutations before SQL's stop. */
+        const val MAX_PORTABLE_SEQUENCE = MAX_MUTATION_SEQUENCE - MAX_RECORDS
     }
+}
+
+/** Existing individual-ayah IDs retain their owner even after their payload is erased. */
+internal fun validateLegacyEventIdentities(attempts: List<BackupAttempt>, tombstones: List<SyncTombstone>) {
+    val owners = attempts.map { it.eventId to it.childId } + tombstones
+        .filter { it.kind == SyncRecordKind.ATTEMPT }.map { it.recordKey to it.childId }
+    owners.groupBy({ it.first }, { it.second }).values.forEach {
+        require(it.distinct().size == 1) { "An individual-ayah event identity cannot change its owning child." }
+    }
+}
+
+/** Practice event identities remain reserved after deletion, across all evidence kinds. */
+internal fun validateExerciseEventIdentities(attempts: List<BackupAttempt>, passages: List<BackupPassageAttempt>,
+    exercises: List<BackupExerciseAttempt>, tombstones: List<SyncTombstone>) {
+    val exerciseOwners = exercises.map { it.exerciseId to it.childId } + tombstones
+        .filter { it.kind == SyncRecordKind.EXERCISE_ATTEMPT }.map { it.recordKey to it.childId }
+    val otherIds = attempts.map { it.eventId }.toSet() + passages.map { it.eventId } + tombstones
+        .filter { it.kind in setOf(SyncRecordKind.ATTEMPT, SyncRecordKind.PASSAGE_ATTEMPT) }.map { it.recordKey }
+    require(exerciseOwners.none { it.first in otherIds }) { "Exercise identity cannot be reused for another evidence kind." }
+    exerciseOwners.groupBy({ it.first }, { it.second }).values.forEach { owners ->
+        require(owners.distinct().size == 1) { "Exercise identity cannot change its owning child." }
+    }
+}
+
+internal fun BackupPassageAttempt.domainEvidence() = PassageRecallEvidence(eventId, ChildId.parse(childId),
+    PassageRecallTarget(PassageRecallKind.valueOf(kind), surah, startAyah, endAyah, anchorAyah),
+    hiddenText, continuous, assisted, succeeded, parentConfirmed, Instant.ofEpochMilli(occurredAtMillis))
+
+/** Deleting a row does not free its event identity for another child or evidence kind. */
+internal fun validatePassageEventIdentities(attempts: List<BackupAttempt>, passages: List<BackupPassageAttempt>,
+    tombstones: List<SyncTombstone>) {
+    val passageOwners = passages.map { it.eventId to it.childId } + tombstones
+        .filter { it.kind == SyncRecordKind.PASSAGE_ATTEMPT }.map { it.recordKey to it.childId }
+    val legacyIds = attempts.map { it.eventId }.toSet() + tombstones
+        .filter { it.kind == SyncRecordKind.ATTEMPT }.map { it.recordKey }
+    require(passageOwners.none { it.first in legacyIds }) { "Passage and single-ayah events cannot reuse a deleted event identity." }
+    passageOwners.groupBy({ it.first }, { it.second }).values.forEach { owners ->
+        require(owners.distinct().size == 1) { "A passage event identity cannot change its owning child." }
+    }
+}
+
+private fun validatePassageJourney(item: BackupJourneyItem, journey: BackupJourney,
+    evidence: List<PassageRecallEvidence>) {
+    val kind = JourneyStepKind.valueOf(item.kind)
+    val generated = Instant.ofEpochMilli(journey.generatedAtMillis)
+    val completed = Instant.ofEpochMilli(requireNotNull(item.completedAtMillis))
+    require(evidence.all { it.childId == ChildId.parse(item.childId) && it.verifiedSuccess &&
+        it.occurredAt >= generated && it.occurredAt <= completed &&
+        if (kind == JourneyStepKind.CONNECTED_RECITATION) {
+            it.target.kind == PassageRecallKind.CONTINUOUS && it.target.ayahs.any { key -> key in item.targetAyahs }
+        } else {
+            it.target.kind in setOf(PassageRecallKind.PREVIOUS_TO_CURRENT, PassageRecallKind.CURRENT_TO_NEXT) &&
+                AyahKey(it.target.surah, it.target.anchorAyah) in item.targetAyahs
+        }
+    }) { "Passage journey evidence is stale, unowned or irrelevant." }
+    require(PassageJourneyRequirements.hasVerifiedCoverage(kind, item.targetAyahs, evidence,
+        ChildId.parse(item.childId), generated, completed)) { "Passage journey evidence is incomplete." }
 }
 
 private fun BackupChildSettings.domainSettings() = ChildSettings(ChildId.parse(childId),

@@ -6,6 +6,8 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.qurangarden.app.data.QuranGardenDatabase
+import com.qurangarden.app.data.readExerciseAyahs
+import com.qurangarden.app.data.writeExerciseAyahs
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.quran.QuranCatalog
 import com.qurangarden.core.sync.*
@@ -95,6 +97,21 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
                 c.bool("connectedRecall"), c.bool("parentConfirmed"), c.long("occurredAtMillis"),
                 stamp(SyncRecordKind.ATTEMPT, id, event))
         }
+        val passageAttempts = sql.rows("passage_attempts") { c ->
+            val id = c.text("childId"); val event = c.text("eventId")
+            BackupPassageAttempt(event, id, c.text("kind"), c.int("surah"), c.int("startAyah"),
+                c.int("endAyah"), c.int("anchorAyah"), c.bool("hiddenText"), c.bool("continuous"),
+                c.bool("assisted"), c.bool("succeeded"), c.bool("parentConfirmed"), c.long("occurredAtMillis"),
+                stamp(SyncRecordKind.PASSAGE_ATTEMPT, id, event))
+        }
+        val exerciseAttempts = sql.rows("exercise_attempts", FamilySnapshot.MAX_EXERCISE_ATTEMPTS) { c ->
+            val id = c.text("childId"); val event = c.text("exerciseId")
+            BackupExerciseAttempt(event, id, c.text("sessionId"), c.text("kind"), c.int("surah"),
+                c.int("startAyah"), c.int("endAyah"), c.int("correctItems"), c.int("totalItems"),
+                c.bool("assisted"), c.bool("selfReported"), c.bool("audioRequested"), c.optionalText("selectedChoiceId"),
+                readExerciseAyahs(c.text("orderedAyahs")), c.long("occurredAtMillis"),
+                stamp(SyncRecordKind.EXERCISE_ATTEMPT, id, event))
+        }
         val sessions = sql.rows("session_state", FamilySnapshot.MAX_CHILDREN) { c ->
             val id = c.text("childId")
             BackupSession(id, c.int("surah"), c.int("rangeStart"), c.int("rangeEnd"), c.text("step"),
@@ -146,11 +163,12 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             SyncTombstone(SyncRecordKind.valueOf(it.kind), it.childId, it.recordKey,
                 SyncStamp(it.counter, it.deviceId, it.updatedAtMillis))
         }.sortedBy(::tombstoneKey)
-        return FamilySnapshot(schemaVersion = 2, familyId = identity.familyId, deviceId = identity.deviceId, sequence = identity.sequence,
+        return FamilySnapshot(schemaVersion = FamilySnapshot.CURRENT_SCHEMA_VERSION, familyId = identity.familyId, deviceId = identity.deviceId, sequence = identity.sequence,
             createdAtMillis = System.currentTimeMillis(), children = children, progress = progress, attempts = attempts,
             sessions = sessions, unlocks = unlocks, tombstones = tombstones, journeys = journeys,
             journeyItems = journeyItems, habits = habits, companions = companions,
-            childSettings = childSettings, memorizationPlans = memorizationPlans)
+            childSettings = childSettings, memorizationPlans = memorizationPlans, passageAttempts = passageAttempts,
+            exerciseAttempts = exerciseAttempts)
     }
 
     private fun applyInside(value: FamilySnapshot) {
@@ -200,6 +218,24 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
                 "surah" to a.surah, "ayah" to a.ayah, "recalledWithoutText" to a.recalledWithoutText,
                 "connectedRecall" to a.connectedRecall, "parentConfirmed" to a.parentConfirmed, "occurredAtMillis" to a.occurredAtMillis))
             revision(SyncRecordKind.ATTEMPT, a.childId, a.eventId, a.stamp)
+        }
+        value.passageAttempts.forEach { a ->
+            sql.upsert("passage_attempts", listOf("eventId"), mapOf("eventId" to a.eventId,
+                "childId" to a.childId, "kind" to a.kind, "surah" to a.surah,
+                "startAyah" to a.startAyah, "endAyah" to a.endAyah, "anchorAyah" to a.anchorAyah,
+                "hiddenText" to a.hiddenText, "continuous" to a.continuous, "assisted" to a.assisted,
+                "succeeded" to a.succeeded, "parentConfirmed" to a.parentConfirmed,
+                "occurredAtMillis" to a.occurredAtMillis))
+            revision(SyncRecordKind.PASSAGE_ATTEMPT, a.childId, a.eventId, a.stamp)
+        }
+        value.exerciseAttempts.forEach { a ->
+            sql.upsert("exercise_attempts", listOf("exerciseId"), mapOf("exerciseId" to a.exerciseId,
+                "childId" to a.childId, "sessionId" to a.sessionId, "kind" to a.kind, "surah" to a.surah,
+                "startAyah" to a.startAyah, "endAyah" to a.endAyah, "correctItems" to a.correctItems,
+                "totalItems" to a.totalItems, "assisted" to a.assisted, "selfReported" to a.selfReported,
+                "audioRequested" to a.audioRequested, "selectedChoiceId" to a.selectedChoiceId,
+                "orderedAyahs" to writeExerciseAyahs(a.orderedAyahs), "occurredAtMillis" to a.occurredAtMillis))
+            revision(SyncRecordKind.EXERCISE_ATTEMPT, a.childId, a.exerciseId, a.stamp)
         }
         value.sessions.forEach { s ->
             sql.upsert("session_state", listOf("childId"), mapOf("childId" to s.childId, "surah" to s.surah,
@@ -265,6 +301,8 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             SyncRecordKind.COMPANION -> "companion_state" to "childId"
             SyncRecordKind.CHILD_SETTINGS -> "child_settings" to "childId"
             SyncRecordKind.MEMORIZATION_PLAN -> "memorization_plans" to "childId"
+            SyncRecordKind.PASSAGE_ATTEMPT -> "passage_attempts" to "eventId"
+            SyncRecordKind.EXERCISE_ATTEMPT -> "exercise_attempts" to "exerciseId"
         }
         val ownerColumn = if (t.kind == SyncRecordKind.CHILD) "id" else "childId"
         sql.delete(table, "$ownerColumn = ? AND ($expression) = ?", arrayOf(t.childId, t.recordKey))

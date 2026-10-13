@@ -39,10 +39,13 @@ import com.qurangarden.core.learning.QgmmStep
 import com.qurangarden.core.learning.ReviewPriority
 import com.qurangarden.core.learning.ReviewRecommendation
 import com.qurangarden.core.learning.ReviewTiming
+import com.qurangarden.core.learning.PassageCareReason
+import com.qurangarden.core.learning.PassageCareRecommendation
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.MemorizationStatus
 import com.qurangarden.core.quran.QuranVerse
+import com.qurangarden.core.settings.LearningAgePolicy
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -70,7 +73,8 @@ fun AppScreen(state: AppState, actions: AppActions) {
         topBar = { Header(state, actions) },
         bottomBar = {
             if (state.child != null && !state.parentOpen && !state.settingsOpen && !state.sessionVisible &&
-                state.content.companion == null && state.content.guidedAudio == null) {
+                state.passageRecall == null && state.practice == null && state.content.companion == null &&
+                state.content.guidedAudio == null) {
                 NavigationBar(Modifier.heightIn(min = (88 * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp)) {
                     ChildTab.entries.forEach { tab ->
                         NavigationBarItem(selected = state.tab == tab, onClick = { actions.selectTab(tab) },
@@ -93,16 +97,22 @@ fun AppScreen(state: AppState, actions: AppActions) {
                         FirstRunStep.PIN -> Page { item { PinSetup(state, actions) } }
                     }
                     state.settingsOpen -> Box(Modifier.fillMaxSize().padding(20.dp)) {
-                        ReadingSettingsScreen(state.readingPreferences, state.language,
+                        AppSettingsScreen(state.readingPreferences, state.language,
                             actions::updateReadingPreferences, actions::goBack, state.busy,
                             previewAyahText = if (state.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)) null
-                                else state.catalog?.verse(AyahKey(1, 1))?.arabic)
+                                else state.catalog?.verse(AyahKey(1, 1))?.arabic,
+                            onParentAccess = actions::openParent)
                     }
                     state.parentOpen -> ParentPage(state, actions)
                     state.profiles.isEmpty() -> Page { item {
                         Panel(R.string.f_profile_title, R.string.f_profile_body)
                         Action(stringResource(R.string.f_unlock), !state.busy, actions::openParent)
                     } }
+                    state.passageRecall != null -> PassageRecallScreen(checkNotNull(state.passageRecall),
+                        state.catalog, state.busy, actions)
+                    state.practice != null -> state.practice.takeIf { it.belongsTo(state, true) }?.let {
+                        LearningPracticePanel(it, state, actions)
+                    }
                     state.content.guidedAudio != null -> GuidedAudioPanel(checkNotNull(state.content.guidedAudio), actions)
                     state.content.companion != null -> CompanionPage(state, actions)
                     state.session != null && state.sessionVisible -> SessionPage(state, actions)
@@ -173,6 +183,7 @@ private fun Header(state: AppState, actions: AppActions) {
             }
             if (state.pinReady) Row(Modifier.fillMaxWidth()) {
                 TextButton(actions::openReadingSettings, enabled = !state.busy && state.gateAction == null &&
+                    state.passageRecall == null && state.practice == null &&
                     !(state.sessionVisible && state.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.p_reading_settings))
@@ -236,12 +247,20 @@ private fun PinSetup(state: AppState, actions: AppActions) {
 private fun ParentGate(state: AppState, actions: AppActions) {
     var pin by remember(state.gateAction, state.securityEpoch) { mutableStateOf("") }
     var checked by remember(state.gateAction, state.securityEpoch) { mutableStateOf(false) }
-    val verify = state.gateAction == GateAction.VERIFY_SESSION
-    val checkLabel = stringResource(R.string.f_parent_checked)
+    val passage = state.gateAction == GateAction.VERIFY_PASSAGE
+    val verify = state.gateAction in setOf(GateAction.VERIFY_SESSION, GateAction.VERIFY_PASSAGE)
+    val checkLabel = stringResource(if (passage) {
+        if (state.passageRecall?.succeeded == true) R.string.passage_parent_success else R.string.passage_parent_failure
+    } else R.string.f_parent_checked)
     AlertDialog(onDismissRequest = actions::closeGate, title = { Text(stringResource(R.string.f_parent_gate)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(if (verify) R.string.f_verify_parent_body else R.string.f_parent_gate_body))
+                Text(stringResource(if (passage) R.string.passage_parent_body
+                    else if (verify) R.string.f_verify_parent_body else R.string.f_parent_gate_body))
+                if (passage) state.passageRecall?.target?.let { target ->
+                    Text(stringResource(R.string.passage_reference, target.surah, target.startAyah, target.endAyah))
+                    Text(stringResource(target.kind.titleResource()))
+                }
                 if (verify) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked, { checked = it }, enabled = !state.busy,
@@ -266,6 +285,9 @@ private fun ParentGate(state: AppState, actions: AppActions) {
 private fun ParentPage(state: AppState, actions: AppActions) = Page {
     item { Panel(R.string.f_parent_title, R.string.f_parent_body) }
     val child = state.child
+    state.parentReport?.takeIf { state.parentOpen && it.childId.toString() == state.selectedChildId }?.let { report ->
+        item { ParentReportPanel(report, state.catalog) }
+    }
     if (child != null) item { SelectedChildPlanSummary(state) }
     val review = state.review.takeIf { state.parentOpen && it.belongsTo(child?.id) }
     if (child != null && review != null) {
@@ -289,6 +311,13 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
             } }
         }
         review.nextScheduledAt?.let { next -> item { Text(stringResource(R.string.f_next_review, date(next))) } }
+        if (review.passageCare.isNotEmpty()) item {
+            Title(stringResource(R.string.care_parent_title))
+            Text(stringResource(R.string.care_basis))
+        }
+        items(review.passageCare.take(ReviewPanelModel.PARENT_PREVIEW_LIMIT), key = { "parent-passage-care:${it.eventId}" }) { care ->
+            PassageCareCard(care)
+        }
     }
     items(state.profiles, key = { it.id }) { child ->
         Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -337,6 +366,13 @@ private fun GardenPage(state: AppState, actions: AppActions) {
                 Text(pluralStringResource(R.plurals.f_garden_progress, state.progress.size, state.progress.size,
                     state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED }))
                 Text(stringResource(R.string.f_daily_plan, state.child?.dailyAyahs ?: 1))
+                state.child?.let { child ->
+                    val agePolicy = LearningAgePolicy.forAge(child.ageBand)
+                    Text(stringResource(R.string.age_learning_suggestion,
+                        agePolicy.suggestedSessionMinutes, agePolicy.suggestedNewAyahs))
+                    Text(stringResource(R.string.age_learning_parent_plan),
+                        style = MaterialTheme.typography.bodySmall)
+                }
                 SelectedChildPlanSummary(state)
                 state.session?.let { saved ->
                     Text(stringResource(R.string.f_saved_step, stringResource(QgmmStep.valueOf(saved.step).title())))
@@ -346,6 +382,12 @@ private fun GardenPage(state: AppState, actions: AppActions) {
                 Action(stringResource(R.string.f_open_reviews), !state.busy) { actions.selectTab(ChildTab.REVIEW) }
             }
         }
+    }
+    val overview = state.gardenMap?.takeIf { it.childId.toString() == state.selectedChildId }
+    if (overview != null && state.catalog != null) item {
+        GardenMapPanel(overview, state.catalog, state.displayLanguage, { key ->
+            actions.jumpToGardenAyah(overview.childId.toString(), state.securityEpoch, key)
+        }, enabled = !state.busy)
     }
     item {
         JourneysPanel(state.content.journeys, actions::openJourney, actions::runJourneyStep, actions::openCompanion)
@@ -397,6 +439,7 @@ private fun JourneyMeaningsDialog(review: JourneyMeaningsPanelModel, busy: Boole
 @Composable
 private fun LearnPage(state: AppState, actions: AppActions) {
     var meaningKey by remember(state.selectedSurah, state.selectedChildId, state.displayLanguage) { mutableStateOf<AyahKey?>(null) }
+    var passagePicker by remember(state.selectedSurah, state.selectedChildId, state.securityEpoch) { mutableStateOf(false) }
     Page {
         val catalog = state.catalog
         if (catalog == null) { item { Panel(R.string.f_source_unavailable_title, R.string.f_source_unavailable_body) }; return@Page }
@@ -414,13 +457,19 @@ private fun LearnPage(state: AppState, actions: AppActions) {
             }
         } else {
             item { Title(if (state.displayLanguage == "ar") selected.nameAr else selected.nameEn)
-                Action(stringResource(R.string.f_all_surahs)) { actions.goBack() } }
+                Action(stringResource(R.string.f_all_surahs)) { actions.goBack() }
+                OutlinedButton({ passagePicker = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    enabled = !state.busy) { Text(stringResource(R.string.passage_choose)) } }
             items(catalog.verses(selected.number), key = { it.key.ayah }) { verse ->
                 VerseCard(verse)
                 Action(stringResource(R.string.f_learn_ayah, verse.key.ayah), !state.busy) { actions.startSession(verse.key) }
                 OutlinedButton({ actions.openGuidedAudio(verse.key) },
                     Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !state.busy) {
                     Text(stringResource(R.string.g_audio_open))
+                }
+                OutlinedButton({ actions.requestExercise(verse.key) },
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !state.busy) {
+                    Text(stringResource(R.string.practice_open))
                 }
                 OutlinedButton({ actions.showMeaning(verse.key); meaningKey = verse.key },
                     Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !state.busy) {
@@ -430,6 +479,12 @@ private fun LearnPage(state: AppState, actions: AppActions) {
         }
     }
     meaningKey?.let { key -> SourceMeaningDialog(key, state, actions) { meaningKey = null } }
+    if (passagePicker) state.catalog?.let { catalog -> state.selectedSurah?.let { surah ->
+        PassageRangeDialog(surah, catalog, state.busy, { target ->
+            passagePicker = false
+            actions.startPassage(target)
+        }, { passagePicker = false })
+    } }
 }
 
 @Composable
@@ -507,6 +562,9 @@ private fun SessionPage(state: AppState, actions: AppActions) {
             if (step in setOf(QgmmStep.LISTEN, QgmmStep.SEE, QgmmStep.REPEAT, QgmmStep.PRACTICE)) item {
                 Action(stringResource(R.string.g_audio_open), !state.busy) { actions.openGuidedAudio(sourceKey) }
             }
+            if (step == QgmmStep.PRACTICE) item {
+                Action(stringResource(R.string.practice_open), !state.busy) { actions.requestExercise(sourceKey) }
+            }
             val hidden = step == QgmmStep.RECALL || step == QgmmStep.CONNECT
             if (!hidden || revealed) {
                 val joining = step == QgmmStep.CONNECT || step == QgmmStep.PRACTICE
@@ -542,7 +600,13 @@ private fun SessionPage(state: AppState, actions: AppActions) {
 }
 
 @Composable
-private fun ReviewPage(state: AppState, actions: AppActions) = Page {
+private fun ReviewPage(state: AppState, actions: AppActions) {
+    val previewCount = state.child?.ageBand?.let { LearningAgePolicy.forAge(it).visibleReviewCount }
+        ?: ReviewPanelModel.PARENT_PREVIEW_LIMIT
+    var showAll by remember(state.selectedChildId, state.child?.ageBand, state.securityEpoch) {
+        mutableStateOf(false)
+    }
+    Page {
     val review = state.review.takeIf { it.belongsTo(state.selectedChildId) }
     if (review == null) {
         item { Title(stringResource(R.string.f_review_title)); Text(stringResource(R.string.f_loading)) }
@@ -550,8 +614,22 @@ private fun ReviewPage(state: AppState, actions: AppActions) = Page {
     }
     item { Title(stringResource(R.string.f_review_title)); Text(pluralStringResource(R.plurals.q_review_recommended,
         review.recommendations.size, review.recommendations.size)) }
+    if (review.passageCare.isNotEmpty()) {
+        item { Title(stringResource(R.string.care_title)); Text(stringResource(R.string.care_basis)) }
+        item { Text(pluralStringResource(R.plurals.care_total, review.passageCare.size,
+            review.passageCare.size)) }
+        items(if (showAll) review.passageCare else review.passageCare.take(previewCount),
+            key = { "passage-care:${it.eventId}" }) { care ->
+            PassageCareCard(care) {
+                Action(stringResource(R.string.care_start), !state.busy && state.catalog != null) {
+                    actions.startPassageCare(care.childId.toString(), state.securityEpoch, care.eventId)
+                }
+            }
+        }
+    }
     if (review.recommendations.isEmpty()) item { Panel(R.string.q_review_empty_title, R.string.q_review_empty_body) }
-    items(review.recommendations, key = { "${it.progress.ayah.surah}:${it.progress.ayah.ayah}" }) { recommendation ->
+    items(if (showAll) review.recommendations else review.recommendations.take(previewCount),
+        key = { "${it.progress.ayah.surah}:${it.progress.ayah.ayah}" }) { recommendation ->
         val progress = recommendation.progress
         Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.f_ayah_reference, progress.ayah.surah, progress.ayah.ayah))
@@ -562,6 +640,13 @@ private fun ReviewPage(state: AppState, actions: AppActions) = Page {
     }
     review.nextScheduledAt?.let { next ->
         item { Text(stringResource(R.string.f_next_review, date(next))) }
+    }
+    if (!showAll && (review.recommendations.size > previewCount || review.passageCare.size > previewCount)) {
+        item {
+            Text(stringResource(R.string.age_learning_review_preview))
+            Action(stringResource(R.string.age_learning_show_all), !state.busy) { showAll = true }
+        }
+    }
     }
 }
 
@@ -575,6 +660,17 @@ private fun ReviewReasons(recommendation: ReviewRecommendation, parentExplanatio
         ReviewTiming.FUTURE -> stringResource(R.string.q_review_future_time, date(checkNotNull(recommendation.progress.nextReviewAt)))
         ReviewTiming.UNSCHEDULED -> stringResource(R.string.q_review_no_time)
     })
+}
+
+@Composable
+private fun PassageCareCard(care: PassageCareRecommendation, action: @Composable (() -> Unit)? = null) {
+    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.care_reference, care.target.surah, care.target.startAyah, care.target.endAyah))
+        Text(stringResource(if (care.reason == PassageCareReason.CONTINUOUS_NEEDS_PRACTICE)
+            R.string.care_continuous else R.string.care_linking), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.care_observed, date(care.occurredAt)))
+        action?.invoke()
+    } }
 }
 
 private fun ReviewPriority.title(): Int = when (this) {
@@ -605,6 +701,9 @@ private fun AchievementsPage(state: AppState) = Page {
 private fun BagPage(state: AppState) {
     val uriHandler = LocalUriHandler.current
     Page {
+        state.gardenMap?.takeIf { it.childId.toString() == state.selectedChildId }?.let { overview ->
+            item { GardenCollectionPanel(overview) }
+        }
         item { Panel(R.string.f_bag_title, R.string.f_privacy_body) }
         item { Panel(R.string.f_text_source_title, R.string.f_text_source_body) }
         item { Text(stringResource(R.string.f_tanzil_link)); Text(stringResource(R.string.f_tanzil_license))
@@ -677,6 +776,8 @@ private fun UiNotice.title() = when (this) {
     UiNotice.COMPLETED -> R.string.f_notice_completed; UiNotice.REVIEW_FAILED -> R.string.f_notice_review_failed
     UiNotice.SESSION_IN_PROGRESS -> R.string.f_notice_session_in_progress
     UiNotice.PARENT_ACCESS_EXPIRED -> R.string.x_parent_access_expired
+    UiNotice.PASSAGE_SAVED -> R.string.passage_saved
+    UiNotice.PASSAGE_NEEDS_PRACTICE -> R.string.passage_failure_saved
 }
 private fun QgmmStep.title() = when (this) {
     QgmmStep.WHY -> R.string.f_step_why; QgmmStep.LISTEN -> R.string.f_step_listen; QgmmStep.SEE -> R.string.f_step_see

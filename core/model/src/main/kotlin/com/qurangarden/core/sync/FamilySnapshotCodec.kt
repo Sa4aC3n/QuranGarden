@@ -69,7 +69,7 @@ object FamilySnapshotCodec {
                 writeInt(c.currentAyahIndex); writeInt(c.currentRepeatIndex); stamp(c.stamp)
             }
             // Append only. Encoding schema 1 remains byte-identical to the captured old encoder.
-            if (snapshot.schemaVersion == FamilySnapshot.CURRENT_SCHEMA_VERSION) {
+            if (snapshot.schemaVersion >= FamilySnapshot.SETTINGS_SCHEMA_VERSION) {
                 out.records(snapshot.childSettings) { s ->
                     text(s.childId); nullableText(s.uiLanguageTag); nullableText(s.avatarRef); stamp(s.stamp)
                 }
@@ -77,6 +77,21 @@ object FamilySnapshotCodec {
                     text(p.childId); writeInt(p.surah); writeInt(p.startAyah); writeInt(p.endAyah)
                     writeInt(p.memorizationDaysMask); writeInt(p.reviewDaysMask); nullableInt(p.weeklyTargetAyahs)
                     writeInt(p.planAlgorithmVersion); stamp(p.stamp)
+                }
+            }
+            if (snapshot.schemaVersion >= FamilySnapshot.PASSAGE_SCHEMA_VERSION) {
+                out.records(snapshot.passageAttempts) { a ->
+                    text(a.eventId); text(a.childId); text(a.kind); writeInt(a.surah)
+                    writeInt(a.startAyah); writeInt(a.endAyah); writeInt(a.anchorAyah)
+                    writeBoolean(a.hiddenText); writeBoolean(a.continuous); writeBoolean(a.assisted)
+                    writeBoolean(a.succeeded); writeBoolean(a.parentConfirmed); writeLong(a.occurredAtMillis); stamp(a.stamp)
+                }
+                out.records(snapshot.exerciseAttempts) { a ->
+                    text(a.exerciseId); text(a.childId); text(a.sessionId); text(a.kind)
+                    writeInt(a.surah); writeInt(a.startAyah); writeInt(a.endAyah)
+                    writeInt(a.correctItems); writeInt(a.totalItems); writeBoolean(a.assisted)
+                    writeBoolean(a.selfReported); writeBoolean(a.audioRequested); nullableText(a.selectedChoiceId)
+                    ayahs(a.orderedAyahs); writeLong(a.occurredAtMillis); stamp(a.stamp)
                 }
             }
         }
@@ -110,8 +125,11 @@ object FamilySnapshotCodec {
             val unlocks = input.records { BackupUnlock(text(), text(), text(), stamp()) }
             val tombstones = input.records {
                 val ordinal = readInt()
-                val supportedKinds = if (version == FamilySnapshot.LEGACY_SCHEMA_VERSION)
-                    FamilySnapshot.LEGACY_SYNC_KIND_COUNT else SyncRecordKind.entries.size
+                val supportedKinds = when (version) {
+                    FamilySnapshot.LEGACY_SCHEMA_VERSION -> FamilySnapshot.LEGACY_SYNC_KIND_COUNT
+                    FamilySnapshot.SETTINGS_SCHEMA_VERSION -> FamilySnapshot.SETTINGS_SYNC_KIND_COUNT
+                    else -> SyncRecordKind.entries.size
+                }
                 require(ordinal in 0 until supportedKinds) { "Unknown deletion type." }
                 SyncTombstone(SyncRecordKind.entries[ordinal], text(), text(), stamp())
             }
@@ -129,18 +147,27 @@ object FamilySnapshotCodec {
             val companions = input.records {
                 BackupCompanion(text(), text(), ayahs(), readInt(), readInt(), readInt(), stamp())
             }
-            val childSettings = if (version == FamilySnapshot.CURRENT_SCHEMA_VERSION)
+            val childSettings = if (version >= FamilySnapshot.SETTINGS_SCHEMA_VERSION)
                 input.records(FamilySnapshot.MAX_CHILDREN) { BackupChildSettings(text(), nullableText(), nullableText(), stamp()) }
                 else emptyList()
-            val memorizationPlans = if (version == FamilySnapshot.CURRENT_SCHEMA_VERSION)
+            val memorizationPlans = if (version >= FamilySnapshot.SETTINGS_SCHEMA_VERSION)
                 input.records(FamilySnapshot.MAX_CHILDREN) {
                     BackupMemorizationPlan(text(), readInt(), readInt(), readInt(), readInt(), readInt(),
                         nullableInt(), readInt(), stamp())
                 } else emptyList()
+            val passageAttempts = if (version >= FamilySnapshot.PASSAGE_SCHEMA_VERSION) input.records {
+                BackupPassageAttempt(text(), text(), text(), readInt(), readInt(), readInt(), readInt(),
+                    bool(), bool(), bool(), bool(), bool(), readLong(), stamp())
+            } else emptyList()
+            val exerciseAttempts = if (version >= FamilySnapshot.PASSAGE_SCHEMA_VERSION)
+                input.records(FamilySnapshot.MAX_EXERCISE_ATTEMPTS) {
+                    BackupExerciseAttempt(text(), text(), text(), text(), readInt(), readInt(), readInt(),
+                        readInt(), readInt(), bool(), bool(), bool(), nullableText(), ayahs(BackupExerciseAttempt.MAX_ORDERED_AYAHS), readLong(), stamp())
+                } else emptyList()
             require(input.read() == -1) { "Trailing data in family payload." }
             return FamilySnapshot(version, familyId, deviceId, sequence, createdAt, children,
                 progress, attempts, sessions, unlocks, tombstones, journeys, journeyItems, habits, companions,
-                childSettings, memorizationPlans).validate()
+                childSettings, memorizationPlans, passageAttempts, exerciseAttempts).validate()
         }
     }
 
@@ -177,7 +204,7 @@ object FamilySnapshotCodec {
     private fun DataOutputStream.nullableText(value: String?) { writeBoolean(value != null); if (value != null) text(value) }
     private fun DataInputStream.nullableText(): String? = if (bool()) text() else null
     private fun DataOutputStream.ayahs(values: List<AyahKey>) = records(values) { writeInt(it.surah); writeInt(it.ayah) }
-    private fun DataInputStream.ayahs(): List<AyahKey> = records(20) { AyahKey(readInt(), readInt()) }
+    private fun DataInputStream.ayahs(maximum: Int = 20): List<AyahKey> = records(maximum) { AyahKey(readInt(), readInt()) }
     private fun DataOutputStream.nullableLong(value: Long?) { writeBoolean(value != null); if (value != null) writeLong(value) }
     private fun DataInputStream.nullableLong(): Long? = if (bool()) readLong() else null
     private fun DataOutputStream.nullableInt(value: Int?) { writeBoolean(value != null); if (value != null) writeInt(value) }

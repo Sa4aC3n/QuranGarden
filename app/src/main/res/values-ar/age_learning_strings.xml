@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="age_learning_suggestion">اقتراح لبداية مريحة: نحو %1$d دقائق و%2$d آيات جديدة.</string>
+    <string name="age_learning_parent_plan">اتبع خطة ولي أمرك وخذ استراحة كلما احتجت إليها.</string>
+    <string name="age_learning_review_preview">ابدأ بعدد قليل. يمكنك فتح القائمة كاملة عندما تكون مستعدًا.</string>
+    <string name="age_learning_show_all">عرض كل عناصر المراجعة والتدريب على المقاطع</string>
+    <plurals name="care_total">
+        <item quantity="zero">المقاطع التي تحتاج إلى تدريب: %1$d</item>
+        <item quantity="one">%1$d مقطع يحتاج إلى تدريب</item>
+        <item quantity="two">المقاطع التي تحتاج إلى تدريب: %1$d</item>
+        <item quantity="few">%1$d مقاطع تحتاج إلى تدريب</item>
+        <item quantity="many">%1$d مقطعًا يحتاج إلى تدريب</item>
+        <item quantity="other">%1$d مقطع يحتاج إلى تدريب</item>
+    </plurals>
+</resources>

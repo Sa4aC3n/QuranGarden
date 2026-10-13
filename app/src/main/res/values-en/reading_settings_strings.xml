@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_settings_title">Reading settings</string>
+    <string name="reading_settings_description">Display choices are saved on this device. Quran text size is independent of the interface text and also follows font scaling in your device settings.</string>
+    <string name="reading_font_size">Quran text size</string>
+    <string name="reading_selected_size">Selected size: %1$d</string>
+    <string name="reading_preview">Preview</string>
+    <string name="reading_preview_fallback">Text size preview</string>
+    <string name="reading_font_description">The Arabic font available on this device is used. The original ayah spelling stays unchanged.</string>
+    <string name="reading_high_contrast">High contrast</string>
+    <string name="reading_high_contrast_description">Dark text, a light background and clearer control outlines.</string>
+    <string name="reading_reduced_motion">Reduced motion</string>
+    <string name="reading_reduced_motion_description">Reduce optional movement and decoration in the learning experience.</string>
+    <string name="reading_focus_mode">Focus mode</string>
+    <string name="reading_focus_mode_description">Hide optional decoration during a session while keeping learning tools and parent help available.</string>
+    <string name="reading_restore_defaults">Restore default display settings</string>
+    <string name="reading_back">Back</string>
+    <string name="reading_toggle_on">On</string>
+    <string name="reading_toggle_off">Off</string>
+</resources>

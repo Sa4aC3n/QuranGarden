@@ -7,6 +7,11 @@ import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AppLanguage
 import com.qurangarden.core.learning.MemorizationPlan
 import com.qurangarden.core.learning.WeeklyMemorizationProgress
+import com.qurangarden.core.learning.PassageRecallTarget
+import com.qurangarden.core.learning.ParentLearningReport
+import com.qurangarden.core.learning.GardenMapOverview
+import com.qurangarden.core.learning.LearningExerciseKind
+import com.qurangarden.core.learning.LearningExerciseResult
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.quran.QuranCatalog
@@ -15,8 +20,8 @@ import com.qurangarden.app.quran.AyahAudioState
 import java.time.Instant
 
 enum class ChildTab { GARDEN, LEARN, REVIEW, ACHIEVEMENTS, BAG }
-enum class GateAction { OPEN_PARENT, VERIFY_SESSION }
-enum class UiNotice { INVALID_PIN, PIN_MISMATCH, WRONG_PIN, PIN_LOCKED, INVALID_PROFILE, STORAGE_ERROR, SOURCE_ERROR, SAVED, COMPLETED, REVIEW_FAILED, SESSION_IN_PROGRESS, PARENT_ACCESS_EXPIRED }
+enum class GateAction { OPEN_PARENT, VERIFY_SESSION, VERIFY_PASSAGE }
+enum class UiNotice { INVALID_PIN, PIN_MISMATCH, WRONG_PIN, PIN_LOCKED, INVALID_PROFILE, STORAGE_ERROR, SOURCE_ERROR, SAVED, COMPLETED, REVIEW_FAILED, SESSION_IN_PROGRESS, PARENT_ACCESS_EXPIRED, PASSAGE_SAVED, PASSAGE_NEEDS_PRACTICE }
 
 /** A draft belongs to one live parent grant; a new grant cannot reuse it. */
 data class ChildProfileEditRequest(val childId: String, val securityEpoch: Int, val requestId: String,
@@ -46,6 +51,10 @@ data class AppState(
     val gardenUnlocks: List<String> = emptyList(),
     val session: SessionRecord? = null,
     val sessionVisible: Boolean = false,
+    val passageRecall: PassageRecallDraft? = null,
+    val practice: LearningPracticeRequest? = null,
+    val gardenMap: GardenMapOverview? = null,
+    val parentReport: ParentLearningReport? = null,
     val securityEpoch: Int = 0,
     val now: Instant = Instant.now(),
     val audio: AyahAudioState = AyahAudioState(),
@@ -99,6 +108,19 @@ interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAu
     fun pauseAudio()
     fun advanceSession(success: Boolean = true)
     fun finishSession()
+    fun startPassage(target: PassageRecallTarget)
+    fun hidePassageText(eventId: String)
+    fun revealPassageHelp(eventId: String)
+    fun assessPassage(eventId: String, success: Boolean)
+    fun restartPassage(eventId: String)
+    fun cancelPassage(eventId: String)
+    fun requestExercise(key: AyahKey)
+    fun chooseExercise(requestId: String, kind: LearningExerciseKind)
+    fun recordExerciseResult(result: LearningExerciseResult)
+    fun playExerciseAudio(requestId: String, key: AyahKey)
+    fun cancelExercise(requestId: String)
+    fun startPassageCare(childId: String, securityEpoch: Int, eventId: String)
+    fun jumpToGardenAyah(childId: String, securityEpoch: Int, key: AyahKey)
     fun goBack()
     fun dismissNotice()
     fun savePlan(childId: String, dailyAyahs: Int)

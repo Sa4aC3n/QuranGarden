@@ -1,6 +1,7 @@
 package com.qurangarden.app.downloads
 
 import android.content.Context
+import android.os.StatFs
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.Data
@@ -15,6 +16,9 @@ import com.qurangarden.app.quran.QuranLoadResult
 import com.qurangarden.core.downloads.AudioDownloadError
 import com.qurangarden.core.downloads.AudioDownloadRecord
 import com.qurangarden.core.downloads.AudioDownloadStatus
+import com.qurangarden.core.downloads.AudioDownloadRules
+import com.qurangarden.core.downloads.AudioPackPlanning
+import java.io.File
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -27,7 +31,19 @@ import kotlinx.coroutines.withContext
 class AudioDownloadException(val reason: AudioDownloadError) : IOException("Audio download action failed: $reason")
 
 /** Parent commands create durable explicit consent; workers never receive a UI Boolean or arbitrary URL. */
-class AudioDownloads(context: Context, private val parentIsAuthorized: () -> Boolean) {
+class AudioDownloads internal constructor(
+    context: Context,
+    private val parentIsAuthorized: () -> Boolean,
+    private val catalogLoader: suspend () -> MappedAudioCatalog,
+    private val availableStorageBytes: (File) -> Long,
+    private val scheduleNext: suspend () -> Unit,
+) {
+    constructor(context: Context, parentIsAuthorized: () -> Boolean) : this(
+        context, parentIsAuthorized,
+        { loadDownloadCatalog(context.applicationContext) },
+        { directory -> StatFs(directory.absolutePath).availableBytes },
+        { AudioDownloadScheduler.startNext(context.applicationContext, AudioDownloadStore.get(context)) },
+    )
     private val appContext = context.applicationContext
     private val store = AudioDownloadStore.get(appContext)
     private val commands = Mutex()
@@ -37,7 +53,7 @@ class AudioDownloads(context: Context, private val parentIsAuthorized: () -> Boo
     /** Reads local metadata and bundled sources only; it never creates, resumes or fetches a download. */
     suspend fun initialize() = withContext(Dispatchers.IO) {
         store.initialize()
-        catalog = loadDownloadCatalog(appContext)
+        catalog = catalogLoader()
     }
 
     /** A range of ayahs should pass its surah number: the publisher's complete original chapter is stored. */
@@ -46,9 +62,21 @@ class AudioDownloads(context: Context, private val parentIsAuthorized: () -> Boo
         if (surahs.isEmpty() || surahs.size > 114 || surahs.any { it !in 1..114 }) {
             throw AudioDownloadException(AudioDownloadError.SOURCE_UNAVAILABLE)
         }
-        val source = catalog ?: loadDownloadCatalog(appContext).also { catalog = it }
+        val source = catalog ?: catalogLoader().also { catalog = it }
+        val estimates = surahs.associateWith { surah ->
+            val chapter = source.chapter(surah) ?: throw AudioDownloadException(AudioDownloadError.SOURCE_UNAVAILABLE)
+            AudioDownloadRules.estimateBytes(chapter.lastCanonicalEndMs)
+        }
         val requested = mutableListOf<AudioDownloadRecord>()
         store.edit { records ->
+            authorize()
+            // Budget the complete approved queue before writing any new consent. Actual publisher
+            // lengths are checked again by each worker; estimates cannot guarantee disk capacity.
+            val required = AudioPackPlanning.requiredFreeBytes(records, estimates)
+            val storagePath = if (store.directory.isDirectory) store.directory else appContext.filesDir
+            if (required > 0 && availableStorageBytes(storagePath) < required) {
+                throw AudioDownloadException(AudioDownloadError.INSUFFICIENT_STORAGE)
+            }
             authorize()
             val updated = records.toMutableList()
             for (surah in surahs.sorted()) {
@@ -68,7 +96,7 @@ class AudioDownloads(context: Context, private val parentIsAuthorized: () -> Boo
             updated
         }
         // Consent commits before any network work can be enqueued. Initialization never calls this scheduler.
-        AudioDownloadScheduler.startNext(appContext, store)
+        scheduleNext()
         requested.toList()
     }
 
@@ -115,12 +143,12 @@ class AudioDownloads(context: Context, private val parentIsAuthorized: () -> Boo
             }
             store.edit { records -> records.filterNot { it.id == id } }
         }
-        AudioDownloadScheduler.startNext(appContext, store)
+        scheduleNext()
     }
 
     private suspend fun command(id: String, transform: (AudioDownloadRecord) -> AudioDownloadRecord) = commands.withLock {
         authorize()
-        val source = catalog ?: loadDownloadCatalog(appContext).also { catalog = it }
+        val source = catalog ?: catalogLoader().also { catalog = it }
         var changed = false
         store.update(id) { record ->
             authorize()
@@ -132,7 +160,7 @@ class AudioDownloads(context: Context, private val parentIsAuthorized: () -> Boo
             // The old HTTP read is bounded by its timeout; a new generation never shares its file handle.
             store.withTransferLock(id) { }
         }
-        AudioDownloadScheduler.startNext(appContext, store)
+        scheduleNext()
     }
 
     private fun authorize() {

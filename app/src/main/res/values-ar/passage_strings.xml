@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="passage_title">التسميع المتصل والربط</string>
+    <string name="passage_reference">السورة %1$d · الآيات %2$d–%3$d</string>
+    <string name="passage_human_assessment">يسمع وليّ الأمر هذه المحاولة. لا يقيّم النشاط النطق أو التجويد آليًا، ولا يمنح إتقانًا للآيات المفردة.</string>
+    <string name="passage_rehearse">اقرأ المقطع مع وليّ الأمر. عندما تكون مستعدًا، أخفِ النص وسمّع المقطع كاملًا من الذاكرة دون مساعدة.</string>
+    <string name="passage_help_used">استُخدمت مساعدة في هذه المحاولة. سجّل الحاجة إلى مزيد من التدريب، أو ابدأ محاولة جديدة قبل إعادة التسميع.</string>
+    <string name="passage_hidden">نص القرآن مخفي. سمّع المقطع كاملًا بالترتيب دون النظر إلى النص أو الاستماع إلى مساعدة.</string>
+    <string name="passage_hide_start">إخفاء النص وبدء التسميع</string>
+    <string name="passage_success">سمّعت المقطع كاملًا دون مساعدة</string>
+    <string name="passage_reveal_help">إظهار النص للمساعدة</string>
+    <string name="passage_waiting_parent">اطلب من وليّ الأمر تأكيد المحاولة. الإلغاء يحذف المحاولة التي لم تُؤكَّد.</string>
+    <string name="passage_needs_practice">أحتاج إلى مزيد من التدريب</string>
+    <string name="passage_restart">بدء محاولة جديدة</string>
+    <string name="passage_choose">تدريب على مقطع أو ربط الآيات</string>
+    <string name="passage_choose_body">اختر مقطعًا من هذه السورة. اتبع الترتيب الموضّح في تدريب الربط، واختر آية تالية سبق لك تعلّمها.</string>
+    <string name="passage_continuous">تسميع المقطع المتصل كاملًا</string>
+    <string name="passage_previous_current">الآية السابقة ← الآية الحالية</string>
+    <string name="passage_current_next">الآية الحالية ← الآية التالية</string>
+    <string name="passage_start_current">بداية المقطع ← الآية الحالية</string>
+    <string name="passage_start_ayah">الآية الأولى</string>
+    <string name="passage_end_ayah">الآية الأخيرة</string>
+    <string name="passage_current_ayah">الآية الحالية</string>
+    <string name="passage_invalid_range">اختر آيتين متتاليتين على الأقل ضمن هذه السورة.</string>
+    <string name="passage_prepare">تجهيز هذا المقطع</string>
+    <string name="passage_parent_body">استمع بنفسك إلى المقطع المحدّد كاملًا، ثم أكّد النتيجة بالرمز السري. حفظ محاولة المقطع منفصل عن إتقان الآيات المفردة.</string>
+    <string name="passage_parent_success">سمعت المقطع كاملًا بالترتيب دون انقطاع أو نص ظاهر أو صوت أو أي مساعدة أخرى.</string>
+    <string name="passage_parent_failure">شاهدت هذه المحاولة وأؤكد حاجتها إلى مزيد من التدريب أو استخدام مساعدة.</string>
+    <string name="passage_saved">حُفظ التسميع المتصل بتأكيد وليّ الأمر، دون تغيير إتقان الآيات المفردة.</string>
+    <string name="passage_failure_saved">حُفظت المحاولة بتأكيد وليّ الأمر. يمكن التدريب على هذا المقطع مجددًا.</string>
+</resources>

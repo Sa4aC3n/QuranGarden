@@ -162,11 +162,14 @@ def verify_ledger(root: Path):
             "Unreviewed WHY cards must remain missing, empty, and unavailable")
     errors = []
     inventory = verify_content.production_inventory(root, errors)
-    require(not errors, "Production source symlinks are forbidden")
-    require(inventory == EXPECTED_PAYLOADS | {SYNC_CONFIG}, "Unknown, missing, or unregistered packaged content")
+    require(not errors, "; ".join(errors))
+    require(inventory == EXPECTED_PAYLOADS, "Unknown, missing, or unregistered packaged content")
     # The sole nonreligious exception is a byte-pinned public service config,
     # not a generic directory/extension exclusion from the content inventory.
     strict_json(checked_pin(root, SYNC_CONFIG))
+    config_errors = []
+    require(verify_content.verified_public_sync_config(root, config_errors),
+            "; ".join(config_errors) or "The pinned public configuration is unavailable")
 
 
 def verify_quran_and_audio(root: Path):

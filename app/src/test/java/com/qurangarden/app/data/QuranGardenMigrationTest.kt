@@ -30,7 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
 
-/** Opens the actual exported v1 schema through both additive migrations to the real v3 adapters. */
+/** Opens the actual exported v1 schema through the additive migrations to the real v4 adapters. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
@@ -110,7 +110,7 @@ class QuranGardenMigrationTest {
         assertFalse(checkNotNull(family.getSession(childB)).textRevealed)
         assertEquals("VERIFY", family.getSession(childB)?.step)
         assertEquals(listOf("verified-ayahs-1"), family.unlocks(childA))
-        assertEquals(3, db.openHelper.readableDatabase.version)
+        assertEquals(4, db.openHelper.readableDatabase.version)
         assertNull(family.getChildConfiguration(childA)?.settings)
         assertNull(family.getChildConfiguration(childA)?.plan)
         assertNull(family.getChildConfiguration(childB)?.settings)
@@ -177,7 +177,7 @@ class QuranGardenMigrationTest {
 
     private fun openMigrated(): QuranGardenDatabase = Room.databaseBuilder(context,
         QuranGardenDatabase::class.java, name)
-        .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3)
+        .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4)
         .allowMainThreadQueries().build().also { migrated = it }
 
     private fun journeys(db: QuranGardenDatabase) = JourneyRepository(db,

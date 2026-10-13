@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.qurangarden.app.R
 import com.qurangarden.app.ui.quranTextStyle
 import com.qurangarden.core.settings.ReadingPreferences
 import kotlin.math.roundToInt
@@ -45,8 +47,6 @@ fun ReadingSettingsScreen(
     busy: Boolean = false,
     previewAyahText: String? = null,
 ) {
-    val arabic = language == "ar"
-    fun label(ar: String, en: String) = if (arabic) ar else en
     var draftFontSize by remember(preferences.quranFontSizeSp) {
         mutableFloatStateOf(preferences.quranFontSizeSp.toFloat())
     }
@@ -55,7 +55,7 @@ fun ReadingSettingsScreen(
         .let { size -> ReadingPreferences.MIN_QURAN_FONT_SIZE_SP +
             ((size - ReadingPreferences.MIN_QURAN_FONT_SIZE_SP) / fontSizeStep.toFloat()).roundToInt() * fontSizeStep }
         .coerceIn(ReadingPreferences.MIN_QURAN_FONT_SIZE_SP, ReadingPreferences.MAX_QURAN_FONT_SIZE_SP)
-    val fontSizeLabel = label("حجم خط القرآن", "Quran text size")
+    val fontSizeLabel = stringResource(R.string.reading_font_size)
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -63,23 +63,20 @@ fun ReadingSettingsScreen(
     ) {
         item {
             Text(
-                label("إعدادات القراءة", "Reading settings"),
+                stringResource(R.string.reading_settings_title),
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(8.dp))
-            Text(label(
-                "تُحفظ اختيارات العرض على هذا الجهاز. حجم خط القرآن مستقل عن نصوص الواجهة، ويستجيب أيضًا لتكبير الخط في إعدادات الجهاز.",
-                "Display choices are saved on this device. Quran text size is independent of the interface text and also follows your device's font scaling.",
-            ))
+            Text(stringResource(R.string.reading_settings_description))
         }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(fontSizeLabel, style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() })
-                    Text(label("الحجم المختار: $previewSize", "Selected size: $previewSize"))
+                    Text(stringResource(R.string.reading_selected_size, previewSize))
                     Slider(
                         value = draftFontSize,
                         onValueChange = { draftFontSize = it },
@@ -97,49 +94,40 @@ fun ReadingSettingsScreen(
                             contentDescription = fontSizeLabel
                         },
                     )
-                    Text(label("معاينة", "Preview"), style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.reading_preview), style = MaterialTheme.typography.labelLarge)
                     Text(
-                        text = previewAyahText ?: "معاينة حجم النص العربي",
+                        text = previewAyahText ?: stringResource(R.string.reading_preview_fallback),
                         style = quranTextStyle(preferences.copy(quranFontSizeSp = previewSize)),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text(label(
-                        "يُستخدم الخط العربي المتاح في النظام؛ لا تتغير كتابة الآيات.",
-                        "The device's Arabic font is used. The original ayah spelling stays unchanged.",
-                    ), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.reading_font_description), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
         item {
             ReadingToggle(
-                label = label("تباين مرتفع", "High contrast"),
-                description = label("نص داكن وخلفية فاتحة وحدود أوضح للأزرار.",
-                    "Dark text, a light background and clearer control outlines."),
+                label = stringResource(R.string.reading_high_contrast),
+                description = stringResource(R.string.reading_high_contrast_description),
                 checked = preferences.highContrast,
                 enabled = !busy,
-                arabic = arabic,
                 onCheckedChange = { onUpdate(preferences.copy(highContrast = it)) },
             )
         }
         item {
             ReadingToggle(
-                label = label("تقليل الحركة", "Reduced motion"),
-                description = label("تقليل الحركات والزخارف الاختيارية في تجربة التعلم.",
-                    "Reduce optional movement and decoration in the learning experience."),
+                label = stringResource(R.string.reading_reduced_motion),
+                description = stringResource(R.string.reading_reduced_motion_description),
                 checked = preferences.reducedMotion,
                 enabled = !busy,
-                arabic = arabic,
                 onCheckedChange = { onUpdate(preferences.copy(reducedMotion = it)) },
             )
         }
         item {
             ReadingToggle(
-                label = label("وضع التركيز", "Focus mode"),
-                description = label("إخفاء الزينة الاختيارية أثناء الجلسة، مع إبقاء أدوات التعلم ومساعدة الوالد.",
-                    "Hide optional decoration during a session while keeping learning tools and parent help available."),
+                label = stringResource(R.string.reading_focus_mode),
+                description = stringResource(R.string.reading_focus_mode_description),
                 checked = preferences.focusMode,
                 enabled = !busy,
-                arabic = arabic,
                 onCheckedChange = { onUpdate(preferences.copy(focusMode = it)) },
             )
         }
@@ -149,9 +137,9 @@ fun ReadingSettingsScreen(
                     onClick = { onUpdate(ReadingPreferences()) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     enabled = !busy && preferences != ReadingPreferences(),
-                ) { Text(label("استعادة إعدادات العرض الافتراضية", "Restore default display settings")) }
+                ) { Text(stringResource(R.string.reading_restore_defaults)) }
                 Button(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(label("رجوع", "Back"))
+                    Text(stringResource(R.string.reading_back))
                 }
             }
         }
@@ -164,14 +152,9 @@ private fun ReadingToggle(
     description: String,
     checked: Boolean,
     enabled: Boolean,
-    arabic: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    val valueDescription = if (checked) {
-        if (arabic) "مفعّل" else "On"
-    } else {
-        if (arabic) "غير مفعّل" else "Off"
-    }
+    val valueDescription = stringResource(if (checked) R.string.reading_toggle_on else R.string.reading_toggle_off)
     Card(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)

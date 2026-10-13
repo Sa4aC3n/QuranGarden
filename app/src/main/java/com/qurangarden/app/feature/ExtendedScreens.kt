@@ -27,6 +27,7 @@ import com.qurangarden.app.R
 import com.qurangarden.app.ui.LocalQuranTypography
 import com.qurangarden.core.downloads.AudioDownloadError
 import com.qurangarden.core.downloads.AudioDownloadStatus
+import com.qurangarden.core.downloads.AudioPackPlan
 import com.qurangarden.core.journey.CompanionMode
 import com.qurangarden.core.journey.HabitAnchorType
 import com.qurangarden.core.journey.JourneyItemStatus
@@ -86,10 +87,12 @@ data class AudioDownloadItemPanelModel(val id: String, val surah: Int, val surah
     val wifiOnly: Boolean, val error: AudioDownloadError? = null)
 data class AudioDownloadsPanelModel(val choices: List<AudioSurahPanelModel> = emptyList(),
     val downloads: List<AudioDownloadItemPanelModel> = emptyList(), val reciterName: String? = null,
-    val sourceAvailable: Boolean = false, val parentAuthorized: Boolean = false, val busy: Boolean = false)
+    val sourceAvailable: Boolean = false, val parentAuthorized: Boolean = false, val busy: Boolean = false,
+    val packs: List<AudioPackPlan> = emptyList(), val requestError: AudioDownloadError? = null)
 interface AudioDownloadPanelActions {
     fun requestParentAccess()
     fun requestDownload(surah: Int, wifiOnly: Boolean)
+    fun requestDownloadPack(surahs: Set<Int>, wifiOnly: Boolean)
     fun pauseDownload(id: String)
     fun resumeDownload(id: String)
     fun retryDownload(id: String)
@@ -568,6 +571,7 @@ fun AudioDownloadsPanel(model: AudioDownloadsPanelModel, securityEpoch: Int, act
         Text(stringResource(R.string.x_downloads_body))
         model.reciterName?.let { Text(stringResource(R.string.f_audio_reciter, it)) }
         if (!model.sourceAvailable) Text(stringResource(R.string.x_download_source_missing))
+        model.requestError?.let { Text(stringResource(it.message()), color = MaterialTheme.colorScheme.error) }
         if (model.downloads.isEmpty()) Text(stringResource(R.string.x_download_empty))
         model.downloads.forEach { item ->
             HorizontalDivider()
@@ -604,6 +608,7 @@ fun AudioDownloadsPanel(model: AudioDownloadsPanelModel, securityEpoch: Int, act
         if (model.parentAuthorized) {
             if (model.sourceAvailable && availableChoices.isNotEmpty()) ExtendedAction(stringResource(R.string.x_download_choose), !model.busy) { choosing = true }
         } else ExtendedAction(stringResource(R.string.x_manage_with_parent), !model.busy, actions::requestParentAccess)
+        AudioPackPicker(model, securityEpoch, actions)
     }
     if (choosing && model.parentAuthorized) AlertDialog(onDismissRequest = { choosing = false },
         title = { Text(stringResource(R.string.x_download_choose)) },

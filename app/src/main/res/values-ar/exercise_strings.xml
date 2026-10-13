@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exercise_title_hide">إخفاء الكلمات تدريجيًا</string>
+    <string name="exercise_title_complete">إكمال الآية</string>
+    <string name="exercise_title_next">اختيار الآية التالية</string>
+    <string name="exercise_title_order">ترتيب الآيات</string>
+    <string name="exercise_title_audio">مطابقة الصوت بالنص</string>
+    <string name="exercise_practice_only">هذه أنشطة للتدريب. نتائجها لا تؤكد الحفظ أو صحة التلاوة أو التجويد، ولا تمنح مكافآت الحفظ.</string>
+    <string name="exercise_ayah_reference">السورة %1$d، الآية %2$d</string>
+    <string name="exercise_assistance_used">استخدمت المساعدة في هذا النشاط.</string>
+    <string name="exercise_finished">انتهى التدريب</string>
+    <string name="exercise_score">نتيجة التدريب: %1$d من %2$d</string>
+    <string name="exercise_self_reported">هذه النتيجة تسجّل إجابتك أنت، ولم يؤكدها وليّ الأمر.</string>
+    <string name="exercise_completion_hint">يمكنك إغلاق النشاط ومتابعة التعلّم بالوتيرة المناسبة لك.</string>
+    <string name="exercise_hide_instruction">اقرأ النص الأصلي، ثم أخفِ بعض الكلمات في كل مرة. عندما تختفي كل الكلمات، أخبرنا كيف كان تدريبك.</string>
+    <string name="exercise_hide_more">إخفاء كلمات أخرى</string>
+    <string name="exercise_hidden_count">الكلمات المخفية: %1$d من %2$d</string>
+    <string name="exercise_self_success">تذكّرت الكلمات</string>
+    <string name="exercise_self_try_again">أحتاج إلى تدريب أكثر</string>
+    <string name="exercise_complete_instruction">اختر الكلمة الأصلية التي تنتمي إلى الموضع المخفي.</string>
+    <string name="exercise_next_instruction">اختر الآية الأصلية التي تلي هذه الآية في السورة نفسها.</string>
+    <string name="exercise_order_instruction">اضغط على الآيات بترتيبها الأصلي. يمكنك التراجع عن آخر اختيار قبل التحقق.</string>
+    <string name="exercise_order_position">الموضع %1$d</string>
+    <string name="exercise_order_help">الترتيب الأصلي</string>
+    <string name="exercise_undo">التراجع عن آخر اختيار</string>
+    <string name="exercise_audio_instruction">اضغط على التشغيل لطلب التسجيل الأصلي، واستمع ثم اختر النص المطابق. يجب أن يكون التسجيل متاحًا؛ الضغط على التشغيل لا يؤكد الاستماع.</string>
+    <string name="exercise_play">تشغيل التسجيل</string>
+    <string name="exercise_audio_unavailable">التسجيل غير متاح. جرّب هذا النشاط عندما يتاح الصوت.</string>
+    <string name="exercise_check">التحقق من التدريب</string>
+    <string name="exercise_show_help">عرض المساعدة</string>
+    <string name="exercise_hide_help">إخفاء المساعدة</string>
+    <string name="exercise_hidden_word">[كلمة مخفية]</string>
+    <string name="exercise_close">إغلاق التدريب</string>
+    <string name="exercise_missing_source">الآية أو النطاق المختار غير متاح في المصدر المتحقق منه.</string>
+    <string name="exercise_no_next">هذه آخر آية في السورة. اختر آية أسبق لهذا النشاط.</string>
+    <string name="exercise_no_words">لا توجد في النص كلمات مناسبة لهذا النشاط.</string>
+    <string name="exercise_no_choices">لا يحتوي المصدر على اختيارات مختلفة كافية لهذا النشاط.</string>
+    <string name="exercise_range_too_large">اختر نطاقًا أقصر لهذه الفئة العمرية.</string>
+    <string name="exercise_order_ambiguous">تحتوي هذه الآيات على نص متطابق. اختر نطاقًا آخر حتى يمكن تمييز كل اختيار.</string>
+</resources>

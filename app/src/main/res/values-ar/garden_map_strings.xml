@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="garden_map_title">روضة تنمو معك</string>
+    <string name="garden_map_growth">زينة الروضة المكتسبة: %1$d</string>
+    <string name="garden_map_totals">آيات حُفظت: %1$d · آيات ثابتة: %2$d · سور مكتملة: %3$d · آيات للمراجعة: %4$d</string>
+    <string name="garden_map_next">محطتك التالية</string>
+    <string name="garden_map_next_reference">%1$s · الآية %2$d</string>
+    <string name="garden_map_go_next">اذهب إلى المحطة</string>
+    <string name="garden_map_open">خريطة القرآن والانتقال السريع</string>
+    <string name="garden_map_dialog_title">محطات القرآن</string>
+    <string name="garden_map_basis">كل محطة تعرض الحفظ والمراجعة المسجلين لك. يمكنك اختيار أي سورة للتدرب.</string>
+    <string name="garden_map_surah_reference">%1$d · %2$s</string>
+    <string name="garden_map_station_counts">حُفظت %1$d من %2$d آية · ثابتة: %3$d · للمراجعة: %4$d</string>
+    <string name="garden_map_close">إغلاق</string>
+    <string name="garden_station_future">محطة تنتظرك</string>
+    <string name="garden_station_growing">بدأت تنمو</string>
+    <string name="garden_station_review">وقت العناية بالمراجعة</string>
+    <string name="garden_station_complete">حفظت آيات هذه المحطة</string>
+    <string name="garden_map_juz_summary">أجزاء مكتملة: %1$d من %2$d</string>
+    <string name="garden_map_view_surahs">السور</string>
+    <string name="garden_map_view_juz">الأجزاء</string>
+    <string name="garden_map_view_pages">الصفحات</string>
+    <string name="garden_map_juz_reference">الجزء %1$d</string>
+    <string name="garden_map_page_reference">الصفحة %1$d</string>
+    <string name="garden_collection_title">زينة في حقيبتي</string>
+    <string name="garden_collection_basis">هذه الزينة محفوظة من إنجازاتك السابقة. يوم صعب لا يحذفها.</string>
+    <string name="garden_collection_empty">الروضة جاهزة لخطوتك الأولى. الزينة تأتي مع الحفظ الثابت.</string>
+    <string name="garden_collection_earned">إنجاز محفوظ: %1$d آية ثابتة عند اكتسابه</string>
+    <string name="garden_decoration_sprout">نبتة صغيرة</string>
+    <string name="garden_decoration_flower">زهرة الروضة</string>
+    <string name="garden_decoration_tree">شجرة الروضة</string>
+    <string name="garden_decoration_pond">بركة هادئة</string>
+    <string name="garden_decoration_gate">بوابة الروضة</string>
+</resources>

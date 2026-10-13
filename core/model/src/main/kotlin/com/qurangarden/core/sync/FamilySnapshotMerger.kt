@@ -5,13 +5,57 @@ object FamilySnapshotMerger {
     fun merge(local: FamilySnapshot, incoming: FamilySnapshot): FamilySnapshot {
         local.validate(); incoming.validate()
         require(local.familyId == incoming.familyId) { "Backup belongs to a different family." }
-        val tombstones = union(local.tombstones, incoming.tombstones, ::tombstoneKey, { it.stamp })
-        val deletionByKey = tombstones.associateBy(::tombstoneKey)
+        validateLegacyEventIdentities(local.attempts + incoming.attempts, local.tombstones + incoming.tombstones)
+        require((local.attempts + incoming.attempts).map { it.eventId }.toSet()
+            .intersect((local.passageAttempts + incoming.passageAttempts).map { it.eventId }.toSet()).isEmpty()) {
+            "Passage and single-ayah events cannot share an identifier."
+        }
+        validatePassageEventIdentities(local.attempts + incoming.attempts,
+            local.passageAttempts + incoming.passageAttempts, local.tombstones + incoming.tombstones)
+        validateExerciseEventIdentities(local.attempts + incoming.attempts,
+            local.passageAttempts + incoming.passageAttempts, local.exerciseAttempts + incoming.exerciseAttempts,
+            local.tombstones + incoming.tombstones)
+        val existingTombstones = union(local.tombstones, incoming.tombstones, ::tombstoneKey, { it.stamp })
         // Child UUID deletion is permanent. A new profile must receive a new UUID.
-        val deadChildren = tombstones.filter { it.kind == SyncRecordKind.CHILD }.map { it.childId }.toSet()
+        val childDeletions = existingTombstones.filter { it.kind == SyncRecordKind.CHILD }.associateBy { it.childId }
+        val deadChildren = childDeletions.keys
+        // An older device can delete a child without knowing their V3 passage records.
+        // Retain known immutable IDs in portable history even when SQL tracking is suppressed
+        // during restore; the child's durable deletion revision authorizes this derived delete.
+        val knownDeletionKeys = existingTombstones.map(::tombstoneKey).toSet()
+        val derivedAttemptDeletions = (local.attempts + incoming.attempts)
+            .filter { it.childId in deadChildren }.groupBy { it.eventId }.values.mapNotNull { events ->
+                val event = events.first()
+                val childDeletion = childDeletions.getValue(event.childId)
+                SyncTombstone(SyncRecordKind.ATTEMPT, event.childId, event.eventId,
+                    childDeletion.stamp.copy(updatedAtMillis = maxOf(childDeletion.stamp.updatedAtMillis,
+                        events.maxOf { it.stamp.updatedAtMillis }))).takeIf { tombstoneKey(it) !in knownDeletionKeys }
+            }
+        val derivedPassageDeletions = (local.passageAttempts + incoming.passageAttempts)
+            .filter { it.childId in deadChildren }.groupBy { it.eventId }.values.mapNotNull { events ->
+                val event = events.first()
+                val childDeletion = childDeletions.getValue(event.childId)
+                SyncTombstone(SyncRecordKind.PASSAGE_ATTEMPT, event.childId, event.eventId,
+                    childDeletion.stamp.copy(updatedAtMillis = maxOf(childDeletion.stamp.updatedAtMillis,
+                        events.maxOf { it.stamp.updatedAtMillis }))).takeIf { tombstoneKey(it) !in knownDeletionKeys }
+            }
+        val derivedExerciseDeletions = (local.exerciseAttempts + incoming.exerciseAttempts)
+            .filter { it.childId in deadChildren }.groupBy { it.exerciseId }.values.mapNotNull { events ->
+                val event = events.first()
+                val childDeletion = childDeletions.getValue(event.childId)
+                SyncTombstone(SyncRecordKind.EXERCISE_ATTEMPT, event.childId, event.exerciseId,
+                    childDeletion.stamp.copy(updatedAtMillis = maxOf(childDeletion.stamp.updatedAtMillis,
+                        events.maxOf { it.stamp.updatedAtMillis }))).takeIf { tombstoneKey(it) !in knownDeletionKeys }
+            }
+        val tombstones = (existingTombstones + derivedAttemptDeletions + derivedPassageDeletions + derivedExerciseDeletions)
+            .sortedBy(::tombstoneKey)
+        val deletionByKey = tombstones.associateBy(::tombstoneKey)
         fun visible(kind: SyncRecordKind, childId: String, key: String, stamp: SyncStamp): Boolean {
             if (childId in deadChildren) return false
             val deletion = deletionByKey["${kind.name}:$childId:$key"] ?: return true
+            // An immutable evidence ID is never freed by deletion. The erased payload
+            // cannot be compared with a later purported replacement of the same event.
+            if (kind in setOf(SyncRecordKind.ATTEMPT, SyncRecordKind.PASSAGE_ATTEMPT, SyncRecordKind.EXERCISE_ATTEMPT)) return false
             return compareMutation(stamp, deletion.stamp) > 0
         }
         val children = union(local.children, incoming.children, { it.id }, { it.stamp })
@@ -33,6 +77,16 @@ object FamilySnapshotMerger {
                 require(a.copy(stamp = b.stamp) == b) { "Recall event identifier has conflicting evidence." }
                 latest(a, b, a.stamp, b.stamp)
             }).filter { it.childId in alive && visible(SyncRecordKind.ATTEMPT, it.childId, it.eventId, it.stamp) }
+        val passageAttempts = union(local.passageAttempts, incoming.passageAttempts, { it.eventId }, { it.stamp },
+            choose = { a, b ->
+                require(a.copy(stamp = b.stamp) == b) { "Passage event identifier has conflicting evidence." }
+                latest(a, b, a.stamp, b.stamp)
+            }).filter { it.childId in alive && visible(SyncRecordKind.PASSAGE_ATTEMPT, it.childId, it.eventId, it.stamp) }
+        val exerciseAttempts = union(local.exerciseAttempts, incoming.exerciseAttempts, { it.exerciseId }, { it.stamp },
+            choose = { a, b ->
+                require(a.copy(stamp = b.stamp) == b) { "Exercise identity has conflicting practice evidence." }
+                latest(a, b, a.stamp, b.stamp)
+            }).filter { it.childId in alive && visible(SyncRecordKind.EXERCISE_ATTEMPT, it.childId, it.exerciseId, it.stamp) }
         val sessions = union(local.sessions, incoming.sessions, { it.childId }, { it.stamp })
             .filter { it.childId in alive && visible(SyncRecordKind.SESSION, it.childId, it.childId, it.stamp) }
         val unlocks = union(local.unlocks, incoming.unlocks, { "${it.childId}:${it.ruleId}" }, { it.stamp })
@@ -66,7 +120,8 @@ object FamilySnapshotMerger {
             children = children, progress = progress, attempts = attempts, sessions = sessions,
             unlocks = unlocks, tombstones = tombstones, journeys = journeys, journeyItems = items,
             habits = habits, companions = companions, childSettings = childSettings,
-            memorizationPlans = memorizationPlans).validate()
+            memorizationPlans = memorizationPlans, passageAttempts = passageAttempts,
+            exerciseAttempts = exerciseAttempts).validate()
     }
 
     /** Caller must obtain explicit fresh authorization for this separate import action. */

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pr_title">تقرير التعلم للوالد</string>
+    <string name="pr_basis">ملخص للطفل الحالي من التقدم والمحاولات المحفوظة. آخر ١٤ يومًا حسب توقيت هذا الجهاز.</string>
+    <string name="pr_totals">آيات تعلّمها: %1$d · آيات ثابتة: %2$d · توصيات المراجعة الآن: %3$d</string>
+    <string name="pr_activity">النشاط اليومي</string>
+    <string name="pr_day">%1$s — آيات جديدة: %2$d؛ محاولات آية: %3$d (موثقة: %4$d)؛ محاولات مقطع: %5$d (موثقة: %6$d)</string>
+    <string name="pr_chart_basis">طول الشريط يقارن عدد المحاولات بين الأيام؛ لا يمثل إتقانًا أو درجة حفظ.</string>
+    <string name="pr_care">آيات تحتاج عناية</string>
+    <string name="pr_no_care">لا توجد إشارة عناية محفوظة حاليًا.</string>
+    <string name="pr_care_ayah">سورة %1$d، آية %2$d — محاولات آية تحتاج عناية: %3$d</string>
+    <string name="pr_passage_care">آخر تسميع موثّق لمقطع يشمل هذه الآية احتاج تدريبًا.</string>
+    <string name="pr_more_care">هذه أول ٢٠ آية من %1$d آية تحتاج عناية.</string>
+    <string name="pr_show_all_care">عرض جميع الآيات التي تحتاج عناية</string>
+    <string name="pr_history">آخر ٢٠ محاولة محفوظة</string>
+    <string name="pr_no_history">لا توجد محاولات محفوظة بعد.</string>
+    <string name="pr_ayah_history">سورة %1$d، آية %2$d — %4$s</string>
+    <string name="pr_passage_history">سورة %1$d، الآيات %2$d–%3$d — %4$s</string>
+    <string name="pr_verified">تسميع ناجح دون النص أكّده الوالد</string>
+    <string name="pr_practice">محاولة تدريب أو مساعدة أو تأكيد غير مكتمل</string>
+    <string name="pr_limits">المحاولات ليست رصيد مراجعة إضافيًا. نجاح مقطع لا يضيف إتقانًا لكل آية فيه. الأيام دون نشاط لا تسحب الإنجازات السابقة.</string>
+</resources>

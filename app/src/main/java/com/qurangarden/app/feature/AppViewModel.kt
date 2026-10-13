@@ -11,6 +11,9 @@ import com.qurangarden.app.data.PinVaultException
 import com.qurangarden.app.data.QuranGardenRepository
 import com.qurangarden.app.data.ParentOperationRejectedException
 import com.qurangarden.app.data.SessionRecord
+import com.qurangarden.app.data.PassageRecallRepository
+import com.qurangarden.app.data.ParentReportRepository
+import com.qurangarden.app.data.ExerciseAttemptRepository
 import com.qurangarden.app.quran.AndroidQuranProvider
 import com.qurangarden.app.quran.AndroidAyahAudio
 import com.qurangarden.app.quran.AudioAvailability
@@ -30,6 +33,13 @@ import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AppLanguage
 import com.qurangarden.core.model.ChildSettings
 import com.qurangarden.core.learning.MemorizationPlan
+import com.qurangarden.core.learning.PassageRecallTarget
+import com.qurangarden.core.learning.GardenMap
+import com.qurangarden.core.learning.GardenSourceSections
+import com.qurangarden.core.learning.LearningExerciseKind
+import com.qurangarden.core.learning.LearningExerciseResult
+import com.qurangarden.core.learning.LearningExercisePreparation
+import com.qurangarden.core.learning.LearningExercises
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.audio.RepetitionMode
@@ -61,6 +71,9 @@ import org.json.JSONObject
 class AppViewModel(application: Application) : AndroidViewModel(application), AppActions {
     private val database = AppDatabase.create(application)
     private val repository = QuranGardenRepository(database)
+    private val passageRepository = PassageRecallRepository(database)
+    private val exerciseRepository = ExerciseAttemptRepository(database)
+    private val parentReports = ParentReportRepository(database)
     private val vault = PinVault(application)
     private val preferences = AppPreferences(application)
     private val provider = AndroidQuranProvider(application.assets)
@@ -79,10 +92,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     @Volatile private var parentAuthorizedUntil = 0L
     @Volatile private var gateRequest: GateRequest? = null
     @Volatile private var foreground = false
+    @Volatile private var parentReportGeneration = 0L
     private var parentExpiryJob: Job? = null
+    private var gardenSections: GardenSourceSections? = null
     private val contentFeatures: ContentFeatureController = ContentFeatureController(application, database, viewModelScope,
         { mutableState.value }, audio, ::extendedParentAuthorized, { foreground }, ::startSession,
-        { notice(UiNotice.SOURCE_ERROR) }, ::openParent)
+        { notice(UiNotice.SOURCE_ERROR) }, ::openParent, ::startPassage)
     private val backups: BackupFeatureController = BackupFeatureController(application, database, viewModelScope,
         { mutableState.value.catalog }, ::extendedParentAuthorized, ::openParent,
         { actionMutex.withLock {
@@ -116,6 +131,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                         sourceUnavailable = source is QuranLoadResult.Unavailable,
                     ) }
                     if (source is QuranLoadResult.Available) {
+                        gardenSections = source.sections
                         contentFeatures.initialize(source.catalog)
                         viewModelScope.launch {
                             try { audio.initialize(source.catalog) }
@@ -187,6 +203,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         if (!canNavigate() || !foreground || mutableState.value.gateAction != null) return
         if (!mutableState.value.pinReady || mutableState.value.profileCreate != null) return
         val current = mutableState.value
+        if (current.passageRecall != null) return
+        if (current.practice != null) return
         if (current.sessionVisible && current.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name)) return
         contentFeatures.closeGuidedAudio()
         contentFeatures.closeCompanion()
@@ -285,6 +303,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     override fun selectTab(tab: ChildTab) {
         if (!canNavigate()) return
+        discardPractice()
+        discardPassage()
         contentFeatures.closeGuidedAudio()
         contentFeatures.closeCompanion()
         audio.stop()
@@ -301,7 +321,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun confirmPin(pin: String, parentConfirmed: Boolean) = action {
         val request = gateRequest ?: return@action
         val savedCredential = credential ?: return@action
-        if (request.action == GateAction.VERIFY_SESSION && !parentConfirmed) return@action
+        if (request.action in setOf(GateAction.VERIFY_SESSION, GateAction.VERIFY_PASSAGE) && !parentConfirmed) return@action
         if (!validPin(pin)) { notice(UiNotice.INVALID_PIN); return@action }
         val characters = pin.toCharArray()
         val result = try {
@@ -323,6 +343,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         val verifiedUntil = SystemClock.elapsedRealtime() + PARENT_SESSION_MILLIS
         if (request.action == GateAction.OPEN_PARENT) {
             grantParent()
+            return@action
+        }
+        if (request.action == GateAction.VERIFY_PASSAGE) {
+            val draft = mutableState.value.passageRecall ?: return@action
+            val eventId = request.passageEventId ?: return@action
+            val catalog = mutableState.value.catalog ?: return@action
+            if (!draft.canCommit(mutableState.value, eventId, foreground) || request.childId != draft.childId) {
+                closeGate()
+                return@action
+            }
+            passageRepository.record(draft.evidence(parentConfirmed, Instant.ofEpochMilli(clock.millis())), catalog) {
+                if (!draft.canCommit(mutableState.value, eventId, foreground) ||
+                    request.generation != securityGeneration || gateRequest != request ||
+                    SystemClock.elapsedRealtime() >= verifiedUntil) throw ParentOperationRejectedException()
+            }
+            gateRequest = null
+            mutableState.update { it.copy(gateAction = null, passageRecall = null, parentOpen = false) }
+            refreshSelected(visible = false)
+            notice(if (draft.succeeded == true) UiNotice.PASSAGE_SAVED else UiNotice.PASSAGE_NEEDS_PRACTICE)
             return@action
         }
         val childId = request.childId ?: return@action
@@ -351,7 +390,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         gateRequest = null
         securityGeneration++
         mutableState.update { it.copy(gateAction = null, notice = null, profileEdit = null, profileCreate = null,
-            securityEpoch = it.securityEpoch + 1) }
+            parentReport = null,
+            passageRecall = null, practice = null, securityEpoch = it.securityEpoch + 1) }
     }
 
     override fun lockParent() { invalidateParent() }
@@ -361,10 +401,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         if (mutableState.value.catalog?.surah(number) == null) { notice(UiNotice.SOURCE_ERROR); return }
         contentFeatures.closeGuidedAudio()
         audio.stop()
+        discardPassage()
+        discardPractice()
         mutableState.update { it.copy(selectedSurah = number, tab = ChildTab.LEARN, sessionVisible = false) }
     }
 
     override fun startSession(key: AyahKey): Unit = action {
+        if (!foreground || mutableState.value.gateAction != null) return@action
+        discardPractice()
+        discardPassage()
         contentFeatures.closeGuidedAudio()
         contentFeatures.closeCompanion()
         audio.stop()
@@ -386,6 +431,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     override fun resumeSession() = action {
+        if (!foreground || mutableState.value.gateAction != null) return@action
+        discardPractice()
+        discardPassage()
         contentFeatures.closeGuidedAudio()
         contentFeatures.closeCompanion()
         audio.stop()
@@ -463,7 +511,157 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         mutableState.update { it.copy(tab = ChildTab.GARDEN, selectedSurah = null) }
     }
 
+    override fun startPassage(target: PassageRecallTarget) = action {
+        val current = mutableState.value
+        val childId = current.child?.id ?: return@action
+        val catalog = current.catalog ?: return@action
+        if (!foreground || current.parentOpen || current.gateAction != null || current.settingsOpen) return@action
+        try { target.validateAgainst(catalog) }
+        catch (_: IllegalArgumentException) { notice(UiNotice.SOURCE_ERROR); return@action }
+        discardPractice()
+        contentFeatures.closeGuidedAudio()
+        contentFeatures.closeCompanion()
+        audio.stop()
+        mutableState.update { it.copy(passageRecall = PassageRecallDraft(UUID.randomUUID().toString(),
+            childId, it.securityEpoch, target), sessionVisible = false, selectedSurah = target.surah,
+            notice = null) }
+    }
+
+    override fun hidePassageText(eventId: String) {
+        val draft = livePassage(eventId) ?: return
+        if (!canNavigate() || draft.stage != PassageRecallStage.REHEARSE) return
+        contentFeatures.stop()
+        audio.stop()
+        mutableState.update { if (it.passageRecall == draft) it.copy(passageRecall = draft.hide()) else it }
+    }
+
+    override fun revealPassageHelp(eventId: String) {
+        val draft = livePassage(eventId) ?: return
+        if (!canNavigate() || draft.stage != PassageRecallStage.HIDDEN) return
+        mutableState.update { if (it.passageRecall == draft) it.copy(passageRecall = draft.revealHelp()) else it }
+    }
+
+    override fun assessPassage(eventId: String, success: Boolean) {
+        val draft = livePassage(eventId) ?: return
+        if (!canNavigate() || draft.stage !in setOf(PassageRecallStage.HIDDEN, PassageRecallStage.ASSISTED) ||
+            success && draft.assisted) return
+        contentFeatures.stop()
+        audio.stop()
+        mutableState.update { if (it.passageRecall == draft) it.copy(passageRecall = draft.assess(success)) else it }
+        requestGate(GateRequest(GateAction.VERIFY_PASSAGE, childId = draft.childId,
+            generation = securityGeneration, passageEventId = eventId))
+    }
+
+    override fun restartPassage(eventId: String) {
+        val draft = livePassage(eventId) ?: return
+        if (!canNavigate()) return
+        audio.stop()
+        mutableState.update { if (it.passageRecall == draft) it.copy(passageRecall = PassageRecallDraft(
+            UUID.randomUUID().toString(), draft.childId, it.securityEpoch, draft.target)) else it }
+    }
+
+    override fun cancelPassage(eventId: String) {
+        // Remains available while PIN verification/storage is busy; the transaction guard sees revocation.
+        if (mutableState.value.passageRecall?.eventId != eventId) return
+        audio.stop()
+        if (mutableState.value.gateAction == GateAction.VERIFY_PASSAGE) closeGate() else discardPassage()
+    }
+
+    private fun livePassage(eventId: String): PassageRecallDraft? {
+        val current = mutableState.value
+        return current.passageRecall?.takeIf { foreground && it.eventId == eventId &&
+            it.childId == current.selectedChildId && it.securityEpoch == current.securityEpoch &&
+            !current.parentOpen && !current.settingsOpen && current.gateAction == null &&
+            current.profiles.any { child -> child.id == it.childId } }
+    }
+
+    private fun discardPassage() {
+        mutableState.update { it.copy(passageRecall = null) }
+    }
+
+    override fun requestExercise(key: AyahKey) {
+        val current = mutableState.value
+        val child = current.child ?: return
+        if (!foreground || !canNavigate() || current.parentOpen || current.gateAction != null ||
+            current.settingsOpen || current.passageRecall != null || current.catalog?.verse(key) == null) return
+        if (current.sessionVisible && (current.session?.step != QgmmStep.PRACTICE.name ||
+            current.session.surah != key.surah || current.session.rangeStart != key.ayah)) return
+        contentFeatures.stop()
+        audio.stop()
+        mutableState.update { it.copy(practice = LearningPracticeRequest(UUID.randomUUID(),
+            ChildId.parse(child.id), it.securityEpoch, key, child.ageBand,
+            Instant.ofEpochMilli(clock.millis())), notice = null) }
+    }
+
+    override fun chooseExercise(requestId: String, kind: LearningExerciseKind) {
+        val current = mutableState.value
+        val request = current.practice ?: return
+        val catalog = current.catalog ?: return
+        if (!canNavigate() || request.requestId.toString() != requestId ||
+            !request.belongsTo(current, foreground) || request.target != null) return
+        val chosen = runCatching { request.choose(kind, catalog) }.getOrNull() ?: return
+        if (LearningExercises.prepare(checkNotNull(chosen.target), catalog, request.ageBand) !is
+            LearningExercisePreparation.Ready) return
+        mutableState.update { if (it.practice == request) it.copy(practice = chosen) else it }
+    }
+
+    override fun recordExerciseResult(result: LearningExerciseResult) = action {
+        val current = mutableState.value
+        val request = current.practice ?: return@action
+        val catalog = current.catalog ?: return@action
+        if (!request.canSave(result, current, foreground, clock.instant())) return@action
+        audio.stop()
+        exerciseRepository.record(result, catalog) {
+            if (!request.canSave(result, mutableState.value, foreground, clock.instant()))
+                throw ParentOperationRejectedException()
+        }
+        mutableState.update { if (it.practice == request) it.copy(practice = request.copy(saved = true)) else it }
+    }
+
+    override fun playExerciseAudio(requestId: String, key: AyahKey) {
+        val current = mutableState.value
+        val request = current.practice ?: return
+        if (!canNavigate() || !request.belongsTo(current, foreground) || request.saved ||
+            request.requestId.toString() != requestId || request.target?.kind != LearningExerciseKind.AUDIO_MATCH ||
+            request.target.ayah != key) return
+        audio.play(key)
+    }
+
+    override fun cancelExercise(requestId: String) {
+        // Revocation remains available during asynchronous persistence.
+        if (mutableState.value.practice?.requestId.toString() != requestId) return
+        audio.stop()
+        discardPractice()
+    }
+
+    private fun discardPractice() { mutableState.update { it.copy(practice = null) } }
+
+    override fun startPassageCare(childId: String, securityEpoch: Int, eventId: String) {
+        val current = mutableState.value
+        if (!foreground || !canNavigate() || current.selectedChildId != childId ||
+            current.securityEpoch != securityEpoch || !current.review.belongsTo(childId)) return
+        val recommendation = current.review.passageCare.firstOrNull { it.eventId == eventId } ?: return
+        startPassage(recommendation.target)
+    }
+
+    override fun jumpToGardenAyah(childId: String, securityEpoch: Int, key: AyahKey) {
+        val current = mutableState.value
+        if (!foreground || !canNavigate() || current.selectedChildId != childId ||
+            current.securityEpoch != securityEpoch || current.gardenMap?.childId?.toString() != childId ||
+            current.catalog?.verse(key) == null || current.parentOpen || current.gateAction != null) return
+        startSession(key)
+    }
+
     override fun goBack() {
+        if (mutableState.value.practice != null) {
+            cancelExercise(checkNotNull(mutableState.value.practice).requestId.toString())
+            return
+        }
+        // Back must revoke an outstanding passage confirmation even during its asynchronous save.
+        if (mutableState.value.passageRecall != null) {
+            cancelPassage(checkNotNull(mutableState.value.passageRecall).eventId)
+            return
+        }
         if (!canNavigate()) return
         audio.stop()
         when {
@@ -593,10 +791,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
 
     private fun updateTime() {
         val now = clock.instant()
-        mutableState.update { current -> current.copy(now = now,
-            review = ReviewPanelModel.prepare(current.selectedChildId, current.progress, now),
-            weeklyProgress = current.selectedConfiguration?.plan?.weeklyProgress(current.progress, now,
-                ZoneId.systemDefault())) }
+        val current = mutableState.value
+        viewModelScope.launch {
+            if (current.loading || current.fatalStorageError) return@launch
+            val presentation = withContext(Dispatchers.Default) {
+                val history = current.review.takeIf { it.belongsTo(current.selectedChildId) }?.passageHistory.orEmpty()
+                Triple(ReviewPanelModel.prepare(current.selectedChildId, current.progress, now, history, current.catalog),
+                    current.selectedConfiguration?.plan?.weeklyProgress(current.progress, now, ZoneId.systemDefault()),
+                    current.selectedChildId?.let { childId -> current.catalog?.let { catalog ->
+                        GardenMap.overview(ChildId.parse(childId), current.progress, current.gardenUnlocks,
+                            catalog, now, plannedNextAyah(current, now), gardenSections)
+                    } })
+            }
+            mutableState.update { if (it.selectedChildId == current.selectedChildId && it.progress == current.progress &&
+                it.review === current.review && it.childConfiguration == current.childConfiguration &&
+                it.gardenUnlocks == current.gardenUnlocks && it.securityEpoch == current.securityEpoch)
+                it.copy(now = now, review = presentation.first, weeklyProgress = presentation.second,
+                    gardenMap = presentation.third) else it }
+        }
         expireParent()
     }
 
@@ -636,13 +848,40 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         val configuration = selected?.let { repository.getChildConfiguration(it) }
         configuration?.plan?.let { plan -> mutableState.value.catalog?.let(plan::validateCanonicalAyahs) }
         val now = clock.instant()
-        val review = ReviewPanelModel.prepare(selected, progress, now)
+        val catalog = mutableState.value.catalog
+        val passageHistory = selected?.let { passageRepository.list(it) }.orEmpty()
+        val review = withContext(Dispatchers.Default) {
+            ReviewPanelModel.prepare(selected, progress, now, passageHistory, catalog)
+        }
         val weeklyProgress = configuration?.plan?.weeklyProgress(progress, now, ZoneId.systemDefault())
+        val garden = withContext(Dispatchers.Default) { selected?.let { childId -> catalog?.let {
+            val planned = configuration?.plan?.proposedNewAyahs(it, progress,
+                now.atZone(ZoneId.systemDefault()).toLocalDate(), configuration.child.dailyAyahs)?.firstOrNull()
+            GardenMap.overview(ChildId.parse(childId), progress, unlocks, it, now, planned, gardenSections)
+        } } }
+        val childChanged = mutableState.value.selectedChildId != selected
         mutableState.update { it.copy(profiles = currentProfiles, selectedChildId = selected, progress = progress,
             review = review, childConfiguration = configuration, weeklyProgress = weeklyProgress,
             gardenUnlocks = unlocks, session = session, sessionVisible = visible && session != null,
+            gardenMap = garden, practice = if (childChanged) null else it.practice,
             now = now) }
         contentFeatures.refreshChild()
+        refreshParentReport()
+    }
+
+    private suspend fun refreshParentReport() {
+        val current = mutableState.value
+        val reportGeneration = parentReportGeneration
+        val childId = current.selectedChildId
+        val catalog = current.catalog
+        if (!extendedParentAuthorized() || childId == null || catalog == null) {
+            mutableState.update { it.copy(parentReport = null) }
+            return
+        }
+        val report = parentReports.report(childId, catalog, clock.instant(), ZoneId.systemDefault())
+        mutableState.update { if (extendedParentAuthorized() && it.securityEpoch == current.securityEpoch &&
+            it.selectedChildId == childId && parentReportGeneration == reportGeneration)
+            it.copy(parentReport = report) else it }
     }
 
     private suspend fun currentSession(): SessionRecord? {
@@ -692,6 +931,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         }
         gateRequest = null
         mutableState.update { it.copy(parentOpen = true, gateAction = null, notice = null, profileEdit = null,
+            passageRecall = null, practice = null,
             settingsOpen = false,
             profileCreate = if (it.profiles.isEmpty()) newChildRequest(it.securityEpoch) else null) }
         backups.onParentUnlocked()
@@ -708,9 +948,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         parentExpiryJob = null
         parentAuthorizedUntil = 0
         securityGeneration++
+        parentReportGeneration++
         gateRequest = null
         mutableState.update { it.copy(parentOpen = false, gateAction = null, deleteChildId = null, profileEdit = null, profileCreate = null,
-            securityEpoch = it.securityEpoch + 1) }
+            passageRecall = null, practice = null, parentReport = null, securityEpoch = it.securityEpoch + 1) }
         backups.onBackground()
         refreshContentSoon()
     }
@@ -719,13 +960,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         contentFeatures.stop()
         audio.stop()
         gateRequest = request
-        mutableState.update { it.copy(gateAction = request.action, notice = null, profileEdit = null, profileCreate = null) }
+        mutableState.update { it.copy(gateAction = request.action, notice = null, profileEdit = null, profileCreate = null,
+            practice = null, passageRecall = if (request.action == GateAction.VERIFY_PASSAGE) it.passageRecall else null) }
     }
 
     private fun newChildRequest(epoch: Int) = ChildProfileCreateRequest(UUID.randomUUID().toString(),
         epoch, UUID.randomUUID().toString())
 
     private fun canNavigate() = !mutableState.value.loading && !mutableState.value.busy && !mutableState.value.fatalStorageError
+    private fun plannedNextAyah(state: AppState, now: Instant): AyahKey? {
+        val configuration = state.selectedConfiguration ?: return null
+        val catalog = state.catalog ?: return null
+        return configuration.plan?.proposedNewAyahs(catalog, state.progress,
+            now.atZone(ZoneId.systemDefault()).toLocalDate(), configuration.child.dailyAyahs)?.firstOrNull()
+    }
     private fun refreshContentSoon() {
         viewModelScope.launch {
             if (mutableState.value.loading || mutableState.value.fatalStorageError) return@launch
@@ -734,6 +982,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             catch (_: Exception) {
                 if (!mutableState.value.fatalStorageError) notice(UiNotice.SOURCE_ERROR)
             }
+            try { refreshParentReport() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { mutableState.update { it.copy(parentReport = null) } }
         }
     }
     private fun notice(notice: UiNotice) { mutableState.update { it.copy(notice = notice) } }
@@ -769,7 +1020,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     private data class GateRequest(val action: GateAction, val childId: String? = null,
-        val startedAtMillis: Long? = null, val key: AyahKey? = null, val generation: Long)
+        val startedAtMillis: Long? = null, val key: AyahKey? = null, val generation: Long,
+        val passageEventId: String? = null)
 
     companion object { private const val PARENT_SESSION_MILLIS = 5 * 60_000L }
 
@@ -799,6 +1051,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
     override fun openCompanion(mode: CompanionMode) {
         if (!canNavigate() || mutableState.value.parentOpen || mutableState.value.gateAction != null) return
+        if (mutableState.value.passageRecall != null || mutableState.value.practice != null) return
         contentFeatures.closeGuidedAudio()
         mutableState.update { it.copy(sessionVisible = false) }
         contentFeatures.openCompanion(mode)
@@ -811,6 +1064,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun openGuidedAudio(key: AyahKey) {
         val current = mutableState.value
         if (!foreground || !canNavigate() || current.parentOpen || current.gateAction != null || current.settingsOpen) return
+        if (current.passageRecall != null || current.practice != null) return
         if (current.sessionVisible && current.session?.step in setOf(QgmmStep.RECALL.name, QgmmStep.CONNECT.name,
                 QgmmStep.VERIFY.name, QgmmStep.COMPLETE.name)) return
         contentFeatures.openGuidedAudio(key)
@@ -825,6 +1079,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun selectGuidedAyah(index: Int) = contentFeatures.selectGuidedAyah(index)
     override fun closeGuidedAudio() = contentFeatures.closeGuidedAudio()
     override fun requestDownload(surah: Int, wifiOnly: Boolean) { if (guardParent()) contentFeatures.requestDownload(surah, wifiOnly) }
+    override fun requestDownloadPack(surahs: Set<Int>, wifiOnly: Boolean) {
+        if (guardParent()) contentFeatures.requestDownloadPack(surahs, wifiOnly)
+    }
     override fun pauseDownload(id: String) { if (guardParent()) contentFeatures.pauseDownload(id) }
     override fun resumeDownload(id: String) { if (guardParent()) contentFeatures.resumeDownload(id) }
     override fun retryDownload(id: String) { if (guardParent()) contentFeatures.retryDownload(id) }
@@ -832,7 +1089,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     override fun setWifiOnly(id: String, wifiOnly: Boolean) { if (guardParent()) contentFeatures.setWifiOnly(id, wifiOnly) }
     override fun exportEncryptedBackup(passphrase: CharArray) = backups.exportEncryptedBackup(passphrase)
     override fun selectEncryptedBackup(passphrase: CharArray) = backups.selectEncryptedBackup(passphrase)
-    override fun confirmRestore(previewId: String, approvedForeignImport: Boolean) = backups.confirmRestore(previewId, approvedForeignImport)
+    override fun confirmRestore(previewId: String, approvedForeignImport: Boolean) {
+        discardPassage()
+        discardPractice()
+        parentReportGeneration++
+        mutableState.update { it.copy(parentReport = null, review = ReviewPanelModel.empty(), gardenMap = null) }
+        backups.confirmRestore(previewId, approvedForeignImport)
+    }
     override fun cancelRestore() = backups.cancelRestore()
     override fun configureCloud(endpoint: String, bearerToken: CharArray, consent: Boolean) = backups.configureCloud(endpoint, bearerToken, consent)
     override fun syncNow(passphrase: CharArray) = backups.syncNow(passphrase)

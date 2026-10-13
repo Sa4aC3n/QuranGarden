@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="age_learning_suggestion">Gentle starting suggestion: about %1$d minutes and %2$d new ayahs.</string>
+    <string name="age_learning_parent_plan">Follow your parent’s plan and take a break whenever you need one.</string>
+    <string name="age_learning_review_preview">Start with a few items. You can open the full list whenever you are ready.</string>
+    <string name="age_learning_show_all">Show all review and passage practice items</string>
+    <plurals name="care_total">
+        <item quantity="one">%1$d passage to practice</item>
+        <item quantity="other">%1$d passages to practice</item>
+    </plurals>
+</resources>

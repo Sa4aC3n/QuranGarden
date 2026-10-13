@@ -113,6 +113,7 @@ private fun QuranGardenApp(model: AppViewModel) {
     }
     BackHandler(enabled = !state.pinReady && state.firstRunStep != FirstRunStep.WELCOME ||
         state.gateAction != null || state.settingsOpen || state.parentOpen || state.sessionVisible ||
+        state.passageRecall != null || state.practice != null ||
         state.selectedSurah != null || state.content.companion != null || state.content.guidedAudio != null) {
         model.goBack()
     }

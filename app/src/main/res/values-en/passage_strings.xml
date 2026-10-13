@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="passage_title">Connected recall and linking</string>
+    <string name="passage_reference">Surah %1$d · ayahs %2$d–%3$d</string>
+    <string name="passage_human_assessment">A parent hears this attempt. This activity does not automatically assess pronunciation or tajweed and does not award individual ayah mastery.</string>
+    <string name="passage_rehearse">Read the passage together. When ready, hide the text and recite the whole passage from memory without help.</string>
+    <string name="passage_help_used">Help was used in this attempt. Record that more practice is needed, or start a fresh attempt before trying again.</string>
+    <string name="passage_hidden">The Quran text is hidden. Recite the whole passage in order, without looking or listening to help.</string>
+    <string name="passage_hide_start">Hide text and begin recall</string>
+    <string name="passage_success">I recalled the whole passage without help</string>
+    <string name="passage_reveal_help">Show text for help</string>
+    <string name="passage_waiting_parent">Ask a parent to confirm this attempt. Cancelling discards the unconfirmed attempt.</string>
+    <string name="passage_needs_practice">I need more practice</string>
+    <string name="passage_restart">Start a new attempt</string>
+    <string name="passage_choose">Practice a passage or link ayahs</string>
+    <string name="passage_choose_body">Choose a range within this surah. Linking practice follows the displayed order. Choose a next ayah that you have learned.</string>
+    <string name="passage_continuous">Recite the whole connected passage</string>
+    <string name="passage_previous_current">Previous ayah → current ayah</string>
+    <string name="passage_current_next">Current ayah → next ayah</string>
+    <string name="passage_start_current">Range start → current ayah</string>
+    <string name="passage_start_ayah">First ayah</string>
+    <string name="passage_end_ayah">Last ayah</string>
+    <string name="passage_current_ayah">Current ayah</string>
+    <string name="passage_invalid_range">Choose at least two adjacent ayahs within this surah.</string>
+    <string name="passage_prepare">Prepare this passage</string>
+    <string name="passage_parent_body">Listen to the whole displayed range yourself, then confirm the result with your PIN. A saved passage attempt is separate from individual ayah mastery.</string>
+    <string name="passage_parent_success">I heard the whole range in order, without interruption, visible text, audio or other help.</string>
+    <string name="passage_parent_failure">I observed this attempt and confirm that it needs more practice or used help.</string>
+    <string name="passage_saved">Connected recall saved with parent confirmation. Individual ayah mastery is unchanged.</string>
+    <string name="passage_failure_saved">The attempt was saved with parent confirmation. You can practise this passage again.</string>
+</resources>

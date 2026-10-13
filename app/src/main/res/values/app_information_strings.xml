@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_settings_title">الإعدادات والمساعدة</string>
+    <string name="app_settings_description">اضبط القراءة، وتعرّف على التطبيق وكيفية حماية بيانات الأسرة.</string>
+    <string name="app_settings_reading">إعدادات القراءة</string>
+    <string name="app_settings_reading_description">حجم النص، والتباين، وتقليل الحركة، ووضع التركيز.</string>
+    <string name="app_settings_parent">مساحة ولي الأمر</string>
+    <string name="app_settings_parent_description">إدارة الأطفال والخطط والتنزيلات والتذكيرات والنسخ الاحتياطي والمزامنة، بعد إدخال رمز ولي الأمر.</string>
+    <string name="app_settings_about">عن التطبيق</string>
+    <string name="app_settings_about_description">اسم التطبيق، والإصدار، والمطوّر، ووسيلة الدعم.</string>
+    <string name="app_settings_help">المساعدة</string>
+    <string name="app_settings_help_description">خطوات التعلم والتسميع والاستماع وحفظ بيانات الأسرة.</string>
+    <string name="app_settings_privacy">مركز الخصوصية</string>
+    <string name="app_settings_privacy_description">البيانات المحفوظة على الجهاز، والخدمات الاختيارية، وخيارات الحذف.</string>
+    <string name="app_settings_parent_open">فتح مساحة ولي الأمر</string>
+    <string name="app_settings_back">رجوع</string>
+
+    <string name="app_info_name">روضة القرآن: حفظ ومراجعة</string>
+    <string name="app_info_version">الإصدار: %1$s</string>
+    <string name="app_info_publisher">المطوّر: %1$s</string>
+    <string name="app_info_publisher_name" translatable="false">ajilika technologies</string>
+    <string name="app_info_support_email" translatable="false">ajilika.tec@gmail.com</string>
+    <string name="app_info_learning_title">التعلم مع الأسرة</string>
+    <string name="app_info_learning_description">جلسات للحفظ والمراجعة والاستماع. نتائج التدريب مساعدة للتعلم، ويحتاج إثبات التسميع إلى متابعة ولي الأمر وتأكيده.</string>
+    <string name="app_info_sources_title">مصادر المحتوى</string>
+    <string name="app_info_sources_description">تعرض صفحة المصادر مراجع النص القرآني والمعاني الأصلية والتلاوة وحالة مراجعتها المسجلة. المعاني الأصلية منفصلة عن أي صياغة مخصصة للأطفال.</string>
+    <string name="app_info_preview_title">نسخة اختبار داخلي</string>
+    <string name="app_info_preview_description">هذه نسخة للمراجعة والاختبار. لا يعني إتاحتها للاختبار اكتمال المراجعة الدينية أو اعتماد النشر العام.</string>
+    <string name="app_info_support_description">للاستفسارات ومشكلات التطبيق، تواصل مع المطوّر. لا ترسل رمز ولي الأمر أو كلمات المرور أو بيانات الطفل في رسالة الدعم.</string>
+    <string name="app_info_contact_support">مراسلة الدعم: %1$s</string>
+    <string name="app_info_no_email_app">تعذّر فتح تطبيق البريد. يمكنك نسخ بريد الدعم وإرسال رسالتك لاحقًا.</string>
+
+    <string name="app_help_start_title">ابدأ بخطة مناسبة</string>
+    <string name="app_help_start_description">من مساحة ولي الأمر، أنشئ ملفًا باسم مستعار للطفل وحدد الفئة العمرية واللغة والخطة. اختر ملف الطفل ثم افتح التعلم أو المراجعة. يمكن تعديل الخطة من مساحة ولي الأمر.</string>
+    <string name="app_help_practice_title">تدرّب خطوة بخطوة</string>
+    <string name="app_help_practice_description">استمع واقرأ ثم جرّب أنشطة التدريب المتاحة للآية. يمكنك إعادة المحاولة أو طلب المساعدة. نتيجة النشاط تُحفظ كتدريب، ولا تمنح وحدها رصيد حفظ أو نجاحًا في التسميع.</string>
+    <string name="app_help_recall_title">التسميع وربط الآيات</string>
+    <string name="app_help_recall_description">جرّب التسميع بعد إخفاء النص. في تسميع المقطع أو الربط، يستمع ولي الأمر ثم يؤكد ما سمعه برمز جديد لولي الأمر. ظهور النص أو طلب المساعدة يُسجل ضمن المحاولة؛ ولا يصنّف التطبيق الصوت آليًا.</string>
+    <string name="app_help_audio_title">الاستماع والتنزيل</string>
+    <string name="app_help_audio_description">اختر التكرار المناسب وأوقفه مؤقتًا عند الحاجة. ينزّل ولي الأمر ملفات السور الكاملة للاستماع دون اتصال، وقد يحتاج الاستماع إلى آية إلى تنزيل ملف السورة. اختر Wi-Fi، وتأكد من المساحة المتاحة قبل تنزيل ملفات كبيرة.</string>
+    <string name="app_help_meanings_title">قراءة المعاني</string>
+    <string name="app_help_meanings_description">افتح المعنى عند الآية المتاحة، وراجع مصدره وحالة مراجعته في المصادر. المعاني الأصلية ليست شرحًا مبسطًا معتمدًا للأطفال؛ يساعد ولي الأمر الطفل على فهم ما يناسب عمره.</string>
+    <string name="app_help_parent_title">رمز ولي الأمر</string>
+    <string name="app_help_parent_description">يحمي الرمز إدارة الملفات والخطط والخدمات الخارجية. تنتهي صلاحية مساحة ولي الأمر بعد فترة أو عند مغادرة التطبيق. احتفظ بالرمز لنفسك، وراجع رسالة التأكيد قبل الحذف أو الاستيراد.</string>
+    <string name="app_help_backup_title">النسخ الاحتياطي والمزامنة</string>
+    <string name="app_help_backup_description">صدّر نسخة احتياطية مشفرة واحفظ كلمة مرورها في مكان آمن منفصل. المزامنة السحابية اختيارية، وتحتاج حساب ولي الأمر وموافقته. تحقق من نتيجة العملية قبل الانتقال إلى جهاز آخر؛ تسجيل الدخول وحده لا يعني اكتمال المزامنة.</string>
+    <string name="app_help_accessibility_title">قراءة أوضح</string>
+    <string name="app_help_accessibility_description">من إعدادات القراءة، غيّر حجم النص القرآني أو فعّل التباين العالي وتقليل الحركة ووضع التركيز. ويمكن أيضًا تغيير حجم الخط واستخدام قارئ الشاشة من إعدادات الجهاز.</string>
+
+    <string name="app_privacy_local_title">بيانات الجهاز</string>
+    <string name="app_privacy_local_description">يحفظ التطبيق ملفات الأطفال بأسماء مستعارة، والفئة العمرية، والإعدادات، والخطط، ونتائج التعلم والمراجعة على الجهاز. لا يحتاج الطفل إلى حساب أو بريد إلكتروني. لا يلزم إدخال الاسم الحقيقي.</string>
+    <string name="app_privacy_security_title">دور رمز ولي الأمر</string>
+    <string name="app_privacy_security_description">يحمي رمز ولي الأمر الوصول إلى الإجراءات الخاصة بالأسرة. يُحفظ للتحقق منه، وليس للعرض. قفل الجهاز والنسخ الاحتياطية المشفرة مهمان أيضًا لحماية البيانات.</string>
+    <string name="app_privacy_cloud_title">المزامنة السحابية اختيارية</string>
+    <string name="app_privacy_cloud_description">بعد موافقة ولي الأمر، تستخدم المزامنة Supabase وحساب ولي الأمر بالبريد الإلكتروني. تُرسل نسخة الأسرة مشفرة، وتُرسل بيانات الحساب اللازمة لتسجيل الدخول. إيقاف المزامنة على هذا الجهاز يلغي موافقته واتصاله، ولا يحذف وحده نسخة السحابة.</string>
+    <string name="app_privacy_audio_title">اتصال التلاوة</string>
+    <string name="app_privacy_audio_description">الاستماع المتصل والتنزيل يطلبان ملفات صوت من مزوّد التلاوة. يصل إلى المزوّد عنوان الإنترنت وطلب الملف، دون إرسال أسماء الأطفال ضمن طلب الصوت. يمكن الاستماع إلى الملفات المكتملة المحفوظة دون اتصال.</string>
+    <string name="app_privacy_reminders_title">التذكيرات اختيارية</string>
+    <string name="app_privacy_reminders_description">يضبط ولي الأمر التذكيرات أو يوقفها. قد يطلب نظام Android إذن الإشعارات. تعتمد مواعيد وصول الإشعارات أيضًا على إعدادات النظام والبطارية.</string>
+    <string name="app_privacy_permissions_title">الأذونات والاستخدام</string>
+    <string name="app_privacy_permissions_description">تستخدم هذه النسخة اتصال الإنترنت، وحالة الشبكة، والإشعارات الاختيارية، وإعادة جدولة التذكيرات بعد تشغيل الجهاز. لا تطلب إذن الميكروفون أو الكاميرا أو الموقع، ولا تعرض إعلانات أو مشاركة اجتماعية للأطفال.</string>
+    <string name="app_privacy_child_delete_title">حذف ملف طفل</string>
+    <string name="app_privacy_child_delete_description">من جلسة ولي أمر محمية بالرمز، اختر حذف الملف ثم أكد القرار. يُحذف الملف وسجل تعلمه المرتبط من هذا التطبيق، ويُحفظ مؤشر حذف لتطبيقه عند المزامنة. تتلقى الأجهزة الأخرى الحذف عند مزامنتها.</string>
+    <string name="app_privacy_account_delete_title">حذف حساب السحابة</string>
+    <string name="app_privacy_account_delete_description">طلب حذف حساب ولي الأمر من مساحة ولي الأمر يحذف حساب السحابة والنسخة المرتبطة بعد نجاح العملية. لا يمحو تلقائيًا ملفات الجهاز أو النسخ الاحتياطية التي سبق تصديرها؛ راجعها واحذفها منفصلة إذا أردت.</string>
+    <string name="app_privacy_backups_title">النسخ المصدّرة</string>
+    <string name="app_privacy_backups_description">بعد التصدير، تكون النسخة المشفرة في المكان الذي اخترته خارج التطبيق. حافظ على الملف وكلمة مروره، واحذف النسخ التي لم تعد تحتاجها يدويًا. لا يحذفها حذف ملف طفل أو حساب سحابي.</string>
+    <string name="app_privacy_policy_title">عن هذه المعلومات</string>
+    <string name="app_privacy_policy_description">هذا المركز يشرح التعامل الحالي مع البيانات داخل التطبيق. لا يمثل تأكيدًا بنشر سياسة خصوصية عامة نهائية أو تحديد مدة احتفاظ نهائية. للاستفسارات، استخدم بريد الدعم في صفحة عن التطبيق.</string>
+</resources>

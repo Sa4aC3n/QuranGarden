@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pr_title">Parent learning report</string>
+    <string name="pr_basis">The selected child’s stored progress and attempts. The last 14 days use this device’s time zone.</string>
+    <string name="pr_totals">Learned ayahs: %1$d · Stable ayahs: %2$d · Review recommendations now: %3$d</string>
+    <string name="pr_activity">Daily activity</string>
+    <string name="pr_day">%1$s — First learned: %2$d; ayah attempts: %3$d (verified: %4$d); passage attempts: %5$d (verified: %6$d)</string>
+    <string name="pr_chart_basis">Bar length compares attempts across days. It is not a memorization or mastery score.</string>
+    <string name="pr_care">Ayahs needing care</string>
+    <string name="pr_no_care">No stored care signal at present.</string>
+    <string name="pr_care_ayah">Surah %1$d, ayah %2$d — Recent ayah care attempts: %3$d</string>
+    <string name="pr_passage_care">The latest parent-observed passage containing this ayah needed practice.</string>
+    <string name="pr_more_care">Showing the first 20 of %1$d ayahs needing care.</string>
+    <string name="pr_show_all_care">Show all ayahs needing care</string>
+    <string name="pr_history">Last 20 stored attempts</string>
+    <string name="pr_no_history">No stored attempts yet.</string>
+    <string name="pr_ayah_history">Surah %1$d, ayah %2$d — %4$s</string>
+    <string name="pr_passage_history">Surah %1$d, ayahs %2$d–%3$d — %4$s</string>
+    <string name="pr_verified">Successful hidden-text recall confirmed by a parent</string>
+    <string name="pr_practice">Practice, assistance or incomplete confirmation</string>
+    <string name="pr_limits">Attempts are not extra review credit. Passage success does not grant mastery to every ayah. Days without activity never remove earned achievements.</string>
+</resources>

@@ -366,6 +366,11 @@ class QuranGardenRepository(private val database: QuranGardenDatabase) : AutoClo
     private fun recordRecallInTransaction(evidence: RecallEvidence): RecallCommit {
         val childId = evidence.key.childId.toString()
         check(dao.getChild(childId) != null) { "Child no longer exists." }
+        require(!database.passageRecallDao().legacyEventIdentityConflict(evidence.eventId, childId) &&
+            !database.passageRecallDao().passageEventIdentityExists(evidence.eventId) &&
+            !database.exerciseAttemptDao().identityExists(evidence.eventId)) {
+            "An evidence identifier cannot be reassigned, resurrected or used for a different evidence kind."
+        }
         val existing = dao.getAttempt(childId, evidence.eventId)
         if (existing != null) {
             require(existing.matches(evidence)) { "Recall event identifier has different evidence." }

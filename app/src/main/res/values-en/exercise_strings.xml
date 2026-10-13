@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exercise_title_hide">Hide words gradually</string>
+    <string name="exercise_title_complete">Complete the ayah</string>
+    <string name="exercise_title_next">Choose the next ayah</string>
+    <string name="exercise_title_order">Arrange the ayahs</string>
+    <string name="exercise_title_audio">Match audio to text</string>
+    <string name="exercise_practice_only">These are practice activities. Their scores do not confirm memorization, recitation or tajweed, and do not earn memorization rewards.</string>
+    <string name="exercise_ayah_reference">Surah %1$d, ayah %2$d</string>
+    <string name="exercise_assistance_used">Help was used in this activity.</string>
+    <string name="exercise_finished">Practice finished</string>
+    <string name="exercise_score">Practice score: %1$d of %2$d</string>
+    <string name="exercise_self_reported">This result records your own answer. It has not been verified by a parent.</string>
+    <string name="exercise_completion_hint">You can close this activity and keep learning at your own pace.</string>
+    <string name="exercise_hide_instruction">Read the original text, then hide a few words at a time. When all words are hidden, tell us how your practice went.</string>
+    <string name="exercise_hide_more">Hide more words</string>
+    <string name="exercise_hidden_count">Words hidden: %1$d of %2$d</string>
+    <string name="exercise_self_success">I remembered the words</string>
+    <string name="exercise_self_try_again">I need more practice</string>
+    <string name="exercise_complete_instruction">Choose the original word that belongs in the hidden position.</string>
+    <string name="exercise_next_instruction">Choose the original ayah that follows this ayah in the same surah.</string>
+    <string name="exercise_order_instruction">Tap the ayahs in their original order. You can undo the last choice before checking.</string>
+    <string name="exercise_order_position">Position %1$d</string>
+    <string name="exercise_order_help">Original order</string>
+    <string name="exercise_undo">Undo last choice</string>
+    <string name="exercise_audio_instruction">Press Play to request the original recording, listen, then choose the matching text. Playback needs an available recording; pressing Play does not verify listening.</string>
+    <string name="exercise_play">Play recording</string>
+    <string name="exercise_audio_unavailable">The recording is unavailable. Try this activity when audio is available.</string>
+    <string name="exercise_check">Check practice</string>
+    <string name="exercise_show_help">Show help</string>
+    <string name="exercise_hide_help">Hide help</string>
+    <string name="exercise_hidden_word">[Hidden word]</string>
+    <string name="exercise_close">Close practice</string>
+    <string name="exercise_missing_source">The selected ayah or range is unavailable in the verified source.</string>
+    <string name="exercise_no_next">This is the last ayah of the surah. Choose an earlier ayah for this activity.</string>
+    <string name="exercise_no_words">This source text has no suitable words for this activity.</string>
+    <string name="exercise_no_choices">The source does not provide enough different choices for this activity.</string>
+    <string name="exercise_range_too_large">Choose a shorter range for this age group.</string>
+    <string name="exercise_order_ambiguous">These ayahs contain identical text. Choose another range so every choice can be identified.</string>
+</resources>

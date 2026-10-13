@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_open">Practice activities</string>
+    <string name="practice_choose">Choose a practice activity</string>
+    <string name="practice_unavailable">This activity is unavailable for this ayah and age. Choose another activity or ayah.</string>
+    <string name="practice_saved">Practice result saved. This does not change memorization credit.</string>
+    <string name="care_title">Passages to practice gently</string>
+    <string name="care_parent_title">Passage practice needs</string>
+    <string name="care_basis">These are parent-observed passage attempts. They are separate from individual ayah review schedules and do not grant memorization credit.</string>
+    <string name="care_reference">Surah %1$d · ayahs %2$d–%3$d</string>
+    <string name="care_continuous">Practice continuous passage recall</string>
+    <string name="care_linking">Practice linking these ayahs</string>
+    <string name="care_observed">Parent observation: %1$s</string>
+    <string name="care_start">Practice this passage</string>
+</resources>

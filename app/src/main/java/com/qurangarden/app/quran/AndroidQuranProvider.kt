@@ -4,6 +4,7 @@ import android.content.res.AssetManager
 import com.qurangarden.core.quran.QuranCatalog
 import com.qurangarden.core.quran.QuranDataException
 import com.qurangarden.core.quran.TanzilQuranParser
+import com.qurangarden.core.learning.GardenSourceSections
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
@@ -36,7 +37,8 @@ enum class QuranUnavailableReason {
 }
 
 sealed interface QuranLoadResult {
-    data class Available(val catalog: QuranCatalog, val provenance: QuranProvenance) : QuranLoadResult
+    data class Available(val catalog: QuranCatalog, val provenance: QuranProvenance,
+        val sections: GardenSourceSections? = null) : QuranLoadResult
     data class Unavailable(val reason: QuranUnavailableReason) : QuranLoadResult
 }
 
@@ -65,7 +67,10 @@ class AndroidQuranProvider internal constructor(private val openAsset: (String) 
                 if (catalog.verseCount != provenance.verseCount) {
                     return@withLock QuranLoadResult.Unavailable(QuranUnavailableReason.INVALID_DATA)
                 }
-                QuranLoadResult.Available(catalog, provenance).also { cached = it }
+                // Navigation uses the same checksum-verified publisher metadata as the text.
+                // Missing section metadata disables that navigation without replacing Quran data.
+                val sections = runCatching { GardenSourceSections.fromPublisherMetadata(metadata, catalog) }.getOrNull()
+                QuranLoadResult.Available(catalog, provenance, sections).also { cached = it }
             } catch (_: ManifestException) {
                 QuranLoadResult.Unavailable(QuranUnavailableReason.INVALID_MANIFEST)
             } catch (_: QuranDataException) {

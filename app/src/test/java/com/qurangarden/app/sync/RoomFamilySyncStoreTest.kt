@@ -6,10 +6,12 @@ import androidx.test.core.app.ApplicationProvider
 import com.qurangarden.app.data.QuranGardenDatabase
 import com.qurangarden.app.data.QuranGardenRepository
 import com.qurangarden.app.data.SessionRecord
+import com.qurangarden.app.data.PassageRecallRepository
 import com.qurangarden.app.journey.JourneyRepository
 import com.qurangarden.app.quran.AndroidQuranProvider
 import com.qurangarden.app.quran.QuranLoadResult
 import com.qurangarden.core.learning.RecallEvidence
+import com.qurangarden.core.learning.PassageRecallEvidence
 import com.qurangarden.core.journey.*
 import com.qurangarden.core.model.*
 import com.qurangarden.core.quran.QuranCatalog
@@ -56,7 +58,7 @@ class RoomFamilySyncStoreTest {
 
     @Test fun fullFamilyRoundTripPreservesUUIDProgressSessionAndImmutableDeduplication() = runBlocking {
         val a = repository.createChild("نور", AgeBand.AGES_7_TO_9, 4)
-        val at = Instant.now()
+        val at = Instant.ofEpochMilli(System.currentTimeMillis())
         val startedAtMillis = at.toEpochMilli() - 1_000
         val evidence = RecallEvidence("${a.id}:$startedAtMillis:1:1:complete", ProgressKey(ChildId.parse(a.id), AyahKey(1, 1)),
             true, true, true, at)
@@ -99,13 +101,20 @@ class RoomFamilySyncStoreTest {
         val child = repository.createChild("رحلة", AgeBand.AGES_7_TO_9, 1)
         val at = Instant.now()
         val zone = ZoneId.of("Africa/Cairo")
-        val sourceJourneys = JourneyRepository(database, Clock.fixed(at, zone), zone)
+        val sourceJourneys = JourneyRepository(database, Clock.fixed(at, zone), zone, catalogProvider = { catalog })
         var journey = sourceJourneys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 1)))
         journey = sourceJourneys.acknowledge(journey.key, checkNotNull(journey.currentItem).index)
         repository.recordRecall(RecallEvidence("${child.id}:journey-recall",
             ProgressKey(ChildId.parse(child.id), AyahKey(1, 1)), true, true, true, at))
         while (journey.currentItem != null) {
             val item = checkNotNull(journey.currentItem)
+            if (item.kind in setOf(JourneyStepKind.LINK, JourneyStepKind.CONNECTED_RECITATION)) {
+                sourceJourneys.missingPassageTargets(journey.key, item.index).forEachIndexed { index, target ->
+                    PassageRecallRepository(database).record(PassageRecallEvidence("${child.id}:passage:${item.index}:$index",
+                        ChildId.parse(child.id), target, true, true, false, true, true,
+                        Instant.ofEpochMilli(at.toEpochMilli())), catalog)
+                }
+            }
             journey = if (item.kind.requiresVerifiedRecall) sourceJourneys.completeFromStoredRecall(journey.key, item.index)
                 else sourceJourneys.acknowledge(journey.key, item.index)
         }
@@ -122,12 +131,13 @@ class RoomFamilySyncStoreTest {
         try {
             val destination = RoomFamilySyncStore(second, catalog) { true }
             destination.restore(original, approvedForeignImport = true, adoptForeignFamily = true)
-            val restoredJourneys = JourneyRepository(second, Clock.fixed(at, zone), zone)
+            val restoredJourneys = JourneyRepository(second, Clock.fixed(at, zone), zone, catalogProvider = { catalog })
             assertEquals(journey, restoredJourneys.get(journey.key))
             assertEquals(listOf(anchor), restoredJourneys.anchors(child.id))
             assertEquals(companion, restoredJourneys.companion(child.id))
             assertFalse(checkNotNull(restoredJourneys.companion(child.id)).autoPlayOnRestore)
             assertEquals(original.progress, destination.snapshot().progress)
+            assertEquals(original.passageAttempts, destination.snapshot().passageAttempts)
             assertEquals(1, second.dao().countAttempts(child.id))
             assertEquals(1, QuranGardenRepository(second).getProgress(child.id).single().successfulRecallCount)
         } finally { second.close() }

@@ -303,7 +303,7 @@ class ChildCreationRepositoryTest {
     @Test fun atomicCreationSurvivesDatabaseReopeningWithIdentityTimesAndRevisionsUnchanged() = runBlocking {
         val name = "child-creation-${UUID.randomUUID()}.db"
         fun open() = Room.databaseBuilder(context, QuranGardenDatabase::class.java, name)
-            .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3)
+            .addMigrations(QuranGardenDatabase.MIGRATION_1_2, QuranGardenDatabase.MIGRATION_2_3, QuranGardenDatabase.MIGRATION_3_4)
             .addCallback(QuranGardenDatabase.CALLBACK).allowMainThreadQueries().build()
         var durable = open()
         var repo = QuranGardenRepository(durable)

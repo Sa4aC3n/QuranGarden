@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_choose">اختر جزءًا أو حزمة القارئ</string>
+    <string name="audio_pack_juz">تسجيلات الجزء %1$d</string>
+    <string name="audio_pack_full">حزمة القارئ كاملة: %1$s</string>
+    <string name="audio_pack_current_reciter">القارئ المتاح من المصدر</string>
+    <string name="audio_pack_chapter_count">التسجيلات الأصلية: %1$d سورة كاملة</string>
+    <string name="audio_pack_whole_chapters">تستخدم الحزمة تسجيلات السور الأصلية كاملة، دون قص الصوت أو إنشاء تلاوة جديدة.</string>
+    <string name="audio_pack_juz_boundary">حدود هذا الجزء تقع داخل سورة. لذلك تشمل الحزمة آيات من خارج الجزء لأن التسجيل يُنزّل كاملًا.</string>
+    <string name="audio_pack_total_estimate">تقدير مساحة الحزمة كاملة: %1$s</string>
+    <string name="audio_pack_new_estimate">تقدير مساحة التسجيلات الجديدة: %1$s. يُراجع الحجم الفعلي عند التنزيل.</string>
+    <string name="audio_pack_existing">تُتجاوز التسجيلات الموجودة بالفعل. يحتفظ التسجيل المتوقف أو الذي تعذّر تنزيله بحالته؛ يمكنك استكماله أو إعادة محاولته من القائمة.</string>
+    <string name="audio_pack_consent">أوافق على الاتصال بالناشر وتنزيل التسجيلات الجديدة باستخدام المساحة والشبكة المختارة.</string>
+    <string name="audio_pack_approve">أوافق على تنزيل الحزمة</string>
+</resources>

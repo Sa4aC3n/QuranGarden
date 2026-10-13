@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_settings_title">إعدادات القراءة</string>
+    <string name="reading_settings_description">تُحفظ اختيارات العرض على هذا الجهاز. حجم خط القرآن مستقل عن نصوص الواجهة، ويستجيب أيضًا لتكبير الخط في إعدادات الجهاز.</string>
+    <string name="reading_font_size">حجم خط القرآن</string>
+    <string name="reading_selected_size">الحجم المختار: %1$d</string>
+    <string name="reading_preview">معاينة</string>
+    <string name="reading_preview_fallback">معاينة حجم النص</string>
+    <string name="reading_font_description">يُستخدم الخط العربي المتاح في النظام؛ لا تتغير كتابة الآيات.</string>
+    <string name="reading_high_contrast">تباين مرتفع</string>
+    <string name="reading_high_contrast_description">نص داكن وخلفية فاتحة وحدود أوضح للأزرار.</string>
+    <string name="reading_reduced_motion">تقليل الحركة</string>
+    <string name="reading_reduced_motion_description">تقليل الحركات والزخارف الاختيارية في تجربة التعلم.</string>
+    <string name="reading_focus_mode">وضع التركيز</string>
+    <string name="reading_focus_mode_description">إخفاء الزينة الاختيارية أثناء الجلسة، مع إبقاء أدوات التعلم ومساعدة الوالد.</string>
+    <string name="reading_restore_defaults">استعادة إعدادات العرض الافتراضية</string>
+    <string name="reading_back">رجوع</string>
+    <string name="reading_toggle_on">مفعّل</string>
+    <string name="reading_toggle_off">غير مفعّل</string>
+</resources>

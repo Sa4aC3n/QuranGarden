@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qurangarden.invalid/schemas/daily-purpose-card-library-v1.json",
+  "title": "Supplied human-reviewed bilingual Quran Garden card library",
+  "description": "Schema plus tools/import_reviewed_cards.py validation is required. No generated text or generated approval. SHA bindings, canonical text, evidence bytes, dated approval, full review scopes and optional 365 release target are checked by the offline validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "contentVersion",
+    "importedAt",
+    "cards"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "contentVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "importedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "originalArabic",
+          "englishTranslation",
+          "sourceName",
+          "sourceReference",
+          "sourceUrl",
+          "childExplanationAr",
+          "childExplanationEn",
+          "ageBandMin",
+          "ageBandMax",
+          "practicalActionAr",
+          "practicalActionEn",
+          "verificationStatus",
+          "reviewer",
+          "rights",
+          "contentVersion",
+          "uses",
+          "ayahReferences",
+          "hadithGrade",
+          "hadithGradeAuthority"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"
+          },
+          "type": {
+            "enum": [
+              "QURAN",
+              "HADITH",
+              "SCHOLAR",
+              "REFLECTION"
+            ]
+          },
+          "originalArabic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "englishTranslation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "sourceReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://",
+                "maxLength": 1024
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "childExplanationAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "childExplanationEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "ageBandMin": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 99
+          },
+          "ageBandMax": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 99
+          },
+          "practicalActionAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "practicalActionEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "verificationStatus": {
+            "const": "VERIFIED"
+          },
+          "reviewer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "approvedAt",
+              "documentPath",
+              "documentSha256",
+              "contentSha256"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "documentPath": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*(?:^|/)\\.(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$"
+              },
+              "documentSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "contentSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "rights": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "documentPath",
+              "documentSha256",
+              "allowedUses"
+            ],
+            "properties": {
+              "status": {
+                "const": "VERIFIED"
+              },
+              "documentPath": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*(?:^|/)\\.(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$"
+              },
+              "documentSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "allowedUses": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "uniqueItems": true,
+                "contains": {
+                  "const": "app_distribution"
+                },
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                }
+              }
+            }
+          },
+          "contentVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "uses": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "WHY",
+                "CLOSING",
+                "VOCABULARY",
+                "CHILD_MEANING"
+              ]
+            }
+          },
+          "ayahReferences": {
+            "type": "array",
+            "maxItems": 286,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "surah",
+                "ayah"
+              ],
+              "properties": {
+                "surah": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 114
+                },
+                "ayah": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "hadithGrade": {
+            "enum": [
+              "SAHIH",
+              "HASAN",
+              null
+            ]
+          },
+          "hadithGradeAuthority": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

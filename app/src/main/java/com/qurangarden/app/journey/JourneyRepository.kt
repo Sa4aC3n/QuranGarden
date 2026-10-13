@@ -3,6 +3,7 @@ package com.qurangarden.app.journey
 import androidx.room.withTransaction
 import com.qurangarden.app.data.ProgressEntity
 import com.qurangarden.app.data.QuranGardenDatabase
+import com.qurangarden.app.data.toEvidence
 import com.qurangarden.app.data.toPlan
 import com.qurangarden.core.journey.CompanionMode
 import com.qurangarden.core.journey.CompanionSession
@@ -18,6 +19,9 @@ import com.qurangarden.core.journey.JourneyKey
 import com.qurangarden.core.journey.JourneyStepKind
 import com.qurangarden.core.journey.JourneyType
 import com.qurangarden.core.journey.JourneyUnavailableReason
+import com.qurangarden.core.journey.PassageJourneyRequirements
+import com.qurangarden.core.learning.PassageRecallTarget
+import com.qurangarden.core.learning.PassageRecallEvidence
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.AyahProgress
 import com.qurangarden.core.model.ChildId
@@ -124,9 +128,30 @@ class JourneyRepository(
     suspend fun acknowledge(key: JourneyKey, itemIndex: Int): DailyJourney =
         complete(key, itemIndex, useStoredRecall = false)
 
-    /** All target ayahs must have persisted, fresh, unaided, connected, parent-confirmed evidence. */
+    /** Passage activities require fresh typed proof; other recall steps use individual-ayah proof. */
     suspend fun completeFromStoredRecall(key: JourneyKey, itemIndex: Int): DailyJourney =
         complete(key, itemIndex, useStoredRecall = true)
+
+    /** The UI consumes the same authoritative passage targets as the completion transaction. */
+    suspend fun missingPassageTargets(key: JourneyKey, itemIndex: Int): List<PassageRecallTarget> =
+        withContext(Dispatchers.IO) {
+            database.withTransaction {
+                val current = checkNotNull(read(key)) { "Journey no longer exists." }
+                val item = current.items.getOrNull(itemIndex)
+                    ?: throw IllegalArgumentException("Journey step does not exist.")
+                require(item.kind.isPassageStep()) { "This journey activity is not a passage recall." }
+                if (item.status == JourneyItemStatus.COMPLETED) return@withTransaction emptyList()
+                check(item.status == JourneyItemStatus.PENDING && current.currentItem?.index == itemIndex) {
+                    "Complete the current available journey step first."
+                }
+                val catalog = checkNotNull(catalogProvider()) { "Passage recall requires the canonical Quran catalog." }
+                val requirements = PassageJourneyRequirements.targets(item.kind, item.targetAyahs, catalog)
+                check(requirements.isNotEmpty()) { "Passage recall requires a canonical adjacent range." }
+                PassageJourneyRequirements.missingRequirements(requirements,
+                    passageEvidenceInside(key.childId.toString(), catalog),
+                    key.childId, current.generatedAt, clock.instant())
+            }
+        }
 
     /** Confirm the same complete target list that the source review presented to the family. */
     suspend fun completeMeaningReview(key: JourneyKey, itemIndex: Int,
@@ -202,10 +227,25 @@ class JourneyRepository(
                 } else require(reviewedMeaningAyahs == null) { "This is not a meaning review step." }
                 val at = clock.instant()
                 require(!at.isBefore(current.generatedAt)) { "Journey completion cannot precede generation." }
-                val evidenceIds = if (useStoredRecall) item.targetAyahs.map { ayah ->
-                    checkNotNull(dao.latestVerifiedRecall(key.childId.toString(), ayah.surah, ayah.ayah,
-                        current.generatedAt.toEpochMilli(), at.toEpochMilli())) { "Fresh verified recall is still required." }
-                }.toSet() else emptySet()
+                val evidenceIds = when {
+                    !useStoredRecall -> emptySet()
+                    item.kind.isPassageStep() -> {
+                        val catalog = checkNotNull(catalogProvider()) { "Passage recall requires the canonical Quran catalog." }
+                        val requirements = PassageJourneyRequirements.targets(item.kind, item.targetAyahs, catalog)
+                        check(requirements.isNotEmpty()) { "Passage recall requires a canonical adjacent range." }
+                        val evidence = passageEvidenceInside(key.childId.toString(), catalog)
+                        check(PassageJourneyRequirements.missingRequirements(requirements, evidence,
+                            key.childId, current.generatedAt, at).isEmpty()) {
+                            "Fresh verified uninterrupted passage recall is still required."
+                        }
+                        PassageJourneyRequirements.verifiedEvidence(requirements, evidence, key.childId,
+                            current.generatedAt, at).map { it.eventId }.toSet()
+                    }
+                    else -> item.targetAyahs.map { ayah ->
+                        checkNotNull(dao.latestVerifiedRecall(key.childId.toString(), ayah.surah, ayah.ayah,
+                            current.generatedAt.toEpochMilli(), at.toEpochMilli())) { "Fresh verified recall is still required." }
+                    }.toSet()
+                }
                 val updated = item.copy(status = JourneyItemStatus.COMPLETED, completedAt = at,
                     evidenceEventIds = evidenceIds)
                 dao.upsertItem(updated.entity(key))
@@ -221,7 +261,12 @@ class JourneyRepository(
             ?: return null
         return entity.record(dao.listItems(entity.childId, entity.localDate, entity.journeyType))
     }
+
+    private fun passageEvidenceInside(childId: String, catalog: QuranCatalog): List<PassageRecallEvidence> =
+        database.passageRecallDao().list(childId).map { it.toEvidence().validateAgainst(catalog) }
 }
+
+private fun JourneyStepKind.isPassageStep() = this == JourneyStepKind.LINK || this == JourneyStepKind.CONNECTED_RECITATION
 
 private fun DailyJourney.entity() = JourneyEntity().also {
     it.childId = key.childId.toString(); it.localDate = key.localDate.toString(); it.journeyType = key.type.name

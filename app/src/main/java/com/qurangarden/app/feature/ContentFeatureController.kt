@@ -3,6 +3,8 @@ package com.qurangarden.app.feature
 import android.content.Context
 import com.qurangarden.app.data.QuranGardenDatabase
 import com.qurangarden.app.downloads.AudioDownloads
+import com.qurangarden.app.downloads.AudioDownloadException
+import com.qurangarden.core.downloads.AudioDownloadError
 import com.qurangarden.app.journey.JourneyRepository
 import com.qurangarden.app.quran.*
 import com.qurangarden.app.quran.meanings.*
@@ -12,6 +14,10 @@ import com.qurangarden.core.journey.*
 import com.qurangarden.core.audio.*
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
+import com.qurangarden.core.learning.PassageRecallTarget
+import com.qurangarden.core.learning.GardenSourceSections
+import com.qurangarden.core.downloads.AudioPackPlanning
+import com.qurangarden.core.downloads.AudioDownloadRules
 import com.qurangarden.core.quran.QuranCatalog
 import com.qurangarden.core.reminders.HabitReminderSchedule
 import java.time.format.DateTimeFormatter
@@ -33,6 +39,7 @@ class ContentFeatureController(
     private val startSession: (AyahKey) -> Unit,
     private val onError: () -> Unit,
     private val onParentAccessRequested: () -> Unit,
+    private val startPassage: (PassageRecallTarget) -> Unit,
 ) : ContentFeatureActions {
     private val mutable = MutableStateFlow(ContentFeatureState())
     val state: StateFlow<ContentFeatureState> = mutable.asStateFlow()
@@ -41,7 +48,9 @@ class ContentFeatureController(
     private val journeys = JourneyRepository(database, parentIsAuthorized = {
         isParentAuthorized() && operationEpoch == appState().securityEpoch
     }, catalogProvider = { catalog })
-    private val downloads = AudioDownloads(context, isParentAuthorized)
+    private val downloads = AudioDownloads(context) {
+        isParentAuthorized() && isForeground() && operationEpoch == appState().securityEpoch
+    }
     private val reminders = HabitReminderScheduler(context)
     private var pendingNotificationPermission: HabitReminderPermissionRequest? = null
     private var notificationPermissionClaimed = false
@@ -51,6 +60,8 @@ class ContentFeatureController(
     private val meaningAyahs = mutableMapOf<MeaningLanguage, Set<AyahKey>>()
     private var catalog: QuranCatalog? = null
     private var audioCatalog: MappedAudioCatalog? = null
+    private var sourceSections: GardenSourceSections? = null
+    private var downloadActionError: AudioDownloadError? = null
     private var selectedMeaning: AyahKey? = null
     private var companion: com.qurangarden.core.journey.CompanionState? = null
     private var companionChild: String? = null
@@ -109,6 +120,8 @@ class ContentFeatureController(
 
     suspend fun initialize(quran: QuranCatalog) {
         catalog = quran
+        sourceSections = (AndroidQuranProvider(context.assets).load() as? QuranLoadResult.Available)
+            ?.sections?.takeIf { runCatching { it.validateAgainst(quran) }.isSuccess }
         loadMeanings()
         audioCatalog = try { withContext(Dispatchers.IO) { AndroidAudioCatalogLoader(context.assets).load(quran) } }
             catch (_: Exception) { null }
@@ -237,12 +250,19 @@ class ContentFeatureController(
             appState().securityEpoch != snapshot.securityEpoch) return@mutate
         val key = plan.key
         val item = plan.currentItem?.takeIf { it.index == index } ?: return@mutate
-        if (item.kind.requiresVerifiedRecall) {
+        if (item.kind == JourneyStepKind.LINK || item.kind == JourneyStepKind.CONNECTED_RECITATION) {
+            val missing = journeys.missingPassageTargets(key, index)
+            if (!isForeground() || appState().selectedChildId != child.id ||
+                appState().securityEpoch != snapshot.securityEpoch) return@mutate
+            if (missing.isNotEmpty()) startPassage(missing.first())
+            else { journeys.completeFromStoredRecall(key, index); refreshChild() }
+        } else if (item.kind.requiresVerifiedRecall) {
             val missing = withContext(Dispatchers.IO) { item.targetAyahs.firstOrNull {
                 database.journeyDao().latestVerifiedRecall(child.id, it.surah, it.ayah,
                     plan.generatedAt.toEpochMilli(), System.currentTimeMillis()) == null
             } }
-            if (appState().selectedChildId != child.id) return@mutate
+            if (!isForeground() || appState().selectedChildId != child.id ||
+                appState().securityEpoch != snapshot.securityEpoch) return@mutate
             if (missing != null) startSession(missing) else { journeys.completeFromStoredRecall(key, index); refreshChild() }
         } else if (item.kind == JourneyStepKind.LISTEN) {
             listeningJourney = null
@@ -448,7 +468,8 @@ class ContentFeatureController(
         journeys.saveCompanion(checkNotNull(companionChild), checkNotNull(companion)); renderCompanion()
     }
     private fun mayPlay() = isForeground() && appState().selectedChildId == companionChild &&
-        !appState().parentOpen && appState().gateAction == null && mutable.value.companion != null
+        !appState().parentOpen && appState().gateAction == null && appState().passageRecall == null &&
+        mutable.value.companion != null
     override fun playCompanion() {
         val current = companion ?: return
         if (mayPlay()) { playbackEpoch++; continuePlayback = true; audio.play(current.currentAyah)
@@ -507,7 +528,7 @@ class ContentFeatureController(
         !current.loading && !current.busy && !current.fatalStorageError && !current.sourceUnavailable &&
         !current.parentOpen && !current.settingsOpen && current.gateAction == null && !hiddenRecallVisible(current)
 
-    private fun hiddenRecallVisible(current: AppState): Boolean =
+    private fun hiddenRecallVisible(current: AppState): Boolean = current.passageRecall != null ||
         current.sessionVisible && current.session?.step in setOf(
             com.qurangarden.core.learning.QgmmStep.RECALL.name,
             com.qurangarden.core.learning.QgmmStep.CONNECT.name,
@@ -655,6 +676,10 @@ class ContentFeatureController(
 
     private fun refreshDownloads() {
         val current = appState(); val source = audioCatalog
+        val chapterEstimates = catalog?.surahs?.mapNotNull { surah -> source?.chapter(surah.number)?.let {
+            surah.number to AudioDownloadRules.estimateBytes(it.lastCanonicalEndMs)
+        } }?.toMap().orEmpty()
+        val packs = catalog?.let { AudioPackPlanning.availablePacks(it, sourceSections, chapterEstimates) }.orEmpty()
         mutable.update { it.copy(downloads = AudioDownloadsPanelModel(
             choices = catalog?.surahs?.mapNotNull { surah -> source?.chapter(surah.number)?.let { chapter ->
                 AudioSurahPanelModel(surah.number, if (current.displayLanguage == "ar") surah.nameAr else surah.nameEn,
@@ -666,15 +691,31 @@ class ContentFeatureController(
                 row.totalBytes, row.wifiOnly, row.error) },
             reciterName = source?.reciterName, sourceAvailable = source != null,
             parentAuthorized = isParentAuthorized(), busy = current.busy,
+            packs = packs,
+            requestError = downloadActionError,
         )) }
     }
     override fun requestParentAccess() = onParentAccessRequested()
-    override fun requestDownload(surah: Int, wifiOnly: Boolean) = mutate { downloads.request(setOf(surah), wifiOnly) }
-    override fun pauseDownload(id: String) = mutate { downloads.pause(id) }
-    override fun resumeDownload(id: String) = mutate { downloads.resume(id) }
-    override fun retryDownload(id: String) = mutate { downloads.retry(id) }
-    override fun deleteDownload(id: String) = mutate { downloads.delete(id) }
-    override fun setWifiOnly(id: String, wifiOnly: Boolean) = mutate { downloads.setWifiOnly(id, wifiOnly) }
+    override fun requestDownload(surah: Int, wifiOnly: Boolean) = mutateDownload { downloads.request(setOf(surah), wifiOnly) }
+    override fun requestDownloadPack(surahs: Set<Int>, wifiOnly: Boolean) {
+        val requested = surahs.toSet()
+        mutateDownload {
+            require(mutable.value.downloads.packs.any { it.surahs.toSet() == requested }) {
+                "The selected recording pack must still be available from checked sources."
+            }
+            downloads.request(requested, wifiOnly)
+        }
+    }
+    override fun pauseDownload(id: String) = mutateDownload { downloads.pause(id) }
+    override fun resumeDownload(id: String) = mutateDownload { downloads.resume(id) }
+    override fun retryDownload(id: String) = mutateDownload { downloads.retry(id) }
+    override fun deleteDownload(id: String) = mutateDownload { downloads.delete(id) }
+    override fun setWifiOnly(id: String, wifiOnly: Boolean) = mutateDownload { downloads.setWifiOnly(id, wifiOnly) }
+
+    private fun mutateDownload(block: suspend () -> Unit) = mutate {
+        downloadActionError = null
+        block()
+    }
 
     private fun mutate(block: suspend () -> Unit) {
         val expectedEpoch = appState().securityEpoch
@@ -689,6 +730,7 @@ class ContentFeatureController(
                 catch (_: HabitReminderAuthorizationException) {
                     discardNotificationPermission(); habitNotice(HabitReminderNotice.AUTHORIZATION_REQUIRED)
                 }
+                catch (failure: AudioDownloadException) { downloadActionError = failure.reason }
                 catch (_: Exception) { onError() }
                 finally { operationEpoch = null; refreshDownloads() }
             }

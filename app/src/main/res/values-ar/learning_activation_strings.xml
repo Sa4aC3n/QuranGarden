@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_open">أنشطة التدريب</string>
+    <string name="practice_choose">اختر نشاطًا للتدريب</string>
+    <string name="practice_unavailable">هذا النشاط غير متاح لهذه الآية والفئة العمرية. اختر نشاطًا أو آية أخرى.</string>
+    <string name="practice_saved">حُفظت نتيجة التدريب. لا تغيّر رصيد الحفظ.</string>
+    <string name="care_title">مقاطع نتدرّب عليها بهدوء</string>
+    <string name="care_parent_title">المقاطع التي تحتاج إلى تدريب</string>
+    <string name="care_basis">هذه محاولات تسميع مقاطع لاحظها ولي الأمر. وهي منفصلة عن مواعيد مراجعة الآيات ولا تمنح رصيد حفظ.</string>
+    <string name="care_reference">السورة %1$d · الآيات %2$d–%3$d</string>
+    <string name="care_continuous">نتدرّب على تسميع المقطع متصلًا</string>
+    <string name="care_linking">نتدرّب على الربط بين هذه الآيات</string>
+    <string name="care_observed">ملاحظة ولي الأمر: %1$s</string>
+    <string name="care_start">تدرّب على هذا المقطع</string>
+</resources>

@@ -121,7 +121,7 @@ class FamilyBackupTest {
     @Test fun unsupportedSchemaTrailingBytesAndHugeStringLengthFailClosed() {
         val bytes = FamilySnapshotCodec.encode(snapshot())
         refuses { FamilySnapshotCodec.decode(bytes + byteArrayOf(1)) }
-        val unsupported = bytes.copyOf().also { it[7] = 3 }
+        val unsupported = bytes.copyOf().also { it[7] = 4 }
         refuses { FamilySnapshotCodec.decode(unsupported) }
         val hugeString = bytes.copyOf().also { it[8] = 127; it[9] = -1; it[10] = -1; it[11] = -1 }
         refuses { FamilySnapshotCodec.decode(hugeString) }
@@ -214,7 +214,10 @@ class FamilyBackupTest {
         val incoming = snapshot().copy(progress = listOf(progress(300, 9)), attempts = listOf(attempt(time = 300)))
         val result = FamilySnapshotMerger.merge(local, incoming)
         assertTrue(result.children.isEmpty()); assertTrue(result.progress.isEmpty()); assertTrue(result.attempts.isEmpty())
-        assertEquals(listOf(tombstone), result.tombstones)
+        assertTrue(result.tombstones.contains(tombstone))
+        assertEquals(2, result.tombstones.size)
+        assertEquals(SyncTombstone(SyncRecordKind.ATTEMPT, child, "$child:event", stamp(300, 5)),
+            result.tombstones.single { it.kind == SyncRecordKind.ATTEMPT })
     }
 
     @Test fun sessionDeletionWinsAnOlderCheckpointButNotANewerExplicitSession() {

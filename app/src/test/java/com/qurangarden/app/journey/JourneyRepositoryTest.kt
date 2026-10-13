@@ -5,6 +5,9 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.qurangarden.app.data.QuranGardenDatabase
 import com.qurangarden.app.data.QuranGardenRepository
+import com.qurangarden.app.data.PassageRecallRepository
+import com.qurangarden.app.quran.AndroidQuranProvider
+import com.qurangarden.app.quran.QuranLoadResult
 import com.qurangarden.core.journey.CompanionMode
 import com.qurangarden.core.journey.CompanionSession
 import com.qurangarden.core.journey.CompanionState
@@ -16,10 +19,12 @@ import com.qurangarden.core.journey.JourneyItemStatus
 import com.qurangarden.core.journey.JourneyStepKind
 import com.qurangarden.core.journey.JourneyType
 import com.qurangarden.core.learning.RecallEvidence
+import com.qurangarden.core.learning.PassageRecallEvidence
 import com.qurangarden.core.model.AgeBand
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.model.ProgressKey
+import com.qurangarden.core.quran.QuranCatalog
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalTime
@@ -45,14 +50,16 @@ class JourneyRepositoryTest {
     private lateinit var database: QuranGardenDatabase
     private lateinit var family: QuranGardenRepository
     private lateinit var journeys: JourneyRepository
+    private lateinit var catalog: QuranCatalog
     private val at = Instant.parse("2026-10-07T09:00:00Z")
     private val zone = ZoneId.of("Africa/Cairo")
 
-    @Before fun setup() {
+    @Before fun setup() = runBlocking {
         context = ApplicationProvider.getApplicationContext()
         database = Room.inMemoryDatabaseBuilder(context, QuranGardenDatabase::class.java)
             .allowMainThreadQueries().build()
         family = QuranGardenRepository(database)
+        catalog = (AndroidQuranProvider(context.assets).load() as QuranLoadResult.Available).catalog
         journeys = repository(database)
     }
 
@@ -209,11 +216,21 @@ class JourneyRepositoryTest {
 
     @Test fun orderedJourneyCompletionDoesNotDuplicateTheVerifiedRecallOrFarmMastery() = runBlocking {
         val child = family.createChild("A", AgeBand.AGES_7_TO_9, 1)
+        database.dao().getChild(child.id)!!.also {
+            it.createdAtMillis = at.minusSeconds(100).toEpochMilli(); it.updatedAtMillis = it.createdAtMillis
+            database.dao().upsertChild(it)
+        }
         var plan = journeys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 1)))
         plan = journeys.acknowledge(plan.key, checkNotNull(plan.currentItem).index)
         family.recordRecall(evidence(child.id, "verified-once", 1))
         while (plan.currentItem != null) {
             val item = checkNotNull(plan.currentItem)
+            if (item.kind == JourneyStepKind.LINK || item.kind == JourneyStepKind.CONNECTED_RECITATION) {
+                journeys.missingPassageTargets(plan.key, item.index).forEachIndexed { index, target ->
+                    PassageRecallRepository(database).record(PassageRecallEvidence("passage-${item.index}-$index",
+                        ChildId.parse(child.id), target, true, true, false, true, true, at), catalog)
+                }
+            }
             plan = if (item.kind.requiresVerifiedRecall) journeys.completeFromStoredRecall(plan.key, item.index)
                 else journeys.acknowledge(plan.key, item.index)
         }
@@ -318,7 +335,7 @@ class JourneyRepositoryTest {
     }
 
     private fun repository(db: QuranGardenDatabase, time: Instant = at) =
-        JourneyRepository(db, Clock.fixed(time, ZoneId.of("UTC")), zone)
+        JourneyRepository(db, Clock.fixed(time, ZoneId.of("UTC")), zone, catalogProvider = { catalog })
 
     private fun evidence(childId: String, eventId: String, ayah: Int) = RecallEvidence(eventId,
         ProgressKey(ChildId.parse(childId), AyahKey(1, ayah)), true, true, true, at)

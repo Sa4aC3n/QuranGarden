@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_choose">Choose a juz or reciter pack</string>
+    <string name="audio_pack_juz">Juz %1$d recordings</string>
+    <string name="audio_pack_full">Full reciter pack: %1$s</string>
+    <string name="audio_pack_current_reciter">The available source reciter</string>
+    <string name="audio_pack_chapter_count">Original recordings: %1$d complete chapters</string>
+    <string name="audio_pack_whole_chapters">This pack uses complete original chapter recordings, without clipping audio or generating recitation.</string>
+    <string name="audio_pack_juz_boundary">A boundary of this juz is within a chapter. The pack includes ayahs outside the juz because the recording downloads in full.</string>
+    <string name="audio_pack_total_estimate">Estimated space for the complete pack: %1$s</string>
+    <string name="audio_pack_new_estimate">Estimated space for new recordings: %1$s. Actual sizes are checked during download.</string>
+    <string name="audio_pack_existing">Existing recordings are skipped. Paused or failed recordings keep their status; resume or retry them from the list.</string>
+    <string name="audio_pack_consent">I agree to contact the publisher and download new recordings using the selected storage and network.</string>
+    <string name="audio_pack_approve">Approve pack download</string>
+</resources>
