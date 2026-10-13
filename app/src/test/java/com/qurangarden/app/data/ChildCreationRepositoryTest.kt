@@ -317,7 +317,7 @@ class ChildCreationRepositoryTest {
             assertEquals(saved, repo.getChildConfiguration(id))
             assertEquals(before, fingerprint(durable))
             assertEquals(listOf(saved.child), repo.listChildren())
-            assertEquals(3, durable.openHelper.readableDatabase.version)
+            assertEquals(4, durable.openHelper.readableDatabase.version)
         } finally { repo.close(); durable.close(); context.deleteDatabase(name) }
     }
 

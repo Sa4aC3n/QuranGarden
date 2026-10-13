@@ -351,7 +351,7 @@ class ChildProfilePlanRepositoryTest {
             assertEquals(identity.familyId, durable.syncDao().identity().familyId)
             assertEquals(identity.deviceId, durable.syncDao().identity().deviceId)
             assertEquals(identity.sequence, durable.syncDao().identity().sequence)
-            assertEquals(3, durable.openHelper.readableDatabase.version)
+            assertEquals(4, durable.openHelper.readableDatabase.version)
         } finally { repo.close(); durable.close(); context.deleteDatabase(name) }
     }
 

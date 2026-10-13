@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Emit bounded compiler/test evidence through CI logs, without secrets or build packages."""
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    groups = []
+    identities = []
+    failures = []
+    for module, pattern in (
+        ("app", "app/build/test-results/testDebugUnitTest/TEST-*.xml"),
+        ("core", "core/model/build/test-results/test/TEST-*.xml"),
+    ):
+        paths = sorted(root.glob(pattern))
+        if len(paths) > 200:
+            raise ValueError("Unexpected number of test reports")
+        for path in paths:
+            if path.is_symlink() or path.stat().st_size > 8_000_000:
+                raise ValueError("Unexpected test report")
+            suite = ET.parse(path).getroot()
+            cases = list(suite.iter("testcase"))
+            if len(cases) > 20_000:
+                raise ValueError("Unexpected test case count")
+            groups.append({"module": module, "name": suite.get("name"),
+                **{name: int(suite.get(name, "0")) for name in ("tests", "failures", "errors", "skipped")}})
+            for case in cases:
+                identities.append([case.get("classname"), case.get("name")])
+                for failure in case.findall("failure") + case.findall("error"):
+                    failures.append({"class": case.get("classname"), "name": case.get("name"),
+                        "message": failure.get("message", "")[:3000]})
+    schema_path = root / "app/schemas/com.qurangarden.app.data.QuranGardenDatabase/4.json"
+    schema = None
+    if schema_path.is_file() and not schema_path.is_symlink():
+        data = schema_path.read_bytes()
+        if len(data) > 512_000:
+            raise ValueError("Unexpected generated schema size")
+        value = json.loads(data)
+        if value["database"]["version"] != 4:
+            raise ValueError("Unexpected generated Room version")
+        schema = {"path": schema_path.relative_to(root).as_posix(), "sha256": hashlib.sha256(data).hexdigest(),
+            "base64": base64.b64encode(data).decode("ascii")}
+    report = {"source_sha": os.environ.get("GITHUB_SHA"), "groups": groups,
+        "identities": identities, "failure_messages": failures, "room_schema": schema,
+        "totals": {name: sum(group[name] for group in groups) for name in ("tests", "failures", "errors", "skipped")}}
+    payload = base64.b64encode(json.dumps(report, ensure_ascii=False, separators=(",", ":")).encode()).decode()
+    chunks = [payload[i:i+6000] for i in range(0, len(payload), 6000)]
+    for index, chunk in enumerate(chunks):
+        print(f"QG_EVIDENCE_PART {index+1}/{len(chunks)} {chunk}")
+    print("QG_EVIDENCE_TOTALS " + json.dumps(report["totals"]))
+
+
+if __name__ == "__main__":
+    main()

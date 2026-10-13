@@ -54,7 +54,8 @@ class RoomExerciseSyncStoreTest {
         try {
             val destination = RoomFamilySyncStore(second, catalog) { true }
             destination.restore(restored, approvedForeignImport = true, adoptForeignFamily = true)
-            assertEquals(original.exerciseAttempts, destination.snapshot().exerciseAttempts)
+            assertEquals(original.exerciseAttempts.sortedBy { it.exerciseId },
+                destination.snapshot().exerciseAttempts.sortedBy { it.exerciseId })
             assertEquals(original.children, destination.snapshot().children)
             destination.restore(restored)
             assertEquals(5, second.exerciseAttemptDao().count())

@@ -78,6 +78,9 @@ jobs:
             exit 1
           fi
           python3 tools/check_no_apk_ci.py --root . --outputs
+      - name: Summarize test and generated schema evidence
+        if: always()
+        run: python3 tools/verification_summary.py
       - name: Record production provenance readiness
         shell: bash
         run: |
