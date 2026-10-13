@@ -192,7 +192,7 @@ class FamilyChallengeRepositoryTest {
         val child = child(); val sibling = child("Fixture beta")
         active(child); val invite = invite(sibling, "Blue River"); accept(sibling, invite)
         learning.recordRecall(recall(child, "child-event")); learning.recordRecall(recall(sibling, "sibling-event"))
-        val catalog = (AndroidQuranProvider(context).load() as QuranLoadResult.Available).catalog
+        val catalog = (AndroidQuranProvider(context.assets).load() as QuranLoadResult.Available).catalog
         val store = RoomFamilySyncStore(database, catalog) { true }
         val stale = store.snapshot()
         learning.deleteChild(child)
@@ -214,7 +214,7 @@ class FamilyChallengeRepositoryTest {
         val child = child(); val sibling = child("Fixture beta")
         active(child); val invite = invite(sibling, "Blue River"); accept(sibling, invite)
         database.dao().deleteChild(child)
-        val catalog = (AndroidQuranProvider(context).load() as QuranLoadResult.Available).catalog
+        val catalog = (AndroidQuranProvider(context.assets).load() as QuranLoadResult.Available).catalog
         val snapshot = RoomFamilySyncStore(database, catalog) { true }.snapshot()
         assertEquals(setOf(ChildId.parse(child)), snapshot.familyChallenges!!.deletedChildren)
         assertEquals(listOf(ChildId.parse(sibling)), snapshot.familyChallenges!!.invitations.map { it.childId })
