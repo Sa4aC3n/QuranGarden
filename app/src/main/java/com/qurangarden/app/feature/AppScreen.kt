@@ -586,7 +586,10 @@ private fun SessionPage(state: AppState, actions: AppActions) {
                 val meaning = state.content.meaning
                 val model = if (meaning.key == sourceKey || meaning.availability != MeaningPanelAvailability.AVAILABLE) meaning
                     else MeaningPanelModel(availability = MeaningPanelAvailability.LOADING, key = sourceKey)
-                MeaningsPanel(model, actions::reloadMeanings) { uriHandler.openUri(it) }
+                val scope = InlineMeaningScope(ChildId.parse(session.childId), state.securityEpoch, sourceKey)
+                MeaningsPanel(model, actions::reloadMeanings) { url ->
+                    if (actions.isInlineMeaningSourceAllowed(scope, url)) uriHandler.openUri(url)
+                }
             }
             if (step == QgmmStep.LISTEN || step == QgmmStep.SEE) item {
                 AudioControls(state, actions, AyahKey(session.surah, session.rangeStart))
@@ -822,6 +825,7 @@ private fun UiNotice.title() = when (this) {
     UiNotice.PASSAGE_SAVED -> R.string.passage_saved
     UiNotice.PASSAGE_NEEDS_PRACTICE -> R.string.passage_failure_saved
     UiNotice.REWARD_UNAVAILABLE -> R.string.rewards_unavailable
+    UiNotice.CUSTOMIZATION_UNAVAILABLE -> R.string.garden_customization_save_unavailable
 }
 private fun QgmmStep.title() = when (this) {
     QgmmStep.WHY -> R.string.f_step_why; QgmmStep.LISTEN -> R.string.f_step_listen; QgmmStep.SEE -> R.string.f_step_see

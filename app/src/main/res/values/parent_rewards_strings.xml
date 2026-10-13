@@ -12,10 +12,10 @@
     <string name="rewards_title_label">عنوان قصير للمكافأة</string>
     <string name="rewards_no_personal_details">حتى ٨٠ حرفًا، ولا حاجة لاسم كامل أو عنوان أو أي بيانات شخصية.</string>
     <string name="rewards_cost_label">عدد النجوم</string>
-    <string name="rewards_cost_bounds">من نجمة واحدة إلى %1$d نجمة.</string>
+    <string name="rewards_cost_bounds">عدد النجوم من 1 إلى %1$d.</string>
     <string name="rewards_save">احفظ المكافأة</string>
     <string name="rewards_none">لم تضف مكافآت اختيارية لهذا الطفل بعد.</string>
-    <string name="rewards_option">%1$s — %2$d نجمة</string>
+    <string name="rewards_option">%1$s — النجوم المطلوبة: %2$d</string>
     <string name="rewards_archive">أوقف الطلبات الجديدة لهذه المكافأة</string>
     <string name="rewards_requests">طلبات المكافآت</string>
     <string name="rewards_child_basis">كل تسميع مستحق أكّده الوالد يمنحك نجمة. يمكنك طلب مكافأة اختارتها أسرتك، والوالد يؤكدها معك.</string>

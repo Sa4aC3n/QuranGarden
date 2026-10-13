@@ -1,5 +1,7 @@
 package com.qurangarden.core.sync
 
+import com.qurangarden.core.model.MemorizationStatus
+
 /** Deterministic, idempotent snapshot union. Never adds recall counts or awards progress. */
 object FamilySnapshotMerger {
     fun merge(local: FamilySnapshot, incoming: FamilySnapshot): FamilySnapshot {
@@ -95,14 +97,23 @@ object FamilySnapshotMerger {
         val children = union(local.children, incoming.children, { it.id }, { it.stamp })
             .filter { visible(SyncRecordKind.CHILD, it.id, it.id, it.stamp) }
         val alive = children.map { it.id }.toSet()
+        // A source grant has already been checked against its own durable credited progress.
+        // A later offline failure from a stale device must retain that earned history while
+        // remaining the current care assessment. Keys without grants keep legacy merge rules.
+        val grantBackedProgress = (local.rewardGrants + incoming.rewardGrants)
+            .map { progressKey(it.childId, it.surah, it.ayah) }.toSet()
         val progress = union(local.progress, incoming.progress,
             { progressKey(it.childId, it.surah, it.ayah) }, { it.stamp },
             choose = { a, b ->
-                // A backup's Lamport clock cannot cause older progress to replace newer work.
-                when {
-                    a.updatedAtMillis > b.updatedAtMillis -> a
-                    b.updatedAtMillis > a.updatedAtMillis -> b
-                    else -> latest(a, b, a.stamp, b.stamp)
+                if (progressKey(a.childId, a.surah, a.ayah) in grantBackedProgress) {
+                    mergeGrantedProgress(a, b)
+                } else {
+                    // A backup's Lamport clock cannot cause older progress to replace newer work.
+                    when {
+                        a.updatedAtMillis > b.updatedAtMillis -> a
+                        b.updatedAtMillis > a.updatedAtMillis -> b
+                        else -> latest(a, b, a.stamp, b.stamp)
+                    }
                 }
             }).filter { it.childId in alive && visible(SyncRecordKind.PROGRESS, it.childId,
                 progressKey(it.childId, it.surah, it.ayah), it.stamp) }
@@ -205,6 +216,36 @@ object FamilySnapshotMerger {
 
     private fun compareMutation(a: SyncStamp, b: SyncStamp): Int =
         a.updatedAtMillis.compareTo(b.updatedAtMillis).takeIf { it != 0 } ?: a.compareTo(b)
+
+    /** Joins stored earned history, never event totals or a replayed review schedule. */
+    private fun mergeGrantedProgress(a: BackupProgress, b: BackupProgress): BackupProgress {
+        val comparison = a.updatedAtMillis.compareTo(b.updatedAtMillis).takeIf { it != 0 }
+            ?: a.stamp.compareTo(b.stamp)
+        if (comparison == 0) {
+            // Reconciliation retains the latest care stamp. Reimporting the original branch
+            // may therefore carry less earned history under that stamp, but may not alter
+            // any care field, due time, algorithm or ownership/reference.
+            fun careRevision(value: BackupProgress) = value.copy(
+                status = if (value.status == MemorizationStatus.NEEDS_REVIEW.name) value.status else "EARNED_HISTORY",
+                firstLearnedAtMillis = null, lastRecallAtMillis = null, lastReviewedAtMillis = null,
+                successfulRecallCount = 0)
+            require(careRevision(a) == careRevision(b) &&
+                (a.successfulRecallCount > 0 || b.successfulRecallCount > 0 || a.status == b.status)) {
+                "A progress care revision identifies different record payloads."
+            }
+        }
+        val current = if (comparison >= 0) a else b
+        val count = maxOf(a.successfulRecallCount, b.successfulRecallCount)
+        val status = if (current.status == MemorizationStatus.NEEDS_REVIEW.name || count == 0) current.status else when {
+            count >= 6 -> MemorizationStatus.MASTERED.name
+            count >= 3 -> MemorizationStatus.STABLE.name
+            else -> MemorizationStatus.MEMORIZED.name
+        }
+        return current.copy(status = status, successfulRecallCount = count,
+            firstLearnedAtMillis = listOfNotNull(a.firstLearnedAtMillis, b.firstLearnedAtMillis).minOrNull(),
+            lastRecallAtMillis = listOfNotNull(a.lastRecallAtMillis, b.lastRecallAtMillis).maxOrNull(),
+            lastReviewedAtMillis = listOfNotNull(a.lastReviewedAtMillis, b.lastReviewedAtMillis).maxOrNull())
+    }
 
     private fun <T> latest(a: T, b: T, aStamp: SyncStamp, bStamp: SyncStamp): T {
         val result = compareMutation(aStamp, bStamp)

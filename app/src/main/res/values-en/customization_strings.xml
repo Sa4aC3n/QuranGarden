@@ -7,4 +7,5 @@
     <string name="garden_customization_clear">No selected decoration</string>
     <string name="garden_customization_empty">Decorations you earn will appear here.</string>
     <string name="garden_customization_unavailable">The saved decoration is no longer available in your bag. Choose an available decoration or clear the selection.</string>
+    <string name="garden_customization_save_unavailable">The decoration was not saved because its available items or saved date changed. Your latest choice is still shown; try again after checking the device date.</string>
 </resources>

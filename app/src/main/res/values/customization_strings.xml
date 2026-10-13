@@ -7,4 +7,5 @@
     <string name="garden_customization_clear">بلا زينة مختارة</string>
     <string name="garden_customization_empty">ستظهر الزينة التي تكتسبها هنا.</string>
     <string name="garden_customization_unavailable">الزينة المحفوظة لم تعد متاحة في حقيبتك. اختر زينة موجودة أو أزل الاختيار.</string>
+    <string name="garden_customization_save_unavailable">لم تُحفظ الزينة لأن المتاح منها أو تاريخ الحفظ تغيّر. يظهر آخر اختيار محفوظ؛ حاول مجددًا بعد مراجعة تاريخ الجهاز.</string>
 </resources>

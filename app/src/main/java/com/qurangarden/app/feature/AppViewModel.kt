@@ -15,6 +15,7 @@ import com.qurangarden.app.data.PassageRecallRepository
 import com.qurangarden.app.data.ParentReportRepository
 import com.qurangarden.app.data.ExerciseAttemptRepository
 import com.qurangarden.app.data.ParentRewardRepository
+import com.qurangarden.app.data.GardenCustomizationWriteResult
 import com.qurangarden.app.data.GardenCustomizationRepository
 import com.qurangarden.app.quran.AndroidQuranProvider
 import com.qurangarden.app.quran.AndroidAyahAudio
@@ -243,13 +244,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         contentFeatures.retryInlineMeanings(scope)
     }
 
-    override fun isInlineMeaningSourceAllowed(scope: InlineMeaningScope, url: String): Boolean {
-        val current = mutableState.value
-        if (!InlineMeaningAccess.canShow(current, scope, foreground)) return false
-        val panel = current.content.inlineMeanings[scope.ayah]?.takeIf { it.belongsTo(scope) } ?: return false
-        return listOfNotNull(panel.arabicOriginal.provenance, panel.englishTranslation.provenance)
-            .any { url == it.sourceUrl || url == it.rightsUrl }
-    }
+    override fun isInlineMeaningSourceAllowed(scope: InlineMeaningScope, url: String): Boolean =
+        InlineMeaningAccess.canOpenSource(mutableState.value, scope, url, foreground)
 
     override fun openSourceMeaning(scope: InlineMeaningScope) {
         if (!canNavigate() || !InlineMeaningAccess.canShow(mutableState.value, scope, foreground)) return
@@ -348,13 +344,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         if (!mayCustomizeGarden(current, request)) return@action
         val selection = request.selectionFor(current.child?.id?.let(ChildId::parse), current.securityEpoch,
             current.gardenMap, foreground)
-        gardenCustomization.selectCustomization(request.childId.toString(), selection.selectedRuleId,
+        val written = gardenCustomization.trySelectCustomization(request.childId.toString(), selection.selectedRuleId,
             Instant.ofEpochMilli(clock.millis())) {
             if (!mayCustomizeGarden(mutableState.value, request)) throw ParentOperationRejectedException()
         }
+        val persisted = GardenCustomizationSelection(request.childId, written.selectedRuleId)
         mutableState.update { if (it.selectedChildId == request.childId.toString() && it.securityEpoch == request.securityEpoch)
-            it.copy(gardenCustomizationSelection = selection) else it }
-        notice(UiNotice.SAVED)
+            it.copy(gardenCustomizationSelection = persisted) else it }
+        notice(if (written is GardenCustomizationWriteResult.Saved) UiNotice.SAVED else UiNotice.CUSTOMIZATION_UNAVAILABLE)
     }
 
     private fun mayCustomizeGarden(current: AppState, request: GardenCustomizationRequest): Boolean =

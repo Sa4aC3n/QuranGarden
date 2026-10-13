@@ -4,6 +4,14 @@ import com.qurangarden.core.learning.QgmmStep
 
 /** Shared by rendering and scoped toggle/retry callbacks; hidden recall cannot reveal an answer. */
 object InlineMeaningAccess {
+    /** Every outgoing source callback rechecks the live stage and its original checked scope. */
+    fun canOpenSource(state: AppState, scope: InlineMeaningScope, url: String, foreground: Boolean): Boolean {
+        if (!canShow(state, scope, foreground)) return false
+        val panel = state.content.inlineMeanings[scope.ayah]?.takeIf { it.belongsTo(scope) } ?: return false
+        return listOfNotNull(panel.arabicOriginal.provenance, panel.englishTranslation.provenance)
+            .any { url == it.sourceUrl || url == it.rightsUrl }
+    }
+
     fun canShow(state: AppState, scope: InlineMeaningScope, foreground: Boolean): Boolean {
         if (!foreground || state.loading || state.fatalStorageError || state.sourceUnavailable || !state.pinReady ||
             state.parentOpen || state.gateAction != null || state.settingsOpen ||

@@ -294,6 +294,56 @@ class RoomParentRewardSyncTest {
         } finally { second.close() }
     }
 
+    @Test fun laterOfflineFailureRestoresEarlierActualCreditAndNextRecallUsesNewOrdinal() = runBlocking {
+        val child = family.createChild("Seed", AgeBand.AGES_7_TO_9).id
+        family.recordRecall(creditEvidence(child, 0))
+        val common = store.snapshot()
+        val second = newDatabase()
+        try {
+            val secondFamily = QuranGardenRepository(second)
+            val secondStore = RoomFamilySyncStore(second, catalog) { true }
+            secondStore.restore(common, approvedForeignImport = true, adoptForeignFamily = true)
+            family.recordRecall(RecallEvidence("earlier-offline-credit", ProgressKey(ChildId.parse(child), AyahKey(1, 1)),
+                true, true, true, at.plusMillis(10)))
+            secondFamily.recordRecall(RecallEvidence("later-offline-failure", ProgressKey(ChildId.parse(child), AyahKey(1, 1)),
+                false, false, false, at.plusMillis(20)))
+            val creditedBranch = store.snapshot()
+            val failedBranch = secondStore.snapshot()
+            assertEquals(2, creditedBranch.progress.single().successfulRecallCount)
+            assertEquals(1, failedBranch.progress.single().successfulRecallCount)
+            store.restore(failedBranch)
+            val current = family.getProgress(child).single()
+            assertEquals(MemorizationStatus.NEEDS_REVIEW, current.status)
+            assertEquals(2, current.successfulRecallCount)
+            assertEquals(1, current.recentFailureCount)
+            assertEquals(1.0, current.difficultyScore, 0.0)
+            assertEquals(at.plusMillis(10), current.lastRecallAt)
+            assertEquals(at.plusMillis(20), current.lastReviewedAt)
+            assertEquals(at.plusMillis(20), current.nextReviewAt)
+            assertEquals(2, rewards.wallet(child).totalEarnedStars)
+            assertEquals(3, database.dao().countAttempts(child))
+            val committed = durableState(database)
+            store.restore(failedBranch)
+            store.restore(creditedBranch)
+            assertEquals(committed, durableState(database))
+            secondStore.restore(creditedBranch)
+            assertEquals(store.snapshot().progress, secondStore.snapshot().progress)
+            assertEquals(2, ParentRewardRepository(second).wallet(child).totalEarnedStars)
+
+            val afterMerge = RecallEvidence("actual-post-merge-credit", ProgressKey(ChildId.parse(child), AyahKey(1, 1)),
+                true, true, true, at.plusMillis(30))
+            family.recordRecall(afterMerge)
+            assertEquals(MemorizationStatus.STABLE, family.getProgress(child).single().status)
+            assertEquals(3, family.getProgress(child).single().successfulRecallCount)
+            assertEquals(3, rewards.wallet(child).totalEarnedStars)
+            assertEquals(3, rewards.wallet(child).grants.single { it.recallEventId == afterMerge.eventId }.creditedRecallCount)
+            family.recordRecall(afterMerge)
+            store.restore(failedBranch)
+            assertEquals(3, rewards.wallet(child).totalEarnedStars)
+            assertEquals(3, family.getProgress(child).single().successfulRecallCount)
+        } finally { second.close() }
+    }
+
     @Test fun revokingParentAuthorizationAtCommitRollsBackRewardRowsProfileIdentityAndTracking() = runBlocking {
         fullFamily()
         val source = store.snapshot()

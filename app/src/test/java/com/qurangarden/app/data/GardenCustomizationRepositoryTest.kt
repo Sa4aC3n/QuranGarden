@@ -82,4 +82,21 @@ class GardenCustomizationRepositoryTest {
         assertTrue(database.syncDao().revisions().single { it.kind == "GARDEN_CUSTOMIZATION" }.deleted)
         refuses { decorations.selectCustomization(child, null, at.plusSeconds(90_001)) { } }
     }
+
+    @Test fun clockRollbackRejectsCosmeticWriteAndReloadsDurableChoiceWithoutChangingLearning() = runBlocking {
+        val child = child(); earn(child)
+        val future = at.plusSeconds(90_000)
+        val saved = decorations.trySelectCustomization(child, "verified-ayahs-1", future) { }
+        assertEquals(GardenCustomizationWriteResult.Saved("verified-ayahs-1"), saved)
+        val revision = database.syncDao().identity().sequence
+        val unlocks = database.dao().listUnlocks(child).map { it.ruleId }
+        val rejected = decorations.trySelectCustomization(child, null, future.minusSeconds(60)) { }
+        assertEquals(GardenCustomizationWriteResult.Rejected("verified-ayahs-1"), rejected)
+        assertEquals("verified-ayahs-1", decorations.customization(child))
+        assertEquals(revision, database.syncDao().identity().sequence)
+        assertEquals(unlocks, database.dao().listUnlocks(child).map { it.ruleId })
+        assertEquals(3, ParentRewardRepository(database).wallet(child).totalEarnedStars)
+        assertEquals(GardenCustomizationWriteResult.Saved(null),
+            decorations.trySelectCustomization(child, null, future.plusSeconds(1)) { })
+    }
 }

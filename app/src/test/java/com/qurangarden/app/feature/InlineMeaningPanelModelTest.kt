@@ -168,6 +168,44 @@ class InlineMeaningPanelModelTest {
         assertFalse(InlineMeaningAccess.canShow(state.copy(sourceMeaningOverlay = scope), scope, true))
     }
 
+    @Test fun outgoingCheckedSourceLinkCannotSurviveHiddenStageBackgroundOrChildSwitch() {
+        val visible = state(QgmmStep.UNDERSTAND).let {
+            it.copy(content = it.content.copy(inlineMeanings = mapOf(scope.ayah to prepare())))
+        }
+        val url = arabic.provenance.sourceUrl
+        assertTrue(InlineMeaningAccess.canOpenSource(visible, scope, url, true))
+        assertTrue(InlineMeaningAccess.canOpenSource(visible, scope, english.provenance.rightsUrl, true))
+        assertFalse(InlineMeaningAccess.canOpenSource(visible, scope, url, false))
+        for (step in listOf(QgmmStep.RECALL, QgmmStep.CONNECT, QgmmStep.VERIFY, QgmmStep.COMPLETE)) {
+            val hidden = state(step).copy(content = visible.content)
+            assertFalse(InlineMeaningAccess.canOpenSource(hidden, scope, url, true))
+        }
+        assertFalse(InlineMeaningAccess.canOpenSource(visible.copy(securityEpoch = 8), scope, url, true))
+        val other = child.copy(id = "b12b34cd-1234-4567-890a-bcdef0123456")
+        assertFalse(InlineMeaningAccess.canOpenSource(visible.copy(selectedChildId = other.id,
+            profiles = listOf(child, other)), scope, url, true))
+    }
+
+    @Test fun outgoingLinkNeedsExactCachedScopeAndPublisherUrlWithoutAnUnavailableFallback() {
+        val visible = state(QgmmStep.UNDERSTAND)
+        val cached = visible.copy(content = visible.content.copy(inlineMeanings = mapOf(scope.ayah to prepare())))
+        val url = arabic.provenance.sourceUrl
+        assertFalse(InlineMeaningAccess.canOpenSource(visible, scope, url, true))
+        for (changed in listOf(scope.copy(securityEpoch = 8), scope.copy(ayah = AyahKey(114, 2)),
+            scope.copy(childId = ChildId.parse("b12b34cd-1234-4567-890a-bcdef0123456")))) {
+            val mismatched = cached.copy(content = cached.content.copy(inlineMeanings = mapOf(scope.ayah to
+                InlineMeaningPanelModel.prepare(changed, quran, arabic, english))))
+            assertFalse(InlineMeaningAccess.canOpenSource(mismatched, scope, url, true))
+        }
+        assertFalse(InlineMeaningAccess.canOpenSource(cached, scope, "$url?new-source=1", true))
+        assertFalse(InlineMeaningAccess.canOpenSource(cached, scope, "https://example.invalid", true))
+        val missing = MeaningLoadResult.Unavailable(MeaningUnavailableReason.MISSING_ASSET)
+        val noArabic = cached.copy(content = cached.content.copy(inlineMeanings = mapOf(scope.ayah to
+            InlineMeaningPanelModel.prepare(scope, quran, missing, english))))
+        assertFalse(InlineMeaningAccess.canOpenSource(noArabic, scope, url, true))
+        assertTrue(InlineMeaningAccess.canOpenSource(noArabic, scope, english.provenance.sourceUrl, true))
+    }
+
     private fun prepare() = InlineMeaningPanelModel.prepare(scope, quran, arabic, english)
 
     private fun state(step: QgmmStep? = null): AppState {

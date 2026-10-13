@@ -12,10 +12,10 @@
     <string name="rewards_title_label">Short reward title</string>
     <string name="rewards_no_personal_details">Up to 80 characters. No full name, address or personal details are needed.</string>
     <string name="rewards_cost_label">Star cost</string>
-    <string name="rewards_cost_bounds">From 1 to %1$d stars.</string>
+    <string name="rewards_cost_bounds">Star count from 1 to %1$d.</string>
     <string name="rewards_save">Save reward</string>
     <string name="rewards_none">No optional rewards have been added for this child yet.</string>
-    <string name="rewards_option">%1$s — %2$d stars</string>
+    <string name="rewards_option">%1$s — star cost: %2$d</string>
     <string name="rewards_archive">Stop new requests for this reward</string>
     <string name="rewards_requests">Reward requests</string>
     <string name="rewards_child_basis">Each due recall confirmed by your parent earns a star. You can request a reward chosen by your family, and your parent confirms it with you.</string>

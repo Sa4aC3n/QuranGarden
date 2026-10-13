@@ -8,8 +8,24 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
+sealed interface GardenCustomizationWriteResult {
+    val selectedRuleId: String?
+    data class Saved(override val selectedRuleId: String?) : GardenCustomizationWriteResult
+    data class Rejected(override val selectedRuleId: String?) : GardenCustomizationWriteResult
+}
+
 /** A decoration choice cannot create an unlock, progress or reward. */
 class GardenCustomizationRepository(private val database: QuranGardenDatabase) {
+    /** A stale display choice cannot turn valid family storage into a fatal storage failure. */
+    suspend fun trySelectCustomization(childId: String, ruleId: String?, at: Instant,
+        commitGuard: () -> Unit): GardenCustomizationWriteResult = try {
+        GardenCustomizationWriteResult.Saved(selectCustomization(childId, ruleId, at, commitGuard))
+    } catch (_: IllegalArgumentException) {
+        // selectCustomization has already rolled back. Re-read the durable choice under the
+        // same authorization guard; cancellation, revoked access and storage failures propagate.
+        GardenCustomizationWriteResult.Rejected(customization(childId, commitGuard))
+    }
+
     suspend fun customization(childId: String, commitGuard: () -> Unit = {}): String? = withContext(Dispatchers.IO) {
         ChildId.parse(childId)
         database.withTransaction {

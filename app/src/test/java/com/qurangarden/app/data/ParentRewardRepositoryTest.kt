@@ -308,7 +308,7 @@ class ParentRewardRepositoryTest {
         } finally { database.close(); context.deleteDatabase(name) }
     }
 
-    @Test fun malformedClaimEncodingAndNonmillisecondParentActionsAreRejected() = runBlocking {
+    @Test fun malformedClaimEncodingAndNonmillisecondParentActionsAreRejected(): Unit = runBlocking {
         listOf("[]", "[1]", "[\"same\",\"same\"]", "[\"\\u0000\"]").forEach {
             assertThrows(IllegalArgumentException::class.java) { readRewardGrantKeys(it) }
         }

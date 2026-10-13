@@ -8,7 +8,7 @@
     <string name="challenge_optional">Taking part is optional. You can decline or leave; your memorization achievements and rewards stay with you.</string>
     <string name="challenge_verified_recall">Parent-confirmed recall</string>
     <string name="challenge_connected_passage">Parent-confirmed connected passages</string>
-    <string name="challenge_duration">%1$d days</string>
+    <string name="challenge_duration">Duration in days: %1$d</string>
     <string name="challenge_target_label">Verified practice goal</string>
     <string name="challenge_target_bounds">Choose 1 to %1$d. This goal does not change ayah memorization status.</string>
     <string name="challenge_create_pin">Create with PIN confirmation</string>
@@ -26,11 +26,11 @@
     <string name="challenge_submit_stored">Add stored confirmed practice</string>
     <string name="challenge_leave">Leave challenge</string>
     <string name="challenge_more">Show more</string>
-    <string name="challenge_goal">Goal: %1$d confirmed practices per participant</string>
+    <string name="challenge_goal">Confirmed practice goal per participant: %1$d</string>
     <string name="challenge_ends">Ends on %1$s</string>
     <string name="challenge_cancelled">This challenge was cancelled. Memorization progress is kept.</string>
-    <string name="challenge_private_progress">Private family progress</string>
-    <string name="challenge_no_ranking">Everyone learns at their own pace. Aliases appear alphabetically, without ranks or comparisons between children.</string>
+    <string name="challenge_private_progress">Private family progress board</string>
+    <string name="challenge_no_ranking">Verified progress is capped at the agreed goal. Equal progress shares the same position. Everyone learns at their own pace; there is no public board or penalty.</string>
     <string name="challenge_progress_value">%1$s: %2$d of %3$d</string>
     <string name="challenge_status_invited">Optional invitation awaiting your choice</string>
     <string name="challenge_status_active">Taking part</string>

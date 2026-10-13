@@ -235,6 +235,110 @@ class SnapshotV4RewardsTest {
         assertEquals(merged, FamilySnapshotMerger.merge(merged, b))
     }
 
+    @Test fun laterOfflineFailureRetainsEarlierActualCreditWithoutClearingCareOrDuplicatingStars() {
+        val branches = offlineCreditAndLaterFailure()
+        val credited = branches.first.validateCanonicalAyahs(catalog)
+        val failed = branches.second.validateCanonicalAyahs(catalog)
+        assertEquals(2, credited.progress.single().successfulRecallCount)
+        assertEquals(1, failed.progress.single().successfulRecallCount)
+        val merged = FamilySnapshotMerger.merge(credited, failed).validateCanonicalAyahs(catalog)
+        val care = merged.progress.single()
+        assertEquals("NEEDS_REVIEW", care.status)
+        assertEquals(2, care.successfulRecallCount)
+        assertEquals(failed.progress.single().recentFailureCount, care.recentFailureCount)
+        assertEquals(failed.progress.single().difficultyScore, care.difficultyScore, 0.0)
+        assertEquals(failed.progress.single().nextReviewAtMillis, care.nextReviewAtMillis)
+        assertEquals(failed.progress.single().stamp, care.stamp)
+        assertEquals(100L, care.firstLearnedAtMillis)
+        assertEquals(200L, care.lastRecallAtMillis)
+        assertEquals(300L, care.lastReviewedAtMillis)
+        assertEquals(2, wallet(merged).totalEarnedStars)
+        assertEquals(2, wallet(merged).availableStars)
+        assertEquals(merged, FamilySnapshotMerger.merge(merged, failed))
+        assertEquals(merged, FamilySnapshotMerger.merge(merged, credited))
+        assertEquals(merged.progress, FamilySnapshotMerger.merge(failed, credited).progress)
+        assertEquals(merged.rewardGrants, FamilySnapshotMerger.merge(failed, credited).rewardGrants)
+
+        // The next actual due review starts from retained history, rather than reusing ordinal 2.
+        val actual = ReviewEngine.apply(care.toDomainProgress(), RecallEvidence("post-merge-credit",
+            ProgressKey(ChildId.parse(child), AyahKey(1, 1)), true, true, true, Instant.ofEpochMilli(400)))
+        assertTrue(actual.creditedRecall)
+        assertEquals(3, actual.progress.successfulRecallCount)
+        val withNextCredit = ParentRewards.credit(wallet(merged), actual)
+        assertEquals(3, withNextCredit.totalEarnedStars)
+        assertEquals(3, ParentRewards.credit(withNextCredit, actual).totalEarnedStars)
+    }
+
+    @Test fun olderClientFailureCannotEraseAnActualFirstCreditOrItsCurrentCareAssessment() {
+        val prior = AyahProgress(ChildId.parse(child), AyahKey(1, 1), MemorizationStatus.NEW,
+            null, null, null, 0, 0, 0.0, null, Instant.ofEpochMilli(100))
+        val credit = ReviewEngine.apply(prior, RecallEvidence("first-credit", prior.key,
+            true, true, true, Instant.ofEpochMilli(200)))
+        val failure = ReviewEngine.apply(prior, RecallEvidence("older-client-failure", prior.key,
+            false, false, false, Instant.ofEpochMilli(300)))
+        val actualGrant = requireNotNull(ParentRewards.grantFor(credit))
+        val credited = snapshot().copy(progress = listOf(credit.progress.toBackupProgress()),
+            attempts = listOf(attempt("first-credit", 200)), rewardGrants = listOf(actualGrant.toBackupGrant()))
+        val failed = legacy(3).copy(progress = listOf(failure.progress.toBackupProgress()),
+            attempts = listOf(attempt("older-client-failure", 300).copy(
+                recalledWithoutText = false, connectedRecall = false, parentConfirmed = false)))
+        credited.validateCanonicalAyahs(catalog); failed.validateCanonicalAyahs(catalog)
+        val merged = FamilySnapshotMerger.merge(credited, failed).validateCanonicalAyahs(catalog)
+        assertEquals("NEEDS_REVIEW", merged.progress.single().status)
+        assertEquals(1, merged.progress.single().successfulRecallCount)
+        assertEquals(200L, merged.progress.single().firstLearnedAtMillis)
+        assertEquals(200L, merged.progress.single().lastRecallAtMillis)
+        assertEquals(300L, merged.progress.single().nextReviewAtMillis)
+        assertEquals(1, wallet(merged).totalEarnedStars)
+        assertEquals(merged, FamilySnapshotMerger.merge(merged, failed))
+    }
+
+    @Test fun earnedHistoryReconciliationStillRejectsChangedCareUnderTheSameRevision() {
+        val (credited, failed) = offlineCreditAndLaterFailure()
+        val firstFailure = failed.progress.single().toDomainProgress()
+        val extraFailure = ReviewEngine.apply(firstFailure, RecallEvidence("contradictory-care", firstFailure.key,
+            false, false, false, firstFailure.updatedAt))
+        val contradictory = failed.copy(progress = listOf(extraFailure.progress.toBackupProgress()),
+            attempts = failed.attempts + attempt("contradictory-care", 300).copy(
+                recalledWithoutText = false, connectedRecall = false, parentConfirmed = false))
+        contradictory.validateCanonicalAyahs(catalog)
+        val merged = FamilySnapshotMerger.merge(credited, failed)
+        refuses { FamilySnapshotMerger.merge(merged, contradictory) }
+    }
+
+    private fun offlineCreditAndLaterFailure(): Pair<FamilySnapshot, FamilySnapshot> {
+        val fresh = AyahProgress(ChildId.parse(child), AyahKey(1, 1), MemorizationStatus.NEW,
+            null, null, null, 0, 0, 0.0, null, Instant.ofEpochMilli(10))
+        val prior = ReviewEngine.apply(fresh, RecallEvidence("verified", fresh.key,
+            true, true, true, Instant.ofEpochMilli(100))).progress
+        val credit = ReviewEngine.apply(prior, RecallEvidence("offline-credit", prior.key,
+            true, true, true, Instant.ofEpochMilli(200)))
+        val failure = ReviewEngine.apply(prior, RecallEvidence("offline-failure", prior.key,
+            false, false, false, Instant.ofEpochMilli(300)))
+        val credited = snapshot().copy(progress = listOf(credit.progress.toBackupProgress()),
+            attempts = listOf(attempt(), attempt("offline-credit", 200)),
+            rewardGrants = listOf(grant(), requireNotNull(ParentRewards.grantFor(credit)).toBackupGrant()))
+        val failed = snapshot().copy(progress = listOf(failure.progress.toBackupProgress()),
+            attempts = listOf(attempt(), attempt("offline-failure", 300).copy(
+                recalledWithoutText = false, connectedRecall = false, parentConfirmed = false)))
+        return credited to failed
+    }
+
+    private fun BackupProgress.toDomainProgress() = AyahProgress(ChildId.parse(childId), AyahKey(surah, ayah),
+        MemorizationStatus.valueOf(status), firstLearnedAtMillis?.let(Instant::ofEpochMilli),
+        lastRecallAtMillis?.let(Instant::ofEpochMilli), lastReviewedAtMillis?.let(Instant::ofEpochMilli),
+        successfulRecallCount, recentFailureCount, difficultyScore, nextReviewAtMillis?.let(Instant::ofEpochMilli),
+        Instant.ofEpochMilli(updatedAtMillis))
+
+    private fun AyahProgress.toBackupProgress() = BackupProgress(childId.toString(), ayah.surah, ayah.ayah,
+        status.name, firstLearnedAt?.toEpochMilli(), lastRecallAt?.toEpochMilli(), lastReviewedAt?.toEpochMilli(),
+        successfulRecallCount, recentFailureCount, difficultyScore, nextReviewAt?.toEpochMilli(),
+        updatedAt.toEpochMilli(), ReviewEngine.ALGORITHM_VERSION, stamp(updatedAt.toEpochMilli()))
+
+    private fun EarnedStarGrant.toBackupGrant() = BackupRewardGrant(key, childId.toString(), recallEventId,
+        ayah.surah, ayah.ayah, reviewAlgorithmVersion, creditedRecallCount, occurredAt.toEpochMilli(),
+        stamp(occurredAt.toEpochMilli()))
+
     @Test fun concurrentDeliveryAndCancellationKeepSpentSlotHeldForParentReview() {
         val a = snapshot().copy(rewardRedemptions = listOf(request()), rewardDecisions = listOf(approval(), delivery()))
         val b = snapshot().copy(rewardRedemptions = listOf(request()), rewardDecisions = listOf(cancellation()))

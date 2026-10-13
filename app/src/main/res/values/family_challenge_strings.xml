@@ -8,7 +8,7 @@
     <string name="challenge_optional">المشاركة اختيارية. يمكن رفض الدعوة أو المغادرة؛ لا تتغير إنجازات الحفظ أو المكافآت.</string>
     <string name="challenge_verified_recall">تسميع أكد ولي الأمر نجاحه</string>
     <string name="challenge_connected_passage">مقاطع متصلة أكد ولي الأمر نجاحها</string>
-    <string name="challenge_duration">%1$d أيام</string>
+    <string name="challenge_duration">المدة بالأيام: %1$d</string>
     <string name="challenge_target_label">هدف التدريب المؤكد</string>
     <string name="challenge_target_bounds">اختر من 1 إلى %1$d. الهدف لا يغيّر حالة حفظ الآيات.</string>
     <string name="challenge_create_pin">إنشاء بعد تأكيد PIN</string>
@@ -26,11 +26,11 @@
     <string name="challenge_submit_stored">إضافة التدريب المؤكد المحفوظ</string>
     <string name="challenge_leave">مغادرة التحدي</string>
     <string name="challenge_more">عرض المزيد</string>
-    <string name="challenge_goal">الهدف: %1$d تدريبات مؤكدة لكل مشارك</string>
+    <string name="challenge_goal">هدف التدريب المؤكد لكل مشارك: %1$d</string>
     <string name="challenge_ends">ينتهي في %1$s</string>
     <string name="challenge_cancelled">أُلغي هذا التحدي. تقدم الحفظ محفوظ.</string>
-    <string name="challenge_private_progress">تقدم الأسرة الخاص</string>
-    <string name="challenge_no_ranking">كل طفل يتقدم على مهل. الترتيب بالأسماء المستعارة، دون مراكز أو مقارنة بين الأطفال.</string>
+    <string name="challenge_private_progress">لوحة تقدم الأسرة الخاصة</string>
+    <string name="challenge_no_ranking">يعرض التقدم المؤكد حتى الهدف المتفق عليه. التقدم المتساوي له نفس الترتيب. كل طفل يتقدم على مهل، ولا توجد لوحة عامة أو عقوبات.</string>
     <string name="challenge_progress_value">%1$s: %2$d من %3$d</string>
     <string name="challenge_status_invited">دعوة اختيارية تنتظر قرارك</string>
     <string name="challenge_status_active">مشارك في التحدي</string>
