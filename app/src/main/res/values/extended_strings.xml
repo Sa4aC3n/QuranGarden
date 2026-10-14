@@ -142,7 +142,6 @@
     <string name="x_sync_conflict">تغيّرت النسخة لدى الخدمة أثناء المزامنة. لم يُستبدل التقدم المحلي؛ أعد المحاولة لجلب النسخة الحديثة.</string>
     <string name="x_backup_passphrase_error">تعذّر فتح النسخة بهذه العبارة، أو العبارة لا تستوفي المتطلبات. لم تتغير البيانات المحلية.</string>
     <string name="x_backup_invalid_error">ملف النسخة غير صالح أو غير مدعوم. لم تتغير البيانات المحلية.</string>
-    <string name="x_backup_family_error">هذه النسخة من أسرة أخرى وتحتاج موافقة استيراد صريحة.</string>
     <string name="x_backup_collision_error">تعارضت هوية طفل في النسخة مع ملف محلي. أوقفنا الاستيراد لحفظ ملكية الملفات.</string>
     <string name="x_backup_auth_error">تحتاج العملية إلى تحقق جديد من أحد الوالدين أو رمز وصول صالح للخدمة.</string>
     <string name="x_backup_storage_error">تعذّر حفظ العملية على هذا الجهاز. احتُفظ بالبيانات السابقة.</string>

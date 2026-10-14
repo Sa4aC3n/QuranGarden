@@ -8,8 +8,22 @@
     <string name="garden_milestone_surah_body">استدعاء موثّق لكل آياتها. واصل العناية بها بالمراجعة الهادئة.</string>
     <string name="garden_milestone_juz">أكملت حفظ الجزء %1$d</string>
     <string name="garden_milestone_juz_body">استدعاء موثّق لكل آيات الجزء وفق حدوده في بيانات المصدر الأصلية.</string>
-    <string name="garden_milestone_review">%1$d مراجعات مستحقة موثّقة</string>
+    <plurals name="garden_milestone_review">
+        <item quantity="zero">لا مراجعات مستحقة موثّقة بعد (%1$d)</item>
+        <item quantity="one">مراجعة مستحقة موثّقة (%1$d)</item>
+        <item quantity="two">مراجعتان مستحقتان موثّقتان (%1$d)</item>
+        <item quantity="few">%1$d مراجعات مستحقة موثّقة</item>
+        <item quantity="many">%1$d مراجعة مستحقة موثّقة</item>
+        <item quantity="other">%1$d مراجعة مستحقة موثّقة</item>
+    </plurals>
     <string name="garden_milestone_review_body">عناية بما تعلمته، من نتائج محفوظة لا تتكرر عند إعادة فتح الشاشة أو المزامنة.</string>
-    <string name="garden_milestone_activity">تعلّم موثّق في %1$d أيام</string>
+    <plurals name="garden_milestone_activity">
+        <item quantity="zero">لا أيام تعلّم موثّق بعد (%1$d)</item>
+        <item quantity="one">تعلّم موثّق في يوم واحد (%1$d)</item>
+        <item quantity="two">تعلّم موثّق في يومين (%1$d)</item>
+        <item quantity="few">تعلّم موثّق في %1$d أيام</item>
+        <item quantity="many">تعلّم موثّق في %1$d يومًا</item>
+        <item quantity="other">تعلّم موثّق في %1$d يوم</item>
+    </plurals>
     <string name="garden_milestone_activity_body">أيام نشاط مختلفة تدعمها نتائج مستقلة. لا يلزم أن تكون متتابعة، ولا يمحو الغياب هذا الإنجاز.</string>
 </resources>

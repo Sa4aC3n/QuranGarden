@@ -65,12 +65,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p artifacts
-          ./gradlew --no-daemon compileDebugKotlin compileDebugJavaWithJavac compileDebugAndroidTestKotlin compileDebugAndroidTestJavaWithJavac testDebugUnitTest compileReleaseKotlin compileReleaseJavaWithJavac lintDebug lintRelease minifyReleaseWithR8 --dry-run > artifacts/no-apk-task-graph.txt
+          ./gradlew --no-daemon compileDebugKotlin compileDebugJavaWithJavac compileDebugAndroidTestKotlin compileDebugAndroidTestJavaWithJavac compileReleaseKotlin compileReleaseJavaWithJavac lintDebug lintRelease minifyReleaseWithR8 testDebugUnitTest --dry-run > artifacts/no-apk-task-graph.txt
           python3 tools/check_no_apk_ci.py --root . --task-graph artifacts/no-apk-task-graph.txt
       - name: Compile, test, lint and inspect R8 without APK
         shell: bash
         run: |
-          if ! ./gradlew --no-daemon clean compileDebugKotlin compileDebugJavaWithJavac compileDebugAndroidTestKotlin compileDebugAndroidTestJavaWithJavac testDebugUnitTest compileReleaseKotlin compileReleaseJavaWithJavac lintDebug lintRelease minifyReleaseWithR8; then
+          if ! ./gradlew --no-daemon clean compileDebugKotlin compileDebugJavaWithJavac compileDebugAndroidTestKotlin compileDebugAndroidTestJavaWithJavac compileReleaseKotlin compileReleaseJavaWithJavac lintDebug lintRelease minifyReleaseWithR8 testDebugUnitTest; then
             lint_text=app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
             if test -f "$lint_text"; then
               cat "$lint_text"

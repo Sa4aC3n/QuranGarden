@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -81,8 +82,10 @@ private fun MilestoneRow(event: GardenMilestoneEvent, catalog: QuranCatalog, lan
             stringResource(R.string.garden_milestone_surah, if (language == "ar") source.nameAr else source.nameEn)
         }
         GardenMilestoneEventKind.JUZ_COMPLETED -> stringResource(R.string.garden_milestone_juz, event.instance)
-        GardenMilestoneEventKind.REVIEW_MILESTONE -> stringResource(R.string.garden_milestone_review, event.instance)
-        GardenMilestoneEventKind.CONSISTENCY_MILESTONE -> stringResource(R.string.garden_milestone_activity, event.instance)
+        GardenMilestoneEventKind.REVIEW_MILESTONE -> pluralStringResource(R.plurals.garden_milestone_review,
+            event.instance, event.instance)
+        GardenMilestoneEventKind.CONSISTENCY_MILESTONE -> pluralStringResource(R.plurals.garden_milestone_activity,
+            event.instance, event.instance)
     }
     val body = when (event.kind) {
         GardenMilestoneEventKind.SURAH_COMPLETED -> R.string.garden_milestone_surah_body

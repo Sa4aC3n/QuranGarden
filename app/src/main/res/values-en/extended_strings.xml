@@ -142,7 +142,6 @@
     <string name="x_sync_conflict">The service copy changed during sync. Local progress was not replaced; retry to fetch the newer copy.</string>
     <string name="x_backup_passphrase_error">The backup could not be opened with this passphrase, or the phrase does not meet the requirements. Local data has not changed.</string>
     <string name="x_backup_invalid_error">The backup file is invalid or unsupported. Local data has not changed.</string>
-    <string name="x_backup_family_error">This backup belongs to another family and needs explicit import approval.</string>
     <string name="x_backup_collision_error">A child identity in this backup conflicts with a local profile. Import stopped to protect profile ownership.</string>
     <string name="x_backup_auth_error">This operation needs fresh parent verification or a valid service access token.</string>
     <string name="x_backup_storage_error">This device could not save the operation. Previous data was kept.</string>

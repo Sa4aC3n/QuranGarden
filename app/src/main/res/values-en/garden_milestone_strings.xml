@@ -8,8 +8,14 @@
     <string name="garden_milestone_surah_body">Verified recall covers every ayah. Keep caring for it with gentle review.</string>
     <string name="garden_milestone_juz">Memorized Juz %1$d</string>
     <string name="garden_milestone_juz_body">Verified recall covers every ayah within the original source boundaries.</string>
-    <string name="garden_milestone_review">%1$d verified due reviews</string>
+    <plurals name="garden_milestone_review">
+        <item quantity="one">%1$d verified due review</item>
+        <item quantity="other">%1$d verified due reviews</item>
+    </plurals>
     <string name="garden_milestone_review_body">Care for what you learned, backed by saved results that do not multiply when you reopen the screen or sync.</string>
-    <string name="garden_milestone_activity">Verified learning on %1$d days</string>
+    <plurals name="garden_milestone_activity">
+        <item quantity="one">Verified learning on %1$d day</item>
+        <item quantity="other">Verified learning on %1$d days</item>
+    </plurals>
     <string name="garden_milestone_activity_body">Different activity days supported by separate results. They can be nonconsecutive, and time away never removes this milestone.</string>
 </resources>
