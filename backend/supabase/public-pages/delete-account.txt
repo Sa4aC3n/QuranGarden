@@ -1,0 +1,47 @@
+روضة القرآن: حفظ ومراجعة — طلب حذف حساب وليّ الأمر وبياناته
+Quran Garden: Memorize & Review — Request parent account and data deletion
+
+المطوّر / Developer: ajilika technologies
+تاريخ التحديث / Updated: 2026-10-14
+
+العربية
+
+يمكنك طلب حذف حساب المزامنة ونسخة الأسرة السحابية دون إعادة تثبيت التطبيق:
+
+1. أرسل بريدًا من عنوان حساب المزامنة إلى ajilika.tec@gmail.com.
+2. اكتب في العنوان: طلب حذف حساب روضة القرآن.
+3. اكتب أنك تطلب حذف حساب وليّ الأمر وبيانات الأسرة المرتبطة به في السحابة. لا نحتاج أسماء الأطفال أو تفاصيل تقدمهم.
+
+لا ترسل كلمة المرور أو رمز وليّ الأمر أو عبارة مرور النسخة الاحتياطية أو رموز الدخول. لا ترسل كلمة مرورك حتى لو طُلبت في رسالة تبدو كأنها من الدعم.
+
+يراجع الدعم طلبك ويتحقق من ملكية الحساب قبل تنفيذ الحذف، ويرد بخطوات التحقق وموعد المعالجة المتوقع ثم نتيجة التنفيذ. إرسال الرسالة وحده لا يعني أن الحساب حُذف. لا ترسل طلب حذف نيابة عن حساب لا تملكه. هذه الصفحة للقراءة؛ لا ترسل رسائل تلقائيًا ولا تجمع بيانات حساب.
+
+إذا كان التطبيق مثبتًا، يمكنك أيضًا استخدام الحذف المباشر: افتح مساحة وليّ الأمر برمزك، وسجّل الدخول إلى حساب المزامنة، ثم اختر حذف الحساب واقرأ التأكيد. تسجيل الخروج أو إيقاف المزامنة وحده لا يحذف حساب السحابة.
+
+نطاق الحذف: بعد نجاح التحقق والتنفيذ يُحذف حساب وليّ الأمر وجلساته والنسخة العائلية المشفرة المرتبطة به من قاعدة الخدمة النشطة. قد تبقى سجلات البنية التحتية والأمان أو النسخ التي يديرها مزوّد الخدمة وفق سياساته والتزاماته؛ لا يعد هذا بمحو فوري لكل نسخة لدى المزوّد.
+
+لا يحذف طلب السحابة تلقائيًا بيانات التطبيق على الأجهزة، أو التلاوات المنزلة، أو النسخ الاحتياطية التي سبق تصديرها. احذفها من الأجهزة ومواقع الملفات التي تحتفظ بها. لحذف البيانات المحلية: إعدادات أندرويد ← التطبيقات ← روضة القرآن ← التخزين ← محو البيانات. راجع نسخ الأجهزة الأخرى أيضًا.
+
+سياسة الخصوصية:
+https://xdcizsngjmdcqnajsdwk.supabase.co/functions/v1/qg-public-pages/privacy
+
+English
+
+You can request deletion of your parent sync account and its cloud family backup without reinstalling the app:
+
+1. Email ajilika.tec@gmail.com from the email address of your sync account.
+2. Use the subject: Delete my Quran Garden account.
+3. State that you request deletion of your parent account and its associated cloud family data. Child names and learning details are not needed.
+
+Never send your password, parent PIN, backup passphrase or access tokens, including in reply to a message that appears to come from support.
+
+Support reviews the request and verifies account ownership before deletion. Support replies with verification steps and the expected processing time, then the outcome. Sending an email alone does not mean deletion has completed. Do not request deletion of an account you do not own. This page is read-only; it sends no automatic message and collects no account information.
+
+If the app is installed, you can also use direct deletion: open the parent area with your PIN, sign in to your sync account, choose account deletion and read the confirmation. Signing out or turning off sync alone does not delete the cloud account.
+
+Deletion scope: after verification and successful execution, the parent account, its sessions and the associated encrypted family backup are removed from the active service database. Infrastructure/security logs or provider-managed copies may remain under provider policies and obligations; this does not promise immediate erasure of every provider copy.
+
+Cloud deletion does not automatically erase app data on devices, downloaded recitations or previously exported backups. Delete those separately on your devices and at their saved file locations. For local app data: Android Settings → Apps → Quran Garden → Storage → Clear data. Review other devices too.
+
+Privacy policy:
+https://xdcizsngjmdcqnajsdwk.supabase.co/functions/v1/qg-public-pages/privacy

@@ -1,0 +1,39 @@
+name: Public information resources
+on:
+  push:
+    paths:
+      - '.github/workflows/public-information.yml'
+      - 'backend/supabase/functions/qg-public-pages/**'
+      - 'backend/supabase/public-pages/**'
+      - 'backend/supabase/web/privacy.html'
+      - 'tools/prepare_public_policy.py'
+      - 'tools/verify_public_pages_http.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check reproducible public policy and read-only routes
+        run: |
+          python3 tools/prepare_public_policy.py --root .
+          git diff --exit-code -- backend/supabase/functions/qg-public-pages/pages.mjs
+          node backend/supabase/public-pages/handler.test.mjs
+      - name: Verify live unauthenticated URLs, byte content and response headers
+        run: python3 tools/verify_public_pages_http.py --root . --output artifacts/public-information-http.json
+      - name: Preserve public response evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-information-http
+          path: artifacts/public-information-http.json
+          if-no-files-found: warn
