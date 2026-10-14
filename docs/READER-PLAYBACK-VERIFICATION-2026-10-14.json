@@ -1,0 +1,75 @@
+{
+  "scope": "Reader-aware audio source implementation and cached network-free checks; native CI and installed-device acceptance pending",
+  "dateAfricaCairo": "2026-10-14",
+  "sourceSha256": {
+    "app/src/main/java/com/qurangarden/app/quran/AndroidAudioCatalogLoader.kt": "3fed8c85b447791142cfdada65a6d66e4fd49b60981a4f47f195a1a1b0273ce7",
+    "app/src/main/java/com/qurangarden/app/quran/AndroidAyahAudio.kt": "78d51e6a9847cba81a3475362fb689b27cd39d93560ab8cf6b4c0deafbfc5dcb",
+    "app/src/main/java/com/qurangarden/app/quran/AyahAudioState.kt": "4e76a00f77efeaafb5dd0de2e2411503d926f11976eecce90ce9fd7406fe6157",
+    "app/src/main/java/com/qurangarden/app/quran/PassiveListeningController.kt": "77d5fe0770b93befb80bc8ddcf48f08c4ba14e7390807b74edd0ba2429d355b3",
+    "app/src/main/java/com/qurangarden/app/quran/PassiveListeningRuntime.kt": "5fd0e46740c15566f227e4c511a5aa3158d1ee0dbfe9e44a522e16adff190996",
+    "app/src/main/java/com/qurangarden/app/quran/PassiveListeningService.kt": "424254a38bc4baf9792170280802d714481a4b83de179e0ebc96e7dc2c001fd7",
+    "app/src/main/java/com/qurangarden/app/quran/PassiveListeningOwner.kt": "1c383a5bbf834255f0ea386144abe4ff4b8dbc6765a8d94543c37ea5bb80ec89",
+    "app/src/main/java/com/qurangarden/app/downloads/AudioDownloads.kt": "67dca13ce7df5de713c9d1abc7b8728ea1f9b3f66443d82edee1104ab181a345",
+    "app/src/main/java/com/qurangarden/app/downloads/AudioDownloadStore.kt": "c6c870b6157ddcc03e0f673459e70f81cbcdbf0a22675dac2669b59e1f74706f",
+    "app/src/main/java/com/qurangarden/app/downloads/AudioDownloadWorker.kt": "44cb4edb9f1b908f4b76d9d7b71fe604181e00b47f33e30b284c17c5aca2e92e",
+    "app/src/main/java/com/qurangarden/app/downloads/VerifiedAudioFiles.kt": "9fdaa73b450b27c6f9ac232ac33523edb8e62a721c13e8bd1ccf489b1f34364b",
+    "core/model/src/main/kotlin/com/qurangarden/core/downloads/AudioPackPlanning.kt": "b28f2c6dc6ef8dd9d631ba01da08a2d208e4bdb2209bd9c21ee4cf533c59efb4",
+    "app/src/test/java/com/qurangarden/app/quran/AndroidAudioCatalogLoaderTest.kt": "d88c90d28cc6a17151f4e2ab44212694d49cb64075eaacba883ef54ab3577820",
+    "app/src/test/java/com/qurangarden/app/quran/AndroidAyahAudioReaderSelectionTest.kt": "3e8ed3e634735bc64ab69beb640bcb6aeec834d165363f6f4d85010fc7e32972",
+    "app/src/test/java/com/qurangarden/app/quran/PassiveListeningRuntimeTest.kt": "191f30cf158a77f395f593d342ccb7989665ff9d316f562a93ea53cb18268b2e",
+    "app/src/test/java/com/qurangarden/app/quran/PassiveListeningOwnerTest.kt": "88c33751f5868a98f65569fd5710f338c67c6a0b1f287faa954e41f6c3000406",
+    "core/model/src/test/kotlin/com/qurangarden/core/audio/PassiveListeningPolicyTest.kt": "c63c7442b99ca9ba8e767c127102d7552d6621df32c9bf90eaf01c846d64f49c",
+    "app/src/test/java/com/qurangarden/app/downloads/AudioDownloadStoreTest.kt": "668a4ccfde9afdad15fdccc0712816e44f20be49ca5b48c472588ca4c9f2dced",
+    "app/src/test/java/com/qurangarden/app/downloads/AudioDownloadPackConsentTest.kt": "35cfbfffc09a9fa9ece1eeb7d82e0fcca05cd7f31c097e9c657654a64a47f6d6",
+    "core/model/src/test/kotlin/com/qurangarden/core/downloads/AudioPackPlanningTest.kt": "10ac6c5b707b8414b1272db29f5d3c9f49271cda09b07e5c932152971e6464de",
+    "core/model/src/test/kotlin/com/qurangarden/core/downloads/AudioDownloadRulesTest.kt": "c4d82a13d43740377cb61c869a11be9b7c58dff21037c9daf0aa077ecd7649b8"
+  },
+  "standaloneExecuted": [
+    {
+      "runner": "Cached standalone Kotlin 2.2.10 compiler and JUnit 4.13.2, actual core plus passive runtime/owner sources",
+      "classes": [
+        "com.qurangarden.core.audio.PassiveListeningPolicyTest",
+        "com.qurangarden.app.quran.PassiveListeningRuntimeTest",
+        "com.qurangarden.app.quran.PassiveListeningOwnerTest"
+      ],
+      "tests": 38,
+      "failures": 0,
+      "compileExit": 0,
+      "testExit": 0
+    },
+    {
+      "runner": "Cached standalone Kotlin 2.2.10 compiler and JUnit 4.13.2, actual core download model/planning sources",
+      "classes": [
+        "com.qurangarden.core.downloads.AudioPackPlanningTest",
+        "com.qurangarden.core.downloads.AudioDownloadRulesTest"
+      ],
+      "tests": 17,
+      "failures": 0,
+      "compileExit": 0,
+      "testExit": 0
+    }
+  ],
+  "priorAndroidDownloadSubsetCompilation": {
+    "runner": "standalone cached Kotlin compiler with actual Android SDK/work-runtime/Robolectric compile dependencies; not Gradle nor test execution/device proof",
+    "compileExit": 0,
+    "allCompiledSourceSha256StillMatch": true,
+    "androidTestSourcesExecuted": false
+  },
+  "checks": {
+    "baselineSource": "PASS; no merged manifest supplied",
+    "noApkWorkflow": "PASS",
+    "whitespace": "PASS"
+  },
+  "limits": [
+    "Complete Android source compilation, native JVM/Room test execution and lint await source-only CI",
+    "No APK/AAB, signing, paid resources, MP3 recording transfer or device installation performed",
+    "Service/controller transport and screen-off behavior require actual-device acceptance",
+    "Original religious source bytes and project-specific human review remain independent requirements"
+  ],
+  "newOwnerRegressionIdentities": [
+    "onlyTheLiveSelectedOwnerAndReaderCanResumeItsFiniteLease",
+    "backgroundLearningAndEveryParentGateRejectTransportWithoutMintingPermission",
+    "legacyAbsenceOnlyMatchesTheOriginalReader",
+    "persistedReaderMustMatchExactlyAndUnknownReferencesFailClosed"
+  ]
+}

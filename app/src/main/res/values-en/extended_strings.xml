@@ -148,6 +148,13 @@
     <string name="x_backup_storage_error">This device could not save the operation. Previous data was kept.</string>
     <string name="x_backup_server_error">The service is unavailable or does not support encrypted family backups. Device data remains.</string>
     <string name="x_auth_title">Parent account for sync</string>
+    <string name="x_auth_convert_guest">Use this local family with a parent account</string>
+    <string name="x_auth_convert_guest_body">Create a parent account or sign in while keeping this device’s child profiles, identities and progress. Account creation or sign-in uploads no learning backup. Sync starts only when you choose Sync now and confirm.</string>
+    <string name="x_auth_convert_guest_consent">I agree to use the parent account while keeping the local family data, and choose sync separately.</string>
+    <string name="x_sync_first_use_body">You are signed in, but this device has no successful sync recorded for this account. Choose Sync now to save this family’s encrypted backup or review the account’s family before restoring it. You can keep learning without syncing.</string>
+    <string name="x_sync_confirm_family_body">This operation uses the displayed parent account for the current family’s encrypted backup. Child identities and local records remain; an existing backup of the same family is merged. If the account belongs to a different family and this device contains family data, the operation stops without replacing your family.</string>
+    <string name="x_sync_confirm_family_consent">I confirm using this account to sync the current family’s encrypted backup.</string>
+    <string name="x_sync_account_family_error">This account stores a different family, and this device already has local family data. No other family was imported and your data was not uploaded. Keep an encrypted local backup, then sign out in the account section and use this family’s parent account or create a new one.</string>
     <string name="x_auth_body">An account is optional and belongs to a parent. Learning and local backup remain available without an account. Do not use a child name or email to create the account.</string>
     <string name="x_auth_unconfigured">The family account service is not configured in this version. Learning and encrypted local backup remain available.</string>
     <string name="x_auth_confirm_email">Check the email confirmation message, then sign in after confirming. No account session for sync has started yet.</string>

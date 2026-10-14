@@ -1,6 +1,7 @@
 package com.qurangarden.app.quran
 
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.audio.AudioReader
 
 enum class AudioAvailability { LOADING, AVAILABLE, UNAVAILABLE }
 enum class AudioPlaybackPhase { STOPPED, BUFFERING, PLAYING, PAUSED, ENDED, ERROR }
@@ -34,4 +35,5 @@ data class AyahAudioState(
     /** Each explicit play receives a fresh ID; owners reject completion from older requests. */
     val requestId: Long = 0,
     val playbackRate: Float = 1f,
+    val reader: AudioReader = AudioReader.DEFAULT,
 )

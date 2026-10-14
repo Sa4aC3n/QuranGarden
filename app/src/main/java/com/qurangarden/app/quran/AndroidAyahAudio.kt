@@ -15,6 +15,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.audio.AudioReader
 import com.qurangarden.app.downloads.VerifiedAudioFiles
 import com.qurangarden.core.quran.QuranCatalog
 import java.io.IOException
@@ -34,26 +35,49 @@ import kotlinx.coroutines.withContext
 
 /** Foreground-only player. Owners must stop it on background, profile changes and hidden session steps. */
 @androidx.annotation.OptIn(UnstableApi::class)
-class AndroidAyahAudio(context: Context) {
+class AndroidAyahAudio internal constructor(context: Context,
+    private val loadCatalog: suspend (QuranCatalog, AudioReader) -> MappedAudioCatalog,
+) {
+    constructor(context: Context) : this(context, { quran, reader ->
+        AndroidAudioCatalogLoader(context.applicationContext.assets).load(quran, reader)
+    })
     private val appContext = context.applicationContext
-    private val loader = AndroidAudioCatalogLoader(appContext.assets)
     private val initializeMutex = Mutex()
     private val localFiles = VerifiedAudioFiles(appContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var playbackRequest: Job? = null
     private var generation = 0L
+    private var catalogGeneration = 0L
     private val mutableState = MutableStateFlow(AyahAudioState())
     val state: StateFlow<AyahAudioState> = mutableState.asStateFlow()
     private var catalog: MappedAudioCatalog? = null
     private var player: ExoPlayer? = null
     private var released = false
 
-    suspend fun initialize(quran: QuranCatalog) = initializeMutex.withLock {
-        val result: Result<MappedAudioCatalog> = withContext(Dispatchers.IO) {
-            try { Result.success(loader.load(quran)) } catch (exception: AudioSourceException) { Result.failure(exception) }
+    suspend fun initialize(quran: QuranCatalog, reader: AudioReader = AudioReader.DEFAULT) {
+        val expectedGeneration = withContext(Dispatchers.Main.immediate) {
+            if (released) return@withContext null
+            // Revoke both current playback and old catalog before source IO. A previous reader
+            // cannot play while a different, explicitly selected reader is being checked.
+            stop()
+            catalog = null
+            mutableState.value = AyahAudioState(reader = reader, connection = connection(), requestId = generation)
+            ++catalogGeneration
+        } ?: return
+        val result: Result<MappedAudioCatalog> = initializeMutex.withLock {
+            withContext(Dispatchers.IO) {
+                try {
+                    val loaded = loadCatalog(quran, reader)
+                    if (loaded.reader != reader || loaded.readId != reader.readId || loaded.reciterId != reader.reciterId) {
+                        throw AudioSourceException(AudioPlaybackError.INVALID_MANIFEST)
+                    }
+                    Result.success(loaded)
+                }
+                catch (exception: AudioSourceException) { Result.failure(exception) }
+            }
         }
         withContext(Dispatchers.Main.immediate) {
-            if (released) return@withContext
+            if (released || expectedGeneration != catalogGeneration) return@withContext
             result.fold(
                 onSuccess = { loaded ->
                     catalog = loaded
@@ -63,6 +87,8 @@ class AndroidAyahAudio(context: Context) {
                         rewaya = loaded.rewaya,
                         sourceUrl = loaded.sourceUrl,
                         connection = connection(),
+                        requestId = generation,
+                        reader = reader,
                     )
                 },
                 onFailure = { exception ->
@@ -71,6 +97,8 @@ class AndroidAyahAudio(context: Context) {
                         availability = AudioAvailability.UNAVAILABLE,
                         connection = connection(),
                         error = (exception as AudioSourceException).reason,
+                        requestId = generation,
+                        reader = reader,
                     )
                 },
             )
@@ -78,6 +106,12 @@ class AndroidAyahAudio(context: Context) {
     }
 
     fun isAvailable(key: AyahKey): Boolean = !released && catalog?.clip(key) != null
+
+    /** Reuse checked immutable metadata without reparsing a second full timing library. */
+    internal fun preparedCatalog(reader: AudioReader): MappedAudioCatalog? {
+        requireMainThread()
+        return catalog?.takeIf { !released && it.reader == reader }
+    }
 
     fun play(key: AyahKey, playbackRate: Float = 1f) {
         requireMainThread()
@@ -163,6 +197,7 @@ class AndroidAyahAudio(context: Context) {
         requireMainThread()
         if (released) return
         released = true
+        catalogGeneration++
         generation++
         scope.cancel()
         player?.release()

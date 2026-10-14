@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { readFile, mkdir } from "node:fs/promises";
 import { dirname, resolve, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import productionConfiguration from "../public-config.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -40,7 +41,11 @@ async function fixture({ originalFamily = family, currentFamily = originalFamily
     if (url.origin === origin) {
       const path = resolve(root, `.${decodeURIComponent(url.pathname)}`);
       if (request.method() !== "GET" || !path.startsWith(`${root}/`)) throw new Error("Invalid local test resource");
-      const body = await readFile(path);
+      // Only the mocked fixture substitutes the production project's exact CSP origin.
+      // Every request is still intercepted; no real project/account is contacted.
+      let body = await readFile(path);
+      if (extname(path) === ".html") body = Buffer.from(body.toString().replaceAll(
+        productionConfiguration.url, "https://testproject.supabase.co"));
       return route.fulfill({ body, contentType: ({ ".html": "text/html", ".css": "text/css", ".mjs": "text/javascript" })[extname(path)] || "application/octet-stream" });
     }
     if (url.origin !== "https://testproject.supabase.co") throw new Error("Unexpected external destination");
@@ -83,6 +88,35 @@ async function confirm(page, familyId = family) {
 
 try {
   await mkdir(screenshotDirectory, { recursive: true });
+  await check("script-free bilingual privacy renders at 320px without credentials or external traffic", async () => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 800 } });
+    const requested = [];
+    await context.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      requested.push(url.pathname);
+      assert.equal(url.origin, origin, "Privacy page must not fetch an external service");
+      assert.ok(["/privacy.html", "/styles.css"].includes(url.pathname));
+      const body = await readFile(resolve(root, `.${url.pathname}`));
+      await route.fulfill({ body, contentType: url.pathname.endsWith(".html") ? "text/html" : "text/css" });
+    });
+    const page = await context.newPage();
+    await page.goto(`${origin}/privacy.html`);
+    assert.equal(await page.locator("script, input, form, iframe").count(), 0);
+    assert.equal(await page.locator("section[lang='ar'][dir='rtl']").count(), 1);
+    assert.equal(await page.locator("section[lang='en'][dir='ltr']").count(), 1);
+    assert.equal(await page.locator("section[lang='ar'] h2").count(), await page.locator("section[lang='en'] h2").count());
+    assert.equal(await page.locator("time[datetime='2026-10-14']").count(), 2);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+    assert.deepEqual(await context.cookies(), []);
+    await page.screenshot({ path: `${screenshotDirectory}/privacy-ar-mobile.png` });
+    await page.locator("nav a[lang='en']").click();
+    assert.equal(new URL(page.url()).hash, "#en-title");
+    assert.ok(await page.locator("#en-title").isVisible());
+    await page.screenshot({ path: `${screenshotDirectory}/privacy-en-mobile.png` });
+    assert.ok(requested.includes("/privacy.html") && requested.includes("/styles.css"));
+    await context.close();
+  });
   await check("unconfigured page blocks sign-in, has no external traffic, switches language and fits 320px", async () => {
     const { page, context, calls, pageErrors } = await fixture({ configured: false });
     assert.equal(await page.locator("#email").isDisabled(), true);

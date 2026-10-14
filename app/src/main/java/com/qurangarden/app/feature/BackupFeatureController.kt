@@ -36,7 +36,7 @@ class BackupFeatureController(
     private val vault = SupabaseSessionVault(context)
     private var project: SupabaseProject? = null
     private var pending: PendingDocument? = null
-    private var preview: Pair<String, FamilySnapshot>? = null
+    private var preview: RestorePreview? = null
     @Volatile private var operation: Job? = null
     @Volatile private var operationEpoch: Int? = null
     private var expiry: Job? = null
@@ -56,7 +56,19 @@ class BackupFeatureController(
 
     private fun authorizedOperation() = authorized() && operationEpoch == securityEpoch() && operation?.isActive == true
     private fun commitGuard() { check(authorizedOperation()) { "Parent authorization changed during operation." } }
-    private fun store() = RoomFamilySyncStore(database, checkNotNull(quran()), ::authorizedOperation)
+    private fun store(expectedCloud: SupabaseCloudCredentials? = null) =
+        RoomFamilySyncStore(database, checkNotNull(quran())) {
+            if (!authorizedOperation()) false else {
+                if (expectedCloud != null && !currentCloudMatches(expectedCloud)) throw CloudSessionChanged()
+                true
+            }
+        }
+    private fun currentCloudMatches(expected: SupabaseCloudCredentials): Boolean =
+        try { vault.isEnabled() && vault.read() == expected } catch (_: Exception) { false }
+    private suspend fun requireCurrentCloud(expected: SupabaseCloudCredentials) {
+        requireAuthorized()
+        if (!currentCloudMatches(expected)) throw CloudSessionChanged()
+    }
 
     fun refreshAuthorization() {
         val credentials = try { vault.read() } catch (_: Exception) { null }
@@ -154,11 +166,12 @@ class BackupFeatureController(
         }
     }
 
-    private suspend fun showPreview(incoming: FamilySnapshot) {
-        val local = store().snapshot()
+    private suspend fun showPreview(incoming: FamilySnapshot, expectedCloud: SupabaseCloudCredentials? = null) {
+        val local = store(expectedCloud).snapshot()
         requireAuthorized()
+        if (expectedCloud != null) requireCurrentCloud(expectedCloud)
         val id = UUID.randomUUID().toString()
-        preview = id to incoming
+        preview = RestorePreview(id, incoming, expectedCloud)
         mutable.update { it.copy(error = null, preview = BackupPreviewPanelModel(id, incoming.familyId,
             Instant.ofEpochMilli(incoming.createdAtMillis), incoming.children.size, incoming.progress.size,
             incoming.sessions.size, local.familyId != incoming.familyId,
@@ -167,11 +180,13 @@ class BackupFeatureController(
     }
 
     override fun confirmRestore(previewId: String, approvedForeignImport: Boolean) = runOperation {
-        val incoming = preview?.takeIf { it.first == previewId }?.second ?: return@runOperation
-        val local = store().snapshot()
+        val saved = preview?.takeIf { it.id == previewId } ?: return@runOperation
+        val incoming = saved.snapshot
+        val scopedStore = store(saved.cloudCredentials)
+        val local = scopedStore.snapshot()
         requireAuthorized()
         val adopt = local.familyId != incoming.familyId && local.children.isEmpty() && local.tombstones.isEmpty()
-        store().restore(incoming, approvedForeignImport, adoptForeignFamily = adopt)
+        scopedStore.restore(incoming, approvedForeignImport, adoptForeignFamily = adopt)
         cancelRestore()
         afterRestore()
     }
@@ -189,7 +204,8 @@ class BackupFeatureController(
             password.fill('\u0000'); authError(SupabaseAuthPanelError.INVALID_EMAIL); return
         }
         if (password.size !in 8..256) { password.fill('\u0000'); authError(SupabaseAuthPanelError.INVALID_PASSWORD); return }
-        runOperation {
+        runOperation(password) {
+            cancelRestore()
             authMutable.update { it.copy(status = SupabaseAuthPanelStatus.SIGNING_IN, error = null) }
             try {
                 val client = SupabaseAuthClient(config)
@@ -217,27 +233,39 @@ class BackupFeatureController(
 
     override fun syncNow(passphrase: CharArray) {
         if (!authorized() || operation?.isCompleted == false) { passphrase.fill('\u0000'); requestParent(); return }
-        runOperation {
+        runOperation(passphrase) {
             try {
                 EncryptedFamilyBackup.checkPassphrase(passphrase)
                 val credentials = currentCredentials()
-                val local = store().snapshot()
-                requireAuthorized()
+                val local = store(credentials).snapshot()
+                requireCurrentCloud(credentials)
                 var transport = EncryptedSupabaseCloudTransport(credentials.project, credentials.session, local.familyId)
                 val remoteFamily = transport.peekRemoteFamily()
-                requireAuthorized()
+                requireCurrentCloud(credentials)
                 if (remoteFamily != null && remoteFamily != local.familyId) {
+                    // An account's cloud family is immutable. Importing it into an existing
+                    // different local family would only repeat this conflict on every sync.
+                    if (local.children.isNotEmpty() || local.tombstones.isNotEmpty()) {
+                        error(BackupPanelError.WRONG_FAMILY)
+                        return@runOperation
+                    }
                     transport = EncryptedSupabaseCloudTransport(credentials.project, credentials.session, remoteFamily)
                     val remote = checkNotNull(transport.fetch())
-                    requireAuthorized()
-                    val incoming = withContext(Dispatchers.IO) { EncryptedFamilyBackup.decrypt(remote.bytes, passphrase) }
+                    requireCurrentCloud(credentials)
+                    val incoming = try {
+                        withContext(Dispatchers.IO) { EncryptedFamilyBackup.decrypt(remote.bytes, passphrase) }
+                    } finally { remote.bytes.fill(0) }
+                    if (incoming.familyId != remoteFamily) {
+                        error(BackupPanelError.WRONG_FAMILY)
+                        return@runOperation
+                    }
                     incoming.validateCanonicalAyahs(checkNotNull(quran()))
-                    showPreview(incoming)
+                    showPreview(incoming, credentials)
                     return@runOperation
                 }
                 val expected = credentials
-                val receipt = FamilyCloudSynchronizer(store(), transport, local.familyId) {
-                    authorizedOperation() && vault.isEnabled() && vault.read() == expected
+                val receipt = FamilyCloudSynchronizer(store(expected), transport, local.familyId) {
+                    authorizedOperation() && currentCloudMatches(expected)
                 }.synchronize(passphrase)
                 requireAuthorized()
                 vault.markSuccessful(expected, receipt, guard = ::commitGuard)
@@ -304,14 +332,17 @@ class BackupFeatureController(
     }
     private fun error(value: BackupPanelError) { mutable.update { it.copy(error = value) } }
     private fun authError(value: SupabaseAuthPanelError) { authMutable.update { it.copy(status = SupabaseAuthPanelStatus.ERROR, error = value) } }
-    private fun runOperation(block: suspend () -> Unit) {
-        if (!authorized() || operation?.isCompleted == false) { requestParent(); return }
+    private fun runOperation(secret: CharArray? = null, block: suspend () -> Unit) {
+        if (!authorized() || operation?.isCompleted == false) {
+            secret?.fill('\u0000'); requestParent(); return
+        }
         val expectedEpoch = securityEpoch()
         val job = scope.launch(start = CoroutineStart.LAZY) {
             operationEpoch = expectedEpoch
             mutable.update { it.copy(busy = true, error = null) }; authMutable.update { it.copy(busy = true) }
             try { requireAuthorized(); block() }
             catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: CloudSessionChanged) { cancelRestore(); error(BackupPanelError.AUTHORIZATION) }
             catch (_: javax.crypto.AEADBadTagException) { error(BackupPanelError.INVALID_FILE) }
             catch (_: java.io.IOException) { error(BackupPanelError.NETWORK) }
             catch (failure: SupabaseRequestException) { error(when {
@@ -330,8 +361,14 @@ class BackupFeatureController(
                 }
             }
         }
+        // A cancelled lazy job may never enter the operation body or its finally block.
+        // The transferred credential still has to be cleared in that case.
+        job.invokeOnCompletion { secret?.fill('\u0000') }
         operation = job
         job.start()
     }
     private data class PendingDocument(val id: String, val kind: DocumentKind, val passphrase: CharArray, var uri: Uri? = null)
+    private data class RestorePreview(val id: String, val snapshot: FamilySnapshot,
+        val cloudCredentials: SupabaseCloudCredentials? = null)
+    private class CloudSessionChanged : IllegalStateException("Cloud account or consent changed during operation.")
 }

@@ -44,7 +44,7 @@ class AudioDownloadWorker(context: Context, parameters: WorkerParameters) : Coro
         val latest = store.record(id) ?: return Result.success()
         if (latest.transferGeneration != approved.transferGeneration || latest.status !in activeStates) return Result.success()
         return try {
-            val catalog = loadDownloadCatalog(applicationContext)
+            val catalog = loadDownloadCatalog(applicationContext, approvedDownloadReader(approved))
             if (!approved.matches(catalog)) throw AudioDownloadException(AudioDownloadError.SOURCE_CHANGED)
             checkNetwork(approved)
             updateActive(approved) { it.copy(status = AudioDownloadStatus.DOWNLOADING, error = null) }

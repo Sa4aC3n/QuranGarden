@@ -62,6 +62,45 @@ class AudioPackPlanningTest {
         }
     }
 
+    @Test fun completedOtherReaderCannotReplaceNewSourceStorageApproval() {
+        val otherComplete = recording(1).copy(status = AudioDownloadStatus.COMPLETE,
+            downloadedBytes = 100, totalBytes = 100, sha256 = "c".repeat(64), verifiedFileModifiedMillis = 10)
+        assertEquals(500 + AudioDownloadRules.STORAGE_MARGIN_BYTES,
+            AudioPackPlanning.requiredFreeBytes(listOf(otherComplete), mapOf(1 to 500L), "d".repeat(64)))
+    }
+
+    @Test fun eachReadersUnfinishedPhysicalReservationCountsEvenForSameChapter() {
+        val first = recording(1).copy(status = AudioDownloadStatus.PAUSED,
+            downloadedBytes = 40, totalBytes = 100)
+        val second = recording(1).copy(sourceIdentity = "d".repeat(64), reciterId = 54, readId = 54,
+            status = AudioDownloadStatus.FAILED, downloadedBytes = 10, totalBytes = 200)
+        assertEquals(350 + AudioDownloadRules.STORAGE_MARGIN_BYTES,
+            AudioPackPlanning.requiredFreeBytes(listOf(first, second), mapOf(1 to 900L, 2 to 100L), second.sourceIdentity))
+    }
+
+    @Test fun completedRequestedSourceDoesNotRemoveOtherReadersReservation() {
+        val complete = recording(1).copy(status = AudioDownloadStatus.COMPLETE,
+            downloadedBytes = 100, totalBytes = 100, sha256 = "c".repeat(64), verifiedFileModifiedMillis = 10)
+        val other = recording(1).copy(sourceIdentity = "d".repeat(64), reciterId = 54, readId = 54,
+            downloadedBytes = 20, totalBytes = 120)
+        assertEquals(100 + AudioDownloadRules.STORAGE_MARGIN_BYTES,
+            AudioPackPlanning.requiredFreeBytes(listOf(complete, other), mapOf(1 to 900L), complete.sourceIdentity))
+    }
+
+    @Test fun legacyCallCannotGuessSourceWhenQueueContainsMultipleReaders() {
+        val first = recording(1)
+        val second = recording(1).copy(sourceIdentity = "d".repeat(64), reciterId = 54, readId = 54)
+        assertThrows(IllegalArgumentException::class.java) {
+            AudioPackPlanning.requiredFreeBytes(listOf(first, second), mapOf(1 to 100L))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AudioPackPlanning.requiredFreeBytes(listOf(first, recording(1)), mapOf(1 to 100L), first.sourceIdentity)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AudioPackPlanning.requiredFreeBytes(emptyList(), mapOf(1 to 100L), "invalid-identity")
+        }
+    }
+
     private fun recording(surah: Int) = AudioDownloadRecord(UUID.randomUUID().toString(), surah,
         "a".repeat(64), 123, 123, "b".repeat(64),
         "https://cdn.mp3quran.net/synthetic/${surah.toString().padStart(3, '0')}.mp3", 1_000, 1_000)

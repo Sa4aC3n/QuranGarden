@@ -8,4 +8,11 @@
         <item quantity="one">%1$d passage to practice</item>
         <item quantity="other">%1$d passages to practice</item>
     </plurals>
+    <string name="age_learning_simple_instruction">Choose one practice activity. Ask your parent for help whenever you need it.</string>
+    <string name="age_learning_independent_instruction">Choose a practice activity that suits you, and review your correction with your parent.</string>
+    <string name="age_learning_apply_quantity">Use the suggested starting quantity for this age</string>
+    <string name="age_learning_draft_only">This changes the draft only. The plan changes after you save.</string>
+    <string name="age_learning_show_practice">Show every practice activity</string>
+    <string name="age_learning_playback_simple">Start with play or pause. Open settings when you want to change repetition.</string>
+    <string name="age_learning_show_audio_settings">Open audio and repetition settings</string>
 </resources>

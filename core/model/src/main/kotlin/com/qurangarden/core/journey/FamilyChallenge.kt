@@ -2,6 +2,8 @@ package com.qurangarden.core.journey
 
 import com.qurangarden.core.learning.PassageRecallEvidence
 import com.qurangarden.core.learning.RecallEvidence
+import com.qurangarden.core.learning.EarnedStarGrant
+import com.qurangarden.core.learning.ReviewEngine
 import com.qurangarden.core.model.ChildId
 import java.security.SecureRandom
 import java.text.Normalizer
@@ -15,6 +17,9 @@ enum class FamilyChallengeFocus { VERIFIED_RECALL, CONNECTED_PASSAGE }
 enum class FamilyChallengeEvidenceKind { SINGLE_AYAH, PASSAGE }
 enum class FamilyChallengeExitKind { DECLINED, LEFT, REVOKED }
 enum class FamilyChallengeMembershipStatus { INVITED, ACTIVE, DECLINED, LEFT, REVOKED, EXPIRED }
+
+/** Optional sharing capacity must not be confused with corrupt proof or revoked authority. */
+class FamilyChallengeCapacityException(message: String) : IllegalStateException(message)
 
 /** Actor identity is not authorization. A repository must recheck its fresh PIN/epoch guard. */
 sealed interface FamilyChallengeActor {
@@ -114,21 +119,37 @@ data class FamilyChallengeContribution(
 class FamilyChallengeEvidenceStore(
     recalls: List<RecallEvidence> = emptyList(),
     passages: List<PassageRecallEvidence> = emptyList(),
+    creditedRecalls: List<EarnedStarGrant> = emptyList(),
 ) {
     private val recallById = recalls.associateBy { it.eventId }
     private val passageById = passages.associateBy { it.eventId }
+    private val creditByEvent = creditedRecalls.associateBy { it.recallEventId }
     init {
         require(recalls.size <= FamilyChallenges.MAX_RECORDS && passages.size <= FamilyChallenges.MAX_RECORDS)
         require(recallById.size == recalls.size && passageById.size == passages.size)
         require(recallById.keys.intersect(passageById.keys).isEmpty()) { "Evidence identities cannot change kind." }
+        require(creditedRecalls.size <= FamilyChallenges.MAX_RECORDS && creditByEvent.size == creditedRecalls.size)
     }
     fun validates(record: FamilyChallengeContribution): Boolean = when (record.kind) {
         FamilyChallengeEvidenceKind.SINGLE_AYAH -> recallById[record.evidenceEventId]?.let {
-            it.key.childId == record.childId && it.successful && it.occurredAt == record.evidenceOccurredAt
+            val grant = creditByEvent[record.evidenceEventId]
+            it.key.childId == record.childId && it.successful && it.occurredAt == record.evidenceOccurredAt &&
+                grant != null && grant.childId == it.key.childId && grant.ayah == it.key.ayah && grant.occurredAt == it.occurredAt
+                && grant.reviewAlgorithmVersion == ReviewEngine.ALGORITHM_VERSION
         } == true
         FamilyChallengeEvidenceKind.PASSAGE -> passageById[record.evidenceEventId]?.let {
             it.childId == record.childId && it.verifiedSuccess && it.occurredAt == record.evidenceOccurredAt
         } == true
+    }
+    /** Concurrent devices may credit the same due-review slot under different event IDs. */
+    fun scoreKey(record: FamilyChallengeContribution): String? {
+        if (!validates(record)) return null
+        return when (record.kind) {
+            FamilyChallengeEvidenceKind.SINGLE_AYAH -> creditByEvent.getValue(record.evidenceEventId).let {
+                "recall:${it.childId}:${it.ayah.surah}:${it.ayah.ayah}:${it.creditedRecallCount}"
+            }
+            FamilyChallengeEvidenceKind.PASSAGE -> "passage:${record.evidenceEventId}"
+        }
     }
 }
 
@@ -142,6 +163,7 @@ class FamilyChallengeLedger(
     cancellations: List<FamilyChallengeCancellation> = emptyList(),
     contributions: List<FamilyChallengeContribution> = emptyList(),
     goalUpdates: List<FamilyChallengeGoalUpdate> = emptyList(),
+    deletedChildren: Set<ChildId> = emptySet(),
 ) {
     val challenges: List<FamilyChallenge> = Collections.unmodifiableList(challenges.toList())
     val invitations: List<FamilyChallengeInvitation> = Collections.unmodifiableList(invitations.toList())
@@ -150,6 +172,8 @@ class FamilyChallengeLedger(
     val cancellations: List<FamilyChallengeCancellation> = Collections.unmodifiableList(cancellations.toList())
     val contributions: List<FamilyChallengeContribution> = Collections.unmodifiableList(contributions.toList())
     val goalUpdates: List<FamilyChallengeGoalUpdate> = Collections.unmodifiableList(goalUpdates.toList())
+    /** UUIDs only. A deleted participant's alias and evidence references must never return. */
+    val deletedChildren: Set<ChildId> = Collections.unmodifiableSet(deletedChildren.toSet())
     private val challengeById = this.challenges.associateBy { it.id }
     private val invitationById = this.invitations.associateBy { it.id }
     private val acceptanceById = this.acceptances.associateBy { it.invitationId }
@@ -157,7 +181,12 @@ class FamilyChallengeLedger(
     init {
         val lists = listOf(this.challenges, this.invitations, this.acceptances, this.exits,
             this.cancellations, this.contributions, this.goalUpdates)
-        require(lists.sumOf { it.size.toLong() } <= FamilyChallenges.MAX_RECORDS)
+        if (lists.sumOf { it.size.toLong() } + this.deletedChildren.size + requiredTerminalSlots() > FamilyChallenges.MAX_RECORDS) {
+            throw FamilyChallengeCapacityException("Private challenge record capacity reached.")
+        }
+        require(this.invitations.none { it.childId in this.deletedChildren }) {
+            "Deleted participants cannot retain private aliases or membership."
+        }
         require(challengeById.size == this.challenges.size && invitationById.size == this.invitations.size &&
             acceptanceById.size == this.acceptances.size)
         require(this.exits.distinctBy { it.id }.size == this.exits.size &&
@@ -248,6 +277,19 @@ class FamilyChallengeLedger(
         return this
     }
 
+    /** Privacy withdrawal always has reserved space before optional setup/proof is accepted. */
+    fun requiredTerminalSlots(): Int = reservedCounts().let { it[0] + it[1] + it[2] }
+
+    /** Largest exit wire form includes the parent UUID; cancellation and child UUID are fixed. */
+    fun requiredTerminalBytes(): Long = reservedCounts().let { it[0] * 77L + it[1] * 56L + it[2] * 16L }
+
+    private fun reservedCounts(): IntArray {
+        val ended = exits.map { it.invitationId }.toSet()
+        val cancelled = cancellations.map { it.challengeId }.toSet()
+        return intArrayOf(invitations.count { it.id !in ended }, challenges.count { it.id !in cancelled },
+            invitations.map { it.childId }.distinct().count { it !in deletedChildren })
+    }
+
     internal fun changed(
         challenges: List<FamilyChallenge> = this.challenges,
         invitations: List<FamilyChallengeInvitation> = this.invitations,
@@ -256,7 +298,17 @@ class FamilyChallengeLedger(
         cancellations: List<FamilyChallengeCancellation> = this.cancellations,
         contributions: List<FamilyChallengeContribution> = this.contributions,
         goalUpdates: List<FamilyChallengeGoalUpdate> = this.goalUpdates,
-    ) = FamilyChallengeLedger(familyId, challenges, invitations, acceptances, exits, cancellations, contributions, goalUpdates)
+        deletedChildren: Set<ChildId> = this.deletedChildren,
+    ) = FamilyChallengeLedger(familyId, challenges, invitations, acceptances, exits, cancellations,
+        contributions, goalUpdates, deletedChildren)
+
+    override fun equals(other: Any?): Boolean = other is FamilyChallengeLedger && familyId == other.familyId &&
+        challenges == other.challenges && invitations == other.invitations && acceptances == other.acceptances &&
+        exits == other.exits && cancellations == other.cancellations && contributions == other.contributions &&
+        goalUpdates == other.goalUpdates && deletedChildren == other.deletedChildren
+
+    override fun hashCode(): Int = listOf(familyId, challenges, invitations, acceptances, exits,
+        cancellations, contributions, goalUpdates, deletedChildren).hashCode()
 }
 
 data class FamilyChallengePrivateProgress(
@@ -340,6 +392,7 @@ object FamilyChallenges {
         requireOwner(ledger, actor, invite.challengeId)
         require(exit.childId == invite.childId && exit.kind == FamilyChallengeExitKind.REVOKED && exit.parentId == actor.parentId)
         ledger.exits.find { it.id == exit.id }?.let { require(it == exit); return ledger }
+        require(ledger.exits.none { it.invitationId == exit.invitationId }) { "Participation already ended." }
         return ledger.changed(exits = ledger.exits + exit)
     }
 
@@ -348,6 +401,7 @@ object FamilyChallenges {
         requireOwner(ledger, actor, cancellation.challengeId)
         require(cancellation.parentId == actor.parentId)
         ledger.cancellations.find { it.id == cancellation.id }?.let { require(it == cancellation); return ledger }
+        require(!ledger.cancelled(cancellation.challengeId)) { "The challenge was already cancelled." }
         return ledger.changed(cancellations = ledger.cancellations + cancellation)
     }
 
@@ -394,10 +448,10 @@ object FamilyChallenges {
             .filter { ledger.membership(it.id, at) == FamilyChallengeMembershipStatus.ACTIVE }
             .sortedBy { normalizedAlias(it.alias) }.map { invite ->
                 FamilyChallengePrivateProgress(ledger.familyId, challengeId, invite.id, invite.childId, invite.alias,
-                    ledger.contributions.count { contribution -> contribution.invitationId == invite.id &&
+                    ledger.contributions.filter { contribution -> contribution.invitationId == invite.id &&
                         contribution.submittedAt <= at &&
                         ledger.cancellations.none { it.challengeId == challengeId && it.occurredAt <= contribution.submittedAt } }
-                        .coerceAtMost(target), target,
+                        .mapNotNull(store::scoreKey).distinct().size.coerceAtMost(target), target,
                     ledger.membership(invite.id, at))
             }
     }
@@ -405,15 +459,37 @@ object FamilyChallenges {
     /** Union of immutable events. An exit or cancellation is never removed by a stale device. */
     fun merge(left: FamilyChallengeLedger, right: FamilyChallengeLedger): FamilyChallengeLedger {
         require(left.familyId == right.familyId)
-        return FamilyChallengeLedger(left.familyId,
-            union(left.challenges, right.challenges) { it.id },
-            union(left.invitations, right.invitations) { it.id },
-            unionAcceptances(left.acceptances, right.acceptances),
-            union(left.exits, right.exits) { it.id },
-            union(left.cancellations, right.cancellations) { it.id },
-            unionContributions(left.contributions, right.contributions),
-            union(left.goalUpdates, right.goalUpdates) { it.id })
+        val deleted = left.deletedChildren + right.deletedChildren
+        val a = forgetChildren(left, deleted)
+        val b = forgetChildren(right, deleted)
+        return FamilyChallengeLedger(a.familyId,
+            union(a.challenges, b.challenges) { it.id },
+            union(a.invitations, b.invitations) { it.id },
+            unionAcceptances(a.acceptances, b.acceptances),
+            union(a.exits, b.exits) { it.id },
+            union(a.cancellations, b.cancellations) { it.id },
+            unionContributions(a.contributions, b.contributions),
+            union(a.goalUpdates, b.goalUpdates) { it.id }, deleted)
     }
+
+    /** A family-owned challenge survives deletion of one child; their personal rows do not. */
+    fun forgetChildren(ledger: FamilyChallengeLedger, children: Set<ChildId>): FamilyChallengeLedger {
+        val deleted = ledger.deletedChildren + children
+        val invitations = ledger.invitations.filter { it.childId !in deleted }
+        val remaining = invitations.map { it.id }.toSet()
+        return ledger.changed(invitations = invitations,
+            acceptances = ledger.acceptances.filter { it.invitationId in remaining },
+            exits = ledger.exits.filter { it.invitationId in remaining },
+            contributions = ledger.contributions.filter { it.invitationId in remaining },
+            deletedChildren = deleted)
+    }
+
+    /** Private aliases and tied verified completion only; no public profile or negative score. */
+    fun privateLeaderboard(ledger: FamilyChallengeLedger, actor: FamilyChallengeActor, challengeId: UUID,
+        at: Instant, store: FamilyChallengeEvidenceStore): List<FamilyChallengePrivateProgress> =
+        privateProgress(ledger, actor, challengeId, at, store).sortedWith(
+            compareByDescending<FamilyChallengePrivateProgress> { it.completed }
+                .thenBy { normalizedAlias(it.alias) })
 
     private fun requireOwner(ledger: FamilyChallengeLedger, actor: FamilyChallengeActor.Parent, id: UUID) {
         require(actor.familyId == ledger.familyId && ledger.challenge(id).ownerParentId == actor.parentId) {

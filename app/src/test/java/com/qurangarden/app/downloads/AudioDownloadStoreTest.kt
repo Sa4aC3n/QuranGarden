@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import com.qurangarden.app.quran.AudioChapterSource
 import com.qurangarden.app.quran.MappedAudioCatalog
+import com.qurangarden.core.audio.AudioReader
 import com.qurangarden.core.downloads.AudioDownloadError
 import com.qurangarden.core.downloads.AudioDownloadRecord
 import com.qurangarden.core.downloads.AudioDownloadStatus
@@ -120,5 +121,111 @@ class AudioDownloadStoreTest {
         assertNull(resolver.resolve(catalog(record), 1))
         assertEquals(AudioDownloadStatus.FAILED, store.record(record.id)!!.status)
         assertEquals(AudioDownloadError.CHECKSUM_MISMATCH, store.record(record.id)!!.error)
+    }
+
+    @Test fun twoSourcesForSameChapterPersistWithoutReplacingLegacyFiles() = runBlocking {
+        val store = AudioDownloadStore.get(context())
+        val first = record()
+        store.edit { listOf(first) }
+        val legacyMetadata = File(store.directory, "downloads.json").readBytes()
+        val legacyComplete = store.completeFile(first).apply { writeText("Legacy private original recording") }
+        val legacyPartial = store.partialFile(first).apply { writeText("Legacy private partial recording") }
+        val completeBytes = legacyComplete.readBytes()
+        val partialBytes = legacyPartial.readBytes()
+        assertEquals(listOf(first), AudioDownloadStore(store.directory).initialize())
+        assertTrue(legacyMetadata.contentEquals(File(store.directory, "downloads.json").readBytes()))
+        val second = record().copy(sourceIdentity = "c".repeat(64), reciterId = 54, readId = 54)
+        store.edit { it + second }
+        assertEquals(listOf(first, second), AudioDownloadStore(store.directory).initialize())
+        assertTrue(completeBytes.contentEquals(legacyComplete.readBytes()))
+        assertTrue(partialBytes.contentEquals(legacyPartial.readBytes()))
+        assertTrue(File(store.directory, "downloads.json").readText().contains("\"schemaVersion\":1"))
+    }
+
+    @Test fun sourceBoundKeysRejectDuplicatesWithoutModifyingCommittedMetadata() = runBlocking {
+        val store = AudioDownloadStore.get(context())
+        val first = record()
+        store.edit { listOf(first) }
+        val committed = File(store.directory, "downloads.json").readBytes()
+        assertThrows(IllegalStateException::class.java) {
+            runBlocking { store.edit { it + first.copy(id = UUID.randomUUID().toString()) } }
+        }
+        assertThrows(IllegalStateException::class.java) {
+            runBlocking { store.edit { it + first.copy(sourceIdentity = "c".repeat(64)) } }
+        }
+        assertEquals(listOf(first), store.initialize())
+        assertTrue(committed.contentEquals(File(store.directory, "downloads.json").readBytes()))
+    }
+
+    @Test fun bothCompleteReciterCatalogsFitBoundedMetadataAndAdditionalRecordCannotCommit() = runBlocking {
+        val store = AudioDownloadStore.get(context())
+        val records = listOf("a".repeat(64), "c".repeat(64)).flatMap { source ->
+            (1..114).map { chapter -> record().copy(surah = chapter, sourceIdentity = source) }
+        }
+        store.edit { records }
+        assertEquals(228, AudioDownloadStore(store.directory).initialize().size)
+        val committed = File(store.directory, "downloads.json").readBytes()
+        assertThrows(IllegalStateException::class.java) {
+            runBlocking { store.edit { it + record().copy(sourceIdentity = "d".repeat(64)) } }
+        }
+        assertEquals(records, store.initialize())
+        assertTrue(committed.contentEquals(File(store.directory, "downloads.json").readBytes()))
+    }
+
+    @Test fun matchingCompletedSourceIsFoundAfterAnotherReadersCompletedChapter() = runBlocking {
+        val context = context()
+        val store = AudioDownloadStore.get(context)
+        val first = record()
+        val second = record().copy(sourceIdentity = "c".repeat(64), reciterId = 54, readId = 54)
+        store.edit { listOf(first, second) }
+        val firstFile = complete(store, first, "First reader synthetic audio")
+        val secondFile = complete(store, second, "Second reader synthetic audio")
+        val resolver = VerifiedAudioFiles(context) { _, _ -> true }
+        assertEquals(firstFile, resolver.resolve(catalog(first), 1))
+        assertEquals(secondFile, resolver.resolve(catalog(second), 1))
+        resolver.invalidate(catalog(second), 1)
+        assertNull(resolver.resolve(catalog(second), 1))
+        assertEquals(firstFile, resolver.resolve(catalog(first), 1))
+        assertEquals(AudioDownloadStatus.COMPLETE, store.record(first.id)!!.status)
+    }
+
+    @Test fun corruptionOfRequestedReaderNeverFallsBackToAnotherReadersCompleteFile() = runBlocking {
+        val context = context()
+        val store = AudioDownloadStore.get(context)
+        val first = record()
+        val second = record().copy(sourceIdentity = "c".repeat(64), reciterId = 54, readId = 54)
+        store.edit { listOf(first, second) }
+        val firstFile = complete(store, first, "First reader synthetic audio")
+        complete(store, second, "Second reader synthetic audio").writeText("Damaged other edition")
+        val resolver = VerifiedAudioFiles(context) { _, _ -> true }
+        assertNull(resolver.resolve(catalog(second), 1))
+        assertEquals(AudioDownloadStatus.FAILED, store.record(second.id)!!.status)
+        assertEquals(AudioDownloadStatus.COMPLETE, store.record(first.id)!!.status)
+        assertEquals(firstFile, resolver.resolve(catalog(first), 1))
+        assertEquals(emptySet<Int>(), resolver.availableSurahs(catalog(second)))
+    }
+
+    @Test fun approvedReaderResolutionUsesRecordAndUnknownLegacyReaderIsPreserved() = runBlocking {
+        val first = record()
+        val second = record().copy(reciterId = AudioReader.SUDAIS.reciterId, readId = AudioReader.SUDAIS.readId)
+        assertEquals(AudioReader.MISHARY, approvedDownloadReader(first))
+        assertEquals(AudioReader.SUDAIS, approvedDownloadReader(second))
+        val unknown = record().copy(reciterId = 999, readId = 999)
+        val store = AudioDownloadStore.get(context())
+        store.edit { listOf(unknown) }
+        val failure = assertThrows(AudioDownloadException::class.java) { approvedDownloadReader(unknown) }
+        assertEquals(AudioDownloadError.SOURCE_UNAVAILABLE, failure.reason)
+        assertEquals(listOf(unknown), AudioDownloadStore(store.directory).initialize())
+        assertThrows(AudioDownloadException::class.java) {
+            approvedDownloadReader(first.copy(reciterId = AudioReader.SUDAIS.reciterId))
+        }
+    }
+
+    private suspend fun complete(store: AudioDownloadStore, record: AudioDownloadRecord, bytes: String): File {
+        val file = store.completeFile(record).apply { writeText(bytes) }
+        store.update(record.id) { it.copy(status = AudioDownloadStatus.COMPLETE,
+            downloadedBytes = file.length(), totalBytes = file.length(), sha256 = audioSha256(file),
+            verifiedFileModifiedMillis = file.lastModified()) }
+        return file
     }
 }

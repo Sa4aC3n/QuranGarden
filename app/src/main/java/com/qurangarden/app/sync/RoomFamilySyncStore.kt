@@ -10,6 +10,9 @@ import com.qurangarden.app.data.readExerciseAyahs
 import com.qurangarden.app.data.writeExerciseAyahs
 import com.qurangarden.app.data.readRewardGrantKeys
 import com.qurangarden.app.data.writeRewardGrantKeys
+import com.qurangarden.app.data.FamilyChallengeRepository
+import com.qurangarden.app.data.FamilyChallengeLedgerEntity
+import com.qurangarden.core.journey.FamilyChallengeCodec
 import com.qurangarden.app.journey.readJourneyPassageTargets
 import com.qurangarden.app.journey.writeJourneyPassageTargets
 import com.qurangarden.core.model.AyahKey
@@ -76,6 +79,7 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
     private fun snapshotInside(): FamilySnapshot {
         val sql = database.openHelper.writableDatabase
         SyncSchema.initialize(sql) // Also supports test builders without an Android callback.
+        val familyChallenges = FamilyChallengeRepository(database, database.familyChallengeDao()).snapshotLedgerInside()
         val identity = database.syncDao().identity()
         val revisions = database.syncDao().revisions().associateBy { "${it.kind}:${it.childId}:${it.recordKey}" }
         fun stamp(kind: SyncRecordKind, childId: String, key: String): SyncStamp {
@@ -195,6 +199,11 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             check(revision.updatedAtMillis == c.long("updatedAtMillis"))
             BackupGardenCustomization(child, c.optionalText("selectedRuleId"), revision)
         }
+        val audioReaders = sql.rows("child_audio_readers", FamilySnapshot.MAX_CHILDREN) { c ->
+            val child = c.text("childId"); val revision = stamp(SyncRecordKind.CHILD_AUDIO_READER, child, child)
+            check(revision.updatedAtMillis == c.long("updatedAtMillis")) { "Reader choice revision time disagrees." }
+            BackupAudioReader(child, c.text("readerRef"), revision)
+        }
         val tombstones = revisions.values.filter { it.deleted }.map {
             SyncTombstone(SyncRecordKind.valueOf(it.kind), it.childId, it.recordKey,
                 SyncStamp(it.counter, it.deviceId, it.updatedAtMillis))
@@ -206,7 +215,8 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             childSettings = childSettings, memorizationPlans = memorizationPlans, passageAttempts = passageAttempts,
             exerciseAttempts = exerciseAttempts, rewardDefinitions = rewardDefinitions,
             rewardGrants = rewardGrants, rewardRedemptions = rewardRedemptions,
-            rewardDecisions = rewardDecisions, gardenCustomizations = gardenCustomizations)
+            rewardDecisions = rewardDecisions, gardenCustomizations = gardenCustomizations,
+            familyChallenges = familyChallenges, audioReaders = audioReaders)
     }
 
     private fun applyInside(value: FamilySnapshot) {
@@ -214,6 +224,12 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
         val identity = database.syncDao().identity()
         identity.familyId = value.familyId; identity.sequence = value.sequence; identity.suppressTracking = true
         database.syncDao().upsertIdentity(identity)
+        database.familyChallengeDao().deleteOtherFamilies(value.familyId)
+        value.familyChallenges?.let { ledger ->
+            database.familyChallengeDao().upsert(FamilyChallengeLedgerEntity().also {
+                it.familyId = value.familyId; it.ledger = FamilyChallengeCodec.encode(ledger)
+            })
+        }
         // Only merged, active tombstones delete rows; a stale deletion cannot erase a newer row.
         val live = mutableSetOf<String>()
         fun revision(kind: SyncRecordKind, id: String, key: String, stamp: SyncStamp) {
@@ -344,6 +360,11 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
                 "selectedRuleId" to r.selectedRuleId, "updatedAtMillis" to r.stamp.updatedAtMillis))
             revision(SyncRecordKind.GARDEN_CUSTOMIZATION, r.childId, r.childId, r.stamp)
         }
+        value.audioReaders.forEach { r ->
+            sql.upsert("child_audio_readers", listOf("childId"), mapOf("childId" to r.childId,
+                "readerRef" to r.readerRef, "updatedAtMillis" to r.stamp.updatedAtMillis))
+            revision(SyncRecordKind.CHILD_AUDIO_READER, r.childId, r.childId, r.stamp)
+        }
         value.tombstones.forEach { t ->
             if (tombstoneKey(t) !in live) deleteTombstone(sql, t)
             // Preserve even superseded ordinary tombstones in the portable merge history. SQL
@@ -377,6 +398,7 @@ class RoomFamilySyncStore(private val database: QuranGardenDatabase, private val
             SyncRecordKind.REWARD_REDEMPTION -> "parent_reward_redemptions" to "id"
             SyncRecordKind.REWARD_DECISION -> "parent_reward_decisions" to "id"
             SyncRecordKind.GARDEN_CUSTOMIZATION -> "garden_customizations" to "childId"
+            SyncRecordKind.CHILD_AUDIO_READER -> "child_audio_readers" to "childId"
         }
         val ownerColumn = if (t.kind == SyncRecordKind.CHILD) "id" else "childId"
         sql.delete(table, "$ownerColumn = ? AND ($expression) = ?", arrayOf(t.childId, t.recordKey))

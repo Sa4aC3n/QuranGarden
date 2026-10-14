@@ -15,9 +15,10 @@ internal class VerifiedAudioFiles(context: Context,
     private val store = AudioDownloadStore.get(context)
 
     suspend fun resolve(catalog: MappedAudioCatalog, surah: Int): File? = withContext(Dispatchers.IO) {
-        val record = store.initialize().firstOrNull { it.surah == surah && it.status == AudioDownloadStatus.COMPLETE }
+        val record = store.initialize().firstOrNull {
+            it.surah == surah && it.status == AudioDownloadStatus.COMPLETE && it.matches(catalog)
+        }
             ?: return@withContext null
-        if (!record.matches(catalog)) return@withContext null
         val file = store.completeFile(record)
         val valid = try {
             file.isFile && file.length() == record.totalBytes && audioSha256(file) == record.sha256 &&
@@ -25,14 +26,14 @@ internal class VerifiedAudioFiles(context: Context,
         } catch (_: IOException) { false }
         if (!valid) {
             store.update(record.id) { current ->
-                if (current.status == AudioDownloadStatus.COMPLETE && current.sha256 == record.sha256)
+                if (current.status == AudioDownloadStatus.COMPLETE && current == record)
                     current.copy(status = AudioDownloadStatus.FAILED, error = AudioDownloadError.CHECKSUM_MISMATCH)
                 else current
             }
             return@withContext null
         }
         // Recheck consent metadata after IO in case a parent removed the recording while verification ran.
-        if (store.record(record.id)?.status != AudioDownloadStatus.COMPLETE || !file.isFile) null else file
+        if (store.record(record.id) != record || !file.isFile) null else file
     }
 
     suspend fun availableSurahs(catalog: MappedAudioCatalog): Set<Int> = store.initialize()
@@ -44,7 +45,7 @@ internal class VerifiedAudioFiles(context: Context,
             it.surah == surah && it.status == AudioDownloadStatus.COMPLETE && it.matches(catalog)
         } ?: return
         store.update(record.id) { current ->
-            if (current.status == AudioDownloadStatus.COMPLETE)
+            if (current == record)
                 current.copy(status = AudioDownloadStatus.FAILED, error = AudioDownloadError.INVALID_AUDIO)
             else current
         }

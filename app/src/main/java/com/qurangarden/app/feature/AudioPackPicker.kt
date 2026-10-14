@@ -32,9 +32,9 @@ import com.qurangarden.core.downloads.AudioPackPlan
 /** A pack requests source-bound whole chapters through the same durable parent-consent queue. */
 @Composable
 fun AudioPackPicker(model: AudioDownloadsPanelModel, securityEpoch: Int, actions: AudioDownloadPanelActions) {
-    var choosing by remember(securityEpoch) { mutableStateOf(false) }
-    var pending by remember(securityEpoch) { mutableStateOf<AudioPackPlan?>(null) }
-    val present = model.downloads.map { it.surah }.toSet()
+    var choosing by remember(securityEpoch, model.reader, model.consentScope) { mutableStateOf(false) }
+    var pending by remember(securityEpoch, model.reader, model.consentScope) { mutableStateOf<AudioPackPlan?>(null) }
+    val present = model.downloads.filter { it.reader == model.reader }.map { it.surah }.toSet()
     val choices = model.packs.filter { pack -> pack.surahs.any { it !in present } }
     if (!model.parentAuthorized || !model.sourceAvailable) return
     if (choices.isNotEmpty()) {
@@ -64,8 +64,8 @@ fun AudioPackPicker(model: AudioDownloadsPanelModel, securityEpoch: Int, actions
         } },
     )
     val selected = pending?.takeIf { it in model.packs && choices.any { choice -> choice == it } } ?: return
-    var wifiOnly by remember(securityEpoch, selected) { mutableStateOf(true) }
-    var consent by remember(securityEpoch, selected) { mutableStateOf(false) }
+    var wifiOnly by remember(securityEpoch, selected, model.reader, model.consentScope) { mutableStateOf(true) }
+    var consent by remember(securityEpoch, selected, model.reader, model.consentScope) { mutableStateOf(false) }
     val context = LocalContext.current
     val remaining = model.choices.filter { it.number in selected.surahs && it.number !in present }
         .sumOf { it.estimateBytes }
@@ -74,6 +74,7 @@ fun AudioPackPicker(model: AudioDownloadsPanelModel, securityEpoch: Int, actions
         title = { Text(selected.title(model.reciterName)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                model.reciterName?.let { Text(stringResource(R.string.f_audio_reciter, it)) }
                 Text(stringResource(R.string.audio_pack_whole_chapters))
                 if (selected.kind == AudioPackKind.JUZ && selected.includesAyahsOutsideJuz) {
                     Text(stringResource(R.string.audio_pack_juz_boundary))
@@ -90,7 +91,9 @@ fun AudioPackPicker(model: AudioDownloadsPanelModel, securityEpoch: Int, actions
             }
         },
         confirmButton = { TextButton({
-            actions.requestDownloadPack(selected.surahs.toSet(), wifiOnly)
+            val consentScope = model.consentScope
+            if (consentScope != null) actions.requestScopedDownloadPack(consentScope, selected.surahs.toSet(), wifiOnly)
+            else actions.requestDownloadPack(selected.surahs.toSet(), wifiOnly)
             pending = null
         }, Modifier.heightIn(min = 56.dp), enabled = !model.busy && consent) {
             Text(stringResource(R.string.audio_pack_approve))

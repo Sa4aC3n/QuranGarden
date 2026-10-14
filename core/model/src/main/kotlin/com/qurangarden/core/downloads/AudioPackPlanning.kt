@@ -47,13 +47,22 @@ object AudioPackPlanning {
         return Collections.unmodifiableList(packs)
     }
 
-    /** Remaining space includes every already approved unfinished recording and all new chapters. */
-    fun requiredFreeBytes(existing: List<AudioDownloadRecord>, newChapterEstimates: Map<Int, Long>): Long {
+    /**
+     * Reserve all physical unfinished recordings, including other readers. Only an approval for the
+     * requested source can remove a chapter from the new bytes; identical chapter numbers do not
+     * identify identical recordings. The old two-argument API is safe for a single-source queue.
+     */
+    fun requiredFreeBytes(existing: List<AudioDownloadRecord>, newChapterEstimates: Map<Int, Long>,
+        requestedSourceIdentity: String? = null): Long {
         require(newChapterEstimates.all { (surah, bytes) -> surah in 1..114 && bytes > 0 })
-        require(existing.map { it.surah }.distinct().size == existing.size)
+        require(existing.map { it.sourceIdentity to it.surah }.distinct().size == existing.size)
+        require(requestedSourceIdentity == null || AudioDownloadRules.isSha256(requestedSourceIdentity))
+        val sourceIdentity = requestedSourceIdentity ?: existing.map { it.sourceIdentity }.distinct().also {
+            require(it.size <= 1) { "A multi-source queue requires the requested source identity." }
+        }.singleOrNull()
         val remaining = existing.filter { it.status !in setOf(AudioDownloadStatus.COMPLETE, AudioDownloadStatus.DELETING) }
             .map { row -> ((row.totalBytes ?: row.estimateBytes) - row.downloadedBytes).coerceAtLeast(0) }
-        val present = existing.map { it.surah }.toSet()
+        val present = existing.filter { it.sourceIdentity == sourceIdentity }.map { it.surah }.toSet()
         val newBytes = newChapterEstimates.filterKeys { it !in present }.values
         val bytes = total(remaining + newBytes)
         return if (bytes == 0L) 0L else Math.addExact(bytes, AudioDownloadRules.STORAGE_MARGIN_BYTES)

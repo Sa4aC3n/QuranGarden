@@ -1,0 +1,15 @@
+<resources>
+    <string name="garden_milestones_title">إنجازات حديقتي</string>
+    <string name="garden_milestones_basis">إنجازات من استدعاء موثّق. تظل معك بعد الغياب أو الحاجة إلى المراجعة، دون نجوم إضافية.</string>
+    <string name="garden_milestones_empty">كل آية تتعلمها خطوة جميلة. ستظهر إنجازات السور والأجزاء والمراجعة هنا عندما تكتمل أدلتها.</string>
+    <string name="garden_milestones_show_all">عرض الإنجازات كلها (%1$d)</string>
+    <string name="garden_milestones_close">إغلاق</string>
+    <string name="garden_milestone_surah">أكملت حفظ سورة %1$s</string>
+    <string name="garden_milestone_surah_body">استدعاء موثّق لكل آياتها. واصل العناية بها بالمراجعة الهادئة.</string>
+    <string name="garden_milestone_juz">أكملت حفظ الجزء %1$d</string>
+    <string name="garden_milestone_juz_body">استدعاء موثّق لكل آيات الجزء وفق حدوده في بيانات المصدر الأصلية.</string>
+    <string name="garden_milestone_review">%1$d مراجعات مستحقة موثّقة</string>
+    <string name="garden_milestone_review_body">عناية بما تعلمته، من نتائج محفوظة لا تتكرر عند إعادة فتح الشاشة أو المزامنة.</string>
+    <string name="garden_milestone_activity">تعلّم موثّق في %1$d أيام</string>
+    <string name="garden_milestone_activity_body">أيام نشاط مختلفة تدعمها نتائج مستقلة. لا يلزم أن تكون متتابعة، ولا يمحو الغياب هذا الإنجاز.</string>
+</resources>

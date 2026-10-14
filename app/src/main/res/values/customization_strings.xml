@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="garden_customization_title">اختر زينة الروضة</string>
-    <string name="garden_customization_basis">اختر من الزينة الموجودة في حقيبتك.</string>
+    <string name="garden_customization_title">زيّن الروضة وشخصيتك</string>
+    <string name="garden_customization_basis">اختر زينة اكتسبتها من حقيبتك. يظهر اختيارك في الروضة وعلى شخصيتك.</string>
     <string name="garden_customization_selected">الزينة المختارة: %1$s</string>
-    <string name="garden_customization_no_selection">لم تختر زينة للروضة بعد.</string>
+    <string name="garden_customization_no_selection">لم تختر زينة للروضة وشخصيتك بعد.</string>
     <string name="garden_customization_clear">بلا زينة مختارة</string>
     <string name="garden_customization_empty">ستظهر الزينة التي تكتسبها هنا.</string>
     <string name="garden_customization_unavailable">الزينة المحفوظة لم تعد متاحة في حقيبتك. اختر زينة موجودة أو أزل الاختيار.</string>
     <string name="garden_customization_save_unavailable">لم تُحفظ الزينة لأن المتاح منها أو تاريخ الحفظ تغيّر. يظهر آخر اختيار محفوظ؛ حاول مجددًا بعد مراجعة تاريخ الجهاز.</string>
+    <string name="earned_avatar_preview">معاينة شخصيتك</string>
+    <string name="earned_avatar_description">شخصية %1$s مع زينة مكتسبة: %2$s</string>
 </resources>

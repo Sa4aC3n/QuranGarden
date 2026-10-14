@@ -18,6 +18,7 @@ object InlineMeaningAccess {
             state.passageRecall != null || state.practice != null ||
             state.content.guidedAudio != null || state.content.companion != null ||
             state.content.journeyMeanings != null ||
+            state.content.reviewedCard != null ||
             state.sourceMeaningOverlay != null ||
             state.selectedChildId != scope.childId.toString() || state.securityEpoch != scope.securityEpoch ||
             state.child == null ||

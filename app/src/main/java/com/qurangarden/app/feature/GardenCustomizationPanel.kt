@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -19,6 +20,7 @@ import com.qurangarden.app.R
 import com.qurangarden.core.learning.GardenCustomizationRequest
 import com.qurangarden.core.learning.GardenCustomizationView
 import com.qurangarden.core.learning.GardenDecoration
+import com.qurangarden.core.model.ChildId
 
 /**
  * Shows only the child-scoped earned inventory supplied by the customization projection.
@@ -31,6 +33,9 @@ fun GardenCustomizationPanel(
     onChoose: (GardenCustomizationRequest) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    avatarRef: String? = null,
+    avatarChildId: ChildId? = null,
+    showAvatarPreview: Boolean = false,
 ) {
     val selectedItem = view.selectedItem
     Card(modifier.fillMaxWidth()) {
@@ -41,6 +46,10 @@ fun GardenCustomizationPanel(
                 modifier = Modifier.semantics { heading() },
             )
             Text(stringResource(R.string.garden_customization_basis))
+            if (showAvatarPreview && avatarChildId == view.childId) {
+                Text(stringResource(R.string.earned_avatar_preview), style = MaterialTheme.typography.titleMedium)
+                EarnedChildAvatar(avatarRef, avatarChildId, view, Modifier.align(Alignment.CenterHorizontally))
+            }
             when {
                 view.selectionUnavailable -> Text(stringResource(R.string.garden_customization_unavailable))
                 selectedItem != null -> Text(
@@ -72,7 +81,7 @@ fun GardenCustomizationPanel(
     }
 }
 
-private fun GardenDecoration.customizationLabel(): Int = when (this) {
+internal fun GardenDecoration.customizationLabel(): Int = when (this) {
     GardenDecoration.SPROUT -> R.string.garden_decoration_sprout
     GardenDecoration.FLOWER -> R.string.garden_decoration_flower
     GardenDecoration.TREE -> R.string.garden_decoration_tree

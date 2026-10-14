@@ -22,6 +22,8 @@ import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.model.ChildSettings
 import com.qurangarden.core.model.MemorizationStatus
 import com.qurangarden.core.model.ProgressKey
+import com.qurangarden.core.audio.AudioReader
+import com.qurangarden.core.audio.ChildAudioReaderSelection
 import com.qurangarden.core.journey.*
 import com.qurangarden.core.quran.QuranCatalog
 import java.time.Instant
@@ -90,11 +92,14 @@ data class BackupRewardRedemption(val id: String, val childId: String, val rewar
 data class BackupRewardDecision(val id: String, val childId: String, val redemptionId: String,
     val kind: String, val occurredAtMillis: Long, val approvalId: String?, val stamp: SyncStamp)
 data class BackupGardenCustomization(val childId: String, val selectedRuleId: String?, val stamp: SyncStamp)
+/** V6 parent audio choice is independently stamped; older settings never imply a reset. */
+data class BackupAudioReader(val childId: String, val readerRef: String, val stamp: SyncStamp)
 /** V1 ordinals 0..8 are wire identities. Append new kinds without reordering old entries. */
 enum class SyncRecordKind {
     CHILD, PROGRESS, ATTEMPT, SESSION, UNLOCK, JOURNEY, JOURNEY_ITEM, HABIT, COMPANION,
     CHILD_SETTINGS, MEMORIZATION_PLAN, PASSAGE_ATTEMPT, EXERCISE_ATTEMPT,
     REWARD_DEFINITION, REWARD_GRANT, REWARD_REDEMPTION, REWARD_DECISION, GARDEN_CUSTOMIZATION,
+    CHILD_AUDIO_READER,
 }
 data class SyncTombstone(val kind: SyncRecordKind, val childId: String, val recordKey: String,
     val stamp: SyncStamp)
@@ -115,7 +120,9 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
     val rewardGrants: List<BackupRewardGrant> = emptyList(),
     val rewardRedemptions: List<BackupRewardRedemption> = emptyList(),
     val rewardDecisions: List<BackupRewardDecision> = emptyList(),
-    val gardenCustomizations: List<BackupGardenCustomization> = emptyList()) {
+    val gardenCustomizations: List<BackupGardenCustomization> = emptyList(),
+    val familyChallenges: FamilyChallengeLedger? = null,
+    val audioReaders: List<BackupAudioReader> = emptyList()) {
     /** Run before exporting and before ANY database mutation. */
     fun validate(): FamilySnapshot = apply {
         require(schemaVersion in LEGACY_SCHEMA_VERSION..CURRENT_SCHEMA_VERSION) { "Unsupported family backup version." }
@@ -140,6 +147,13 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
             }
         }
         canonicalUuid(familyId); canonicalUuid(deviceId)
+        require(schemaVersion >= CHALLENGE_SCHEMA_VERSION || familyChallenges == null) {
+            "Earlier family snapshots cannot carry private challenges."
+        }
+        require(schemaVersion >= AUDIO_READER_SCHEMA_VERSION || (audioReaders.isEmpty() &&
+            tombstones.none { it.kind == SyncRecordKind.CHILD_AUDIO_READER })) {
+            "Earlier family snapshots cannot carry independent reader choices or deletions."
+        }
         require(sequence in 0..MAX_PORTABLE_SEQUENCE && createdAtMillis >= 0) {
             "Family revision clock is invalid or exhausted."
         }
@@ -151,7 +165,8 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
             memorizationPlans.size <= MAX_CHILDREN && passageAttempts.size <= MAX_RECORDS &&
             exerciseAttempts.size <= MAX_EXERCISE_ATTEMPTS && rewardDefinitions.size <= MAX_RECORDS &&
             rewardGrants.size <= MAX_RECORDS && rewardRedemptions.size <= MAX_RECORDS &&
-            rewardDecisions.size <= MAX_RECORDS && gardenCustomizations.size <= MAX_CHILDREN)
+            rewardDecisions.size <= MAX_RECORDS && gardenCustomizations.size <= MAX_CHILDREN &&
+            audioReaders.size <= MAX_CHILDREN)
         val childIds = children.map { canonicalUuid(it.id) }
         require(childIds.distinct().size == childIds.size) { "Duplicate child UUID." }
         val owners = childIds.toSet()
@@ -169,6 +184,14 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
             owner(it.childId)
             require(it.stamp.updatedAtMillis >= childrenById.getValue(it.childId).createdAtMillis)
             it.domainSettings()
+        }
+        require(audioReaders.map { it.childId }.distinct().size == audioReaders.size) { "Duplicate child reader choice." }
+        audioReaders.forEach {
+            owner(it.childId)
+            require(it.stamp.updatedAtMillis >= childrenById.getValue(it.childId).createdAtMillis)
+            ChildAudioReaderSelection(ChildId.parse(it.childId), requireNotNull(AudioReader.fromRef(it.readerRef)) {
+                "Unsupported parent audio reader choice."
+            }, Instant.ofEpochMilli(it.stamp.updatedAtMillis))
         }
         require(memorizationPlans.map { it.childId }.distinct().size == memorizationPlans.size)
         memorizationPlans.forEach {
@@ -357,7 +380,8 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
             if (it.kind in setOf(SyncRecordKind.ATTEMPT, SyncRecordKind.PASSAGE_ATTEMPT, SyncRecordKind.EXERCISE_ATTEMPT)) require(it.recordKey.length <= 128 &&
                 it.recordKey.none(Char::isISOControl))
             if (it.kind in setOf(SyncRecordKind.CHILD, SyncRecordKind.SESSION, SyncRecordKind.COMPANION,
-                    SyncRecordKind.CHILD_SETTINGS, SyncRecordKind.MEMORIZATION_PLAN, SyncRecordKind.GARDEN_CUSTOMIZATION)) {
+                    SyncRecordKind.CHILD_SETTINGS, SyncRecordKind.MEMORIZATION_PLAN, SyncRecordKind.GARDEN_CUSTOMIZATION,
+                    SyncRecordKind.CHILD_AUDIO_READER)) {
                 require(it.recordKey == it.childId)
             }
             if (it.kind in REWARD_UUID_KINDS) canonicalUuid(it.recordKey)
@@ -376,6 +400,24 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         require(exerciseAttempts.none { it.exerciseId in deletedExerciseIds }) { "A deleted exercise event cannot be resurrected." }
         val dead = tombstones.filter { it.kind == SyncRecordKind.CHILD }.map { it.childId }.toSet()
         require(childIds.none { it in dead }) { "A deleted UUID cannot be resurrected." }
+        familyChallenges?.let { ledger ->
+            require(ledger.familyId.toString() == familyId && ledger.challenges.all { it.ownerParentId == ledger.familyId }) {
+                "Private challenge consent belongs to another family authority."
+            }
+            require(ledger.deletedChildren.all { it.toString() in dead } &&
+                ledger.invitations.all { it.childId.toString() in owners && it.childId.toString() !in dead }) {
+                "Private challenge membership requires a current child profile; deleted aliases cannot return."
+            }
+            ledger.invitations.forEach { invite ->
+                require(invite.consentAt.toEpochMilli() >= childrenById.getValue(invite.childId.toString()).createdAtMillis)
+            }
+            ledger.validateAgainst(FamilyChallengeEvidenceStore(attempts.map { RecallEvidence(it.eventId,
+                ProgressKey(ChildId.parse(it.childId), AyahKey(it.surah, it.ayah)), it.recalledWithoutText,
+                it.connectedRecall, it.parentConfirmed, Instant.ofEpochMilli(it.occurredAtMillis)) },
+                passageAttempts.map { it.domainEvidence() }, rewardGrants.map { EarnedStarGrant(ChildId.parse(it.childId),
+                    it.recallEventId, AyahKey(it.surah, it.ayah), it.reviewAlgorithmVersion,
+                    Instant.ofEpochMilli(it.occurredAtMillis), it.creditedRecallCount) }))
+        }
         require(allStamps().all { it.counter <= sequence }) { "Snapshot sequence precedes a record revision." }
     }
 
@@ -414,17 +456,21 @@ data class FamilySnapshot(val schemaVersion: Int = CURRENT_SCHEMA_VERSION, val f
         journeys.map { it.stamp } + journeyItems.map { it.stamp } + habits.map { it.stamp } + companions.map { it.stamp } +
         childSettings.map { it.stamp } + memorizationPlans.map { it.stamp } + passageAttempts.map { it.stamp } +
         exerciseAttempts.map { it.stamp } + rewardDefinitions.map { it.stamp } + rewardGrants.map { it.stamp } +
-        rewardRedemptions.map { it.stamp } + rewardDecisions.map { it.stamp } + gardenCustomizations.map { it.stamp }
+        rewardRedemptions.map { it.stamp } + rewardDecisions.map { it.stamp } + gardenCustomizations.map { it.stamp } +
+        audioReaders.map { it.stamp }
 
     companion object {
         const val LEGACY_SCHEMA_VERSION = 1
         const val SETTINGS_SCHEMA_VERSION = 2
         const val PASSAGE_SCHEMA_VERSION = 3
         const val REWARD_SCHEMA_VERSION = 4
-        const val CURRENT_SCHEMA_VERSION = REWARD_SCHEMA_VERSION
+        const val CHALLENGE_SCHEMA_VERSION = 5
+        const val AUDIO_READER_SCHEMA_VERSION = 6
+        const val CURRENT_SCHEMA_VERSION = AUDIO_READER_SCHEMA_VERSION
         const val LEGACY_SYNC_KIND_COUNT = 9
         const val SETTINGS_SYNC_KIND_COUNT = 11
         const val PASSAGE_SYNC_KIND_COUNT = 13
+        const val REWARD_SYNC_KIND_COUNT = 18
         const val MAX_CHILDREN = 100
         const val MAX_RECORDS = 100_000
         const val MAX_EXERCISE_ATTEMPTS = 10_000

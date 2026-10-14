@@ -18,6 +18,8 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .brand { font-weight: 750; font-size: 1.2rem; text-decoration: none; }
 .brand span[aria-hidden] { font-size: 1.8rem; vertical-align: middle; }
 .language-switch { display: flex; gap: .5rem; }
+.language-switch > a { min-height: 48px; display: inline-flex; align-items: center; padding: .4rem .7rem; }
+h1[id] { scroll-margin-block-start: 1rem; }
 button { border: 1px solid #73968b; border-radius: .65rem; padding: .7rem 1rem; min-height: 48px; cursor: pointer; font-weight: 650; }
 .language-switch button { background: #fff; color: #173a32; }
 .language-switch button[aria-pressed="true"] { background: #173f34; color: #fff; border-color: #173f34; }

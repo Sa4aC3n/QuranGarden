@@ -1,0 +1,5 @@
+<resources>
+    <string name="reader_parent_title">قارئ التلاوة لـ %1$s</string>
+    <string name="reader_parent_body">يُحفظ اختيارك لهذا الطفل. تغيير القارئ يوقف التشغيل الحالي؛ اضغط تشغيل عندما تريد الاستماع.</string>
+    <string name="reader_unavailable">التلاوات غير متاحة الآن.</string>
+</resources>

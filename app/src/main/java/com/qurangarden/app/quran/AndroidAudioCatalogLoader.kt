@@ -2,6 +2,7 @@ package com.qurangarden.app.quran
 
 import android.content.res.AssetManager
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.core.audio.AudioReader
 import com.qurangarden.core.quran.AyahTiming
 import com.qurangarden.core.quran.AyahTimingValidator
 import com.qurangarden.core.quran.QuranCatalog
@@ -28,6 +29,10 @@ internal data class AudioChapterSource(
     val lastCanonicalEndMs: Long,
 )
 
+/** Picker discovery only; it contains no playable clips or claim that timing payloads passed. */
+internal data class AudioReaderInfo(val reader: AudioReader, val reciterName: String,
+    val rewaya: String, val sourceIdentity: String)
+
 internal class MappedAudioCatalog(
     val reciterName: String,
     val rewaya: String,
@@ -37,6 +42,7 @@ internal class MappedAudioCatalog(
     val reciterId: Long,
     val readId: Long,
     chapters: Map<Int, AudioChapterSource>,
+    val reader: AudioReader = AudioReader.DEFAULT,
 ) {
     private val byKey = Collections.unmodifiableMap(LinkedHashMap(clips))
     private val byChapter = Collections.unmodifiableMap(LinkedHashMap(chapters))
@@ -50,21 +56,12 @@ internal class AudioSourceException(val reason: AudioPlaybackError) : Exception(
 internal class AndroidAudioCatalogLoader(private val openAsset: (String) -> InputStream) {
     constructor(assets: AssetManager) : this({ path -> assets.open(path) })
 
-    fun load(quran: QuranCatalog): MappedAudioCatalog {
-        try {
-            val manifestBytes = readAsset("audio/mp3quran-manifest.json", 131_072)
-            val manifest = parseJson(manifestBytes) as? JSONObject
-                ?: fail(AudioPlaybackError.INVALID_MANIFEST)
-            requireSource(integer(manifest, "schemaVersion", AudioPlaybackError.INVALID_MANIFEST) == 1L, AudioPlaybackError.INVALID_MANIFEST)
-            requireSource(manifest.getString("sourceUrl") == "https://www.mp3quran.net", AudioPlaybackError.INVALID_MANIFEST)
-            val reciter = manifest.getJSONObject("reciter")
-            requireSource(integer(reciter, "id", AudioPlaybackError.INVALID_MANIFEST) > 0 &&
-                integer(reciter, "readId", AudioPlaybackError.INVALID_MANIFEST) > 0, AudioPlaybackError.INVALID_MANIFEST)
-            val name = reciter.getString("name")
-            val rewaya = reciter.getString("rewaya")
-            requireSource(name.isNotBlank() && rewaya.isNotBlank(), AudioPlaybackError.INVALID_MANIFEST)
-            val chapters = manifest.getJSONObject("chapters")
-            requireSource(chapters.length() == 114, AudioPlaybackError.INVALID_MANIFEST)
+    fun readerInfo(quran: QuranCatalog, reader: AudioReader = AudioReader.DEFAULT): AudioReaderInfo =
+        readSource { readManifest(quran, reader).first }
+
+    fun load(quran: QuranCatalog, reader: AudioReader = AudioReader.DEFAULT): MappedAudioCatalog =
+        readSource {
+            val (info, chapters) = readManifest(quran, reader)
             val clips = LinkedHashMap<AyahKey, AyahAudioClip>()
             val sources = LinkedHashMap<Int, AudioChapterSource>()
             quran.surahs.forEach { surah ->
@@ -75,7 +72,7 @@ internal class AndroidAudioCatalogLoader(private val openAsset: (String) -> Inpu
                 requireSource(chapter.getString("payloadFile") == payload, AudioPlaybackError.INVALID_MANIFEST)
                 val checksum = chapter.getString("sha256")
                 requireSource(checksum.matches(Regex("[0-9a-f]{64}")), AudioPlaybackError.INVALID_MANIFEST)
-                val bytes = readAsset("audio/$payload", 524_288)
+                val bytes = readAsset("${reader.assetRoot}/$payload", 524_288)
                 requireSource(sha256(bytes) == checksum, AudioPlaybackError.CHECKSUM_MISMATCH)
                 val rows = parseJson(bytes) as? JSONArray ?: fail(AudioPlaybackError.INVALID_TIMINGS)
                 val timings = (0 until rows.length()).map { index ->
@@ -97,8 +94,38 @@ internal class AndroidAudioCatalogLoader(private val openAsset: (String) -> Inpu
                     canonical.maxOf { it.endTimeMs })
             }
             requireSource(clips.size == quran.verseCount, AudioPlaybackError.INVALID_TIMINGS)
-            return MappedAudioCatalog(name, rewaya, "https://www.mp3quran.net", clips,
-                sha256(manifestBytes), integer(reciter, "id"), integer(reciter, "readId"), sources)
+            MappedAudioCatalog(info.reciterName, info.rewaya, "https://www.mp3quran.net", clips,
+                info.sourceIdentity, reader.reciterId, reader.readId, sources, reader)
+        }
+
+    private fun readManifest(quran: QuranCatalog, reader: AudioReader): Pair<AudioReaderInfo, JSONObject> {
+        val manifestBytes = readAsset("${reader.assetRoot}/mp3quran-manifest.json", 131_072)
+        val manifest = parseJson(manifestBytes) as? JSONObject ?: fail(AudioPlaybackError.INVALID_MANIFEST)
+        requireSource(integer(manifest, "schemaVersion", AudioPlaybackError.INVALID_MANIFEST) == 1L,
+            AudioPlaybackError.INVALID_MANIFEST)
+        requireSource(manifest.getString("sourceUrl") == "https://www.mp3quran.net", AudioPlaybackError.INVALID_MANIFEST)
+        val reciter = manifest.getJSONObject("reciter")
+        requireSource(integer(reciter, "id", AudioPlaybackError.INVALID_MANIFEST) == reader.reciterId &&
+            integer(reciter, "readId", AudioPlaybackError.INVALID_MANIFEST) == reader.readId,
+            AudioPlaybackError.INVALID_MANIFEST)
+        val name = reciter.getString("name")
+        val rewaya = reciter.getString("rewaya")
+        requireSource(name.isNotBlank() && rewaya.isNotBlank(), AudioPlaybackError.INVALID_MANIFEST)
+        val chapters = manifest.getJSONObject("chapters")
+        requireSource(chapters.length() == 114, AudioPlaybackError.INVALID_MANIFEST)
+        quran.surahs.forEach { surah ->
+            val chapter = chapters.getJSONObject(surah.number.toString())
+            requireSource(isPublisherMp3(chapter.getString("url")), AudioPlaybackError.INVALID_MANIFEST)
+            requireSource(chapter.getString("payloadFile") ==
+                "timings/${surah.number.toString().padStart(3, '0')}.json", AudioPlaybackError.INVALID_MANIFEST)
+            requireSource(chapter.getString("sha256").matches(Regex("[0-9a-f]{64}")), AudioPlaybackError.INVALID_MANIFEST)
+        }
+        return AudioReaderInfo(reader, name, rewaya, sha256(manifestBytes)) to chapters
+    }
+
+    private inline fun <T> readSource(block: () -> T): T {
+        try {
+            return block()
         } catch (exception: AudioSourceException) {
             throw exception
         } catch (_: FileNotFoundException) {

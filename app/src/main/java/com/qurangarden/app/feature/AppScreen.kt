@@ -29,6 +29,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.qurangarden.app.BuildConfig
 import com.qurangarden.app.R
 import com.qurangarden.app.ui.LocalQuranTypography
@@ -56,6 +59,8 @@ import java.time.format.FormatStyle
 /** Presentation only: source text, authorization, progress and scheduling live behind AppActions. */
 @Composable
 fun AppScreen(state: AppState, actions: AppActions) {
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val foreground = lifecycleState.isAtLeast(Lifecycle.State.STARTED)
     if (state.loading) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -122,8 +127,8 @@ fun AppScreen(state: AppState, actions: AppActions) {
                         Action(stringResource(R.string.f_open_child, child.name), !state.busy) { actions.selectChild(child.id) }
                     } }
                     else -> when (state.tab) {
-                        ChildTab.GARDEN -> GardenPage(state, actions)
-                        ChildTab.LEARN -> LearnPage(state, actions)
+                        ChildTab.GARDEN -> GardenPage(state, actions, foreground)
+                        ChildTab.LEARN -> LearnPage(state, actions, foreground)
                         ChildTab.REVIEW -> ReviewPage(state, actions)
                         ChildTab.ACHIEVEMENTS -> AchievementsPage(state, actions)
                         ChildTab.BAG -> BagPage(state, actions)
@@ -133,6 +138,12 @@ fun AppScreen(state: AppState, actions: AppActions) {
         }
     }
     if (state.gateAction != null) ParentGate(state, actions)
+    state.content.reviewedCard?.takeIf { it.scope.belongsTo(state, foreground) &&
+        state.sourceMeaningOverlay == null && state.content.guidedAudio == null && state.content.companion == null &&
+        state.content.journeyMeanings == null }?.let { card ->
+        ReviewedCardDialog(card, state.busy, actions::closeReviewedContent,
+            actions::acknowledgeReviewedCard, actions::selectReviewedCard)
+    }
     state.activeChildCreation?.let { request ->
         ChildOnboardingDialog(request, state.busy, state.catalog, actions,
             errorMessage = state.notice?.let { stringResource(it.title()) })
@@ -247,12 +258,18 @@ private fun PinSetup(state: AppState, actions: AppActions) {
 
 @Composable
 private fun ParentGate(state: AppState, actions: AppActions) {
-    var pin by remember(state.gateAction, state.securityEpoch, state.rewardConfirmation?.nonce) { mutableStateOf("") }
-    var checked by remember(state.gateAction, state.securityEpoch, state.rewardConfirmation?.nonce) { mutableStateOf(false) }
+    var pin by remember(state.gateAction, state.securityEpoch, state.rewardConfirmation?.nonce,
+        state.familyChallenges.confirmation?.nonce) { mutableStateOf("") }
+    var checked by remember(state.gateAction, state.securityEpoch, state.rewardConfirmation?.nonce,
+        state.familyChallenges.confirmation?.nonce) { mutableStateOf(false) }
     val passage = state.gateAction == GateAction.VERIFY_PASSAGE
     val reward = state.rewardConfirmation?.takeIf { it.gateAction == state.gateAction }
+    val challenge = state.familyChallenges.confirmation?.takeIf {
+        state.gateAction == GateAction.VERIFY_FAMILY_CHALLENGE && it.scope.childId.toString() == state.selectedChildId &&
+            it.scope.securityEpoch == state.securityEpoch
+    }
     val verify = state.gateAction != GateAction.OPEN_PARENT
-    val checkLabel = stringResource(if (reward != null) {
+    val checkLabel = stringResource(if (challenge != null) R.string.challenge_confirm_checked else if (reward != null) {
         if (reward.kind == ParentRewardDecisionKind.DELIVER) R.string.rewards_delivery_checked
         else R.string.rewards_approval_checked
     } else if (passage) {
@@ -261,7 +278,10 @@ private fun ParentGate(state: AppState, actions: AppActions) {
     AlertDialog(onDismissRequest = actions::closeGate, title = { Text(stringResource(R.string.f_parent_gate)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(if (reward != null) {
+                if (challenge != null) {
+                    state.child?.let { Text(stringResource(R.string.challenge_for_child, it.name)) }
+                    FamilyChallengeConfirmationDetails(challenge)
+                } else Text(stringResource(if (reward != null) {
                     if (reward.kind == ParentRewardDecisionKind.DELIVER) R.string.rewards_delivery_body
                     else R.string.rewards_approval_body
                 } else if (passage) R.string.passage_parent_body
@@ -299,9 +319,14 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
         item { ParentReportPanel(report, state.catalog) }
     }
     if (child != null) item { SelectedChildPlanSummary(state) }
+    if (state.selectedConfiguration != null) item { ParentAudioReaderPanel(state, actions::chooseAudioReader) }
     state.rewards?.takeIf { it.scope.childId.toString() == state.selectedChildId &&
         it.scope.securityEpoch == state.securityEpoch }?.let { rewards ->
         item { ParentRewardsPanel(rewards.copy(busy = state.busy), actions) }
+    }
+    state.familyChallenges.parent?.takeIf { it.scope.childId.toString() == state.selectedChildId &&
+        it.scope.securityEpoch == state.securityEpoch && it.scope == state.familyChallenges.scope }?.let { challenges ->
+        item { ParentFamilyChallengePanel(challenges.copyWithBusy(state.busy || state.familyChallenges.busy), actions) }
     }
     val review = state.review.takeIf { state.parentOpen && it.belongsTo(child?.id) }
     if (child != null && review != null) {
@@ -368,7 +393,7 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
 }
 
 @Composable
-private fun GardenPage(state: AppState, actions: AppActions) {
+private fun GardenPage(state: AppState, actions: AppActions, foreground: Boolean) {
     Page {
     item {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
@@ -381,11 +406,7 @@ private fun GardenPage(state: AppState, actions: AppActions) {
                     state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED }))
                 Text(stringResource(R.string.f_daily_plan, state.child?.dailyAyahs ?: 1))
                 state.child?.let { child ->
-                    val agePolicy = LearningAgePolicy.forAge(child.ageBand)
-                    Text(stringResource(R.string.age_learning_suggestion,
-                        agePolicy.suggestedSessionMinutes, agePolicy.suggestedNewAyahs))
-                    Text(stringResource(R.string.age_learning_parent_plan),
-                        style = MaterialTheme.typography.bodySmall)
+                    AgeSessionSuggestionPanel(child.ageBand)
                 }
                 SelectedChildPlanSummary(state)
                 state.session?.let { saved ->
@@ -403,11 +424,22 @@ private fun GardenPage(state: AppState, actions: AppActions) {
             actions.jumpToGardenAyah(overview.childId.toString(), state.securityEpoch, key)
         }, enabled = !state.busy, selectedDecoration = state.gardenCustomization?.selectedItem?.decoration)
     }
+    item { CurrentChildGardenMilestones(state, compact = true) }
     state.gardenCustomization?.let { customization -> item {
-        GardenCustomizationPanel(customization, state.securityEpoch, actions::chooseGardenCustomization, enabled = !state.busy)
+        GardenCustomizationPanel(customization, state.securityEpoch, actions::chooseGardenCustomization,
+            enabled = !state.busy, avatarRef = state.selectedConfiguration?.settings?.avatarRef,
+            avatarChildId = state.child?.id?.let(ChildId::parse),
+            showAvatarPreview = !state.readingPreferences.focusMode)
     } }
     item {
         JourneysPanel(state.content.journeys, actions::openJourney, actions::runJourneyStep, actions::openCompanion)
+    }
+    state.content.reviewedLibrary?.takeIf { it.scope.belongsTo(state, foreground) }?.let { library ->
+        item { ReviewedLibraryPanel(library, actions::openReviewedContent, enabled = !state.busy) }
+    }
+    state.familyChallenges.child?.takeIf { it.scope.childId.toString() == state.selectedChildId &&
+        it.scope.securityEpoch == state.securityEpoch && it.scope == state.familyChallenges.scope }?.let { challenges ->
+        item { ChildFamilyChallengePanel(challenges.copyWithBusy(state.busy || state.familyChallenges.busy), actions) }
     }
     if (state.profiles.size > 1) {
         item { Title(stringResource(R.string.f_choose_garden)) }
@@ -454,11 +486,14 @@ private fun JourneyMeaningsDialog(review: JourneyMeaningsPanelModel, busy: Boole
 }
 
 @Composable
-private fun LearnPage(state: AppState, actions: AppActions) {
+private fun LearnPage(state: AppState, actions: AppActions, foreground: Boolean) {
     var passagePicker by remember(state.selectedSurah, state.selectedChildId, state.securityEpoch) { mutableStateOf(false) }
     Page {
         val catalog = state.catalog
         if (catalog == null) { item { Panel(R.string.f_source_unavailable_title, R.string.f_source_unavailable_body) }; return@Page }
+        state.content.reviewedLibrary?.takeIf { it.scope.belongsTo(state, foreground) }?.let { library ->
+            item { ReviewedLibraryPanel(library, actions::openReviewedContent, enabled = !state.busy) }
+        }
         val selected = state.selectedSurah?.let(catalog::surah)
         if (selected == null) {
             item { Title(stringResource(R.string.f_learn_title)); Text(stringResource(R.string.f_learn_body)) }
@@ -531,7 +566,9 @@ private fun CompanionPage(state: AppState, actions: AppActions) {
     val companion = state.content.companion ?: return
     Page { item {
         CompanionPanel(companion, actions::playCompanion, actions::pauseCompanion,
-            actions::selectCompanionAyah, actions::setCompanionRepeatCount, actions::closeCompanion)
+            actions::selectCompanionAyah, actions::setCompanionRepeatCount, actions::closeCompanion,
+            actions::startPassiveListening, actions::pausePassiveListening, actions::resumePassiveListening,
+            actions::stopPassiveListening)
     } }
 }
 
@@ -723,6 +760,7 @@ private fun ReviewPriority.explanation(): Int = when (this) {
 @Composable
 private fun AchievementsPage(state: AppState, actions: AppActions) = Page {
     item { Panel(R.string.f_achievements_title, R.string.f_achievements_body) }
+    item { CurrentChildGardenMilestones(state) }
     val stable = state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED }
     item { Text(pluralStringResource(R.plurals.f_stable_count, stable, stable)) }
     if (state.gardenUnlocks.isEmpty()) item { Text(stringResource(R.string.f_no_achievements)) }
@@ -743,8 +781,12 @@ private fun BagPage(state: AppState, actions: AppActions) {
         state.gardenMap?.takeIf { it.childId.toString() == state.selectedChildId }?.let { overview ->
             item { GardenCollectionPanel(overview) }
         }
+        item { CurrentChildGardenMilestones(state) }
         state.gardenCustomization?.let { customization -> item {
-            GardenCustomizationPanel(customization, state.securityEpoch, actions::chooseGardenCustomization, enabled = !state.busy)
+            GardenCustomizationPanel(customization, state.securityEpoch, actions::chooseGardenCustomization,
+                enabled = !state.busy, avatarRef = state.selectedConfiguration?.settings?.avatarRef,
+                avatarChildId = state.child?.id?.let(ChildId::parse),
+                showAvatarPreview = !state.readingPreferences.focusMode)
         } }
         state.rewards?.takeIf { it.scope.childId.toString() == state.selectedChildId &&
             it.scope.securityEpoch == state.securityEpoch }?.let { rewards ->
@@ -826,6 +868,8 @@ private fun UiNotice.title() = when (this) {
     UiNotice.PASSAGE_NEEDS_PRACTICE -> R.string.passage_failure_saved
     UiNotice.REWARD_UNAVAILABLE -> R.string.rewards_unavailable
     UiNotice.CUSTOMIZATION_UNAVAILABLE -> R.string.garden_customization_save_unavailable
+    UiNotice.CHALLENGE_UNAVAILABLE -> R.string.challenge_unavailable
+    UiNotice.CHALLENGE_SHARING_DEFERRED -> R.string.challenge_sharing_deferred
 }
 private fun QgmmStep.title() = when (this) {
     QgmmStep.WHY -> R.string.f_step_why; QgmmStep.LISTEN -> R.string.f_step_listen; QgmmStep.SEE -> R.string.f_step_see

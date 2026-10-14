@@ -31,6 +31,7 @@ import com.qurangarden.core.learning.ParentRewardKind
 import com.qurangarden.core.learning.ParentRewardRedemptionStatus
 import com.qurangarden.core.learning.ParentRewards
 import com.qurangarden.core.learning.ParentRewardWallet
+import com.qurangarden.core.learning.GardenMilestoneCollection
 import com.qurangarden.core.model.ChildId
 import java.util.UUID
 
@@ -43,9 +44,11 @@ data class ParentRewardsPanelState(
     val wallet: ParentRewardWallet,
     val definitions: List<ParentRewardDefinition>,
     val busy: Boolean = false,
+    val milestones: GardenMilestoneCollection? = null,
 ) {
     init {
         require(wallet.childId == scope.childId && definitions.all { it.childId == scope.childId })
+        require(milestones == null || milestones.childId == scope.childId)
         require(definitions.distinctBy { it.id }.size == definitions.size)
     }
 }

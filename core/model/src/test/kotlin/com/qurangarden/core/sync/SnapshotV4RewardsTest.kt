@@ -38,7 +38,7 @@ class SnapshotV4RewardsTest {
     private fun approval() = BackupRewardDecision(approveId, child, requestId, "APPROVE", 300, null, stamp(300))
     private fun delivery() = BackupRewardDecision(deliverId, child, requestId, "DELIVER", 400, approveId, stamp(400))
     private fun cancellation() = BackupRewardDecision(cancelId, child, requestId, "CANCEL", 400, null, stamp(400))
-    private fun snapshot() = FamilySnapshot(familyId = family, deviceId = device, sequence = 20,
+    private fun snapshot() = FamilySnapshot(schemaVersion = 4, familyId = family, deviceId = device, sequence = 20,
         createdAtMillis = 500, children = listOf(BackupChild(child, "Fixture child", "AGES_7_TO_9", 10, 3, stamp())),
         progress = listOf(progress()), attempts = listOf(attempt()), sessions = emptyList(), unlocks = emptyList(),
         rewardDefinitions = listOf(definition()), rewardGrants = listOf(grant()))

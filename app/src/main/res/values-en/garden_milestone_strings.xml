@@ -1,0 +1,15 @@
+<resources>
+    <string name="garden_milestones_title">My garden milestones</string>
+    <string name="garden_milestones_basis">Milestones from verified recall stay with you after time away or a difficult review, without additional stars.</string>
+    <string name="garden_milestones_empty">Every ayah you learn is a step forward. Surah, juz and review milestones will appear here when their evidence is complete.</string>
+    <string name="garden_milestones_show_all">Show all milestones (%1$d)</string>
+    <string name="garden_milestones_close">Close</string>
+    <string name="garden_milestone_surah">Memorized Surah %1$s</string>
+    <string name="garden_milestone_surah_body">Verified recall covers every ayah. Keep caring for it with gentle review.</string>
+    <string name="garden_milestone_juz">Memorized Juz %1$d</string>
+    <string name="garden_milestone_juz_body">Verified recall covers every ayah within the original source boundaries.</string>
+    <string name="garden_milestone_review">%1$d verified due reviews</string>
+    <string name="garden_milestone_review_body">Care for what you learned, backed by saved results that do not multiply when you reopen the screen or sync.</string>
+    <string name="garden_milestone_activity">Verified learning on %1$d days</string>
+    <string name="garden_milestone_activity_body">Different activity days supported by separate results. They can be nonconsecutive, and time away never removes this milestone.</string>
+</resources>

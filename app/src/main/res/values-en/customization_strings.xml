@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="garden_customization_title">Choose your garden decoration</string>
-    <string name="garden_customization_basis">Choose from the decorations in your bag.</string>
+    <string name="garden_customization_title">Decorate your garden and avatar</string>
+    <string name="garden_customization_basis">Choose an earned decoration from your bag. Your choice appears in the garden and on your avatar.</string>
     <string name="garden_customization_selected">Selected decoration: %1$s</string>
-    <string name="garden_customization_no_selection">You have not chosen a garden decoration yet.</string>
+    <string name="garden_customization_no_selection">You have not chosen a decoration for your garden and avatar yet.</string>
     <string name="garden_customization_clear">No selected decoration</string>
     <string name="garden_customization_empty">Decorations you earn will appear here.</string>
     <string name="garden_customization_unavailable">The saved decoration is no longer available in your bag. Choose an available decoration or clear the selection.</string>
     <string name="garden_customization_save_unavailable">The decoration was not saved because its available items or saved date changed. Your latest choice is still shown; try again after checking the device date.</string>
+    <string name="earned_avatar_preview">Your avatar preview</string>
+    <string name="earned_avatar_description">%1$s avatar with earned decoration: %2$s</string>
 </resources>

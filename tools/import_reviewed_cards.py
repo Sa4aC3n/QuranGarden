@@ -29,7 +29,7 @@ MAX_TOTAL_EVIDENCE_BYTES = 32 * 1024 * 1024
 MAX_CARDS = 10_000
 REVIEW_SCOPES = {"source", "translation", "child_explanation", "practical_action", "age_band", "rights"}
 CARD_TYPES = {"QURAN", "HADITH", "SCHOLAR", "REFLECTION"}
-USES = {"WHY", "CLOSING", "VOCABULARY", "CHILD_MEANING"}
+USES = {"WHY", "CLOSING", "VOCABULARY", "CHILD_MEANING", "LESSON"}
 BASE_CARD_FIELDS = {"id", "type", "originalArabic", "englishTranslation", "sourceName", "sourceReference",
                     "sourceUrl", "childExplanationAr", "childExplanationEn", "ageBandMin", "ageBandMax",
                     "practicalActionAr", "practicalActionEn", "verificationStatus", "reviewer", "rights",
@@ -148,6 +148,7 @@ def validate_bundle(root: Path, body: bytes, require_year_library=False,
     total_evidence = 0
     why_count = 0
     age_coverage = set()
+    eligible_age_bands = set()
 
     def evidence_read(path):
         nonlocal total_evidence
@@ -188,6 +189,8 @@ def validate_bundle(root: Path, body: bytes, require_year_library=False,
         if "WHY" in uses:
             why_count += 1
             age_coverage.update(age for age in range(4, 100) if low <= age <= high)
+            eligible_age_bands.update(index for index, (band_low, band_high) in enumerate(
+                ((4, 6), (7, 9), (10, 12), (13, 99))) if low <= band_low and high >= band_high)
         refs = card["ayahReferences"]
         require(isinstance(refs, list) and len(refs) <= 286, "Card ayahReferences must be bounded")
         keys = []
@@ -245,6 +248,8 @@ def validate_bundle(root: Path, body: bytes, require_year_library=False,
     if require_year_library:
         require(why_count >= 365, "The release target requires at least 365 unique VERIFIED WHY cards")
         require(age_coverage == set(range(4, 100)), "The release library must cover every declared profile age band")
+        require(eligible_age_bands == set(range(4)),
+                "The release library requires an eligible whole-band WHY card for every profile age band")
     report = {"status": "SUPPLIED_HUMAN_RECORDS_VALIDATED", "cards": len(cards), "verifiedWhyCards": why_count,
               "meets365CardTarget": why_count >= 365, "contentVersion": library["contentVersion"],
               "languages": ["ar", "en"], "evidenceFiles": len(evidence), "evidenceBytes": total_evidence,

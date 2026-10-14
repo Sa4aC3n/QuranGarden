@@ -4,6 +4,7 @@ import com.qurangarden.core.learning.PassageRecallEvidence
 import com.qurangarden.core.learning.PassageRecallKind
 import com.qurangarden.core.learning.PassageRecallTarget
 import com.qurangarden.core.learning.RecallEvidence
+import com.qurangarden.core.learning.EarnedStarGrant
 import com.qurangarden.core.model.AyahKey
 import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.model.ProgressKey
@@ -38,6 +39,11 @@ class FamilyChallengeTest {
         event, owner, PassageRecallTarget(PassageRecallKind.CONTINUOUS, 1, 1, 3, 3),
         hiddenText = true, continuous = true, assisted = false, succeeded = true, parentConfirmed = true,
         occurredAt = at.plusSeconds(3))
+    /** Synthetic durable credit fixtures; actual application grants come only from ReviewEngine. */
+    private fun storedEvidence(recalls: List<RecallEvidence> = emptyList(),
+        passages: List<PassageRecallEvidence> = emptyList()) = FamilyChallengeEvidenceStore(recalls, passages,
+        recalls.mapIndexed { ordinal, recall -> EarnedStarGrant(recall.key.childId, recall.eventId,
+            recall.key.ayah, 1, recall.occurredAt, ordinal + 1) })
     private fun contributed() = FamilyChallenges.submitRecall(accepted(), actor, id(11), recall(), at.plusSeconds(4))
 
     @Test fun onlyOwnerInSameFamilyCanCreateUpdateInviteRevokeOrCancel() {
@@ -172,7 +178,7 @@ class FamilyChallengeTest {
         assertEquals(first.exits, second.exits)
         assertEquals(first.acceptances, second.acceptances)
         assertThrows(IllegalArgumentException::class.java) {
-            FamilyChallenges.privateProgress(first, actor, id(10), at.plusSeconds(4), FamilyChallengeEvidenceStore())
+            FamilyChallenges.privateProgress(first, actor, id(10), at.plusSeconds(4), storedEvidence())
         }
     }
 
@@ -184,7 +190,7 @@ class FamilyChallengeTest {
             FamilyChallenges.submitRecall(merged, actor, id(11), recall(), at.plusSeconds(4))
         }
         assertThrows(IllegalArgumentException::class.java) {
-            FamilyChallenges.privateProgress(merged, actor, id(10), at.plusSeconds(4), FamilyChallengeEvidenceStore())
+            FamilyChallenges.privateProgress(merged, actor, id(10), at.plusSeconds(4), storedEvidence())
         }
     }
 
@@ -192,11 +198,11 @@ class FamilyChallengeTest {
         val once = contributed()
         assertEquals(1, once.contributions.size)
         assertSame(once, FamilyChallenges.submitRecall(once, actor, id(11), recall(), at.plusSeconds(10)))
-        val board = FamilyChallenges.privateProgress(once, actor, id(10), at.plusSeconds(5), FamilyChallengeEvidenceStore(listOf(recall())))
+        val board = FamilyChallenges.privateProgress(once, actor, id(10), at.plusSeconds(5), storedEvidence(listOf(recall())))
         assertEquals(1, board.single().completed)
         assertEquals("Green Palm", board.single().alias)
         assertThrows(IllegalArgumentException::class.java) {
-            FamilyChallenges.privateProgress(once, actor, id(10), at.plusSeconds(5), FamilyChallengeEvidenceStore())
+            FamilyChallenges.privateProgress(once, actor, id(10), at.plusSeconds(5), storedEvidence())
         }
     }
 
@@ -225,7 +231,7 @@ class FamilyChallengeTest {
         }
         val once = FamilyChallenges.submitPassage(accepted(FamilyChallengeFocus.CONNECTED_PASSAGE), actor, id(11), passage(), at.plusSeconds(4))
         assertEquals(1, FamilyChallenges.privateProgress(once, parent, id(10), at.plusSeconds(5),
-            FamilyChallengeEvidenceStore(passages = listOf(passage()))).single().completed)
+            storedEvidence(passages = listOf(passage()))).single().completed)
     }
 
     @Test fun failedAssistedRevealedInterruptedAndUnconfirmedPassageCannotContribute() {
@@ -267,10 +273,10 @@ class FamilyChallengeTest {
         val ledger = contributed()
         listOf<FamilyChallengeActor>(actor.copy(childId = other), actor.copy(familyId = id(99)), parent.copy(parentId = id(99)))
             .forEach { outsider -> assertThrows(IllegalArgumentException::class.java) {
-                FamilyChallenges.privateProgress(ledger, outsider, id(10), at.plusSeconds(5), FamilyChallengeEvidenceStore(listOf(recall())))
+                FamilyChallenges.privateProgress(ledger, outsider, id(10), at.plusSeconds(5), storedEvidence(listOf(recall())))
             } }
         assertThrows(IllegalArgumentException::class.java) {
-            FamilyChallenges.privateProgress(invited(), actor, id(10), at.plusSeconds(2), FamilyChallengeEvidenceStore())
+            FamilyChallenges.privateProgress(invited(), actor, id(10), at.plusSeconds(2), storedEvidence())
         }
     }
 
@@ -280,7 +286,7 @@ class FamilyChallengeTest {
         ledger = FamilyChallenges.accept(ledger, actor.copy(childId = other), id(12), invite("Amber Tree", other, 12).code, at.plusSeconds(2), 3)
         val evidence = (1..5).map { recall("event-$it", time = at.plusSeconds(2L + it)) }
         evidence.forEach { ledger = FamilyChallenges.submitRecall(ledger, actor, id(11), it, it.occurredAt.plusSeconds(1)) }
-        val board = FamilyChallenges.privateProgress(ledger, parent, id(10), at.plusSeconds(9), FamilyChallengeEvidenceStore(evidence))
+        val board = FamilyChallenges.privateProgress(ledger, parent, id(10), at.plusSeconds(9), storedEvidence(evidence))
         assertEquals(listOf("Amber Tree", "Green Palm"), board.map { it.alias })
         assertEquals(listOf(0, 3), board.map { it.completed })
     }
@@ -289,16 +295,16 @@ class FamilyChallengeTest {
         val offline = contributed()
         val revoked = FamilyChallenges.revoke(accepted(), parent, FamilyChallengeExit(id(50), id(11), child,
             FamilyChallengeExitKind.REVOKED, at.plusSeconds(3), parent.parentId))
-        val merged = FamilyChallenges.merge(offline, revoked).validateAgainst(FamilyChallengeEvidenceStore(listOf(recall())))
+        val merged = FamilyChallenges.merge(offline, revoked).validateAgainst(storedEvidence(listOf(recall())))
         assertEquals(1, merged.contributions.size)
         assertEquals(FamilyChallengeMembershipStatus.REVOKED, merged.membership(id(11), at.plusSeconds(5)))
-        assertTrue(FamilyChallenges.privateProgress(merged, parent, id(10), at.plusSeconds(5), FamilyChallengeEvidenceStore(listOf(recall()))).isEmpty())
+        assertTrue(FamilyChallenges.privateProgress(merged, parent, id(10), at.plusSeconds(5), storedEvidence(listOf(recall()))).isEmpty())
     }
 
     @Test fun mergingCancelledOfflineContributionDoesNotCountEvidenceSubmittedAfterCancellation() {
         val cancelled = FamilyChallenges.cancel(accepted(), parent, FamilyChallengeCancellation(id(50), id(10), parent.parentId, at.plusSeconds(3)))
         val merged = FamilyChallenges.merge(contributed(), cancelled)
-        val board = FamilyChallenges.privateProgress(merged, parent, id(10), at.plusSeconds(5), FamilyChallengeEvidenceStore(listOf(recall())))
+        val board = FamilyChallenges.privateProgress(merged, parent, id(10), at.plusSeconds(5), storedEvidence(listOf(recall())))
         assertEquals(0, board.single().completed)
     }
 
@@ -323,7 +329,7 @@ class FamilyChallengeTest {
         assertEquals(at.plusSeconds(4), first.contributions.single().submittedAt)
         assertEquals(first.contributions, second.contributions)
         assertEquals(1, FamilyChallenges.privateProgress(first, parent, id(10), at.plusSeconds(7),
-            FamilyChallengeEvidenceStore(listOf(recall()))).single().completed)
+            storedEvidence(listOf(recall()))).single().completed)
     }
 
     @Test fun concurrentLocalAcceptancesChooseTheEarliestStartWithoutUndoingExit() {
@@ -362,21 +368,21 @@ class FamilyChallengeTest {
         val joined = accepted()
         assertEquals(FamilyChallengeMembershipStatus.INVITED, joined.membership(id(11), at.plusSeconds(1)))
         assertThrows(IllegalArgumentException::class.java) {
-            FamilyChallenges.privateProgress(joined, actor, id(10), at.plusSeconds(1), FamilyChallengeEvidenceStore())
+            FamilyChallenges.privateProgress(joined, actor, id(10), at.plusSeconds(1), storedEvidence())
         }
         val withContribution = contributed()
-        val store = FamilyChallengeEvidenceStore(listOf(recall()))
+        val store = storedEvidence(listOf(recall()))
         assertEquals(0, FamilyChallenges.privateProgress(withContribution, actor, id(10), at.plusSeconds(3), store).single().completed)
         assertEquals(1, FamilyChallenges.privateProgress(withContribution, actor, id(10), at.plusSeconds(4), store).single().completed)
     }
 
     @Test fun storesRejectAmbiguousEvidenceIdentityAndPayloadSubstitution() {
-        assertThrows(IllegalArgumentException::class.java) { FamilyChallengeEvidenceStore(listOf(recall(), recall())) }
+        assertThrows(IllegalArgumentException::class.java) { storedEvidence(listOf(recall(), recall())) }
         assertThrows(IllegalArgumentException::class.java) {
-            FamilyChallengeEvidenceStore(listOf(recall()), listOf(passage(event = recall().eventId)))
+            storedEvidence(listOf(recall()), listOf(passage(event = recall().eventId)))
         }
         assertThrows(IllegalArgumentException::class.java) {
-            contributed().validateAgainst(FamilyChallengeEvidenceStore(listOf(recall(owner = other))))
+            contributed().validateAgainst(storedEvidence(listOf(recall(owner = other))))
         }
     }
 

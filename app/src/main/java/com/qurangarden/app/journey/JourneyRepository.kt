@@ -135,6 +135,14 @@ class JourneyRepository(
     suspend fun acknowledge(key: JourneyKey, itemIndex: Int): DailyJourney =
         complete(key, itemIndex, useStoredRecall = false)
 
+    /** A displayed admitted record must still match the activity inside the transaction. */
+    suspend fun completeReviewedCard(key: JourneyKey, itemIndex: Int, contentId: String,
+        kind: JourneyStepKind, commitGuard: () -> Unit): DailyJourney {
+        require(contentId.isNotBlank() && kind in setOf(JourneyStepKind.WHY_CARD, JourneyStepKind.CLOSING_CARD))
+        return complete(key, itemIndex, useStoredRecall = false, reviewedCardId = contentId,
+            reviewedCardKind = kind, commitGuard = commitGuard)
+    }
+
     /** Passage activities require fresh typed proof; other recall steps use individual-ayah proof. */
     suspend fun completeFromStoredRecall(key: JourneyKey, itemIndex: Int): DailyJourney =
         complete(key, itemIndex, useStoredRecall = true)
@@ -217,12 +225,15 @@ class JourneyRepository(
     }
 
     private suspend fun complete(key: JourneyKey, itemIndex: Int, useStoredRecall: Boolean,
-        reviewedMeaningAyahs: List<AyahKey>? = null): DailyJourney =
+        reviewedMeaningAyahs: List<AyahKey>? = null, reviewedCardId: String? = null,
+        reviewedCardKind: JourneyStepKind? = null, commitGuard: () -> Unit = {}): DailyJourney =
         withContext(Dispatchers.IO) {
             database.withTransaction {
+                coroutineContext.ensureActive(); commitGuard()
                 val current = checkNotNull(read(key)) { "Journey no longer exists." }
                 val item = current.items.getOrNull(itemIndex)
                     ?: throw IllegalArgumentException("Journey step does not exist.")
+                if (reviewedCardId != null) require(item.contentId == reviewedCardId && item.kind == reviewedCardKind)
                 if (item.status == JourneyItemStatus.COMPLETED) return@withTransaction current
                 check(item.status == JourneyItemStatus.PENDING) { "Unavailable source/empty queue cannot be completed." }
                 check(current.currentItem?.index == itemIndex) { "Complete the current journey step first." }
@@ -259,6 +270,7 @@ class JourneyRepository(
                 val items = current.items.map { if (it.index == itemIndex) updated else it }
                 if (items.none { it.status == JourneyItemStatus.PENDING }) dao.completeJourney(
                     key.childId.toString(), key.localDate.toString(), key.type.name, at.toEpochMilli())
+                coroutineContext.ensureActive(); commitGuard()
                 checkNotNull(read(key))
             }
         }

@@ -1,0 +1,86 @@
+{
+  "checkedAtUtc": "2026-10-13T22:29:05.396151+00:00",
+  "scope": "additional-reader source integrity, lifecycle component and earned-avatar component checks; not Android/device acceptance",
+  "selectedReader": {
+    "stableRef": "sudais-54",
+    "readId": 54,
+    "timingChapters": 114,
+    "canonicalAyahs": 6236
+  },
+  "originalMisharyFilesUnchanged": 115,
+  "originalProvenanceRecordsUnchanged": 4,
+  "additionalArchivedFiles": 245,
+  "byteExactSelectedRuntimeFiles": 115,
+  "transportArchiveSha256": "b2d72236b5268d1a76d304fdbeffdb5a3f5b3fdd54f9250774f7394d5e949789",
+  "additionalRuntimeManifestSha256": "28c615bcb15c82c4cf2fca29bfaa8e6d120ffa63f3b641e42205a0212e53122b",
+  "sourceOnlyAcquisition": {
+    "commit": "dfbab6f109e92018ff8f9958d4607ec02e697f75",
+    "run": 38390808097,
+    "status": "success"
+  },
+  "standaloneKotlinJUnit": {
+    "sourcePreparation": {
+      "passed": 4,
+      "failed": 0
+    },
+    "earnedAvatar": {
+      "passed": 4,
+      "failed": 0
+    }
+  },
+  "python": {
+    "internalSourceContent": {
+      "passed": 28,
+      "failed": 0
+    },
+    "additionalReciterAcquisition": {
+      "passed": 21,
+      "failed": 0
+    }
+  },
+  "internalPreview": {
+    "officialPayloads": 462,
+    "audioTimingChapters": 228,
+    "audioReadIds": [
+      123,
+      54
+    ],
+    "status": "INTERNAL_PREVIEW_SOURCE_VERIFIED"
+  },
+  "readerResourceKeys": {
+    "values": [
+      "reader_parent_body",
+      "reader_parent_title",
+      "reader_unavailable"
+    ],
+    "values-ar": [
+      "reader_parent_body",
+      "reader_parent_title",
+      "reader_unavailable"
+    ],
+    "values-en": [
+      "reader_parent_body",
+      "reader_parent_title",
+      "reader_unavailable"
+    ]
+  },
+  "productionContentGate": "BLOCKED: four pending human reviews and missing daily-purpose library",
+  "recordingMp3ChecksumsVerified": false,
+  "humanEditorialApproval": false,
+  "androidCompilerMigrationLintCi": "pending root batch verification",
+  "installedDevicePlaybackOfflineAndTalkBackAcceptance": "not run",
+  "createdApkOrAab": false,
+  "sourceSha256": {
+    "core/model/src/main/kotlin/com/qurangarden/core/audio/AudioReader.kt": "517b9e2f039e249be20dd526794e29d3ff47a7d35aa861741b8ee35958853dbb",
+    "app/src/main/java/com/qurangarden/app/feature/AudioReaderPreparation.kt": "ca9726aa3c7114aeb1930164f19e4e02b7d0bc09eb2942980ab606570568cdf9",
+    "app/src/main/java/com/qurangarden/app/feature/ParentAudioReaderPanel.kt": "d0942361f508e228951e4012ac92540a0642b8b0ab8fe87c644e68ffc6972017",
+    "app/src/main/java/com/qurangarden/app/feature/ContentFeatureController.kt": "fc251b6594d50a11913aa2661c12ded323081859fa73507eb6a77ec5f4ab3753",
+    "app/src/main/java/com/qurangarden/app/feature/AppViewModel.kt": "29ff1a2bbfd01d3329f840fb31dd7236d2f37d77131f2fb49e90386e3d384a85",
+    "app/src/main/java/com/qurangarden/app/feature/EarnedAvatarAccessory.kt": "65fd274f0cebd45f661b45239385d3235c3800133686c63c8ca0d4a0dcdd6682",
+    "app/src/main/java/com/qurangarden/app/feature/EarnedChildAvatar.kt": "f9fa56aacd9c68373ce739cafc69af9484af011ad69fee0e92f8b6ed477dab63",
+    "tools/verify_internal_content.py": "01da5536eb6cae6ced1938b8f3e13209d8aebc3a1c6e980da5ea792be67b4d87",
+    "tools/tests/test_internal_content.py": "955732c2f2e5c856a211f8d67be13c0a951b43d6f98d427519d24edfb1656f1d",
+    "tools/acquire_additional_reciter.py": "5e7948ec59c8f3082902afc39191ac19a47997812cbcf3b9484bcf968d2e650e",
+    "tools/tests/test_additional_reciter_acquisition.py": "bdb07b45b271ae01dd0d1fb47acec82f2a0fb744cdbe38908858a4323c7f44ea"
+  }
+}

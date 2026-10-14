@@ -6,7 +6,7 @@
     <string name="challenge_child_audience">Only participants in this family can see aliases and progress. There is no public board.</string>
     <string name="challenge_parent_consent">Creating, inviting and managing participation need fresh parent PIN confirmation. A parent approves a private alias before inviting.</string>
     <string name="challenge_optional">Taking part is optional. You can decline or leave; your memorization achievements and rewards stay with you.</string>
-    <string name="challenge_verified_recall">Parent-confirmed recall</string>
+    <string name="challenge_verified_recall">Due ayah review credited after parent confirmation</string>
     <string name="challenge_connected_passage">Parent-confirmed connected passages</string>
     <string name="challenge_duration">Duration in days: %1$d</string>
     <string name="challenge_target_label">Verified practice goal</string>
@@ -38,4 +38,17 @@
     <string name="challenge_status_left">Child chose to leave</string>
     <string name="challenge_status_revoked">Parent ended participation</string>
     <string name="challenge_status_expired">Invitation expired</string>
+    <string name="challenge_alias_review">This alias needs your review after family profile changes. The shared board is held; you can end participation or create a new challenge with a private alias.</string>
+    <string name="challenge_alias_hidden">Your parent needs to review the alias before it is displayed. You can decline or leave at any time.</string>
+    <string name="challenge_alias_board_held">The family board is temporarily held until your parent reviews the aliases. Your progress is saved.</string>
+    <string name="challenge_confirm_create">I approve creating this optional challenge for my family with the displayed duration and goal.</string>
+    <string name="challenge_confirm_invite">I approve inviting this child to this challenge with the displayed alias and goal. The child can decline or leave; their identity is never public.</string>
+    <string name="challenge_confirm_goal">I approve changing the goal before any child joins. This does not change ayah memorization credit.</string>
+    <string name="challenge_confirm_revoke">I approve ending this child’s participation and withdrawing consent to display their alias on the challenge board. Memorization achievements are kept.</string>
+    <string name="challenge_confirm_cancel">I approve cancelling this private challenge. Memorization achievements and rewards are kept.</string>
+    <string name="challenge_goal_new">New goal per participant: %1$d</string>
+    <string name="challenge_confirm_checked">I reviewed and approve this action as the parent.</string>
+    <string name="challenge_for_child">Selected child: %1$s</string>
+    <string name="challenge_unavailable">The challenge, invitation or participation permission changed. Review the latest details and try again.</string>
+    <string name="challenge_sharing_deferred">Your learning and earned progress are saved. Family sharing is waiting for your parent to review; the board may not show your latest practice yet.</string>
 </resources>

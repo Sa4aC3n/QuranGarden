@@ -7,6 +7,7 @@ import com.qurangarden.core.model.ChildId
 import com.qurangarden.core.learning.QgmmStep
 import com.qurangarden.core.learning.MemorizationPlan
 import com.qurangarden.core.model.ChildSettings
+import com.qurangarden.core.audio.ChildAudioReaderSelection
 
 data class ChildRecord(
     val id: String,
@@ -28,10 +29,12 @@ data class ChildConfiguration(
     val child: ChildRecord,
     val settings: ChildSettings?,
     val plan: MemorizationPlan?,
+    val audioReaderSelection: ChildAudioReaderSelection? = null,
 ) {
     init {
         require(settings == null || settings.childId.toString() == child.id)
         require(plan == null || plan.childId.toString() == child.id)
+        require(audioReaderSelection == null || audioReaderSelection.childId.toString() == child.id)
     }
 }
 

@@ -41,8 +41,7 @@ internal class AudioDownloadStore(val directory: File) {
             mutex.withLock {
                 loadIfNeeded()
                 val records = transform(mutableState.value).toList()
-                check(records.size <= 114 && records.map { it.id }.toSet().size == records.size &&
-                    records.map { it.surah }.toSet().size == records.size) { "Duplicate download metadata." }
+                check(validRecordKeys(records)) { "Duplicate or excessive download metadata." }
                 if (records == mutableState.value) return@withLock records
                 if (!directory.isDirectory && !directory.mkdirs()) throw IOException("Cannot create recording storage.")
                 var stream: java.io.FileOutputStream? = null
@@ -96,10 +95,9 @@ internal class AudioDownloadStore(val directory: File) {
                 val root = tokener.nextValue() as? JSONObject ?: error("Invalid download metadata.")
                 check(tokener.nextClean() == '\u0000' && root.get("schemaVersion") == 1)
                 val rows = root.getJSONArray("records")
-                check(rows.length() <= 114)
+                check(rows.length() <= MAX_RECORDS)
                 (0 until rows.length()).map { decode(rows.getJSONObject(it)) }.also { decoded ->
-                    check(decoded.map { it.id }.toSet().size == decoded.size &&
-                        decoded.map { it.surah }.toSet().size == decoded.size)
+                    check(validRecordKeys(decoded))
                 }
             }
         } catch (exception: Exception) { throw IOException("Existing audio metadata is corrupt; consent is unavailable.", exception) }
@@ -147,6 +145,11 @@ internal class AudioDownloadStore(val directory: File) {
     }
 
     companion object {
+        private const val MAX_RECORDS = 228
+        private fun validRecordKeys(records: List<AudioDownloadRecord>): Boolean =
+            records.size <= MAX_RECORDS && records.map { it.id }.toSet().size == records.size &&
+                records.map { it.sourceIdentity to it.surah }.toSet().size == records.size
+
         private val instances = ConcurrentHashMap<String, AudioDownloadStore>()
         fun get(context: Context): AudioDownloadStore {
             val path = File(context.applicationContext.filesDir, "offline-audio")

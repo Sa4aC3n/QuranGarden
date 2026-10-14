@@ -2,6 +2,7 @@ package com.qurangarden.app.sync
 
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.qurangarden.app.data.ParentRewardSchema
+import com.qurangarden.app.data.FamilyChallengeSchema
 import com.qurangarden.core.sync.FamilySnapshot
 import java.util.UUID
 
@@ -32,7 +33,7 @@ object SyncSchema {
                 val row = if (operation == "DELETE") "OLD" else "NEW"
                 val child = table.child.replace("@", row)
                 val key = table.key.replace("@", row)
-                val timestamp = if (table.name in setOf("ayah_progress", "child_profiles", "child_settings", "memorization_plans", "parent_reward_definitions", "garden_customizations") && operation != "DELETE")
+                val timestamp = if (table.name in setOf("ayah_progress", "child_profiles", "child_settings", "memorization_plans", "parent_reward_definitions", "garden_customizations", "child_audio_readers") && operation != "DELETE")
                     "$row.updatedAtMillis" else """
                     MAX(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER),
                         ${if (table.name in setOf("passage_attempts", "exercise_attempts", "parent_reward_grants", "parent_reward_decisions") && operation != "DELETE") "$row.occurredAtMillis," else if (table.name == "parent_reward_redemptions" && operation != "DELETE") "$row.requestedAtMillis," else ""}
@@ -40,15 +41,27 @@ object SyncSchema {
                           WHERE kind = '${table.kind}' AND childId = $child AND recordKey = $key), 0))
                     """.trimIndent()
                 val deleted = if (operation == "DELETE") 1 else 0
+                // Replace the earlier trigger on reopen as well as on migration. A caller's
+                // INSERT OR ABORT / IGNORE policy overrides a trigger's OR REPLACE policy;
+                // use update-then-insert so replacing a journey never collides with its
+                // existing revision. This also works on Android 8's pre-UPSERT SQLite.
+                database.execSQL("DROP TRIGGER IF EXISTS qg_sync_${table.name}_${operation.lowercase()}")
                 database.execSQL("""
-                    CREATE TRIGGER IF NOT EXISTS qg_sync_${table.name}_${operation.lowercase()}
+                    CREATE TRIGGER qg_sync_${table.name}_${operation.lowercase()}
                     AFTER $operation ON ${table.name}
                     WHEN (SELECT suppressTracking FROM sync_identity WHERE id = 1) = 0
                     BEGIN
                       UPDATE sync_identity SET sequence = sequence + 1 WHERE id = 1;
-                      INSERT OR REPLACE INTO sync_revisions(kind, childId, recordKey, counter, deviceId, updatedAtMillis, deleted)
+                      UPDATE sync_revisions
+                      SET counter = (SELECT sequence FROM sync_identity WHERE id = 1),
+                          deviceId = (SELECT deviceId FROM sync_identity WHERE id = 1),
+                          updatedAtMillis = $timestamp, deleted = $deleted
+                      WHERE kind = '${table.kind}' AND childId = $child AND recordKey = $key;
+                      INSERT INTO sync_revisions(kind, childId, recordKey, counter, deviceId, updatedAtMillis, deleted)
                       SELECT '${table.kind}', $child, $key, sequence, deviceId, $timestamp, $deleted
-                      FROM sync_identity WHERE id = 1;
+                      FROM sync_identity WHERE id = 1
+                        AND NOT EXISTS(SELECT 1 FROM sync_revisions
+                          WHERE kind = '${table.kind}' AND childId = $child AND recordKey = $key);
                     END
                 """.trimIndent())
             }
@@ -58,7 +71,7 @@ object SyncSchema {
             val timestamp = when (table.name) {
                 "child_profiles" -> "MAX(source.createdAtMillis, source.updatedAtMillis)"
                 "ayah_progress" -> "source.updatedAtMillis"
-                "child_settings", "memorization_plans", "parent_reward_definitions", "garden_customizations" -> "source.updatedAtMillis"
+                "child_settings", "memorization_plans", "parent_reward_definitions", "garden_customizations", "child_audio_readers" -> "source.updatedAtMillis"
                 "recall_attempts", "passage_attempts", "exercise_attempts", "parent_reward_grants", "parent_reward_decisions" -> "source.occurredAtMillis"
                 "parent_reward_redemptions" -> "source.requestedAtMillis"
                 "session_state" -> "COALESCE(source.completedAtMillis, source.startedAtMillis)"
@@ -79,6 +92,7 @@ object SyncSchema {
             BEGIN SELECT RAISE(ABORT, 'Deleted child UUID cannot be reused'); END
         """.trimIndent())
         if (tableExists(database, "parent_reward_definitions")) ParentRewardSchema.installGuards(database)
+        FamilyChallengeSchema.initialize(database)
     }
 
     private fun tableExists(database: SupportSQLiteDatabase, name: String): Boolean =
@@ -106,5 +120,6 @@ object SyncSchema {
         Tracked("parent_reward_redemptions", "REWARD_REDEMPTION", "@.childId", "@.id", optionalInEarlierVersions = true),
         Tracked("parent_reward_decisions", "REWARD_DECISION", "@.childId", "@.id", optionalInEarlierVersions = true),
         Tracked("garden_customizations", "GARDEN_CUSTOMIZATION", "@.childId", "@.childId", optionalInEarlierVersions = true),
+        Tracked("child_audio_readers", "CHILD_AUDIO_READER", "@.childId", "@.childId", optionalInEarlierVersions = true),
     )
 }

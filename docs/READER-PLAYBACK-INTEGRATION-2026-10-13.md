@@ -1,0 +1,31 @@
+# Reader-aware playback and downloads — 13 October 2026
+
+This documents the approved additional-reader integration after the [source acquisition audit](ADDITIONAL-RECITER-PRE-AUDIT-2026-10-13.md). The root approved timed MP3Quran read 54 (Sudais) after the acquisition work. Source provenance, publisher permission, recording-byte integrity and human playback review are separate evidence; code and fixture tests cannot grant religious approval.
+
+The audio agent read the existing loader/player/download implementation and identified these concrete gaps before changing it: playback always loaded read 123, the worker loaded the default catalog regardless of consent metadata, download lookup and uniqueness used only surah, and pack estimates could mistake another reader's existing recording for an approved copy of the selected reader. The plan/API contract was sent to the root and source agent before audio edits. This durable document was written after those prepared audio edits; it does not claim an earlier file creation time.
+
+## Boundaries
+
+- `AudioReader` uses stable refs `mishary-123` and `sudais-54`. The original default asset root remains `audio`; the added read uses `audio/readers/read-54`. Loader paths come from this fixed enum, never arbitrary UI paths or URLs.
+- The loader requires both manifest reciter ID and timed-read ID to equal the selected reader. All 114 chapters, timing hashes, canonical positive ayahs and exact publisher clipping bounds remain required. A missing, changed or corrupt selected catalog fails closed; the player does not fall back to the other reader.
+- `AndroidAyahAudio.initialize(quran, reader)` stops and clears old playback/catalog before source IO. A selection generation rejects late results from an older reader, and release invalidates pending loads. Source selection/initialization never calls play.
+- Passive listening captures the reader in its process-only plan and lease. Its live pending request guard requires the same selected reader after IO. The service resolves only the captured plan reader, without accepting a reader/URL from an external controller. App recreation may preserve an existing finite lease only after matching its loaded child, reader and mode; no cursor or preference creates autoplay.
+- Parent reader selection is separate from the legacy child language/avatar settings row. The assigned storage/sync agent owns that migration and compatibility behavior. An old client updating legacy settings must not erase a new explicit reader choice.
+- Download consent and local MP3/partial paths retain their original schema and UUID identities. Source identity plus surah distinguishes recordings. Workers resolve the reader from the already approved record, independent of the current child or current picker. Complete files require the exact selected catalog identity, hashes and canonical duration.
+- Storage estimates reserve space for all unfinished approved recordings across readers. Only a recording from the same selected source identity can satisfy a newly requested chapter. Switching a picker is not download approval and must not start/resume work.
+
+The download integration is delegated to the audio download agent. The source/UI agent owns original Sudais assets, selection orchestration and source evidence. Root owns native CI and incremental checked publishing. The original requirements, spec, master prompt, default Mishary source bytes and previous sync/schema fixtures are not edited by this audio implementation.
+
+## Verification boundaries
+
+Prepared regressions retain existing test identities and add selected-root/ID validation, no fallback, corrupt selected timing rejection, old asynchronous load races, release during loading, wrong returned catalog identity, passive reader capture and live reader-change revocation. The old loader's artificial fixture ID `1` is changed to the approved default identity `123`; synthetic secular labels and intervals remain synthetic and no religious asset is changed.
+
+Android compilation/lint, recording download/playback and actual device reader switching remain pending native/device gates. No APK/AAB, new paid service, microphone access or automatic recording download is introduced.
+
+## Resumed reader ownership audit — 14 October 2026
+
+The resumed source audit found two remaining checks to strengthen before the reader batch's native verification: transport resume/reconnection compared the child but not the captured reader, and a detached service's periodic database check tested child existence only. Transport actions now require the same live child, reader and visible passive scope, and resume rechecks that scope and the exact lease after asynchronous controller connection. The service compares the persisted independent reader row during preparation, again after recording-file verification, and during its five-second owner checks. An absent legacy row means the original Mishary reader; an unknown stored reference is rejected. A changed or deleted owner stops the old finite lease and never creates another one. These checks supplement the controller's immediate stop before explicit parent source changes. Source parsing runs on the IO dispatcher.
+
+Cached standalone Kotlin/JUnit verification passed **38 passive policy/runtime/owner cases** (the 34 previous cases plus four ownership regressions). The bounded cross-reader download model retains its **17 passing cases**. Baseline source and no-APK workflow checks passed. The previously prepared download implementation and its 23 Android test sources compiled against cached actual Android SDK/WorkManager/Robolectric dependencies; that check did not execute the Android tests. New service/controller compilation and the complete native test suite still require root's source-only CI. Installed-device transport, screen-off behavior, original MP3 transfer and human playback approval remain separate acceptance work.
+
+A separate read-only review of the resumed owner checks, asynchronous transport, service preparation/monitoring and immutable approved-record download paths found no further actionable source issue. This is source review, not native compilation or device acceptance. Exact source hashes and check boundaries are recorded in [the verification receipt](READER-PLAYBACK-VERIFICATION-2026-10-14.json).

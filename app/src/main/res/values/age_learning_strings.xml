@@ -8,4 +8,11 @@
         <item quantity="one">%1$d passage to practice</item>
         <item quantity="other">%1$d passages to practice</item>
     </plurals>
+    <string name="age_learning_simple_instruction">اختر تدريبًا واحدًا، واطلب مساعدة ولي أمرك عندما تحتاج إليها.</string>
+    <string name="age_learning_independent_instruction">اختر التدريب المناسب لك، وراجع تصحيحك مع ولي أمرك.</string>
+    <string name="age_learning_apply_quantity">استخدام كمية البداية المناسبة للعمر</string>
+    <string name="age_learning_draft_only">هذا اقتراح للمسودة فقط. لا تتغير الخطة إلا بعد الحفظ.</string>
+    <string name="age_learning_show_practice">عرض كل أنواع التدريب</string>
+    <string name="age_learning_playback_simple">ابدأ بالتشغيل أو الإيقاف. افتح الإعدادات عندما تحتاج إلى تغيير التكرار.</string>
+    <string name="age_learning_show_audio_settings">فتح إعدادات الصوت والتكرار</string>
 </resources>

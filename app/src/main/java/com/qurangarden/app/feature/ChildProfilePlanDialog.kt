@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.qurangarden.app.R
 import com.qurangarden.app.data.ChildConfiguration
 import com.qurangarden.core.learning.MemorizationPlan
@@ -151,6 +150,8 @@ internal fun ChildIdentityFields(draft: ChildProfileDraft, enabled: Boolean) {
 @Composable
 internal fun ChildDailyQuantityFields(draft: ChildProfileDraft, enabled: Boolean) {
     EditorHeading(R.string.cp_daily_quantity)
+    AgeSessionSuggestionPanel(draft.age, enabled = enabled,
+        onApplySuggestedQuantity = { draft.quantity = it })
     Text(pluralStringResource(R.plurals.cp_daily_ayahs, draft.quantity, draft.quantity))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton({ draft.quantity-- }, enabled = enabled && draft.quantity > 1,
@@ -294,10 +295,12 @@ internal fun planDayNames(mask: Int): String {
 
 @Composable
 internal fun SelectedChildAvatar(state: AppState, modifier: Modifier = Modifier) {
-    val ref = state.selectedConfiguration?.settings?.avatarRef
-    val avatar = LocalChildAvatar.entries.firstOrNull { it.ref == ref } ?: LocalChildAvatar.SEEDLING
-    val description = stringResource(avatar.title)
-    Text(avatar.glyph, modifier.clearAndSetSemantics { contentDescription = description }, fontSize = 56.sp)
+    EarnedChildAvatar(
+        state.selectedConfiguration?.settings?.avatarRef,
+        state.child?.id?.let(ChildId::parse),
+        state.gardenCustomization,
+        modifier,
+    )
 }
 
 internal enum class LocalChildAvatar(val ref: String, val glyph: String, val title: Int) {

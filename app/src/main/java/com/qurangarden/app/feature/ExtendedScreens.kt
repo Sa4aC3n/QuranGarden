@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.qurangarden.app.R
 import com.qurangarden.app.ui.LocalQuranTypography
+import com.qurangarden.core.audio.AudioReader
 import com.qurangarden.core.downloads.AudioDownloadError
 import com.qurangarden.core.downloads.AudioDownloadStatus
 import com.qurangarden.core.downloads.AudioPackPlan
@@ -35,6 +36,7 @@ import com.qurangarden.core.journey.JourneyStepKind
 import com.qurangarden.core.journey.JourneyType
 import com.qurangarden.core.journey.JourneyUnavailableReason
 import com.qurangarden.core.model.AyahKey
+import com.qurangarden.app.quran.PassiveListeningState
 import com.qurangarden.core.reminders.HabitReminderSchedule
 import java.time.Instant
 import java.time.LocalDate
@@ -79,20 +81,28 @@ data class HabitAnchorsPanelModel(val anchors: List<HabitAnchorPanelModel> = emp
 data class CompanionPanelModel(val mode: CompanionMode, val targets: List<AyahKey>,
     val selectedIndex: Int, val sourceText: String? = null, val canPlay: Boolean = false,
     val playing: Boolean = false, val buffering: Boolean = false, val repeatCount: Int = 1,
-    val busy: Boolean = false, val audioError: Boolean = false)
+    val busy: Boolean = false, val audioError: Boolean = false,
+    val childId: String? = null, val securityEpoch: Int = 0,
+    val passiveListening: PassiveListeningState? = null)
 
 data class AudioSurahPanelModel(val number: Int, val name: String, val estimateBytes: Long)
 data class AudioDownloadItemPanelModel(val id: String, val surah: Int, val surahName: String,
     val status: AudioDownloadStatus, val downloadedBytes: Long, val totalBytes: Long?,
-    val wifiOnly: Boolean, val error: AudioDownloadError? = null)
+    val wifiOnly: Boolean, val error: AudioDownloadError? = null,
+    val reader: AudioReader? = null, val reciterName: String? = null, val estimateBytes: Long? = null)
 data class AudioDownloadsPanelModel(val choices: List<AudioSurahPanelModel> = emptyList(),
     val downloads: List<AudioDownloadItemPanelModel> = emptyList(), val reciterName: String? = null,
     val sourceAvailable: Boolean = false, val parentAuthorized: Boolean = false, val busy: Boolean = false,
-    val packs: List<AudioPackPlan> = emptyList(), val requestError: AudioDownloadError? = null)
+    val packs: List<AudioPackPlan> = emptyList(), val requestError: AudioDownloadError? = null,
+    val reader: AudioReader = AudioReader.DEFAULT, val consentScope: AudioDownloadConsentScope? = null)
 interface AudioDownloadPanelActions {
     fun requestParentAccess()
     fun requestDownload(surah: Int, wifiOnly: Boolean)
     fun requestDownloadPack(surahs: Set<Int>, wifiOnly: Boolean)
+    fun requestScopedDownload(scope: AudioDownloadConsentScope, surah: Int, wifiOnly: Boolean) =
+        requestDownload(surah, wifiOnly)
+    fun requestScopedDownloadPack(scope: AudioDownloadConsentScope, surahs: Set<Int>, wifiOnly: Boolean) =
+        requestDownloadPack(surahs, wifiOnly)
     fun pauseDownload(id: String)
     fun resumeDownload(id: String)
     fun retryDownload(id: String)
@@ -182,8 +192,9 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
                 }
             } else {
                 Text(stringResource(R.string.x_auth_signed_out))
+                Text(stringResource(R.string.x_auth_convert_guest_body))
                 ExtendedAction(stringResource(R.string.x_auth_sign_in), !model.busy) { signingIn = true }
-                ExtendedAction(stringResource(R.string.x_auth_sign_up), !model.busy) { signingUp = true }
+                ExtendedAction(stringResource(R.string.x_auth_convert_guest), !model.busy) { signingUp = true }
             }
         }
         if (model.parentAuthorized && model.localSettingsPresent && model.accountEmail == null) {
@@ -199,12 +210,13 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
         var password by remember(creating, securityEpoch) { mutableStateOf("") }
         var confirmation by remember(creating, securityEpoch) { mutableStateOf("") }
         var consent by remember(creating, securityEpoch) { mutableStateOf(false) }
+        var keepLocalFamily by remember(creating, securityEpoch) { mutableStateOf(false) }
         fun clearAndClose() {
-            email = ""; password = ""; confirmation = ""; consent = false
+            email = ""; password = ""; confirmation = ""; consent = false; keepLocalFamily = false
             signingIn = false; signingUp = false
         }
         AlertDialog(onDismissRequest = { clearAndClose() },
-            title = { Text(stringResource(if (creating) R.string.x_auth_sign_up else R.string.x_auth_sign_in)) },
+            title = { Text(stringResource(if (creating) R.string.x_auth_convert_guest else R.string.x_auth_sign_in)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.x_auth_parent_email_body))
@@ -219,6 +231,9 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
                     }
                     Text(stringResource(R.string.x_auth_consent_body))
                     LabelledCheckbox(consent, { consent = it }, stringResource(R.string.x_auth_consent), !model.busy)
+                    Text(stringResource(R.string.x_auth_convert_guest_body))
+                    LabelledCheckbox(keepLocalFamily, { keepLocalFamily = it },
+                        stringResource(R.string.x_auth_convert_guest_consent), !model.busy)
                 }
             },
             confirmButton = {
@@ -227,7 +242,7 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
                     val credential = password.toCharArray()
                     clearAndClose()
                     if (creating) actions.signUp(address, credential, true) else actions.signIn(address, credential, true)
-                }, Modifier.heightIn(min = 56.dp), enabled = !model.busy && email.isNotBlank() && consent &&
+                }, Modifier.heightIn(min = 56.dp), enabled = !model.busy && email.isNotBlank() && consent && keepLocalFamily &&
                     (if (creating) password.length >= 12 && password == confirmation else password.isNotEmpty())) {
                     Text(stringResource(if (creating) R.string.x_auth_sign_up else R.string.x_auth_sign_in))
                 }
@@ -527,7 +542,11 @@ private fun HabitReminderNotice.habitMessage() = when (this) {
 
 @Composable
 fun CompanionPanel(model: CompanionPanelModel, onPlay: () -> Unit, onPause: () -> Unit,
-    onSelectAyah: (Int) -> Unit, onSetRepeatCount: (Int) -> Unit, onClose: () -> Unit) {
+    onSelectAyah: (Int) -> Unit, onSetRepeatCount: (Int) -> Unit, onClose: () -> Unit,
+    onStartPassive: (String, Int, Int) -> Unit = { _, _, _ -> },
+    onPausePassive: (String, Int) -> Unit = { _, _ -> },
+    onResumePassive: (String, Int) -> Unit = { _, _ -> },
+    onStopPassive: (String, Int) -> Unit = { _, _ -> }) {
     ExtendedCard {
         ExtendedTitle(stringResource(if (model.mode == CompanionMode.BEDTIME) R.string.x_companion_bedtime else R.string.x_companion_day))
         Text(stringResource(R.string.x_companion_body))
@@ -555,17 +574,18 @@ fun CompanionPanel(model: CompanionPanelModel, onPlay: () -> Unit, onPause: () -
         ExtendedAction(stringResource(R.string.x_companion_next), !model.busy && model.selectedIndex < model.targets.lastIndex) {
             onSelectAyah(model.selectedIndex + 1)
         }
+        PassiveListeningPanel(model, onStartPassive, onPausePassive, onResumePassive, onStopPassive)
         ExtendedAction(stringResource(R.string.x_companion_close), !model.busy, onClose)
     }
 }
 
 @Composable
 fun AudioDownloadsPanel(model: AudioDownloadsPanelModel, securityEpoch: Int, actions: AudioDownloadPanelActions) {
-    var choosing by remember(securityEpoch) { mutableStateOf(false) }
-    var pending by remember(securityEpoch) { mutableStateOf<AudioSurahPanelModel?>(null) }
-    var pendingPolicyId by remember(securityEpoch) { mutableStateOf<String?>(null) }
-    var deleting by remember(securityEpoch) { mutableStateOf<AudioDownloadItemPanelModel?>(null) }
-    val availableChoices = model.choices.filter { choice -> model.downloads.none { it.surah == choice.number } }
+    var choosing by remember(securityEpoch, model.reader, model.consentScope) { mutableStateOf(false) }
+    var pending by remember(securityEpoch, model.reader, model.consentScope) { mutableStateOf<AudioSurahPanelModel?>(null) }
+    var pendingPolicyId by remember(securityEpoch, model.reader, model.consentScope) { mutableStateOf<String?>(null) }
+    var deleting by remember(securityEpoch, model.reader, model.consentScope) { mutableStateOf<AudioDownloadItemPanelModel?>(null) }
+    val availableChoices = model.choices.filter { choice -> model.downloads.none { it.surah == choice.number && it.reader == model.reader } }
     ExtendedCard {
         ExtendedTitle(stringResource(R.string.x_downloads_title))
         Text(stringResource(R.string.x_downloads_body))
@@ -576,6 +596,7 @@ fun AudioDownloadsPanel(model: AudioDownloadsPanelModel, securityEpoch: Int, act
         model.downloads.forEach { item ->
             HorizontalDivider()
             Text(item.surahName, style = MaterialTheme.typography.titleMedium)
+            item.reciterName?.let { Text(stringResource(R.string.f_audio_reciter, it)) }
             Text(stringResource(item.status.title()))
             if (item.totalBytes != null && item.totalBytes > 0) {
                 Text(stringResource(R.string.x_download_bytes, fileSize(item.downloadedBytes), fileSize(item.totalBytes)))
@@ -596,7 +617,8 @@ fun AudioDownloadsPanel(model: AudioDownloadsPanelModel, securityEpoch: Int, act
                     ExtendedAction(stringResource(if (item.wifiOnly) R.string.x_download_allow_mobile else R.string.x_download_use_wifi), !model.busy) {
                         if (item.wifiOnly) {
                             pendingPolicyId = item.id
-                            pending = model.choices.firstOrNull { it.number == item.surah }
+                            pending = AudioSurahPanelModel(item.surah, item.surahName,
+                                item.estimateBytes ?: model.choices.firstOrNull { it.number == item.surah }?.estimateBytes ?: 0L)
                         }
                         else actions.setWifiOnly(item.id, true)
                     }
@@ -625,12 +647,15 @@ fun AudioDownloadsPanel(model: AudioDownloadsPanelModel, securityEpoch: Int, act
             }
         }, confirmButton = {}, dismissButton = { TextButton({ choosing = false }, Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.f_cancel)) } })
     pending?.takeIf { model.parentAuthorized }?.let { choice ->
-        var wifiOnly by remember(choice.number, securityEpoch) { mutableStateOf(true) }
-        var consent by remember(choice.number, securityEpoch) { mutableStateOf(false) }
+        var wifiOnly by remember(choice.number, securityEpoch, model.reader, model.consentScope) { mutableStateOf(true) }
+        var consent by remember(choice.number, securityEpoch, model.reader, model.consentScope) { mutableStateOf(false) }
         AlertDialog(onDismissRequest = { pending = null; pendingPolicyId = null }, title = { Text(stringResource(
             if (pendingPolicyId == null) R.string.x_download_confirm_title else R.string.x_download_network_title, choice.name)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val sourceName = pendingPolicyId?.let { id -> model.downloads.firstOrNull { it.id == id }?.reciterName }
+                        ?: model.reciterName
+                    sourceName?.let { Text(stringResource(R.string.f_audio_reciter, it)) }
                     Text(stringResource(R.string.x_download_confirm_body))
                     Text(stringResource(R.string.x_download_estimate, fileSize(choice.estimateBytes)))
                     LabelledCheckbox(wifiOnly, { wifiOnly = it }, stringResource(R.string.x_download_wifi_only), !model.busy)
@@ -640,8 +665,11 @@ fun AudioDownloadsPanel(model: AudioDownloadsPanelModel, securityEpoch: Int, act
             }, confirmButton = {
                 TextButton({
                     val policyId = pendingPolicyId
-                    if (policyId == null) actions.requestDownload(choice.number, wifiOnly)
-                    else actions.setWifiOnly(policyId, wifiOnly)
+                    if (policyId == null) {
+                        val consentScope = model.consentScope
+                        if (consentScope != null) actions.requestScopedDownload(consentScope, choice.number, wifiOnly)
+                        else actions.requestDownload(choice.number, wifiOnly)
+                    } else actions.setWifiOnly(policyId, wifiOnly)
                     pending = null
                     pendingPolicyId = null
                 }, enabled = !model.busy && consent, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(
@@ -650,7 +678,10 @@ fun AudioDownloadsPanel(model: AudioDownloadsPanelModel, securityEpoch: Int, act
     }
     deleting?.takeIf { model.parentAuthorized }?.let { item ->
         AlertDialog(onDismissRequest = { deleting = null }, title = { Text(stringResource(R.string.x_download_delete_title, item.surahName)) },
-            text = { Text(stringResource(R.string.x_download_delete_body)) },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item.reciterName?.let { Text(stringResource(R.string.f_audio_reciter, it)) }
+                Text(stringResource(R.string.x_download_delete_body))
+            } },
             confirmButton = { TextButton({ actions.deleteDownload(item.id); deleting = null }, Modifier.heightIn(min = 56.dp), enabled = !model.busy) {
                 Text(stringResource(R.string.x_download_delete))
             } }, dismissButton = { TextButton({ deleting = null }, Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.f_cancel)) } })
@@ -661,7 +692,7 @@ private enum class BackupSecretPurpose { EXPORT, IMPORT, SYNC }
 
 @Composable
 fun FamilyBackupSyncPanel(model: BackupSyncPanelModel, securityEpoch: Int, actions: BackupSyncPanelActions) {
-    var secretPurpose by remember(securityEpoch) { mutableStateOf<BackupSecretPurpose?>(null) }
+    var secretPurpose by remember(securityEpoch, model.accountEmail) { mutableStateOf<BackupSecretPurpose?>(null) }
     ExtendedCard {
         ExtendedTitle(stringResource(R.string.x_backup_title))
         Text(stringResource(R.string.x_backup_body))
@@ -681,6 +712,7 @@ fun FamilyBackupSyncPanel(model: BackupSyncPanelModel, securityEpoch: Int, actio
             } else if (model.accountEmail == null) {
                 Text(stringResource(R.string.x_sync_account_required))
             } else {
+                if (model.lastSyncedAt == null) Text(stringResource(R.string.x_sync_first_use_body))
                 ExtendedAction(stringResource(R.string.x_sync_now), !model.busy && model.syncStatus != SyncPanelStatus.SYNCING) {
                     secretPurpose = BackupSecretPurpose.SYNC
                 }
@@ -690,11 +722,18 @@ fun FamilyBackupSyncPanel(model: BackupSyncPanelModel, securityEpoch: Int, actio
     secretPurpose?.takeIf { model.parentAuthorized }?.let { purpose ->
         var passphrase by remember(purpose, securityEpoch) { mutableStateOf("") }
         var confirmation by remember(purpose, securityEpoch) { mutableStateOf("") }
-        fun clearAndClose() { passphrase = ""; confirmation = ""; secretPurpose = null }
+        var familyConfirmed by remember(purpose, securityEpoch, model.accountEmail) { mutableStateOf(false) }
+        fun clearAndClose() { passphrase = ""; confirmation = ""; familyConfirmed = false; secretPurpose = null }
         AlertDialog(onDismissRequest = { clearAndClose() }, title = { Text(stringResource(purpose.title())) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(if (purpose == BackupSecretPurpose.EXPORT) R.string.x_passphrase_create_body else R.string.x_passphrase_unlock_body))
+                    if (purpose == BackupSecretPurpose.SYNC) {
+                        model.accountEmail?.let { Text(stringResource(R.string.x_auth_signed_in, it)) }
+                        Text(stringResource(R.string.x_sync_confirm_family_body))
+                        LabelledCheckbox(familyConfirmed, { familyConfirmed = it },
+                            stringResource(R.string.x_sync_confirm_family_consent), !model.busy)
+                    }
                     SecretField(passphrase, { passphrase = it }, R.string.x_passphrase, !model.busy)
                     if (purpose == BackupSecretPurpose.EXPORT) SecretField(confirmation, { confirmation = it }, R.string.x_passphrase_confirm, !model.busy)
                 }
@@ -707,7 +746,8 @@ fun FamilyBackupSyncPanel(model: BackupSyncPanelModel, securityEpoch: Int, actio
                         BackupSecretPurpose.IMPORT -> actions.selectEncryptedBackup(secret)
                         BackupSecretPurpose.SYNC -> actions.syncNow(secret)
                     }
-                }, enabled = !model.busy && passphrase.length >= 12 && (purpose != BackupSecretPurpose.EXPORT || passphrase == confirmation),
+                }, enabled = !model.busy && passphrase.length >= 12 && (purpose != BackupSecretPurpose.EXPORT || passphrase == confirmation) &&
+                    (purpose != BackupSecretPurpose.SYNC || familyConfirmed),
                     modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(purpose.action())) }
             }, dismissButton = { TextButton({ clearAndClose() }, Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.f_cancel)) } })
     }
@@ -840,7 +880,7 @@ private fun SyncPanelStatus.title() = when (this) {
 private fun BackupPanelError.message() = when (this) {
     BackupPanelError.INVALID_PASSPHRASE -> R.string.x_backup_passphrase_error
     BackupPanelError.INVALID_FILE -> R.string.x_backup_invalid_error
-    BackupPanelError.WRONG_FAMILY -> R.string.x_backup_family_error
+    BackupPanelError.WRONG_FAMILY -> R.string.x_sync_account_family_error
     BackupPanelError.COLLISION -> R.string.x_backup_collision_error
     BackupPanelError.NETWORK -> R.string.x_download_network_error
     BackupPanelError.AUTHORIZATION -> R.string.x_backup_auth_error

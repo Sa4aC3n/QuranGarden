@@ -13,6 +13,7 @@ import com.qurangarden.app.quran.AndroidAudioCatalogLoader
 import com.qurangarden.app.quran.AndroidQuranProvider
 import com.qurangarden.app.quran.MappedAudioCatalog
 import com.qurangarden.app.quran.QuranLoadResult
+import com.qurangarden.core.audio.AudioReader
 import com.qurangarden.core.downloads.AudioDownloadError
 import com.qurangarden.core.downloads.AudioDownloadRecord
 import com.qurangarden.core.downloads.AudioDownloadStatus
@@ -37,32 +38,52 @@ class AudioDownloads internal constructor(
     private val catalogLoader: suspend () -> MappedAudioCatalog,
     private val availableStorageBytes: (File) -> Long,
     private val scheduleNext: suspend () -> Unit,
+    private val readerCatalogLoader: (suspend (AudioReader) -> MappedAudioCatalog)? = null,
+    private val cancelScheduled: suspend (String) -> Unit = { id ->
+        AudioDownloadScheduler.cancel(context.applicationContext, id)
+    },
 ) {
     constructor(context: Context, parentIsAuthorized: () -> Boolean) : this(
         context, parentIsAuthorized,
         { loadDownloadCatalog(context.applicationContext) },
         { directory -> StatFs(directory.absolutePath).availableBytes },
         { AudioDownloadScheduler.startNext(context.applicationContext, AudioDownloadStore.get(context)) },
+        { reader -> loadDownloadCatalog(context.applicationContext, reader) },
     )
     private val appContext = context.applicationContext
     private val store = AudioDownloadStore.get(appContext)
     private val commands = Mutex()
-    private var catalog: MappedAudioCatalog? = null
+    private var activeReader = AudioReader.DEFAULT
+    private val catalogs = mutableMapOf<AudioReader, MappedAudioCatalog>()
     val state: StateFlow<List<AudioDownloadRecord>> = store.state
 
     /** Reads local metadata and bundled sources only; it never creates, resumes or fetches a download. */
-    suspend fun initialize() = withContext(Dispatchers.IO) {
-        store.initialize()
-        catalog = catalogLoader()
+    suspend fun initialize(reader: AudioReader = AudioReader.DEFAULT) = initializeSource(reader, null)
+
+    /** The foreground source owner may share its already checked immutable catalog. */
+    internal suspend fun initialize(reader: AudioReader, prepared: MappedAudioCatalog) =
+        initializeSource(reader, prepared)
+
+    private suspend fun initializeSource(reader: AudioReader, prepared: MappedAudioCatalog?) = commands.withLock {
+        withContext(Dispatchers.IO) {
+            store.initialize()
+            if (prepared != null) {
+                requireCatalogReader(prepared, reader)
+                catalogs[reader] = prepared
+            }
+            catalogFor(reader)
+            activeReader = reader
+        }
     }
 
     /** A range of ayahs should pass its surah number: the publisher's complete original chapter is stored. */
-    suspend fun request(surahs: Set<Int>, wifiOnly: Boolean = true): List<AudioDownloadRecord> = commands.withLock {
+    suspend fun request(surahs: Set<Int>, wifiOnly: Boolean = true,
+        reader: AudioReader? = null): List<AudioDownloadRecord> = commands.withLock {
         authorize()
         if (surahs.isEmpty() || surahs.size > 114 || surahs.any { it !in 1..114 }) {
             throw AudioDownloadException(AudioDownloadError.SOURCE_UNAVAILABLE)
         }
-        val source = catalog ?: catalogLoader().also { catalog = it }
+        val source = catalogFor(reader ?: activeReader)
         val estimates = surahs.associateWith { surah ->
             val chapter = source.chapter(surah) ?: throw AudioDownloadException(AudioDownloadError.SOURCE_UNAVAILABLE)
             AudioDownloadRules.estimateBytes(chapter.lastCanonicalEndMs)
@@ -72,7 +93,7 @@ class AudioDownloads internal constructor(
             authorize()
             // Budget the complete approved queue before writing any new consent. Actual publisher
             // lengths are checked again by each worker; estimates cannot guarantee disk capacity.
-            val required = AudioPackPlanning.requiredFreeBytes(records, estimates)
+            val required = AudioPackPlanning.requiredFreeBytes(records, estimates, source.sourceIdentity)
             val storagePath = if (store.directory.isDirectory) store.directory else appContext.filesDir
             if (required > 0 && availableStorageBytes(storagePath) < required) {
                 throw AudioDownloadException(AudioDownloadError.INSUFFICIENT_STORAGE)
@@ -81,7 +102,7 @@ class AudioDownloads internal constructor(
             val updated = records.toMutableList()
             for (surah in surahs.sorted()) {
                 val chapter = source.chapter(surah) ?: throw AudioDownloadException(AudioDownloadError.SOURCE_UNAVAILABLE)
-                val existing = records.firstOrNull { it.surah == surah }
+                val existing = records.firstOrNull { it.surah == surah && it.sourceIdentity == source.sourceIdentity }
                 if (existing != null) {
                     if (!existing.matches(source)) throw AudioDownloadException(AudioDownloadError.SOURCE_CHANGED)
                     requested += existing
@@ -134,7 +155,7 @@ class AudioDownloads internal constructor(
             authorize()
             current.copy(status = AudioDownloadStatus.DELETING, transferGeneration = current.transferGeneration + 1)
         }
-        AudioDownloadScheduler.cancel(appContext, id)
+        cancelScheduled(id)
         store.withTransferLock(id) {
             withContext(Dispatchers.IO) {
                 listOf(store.partialFile(record), store.completeFile(record)).forEach { file ->
@@ -148,7 +169,8 @@ class AudioDownloads internal constructor(
 
     private suspend fun command(id: String, transform: (AudioDownloadRecord) -> AudioDownloadRecord) = commands.withLock {
         authorize()
-        val source = catalog ?: catalogLoader().also { catalog = it }
+        val approved = store.record(id) ?: return@withLock
+        val source = catalogFor(approvedDownloadReader(approved))
         var changed = false
         store.update(id) { record ->
             authorize()
@@ -156,11 +178,25 @@ class AudioDownloads internal constructor(
             transform(record).also { changed = it != record }
         }
         if (changed) {
-            AudioDownloadScheduler.cancel(appContext, id)
+            cancelScheduled(id)
             // The old HTTP read is bounded by its timeout; a new generation never shares its file handle.
             store.withTransferLock(id) { }
         }
         scheduleNext()
+    }
+
+    private suspend fun catalogFor(reader: AudioReader): MappedAudioCatalog = catalogs[reader] ?: run {
+        val source = readerCatalogLoader?.invoke(reader)
+            ?: if (reader == AudioReader.DEFAULT) catalogLoader()
+            else throw AudioDownloadException(AudioDownloadError.SOURCE_UNAVAILABLE)
+        requireCatalogReader(source, reader)
+        source.also { catalogs[reader] = it }
+    }
+
+    private fun requireCatalogReader(source: MappedAudioCatalog, reader: AudioReader) {
+        if (source.reader != reader || source.reciterId != reader.reciterId || source.readId != reader.readId) {
+            throw AudioDownloadException(AudioDownloadError.SOURCE_CHANGED)
+        }
     }
 
     private fun authorize() {
@@ -168,12 +204,18 @@ class AudioDownloads internal constructor(
     }
 }
 
-internal suspend fun loadDownloadCatalog(context: Context): MappedAudioCatalog = withContext(Dispatchers.IO) {
+internal suspend fun loadDownloadCatalog(context: Context,
+    reader: AudioReader = AudioReader.DEFAULT): MappedAudioCatalog = withContext(Dispatchers.IO) {
     val quran = AndroidQuranProvider(context.assets).load() as? QuranLoadResult.Available
         ?: throw AudioDownloadException(AudioDownloadError.SOURCE_UNAVAILABLE)
-    try { AndroidAudioCatalogLoader(context.assets).load(quran.catalog) }
+    try { AndroidAudioCatalogLoader(context.assets).load(quran.catalog, reader) }
     catch (_: Exception) { throw AudioDownloadException(AudioDownloadError.SOURCE_UNAVAILABLE) }
 }
+
+/** Legacy metadata is preserved, but an unregistered reader never acquires network authorization. */
+internal fun approvedDownloadReader(record: AudioDownloadRecord): AudioReader =
+    AudioReader.fromReadId(record.readId)?.takeIf { it.reciterId == record.reciterId }
+        ?: throw AudioDownloadException(AudioDownloadError.SOURCE_UNAVAILABLE)
 
 internal fun AudioDownloadRecord.matches(catalog: MappedAudioCatalog): Boolean {
     val chapter = catalog.chapter(surah) ?: return false

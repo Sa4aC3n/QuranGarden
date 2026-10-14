@@ -1,11 +1,11 @@
 # Content provenance
 
-Status updated 2026-10-12: official Quran, audio-source/timing and original Arabic/English meanings have acquired source, redistribution evidence and integrity checks. Project human editorial approval remains pending; complete production release is blocked. The [current contract audit](CONTRACT-GAPS-2026-10-12.md) separates imported publisher originals from missing child adaptations and WHY cards.
+Status updated 2026-10-14: official Quran, two original audio-source/timing datasets and original Arabic/English meanings have acquired source, redistribution evidence and integrity checks. Project human editorial approval remains pending; complete production release is blocked. The [contract audit](CONTRACT-GAPS-2026-10-12.md) separates imported publisher originals from missing child adaptations and WHY cards; the [additional-reader activation audit](MULTI-RECITER-ACTIVATION-PRE-AUDIT-2026-10-13.md) records the newer source integration and its pending native/device gates.
 
 | Content | Source | Permission/evidence | Current status |
 | --- | --- | --- | --- |
 | Quran text and canonical metadata | Official Tanzil Uthmani v1.1 | CC BY 3.0 plus verbatim preservation, publisher attribution/link and retained copyright notice | Original text acquired; 114 surahs / 6,236 ayahs; checksums/canonical validation pass; project editorial approval pending |
-| Recitation audio | Official MP3Quran API/CDN | Publisher permits visitors/developers to use its material/links; saved policy evidence | Official Mishary/Hafs links and all6,236 canonical timings validated; source supports streaming and explicit parent-approved download of original whole surahs. Actual installed offline decoding/download acceptance is pending; project editorial review is pending |
+| Recitation audio | Official MP3Quran API/CDN | Publisher permits visitors/developers to use its material/links; separate saved policy evidence for each acquisition | Original Mishary/Hafs read123 and Sudais/Hafs read54 links each have114 original timing arrays covering6,236 canonical ayahs. The selected additional source passed complete acquisition checks after read112 was rejected; all rejected originals remain evidence. Streaming and explicit parent-approved downloads use each recording's own source identity. Actual installed playback/offline acceptance and project editorial review remain pending |
 | Religious translations/meanings | QuranEnc original Arabic Mokhtasar1.0.0 and English Rwwad1.0.19 | Preserved publisher API/permission, directory/editorial and acquisition evidence in docs/source-evidence/meanings/ | Each language has114 surahs/6,236 original meanings with footnotes, version and hashes. General parent-guided originals, NOT_CHILD_ADAPTED; rights/integrity VERIFIED, project editorial status PENDING_REVIEW. Child explanations, vocabulary and lessons remain unavailable |
 | Daily religious purpose cards | No reviewed collection imported | Pending | Unavailable; never generated |
 
@@ -15,13 +15,13 @@ No Quran, tafsir, hadith, religious meaning or sourced religious card is generat
 
 ## Executable production gate
 
-`content/provenance.json` is the machine-readable ledger. Quran, audio and the imported original meanings are `PENDING_REVIEW`, with acquired rights/integrity evidence; purpose cards remain `MISSING`. Run:
+`content/provenance.json` is the machine-readable ledger. Quran, each of the two audio datasets and the imported original meanings are `PENDING_REVIEW`, with acquired rights/integrity evidence; purpose cards remain `MISSING`. The additional audio record is appended without changing the original four records. Run:
 
 ```bash
 python3 tools/verify_content.py --root .
 ```
 
-Expected current result: exit code1, `PRODUCTION CONTENT GATE: BLOCKED`, identifying three pending human reviews and the missing purpose-card library, with cascading unregistered-payload diagnostics while those datasets are not approved. Production assemble/bundle tasks depend on this gate. The separate [internal-preview policy](../tools/verify_internal_content.py) verifies the exact pinned licensed originals without creating or claiming a human approval; [the signed internal receipt](INTERNAL-RELEASE-VERIFICATION-2026-10-12.json) remains independent from production acceptance. Neither the ledger nor the production checker is changed by this documentation correction.
+Expected current result: exit code1, `PRODUCTION CONTENT GATE: BLOCKED`, identifying four pending human reviews and the missing purpose-card library, with cascading unregistered-payload diagnostics while those datasets are not approved. Production assemble/bundle tasks depend on this unchanged gate. The separate [internal-preview policy](../tools/verify_internal_content.py) verifies462 pinned original runtime payloads, including both readers'228 timing arrays and the complete additional acquisition archive, without creating or claiming a human approval. The [signed internal receipt](INTERNAL-RELEASE-VERIFICATION-2026-10-12.json) describes its historical source and remains independent from the later source integration and production acceptance.
 
 The gate requires each dataset to have all of the following before promotion:
 
@@ -45,4 +45,4 @@ python3 -m unittest discover -s tools/tests -v
 
 The source gate checks common destructive database/reset patterns in production sources, signing/credential file names and private-key/token indicators, default/Arabic/English resource keys and format compatibility, RTL support, and the default WorkManager initialization strategy. The merged-manifest form additionally requires exactly one WorkManager initializer inside exactly one non-exported AndroidX Startup provider. Tests use temporary secular byte fixtures and synthetic credential markers; they supply no production Quran/religious content or real secret.
 
-The scanner excludes build/cache/Git output and test Kotlin/Java from the production-source audit. It complements code review and Android lint; indirect calls, arbitrary secret formats, semantic translation quality and runtime database behavior still require appropriate review/tests. The current child-scoped database is Roomv3 with13 tables and conservative1→2→3 migrations; portable Snapshotv2 reads v1/v2. Earlier v1-preview reports are historical source evidence. Runtime database and PIN behavior are checked separately from this scanner, with current source tests distinguished from installed-device acceptance.
+The scanner excludes build/cache/Git output and test Kotlin/Java from the production-source audit. It complements code review and Android lint; indirect calls, arbitrary secret formats, semantic translation quality and runtime database behavior still require appropriate review/tests. The additional-reader candidate adds the independent child-owned Room7 selection table and appended Snapshot6 reader domain; its native compiler/migration CI is a separate gate, and historical receipts retain their actual earlier versions. Runtime database and PIN behavior are checked separately from this scanner, with source tests distinguished from installed-device acceptance.

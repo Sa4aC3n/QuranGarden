@@ -1,0 +1,6 @@
+{
+  "readId": 112,
+  "status": "REJECTED",
+  "stage": "ALL_CANONICAL_CHAPTERS",
+  "reason": "canonical timing validation failed for 1 chapters; inspect evidence artifact"
+}

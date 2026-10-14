@@ -12,7 +12,9 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
+import urllib.parse
 
 import acquire_sources
 import import_meanings
@@ -26,6 +28,12 @@ QURAN_RECEIPT = "docs/source-evidence/2026-10-07/acquisition-manifest.json"
 AUDIO_RECEIPT = "docs/source-evidence/2026-10-07-audio/acquisition-manifest.json"
 MEANING_RECEIPT = "docs/source-evidence/meanings/acquisition-receipt.json"
 SYNC_CONFIG = "app/src/main/assets/sync/supabase.json"
+ADDITIONAL_EVIDENCE_PREFIX = "docs/source-evidence/additional-reciter-2026-10-13/"
+ADDITIONAL_AUDIO_PREFIX = AUDIO_PREFIX + "readers/read-54/"
+ADDITIONAL_RECEIPT = ADDITIONAL_EVIDENCE_PREFIX + "acquisition-manifest.json"
+ADDITIONAL_TRANSPORT = ADDITIONAL_EVIDENCE_PREFIX + "transport-index.json"
+ADDITIONAL_POLICY = ADDITIONAL_EVIDENCE_PREFIX + "mp3quran-policy.html"
+ADDITIONAL_MANIFEST = ADDITIONAL_AUDIO_PREFIX + "mp3quran-manifest.json"
 
 # Independent pins from the already acquired and checked source evidence. Never
 # replace these with hashes read from the payload being checked. A source update
@@ -44,6 +52,10 @@ PINS = {
     "docs/source-evidence/meanings/quranenc-api-and-permission.html":
         "1e8b2b6399579f146ba8db2903583fdd1422e3cbbde8f27107cf8e2b6c85832b",
     SYNC_CONFIG: "8e4e5e18ea2f5aa602aea08f46885a51d6852ef1da759dc30ec7f82a385f8f99",
+    ADDITIONAL_RECEIPT: "e7b495316b90ef1b2392e8c1765027f0faaa276f2c3d95a8a75c504b9dab3b9f",
+    ADDITIONAL_TRANSPORT: "461b93f2a0eb6cc712de58839a7a385dff209951b35b993b1b9a4d29dc30afab",
+    ADDITIONAL_POLICY: "1de661b7cab9c2d0b192b60af73d1d5c8ff8442b5e70082fd61131a62806ac65",
+    ADDITIONAL_MANIFEST: "28c615bcb15c82c4cf2fca29bfaa8e6d120ffa63f3b641e42205a0212e53122b",
 }
 
 POLICY = {
@@ -57,6 +69,12 @@ POLICY = {
         "rights": "docs/source-evidence/2026-10-07-audio/mp3quran-policy.html", "evidence": AUDIO_RECEIPT,
         "payloads": {AUDIO_PREFIX + "mp3quran-manifest.json"} |
                     {f"{AUDIO_PREFIX}timings/{number:03}.json" for number in range(1, 115)},
+    },
+    "recitation-audio-sudais-54": {
+        "category": "recitation_audio", "reference": "https://www.mp3quran.net/eng/api/", "version": "timed-read-54",
+        "rights": ADDITIONAL_POLICY, "evidence": ADDITIONAL_RECEIPT,
+        "payloads": {ADDITIONAL_MANIFEST} |
+                    {f"{ADDITIONAL_AUDIO_PREFIX}timings/{number:03}.json" for number in range(1, 115)},
     },
     "trusted-original-meanings": {
         "category": "religious_meanings", "reference": "https://quranenc.com/en/home/api",
@@ -113,7 +131,8 @@ def verify_ledger(root: Path):
     require(isinstance(ledger, dict) and type(ledger.get("schemaVersion")) is int and ledger["schemaVersion"] == 1,
             "Internal preview provenance schema must be 1")
     records = ledger.get("datasets")
-    require(isinstance(records, list) and len(records) == 4, "Exactly the three official sources and missing WHY record are required")
+    require(isinstance(records, list) and len(records) == len(POLICY) + 1,
+            "Exactly the four pinned official sources and missing WHY record are required")
     by_id = {}
     for row in records:
         require(isinstance(row, dict) and isinstance(row.get("id"), str), "Invalid provenance dataset")
@@ -201,6 +220,164 @@ def verify_quran_and_audio(root: Path):
         require(chapter["validation"] == acquire_sources.validate_timing(body, count), "Canonical audio timing validation changed")
 
 
+def verify_additional_reader(root: Path):
+    """The sole additional reader is admitted from exact acquired bytes, never declaration alone."""
+    receipt = strict_json(checked_pin(root, ADDITIONAL_RECEIPT))
+    transport = strict_json(checked_pin(root, ADDITIONAL_TRANSPORT))
+    policy_body = checked_pin(root, ADDITIONAL_POLICY)
+    manifest_body = checked_pin(root, ADDITIONAL_MANIFEST)
+    require(isinstance(receipt, dict) and type(receipt.get("schemaVersion")) is int and receipt["schemaVersion"] == 1 and
+            receipt.get("status") == "ALL_114_ADDITIONAL_CHAPTER_TIMINGS_VALIDATED" and
+            receipt.get("selectedReadId") == 54 and receipt.get("excludedReadIds") == [123] and
+            receipt.get("requestedReadIds") == [112, 54, 53, 74, 31, 5] and
+            receipt.get("recordingsDownloaded") is False and receipt.get("recordingChecksums") == [] and
+            receipt.get("editorialReview") == {"status": "PENDING", "reviewer": None, "approvedAt": None},
+            "Additional reader receipt must retain its selected identity and pending review")
+    require(isinstance(transport, dict) and type(transport.get("schemaVersion")) is int and transport["schemaVersion"] == 1 and
+            transport.get("purpose") == "byte-exact authenticated-log transport; no content approval" and
+            isinstance(transport.get("files"), list) and len(transport["files"]) == 244,
+            "Complete additional reader transport inventory is required")
+    indexed = {}
+    for entry in transport["files"]:
+        require(isinstance(entry, dict) and set(entry) == {"path", "bytes", "sha256"} and
+                isinstance(entry["path"], str) and type(entry["bytes"]) is int and
+                0 < entry["bytes"] <= MAX_BYTES and isinstance(entry["sha256"], str) and
+                re.fullmatch(r"[a-f0-9]{64}", entry["sha256"]) is not None,
+                "Invalid additional reader transport entry")
+        relative = entry["path"]
+        require(relative not in indexed and not relative.startswith("/") and "\\" not in relative and
+                ":" not in relative and all(part not in ("", ".", "..") for part in relative.split("/")),
+                "Additional reader transport paths must be unique and project-relative")
+        body = read(root, ADDITIONAL_EVIDENCE_PREFIX + relative)
+        require(len(body) == entry["bytes"] and sha256(body) == entry["sha256"],
+                "Additional reader transported source bytes changed")
+        indexed[relative] = entry
+    expected_artifacts = {"quran/quran-data.xml", "mp3quran-policy.html", "mp3quran-reciters-hafs.json",
+                          "mp3quran-timed-reads.json"}
+    for reader_id in (112, 54):
+        prefix = f"candidates/read-{reader_id}/"
+        expected_artifacts.update(prefix + relative for relative in (
+            "mp3quran-selection.json", "audio-preflight/chapter-001.json",
+            "mp3quran-audio-directory.html", "mp3quran-timed-chapters.json"))
+        expected_artifacts.update(f"{prefix}audio/timings/{number:03}.json" for number in range(1, 115))
+    expected_artifacts.update({"candidates/read-54/audio/mp3quran-manifest.json",
+                               "candidates/read-112/mp3quran-timing-errors.json", "candidates/read-112/rejection.json"})
+    require(set(indexed) == expected_artifacts | {"acquisition-manifest.json"},
+            "Additional reader transport must preserve both complete acquired candidate sets")
+    actual_files = set()
+    evidence_directory = root / ADDITIONAL_EVIDENCE_PREFIX
+    for path in evidence_directory.rglob("*"):
+        require(not path.is_symlink(), "Additional reader evidence symlinks are forbidden")
+        if path.is_file():
+            actual_files.add(path.relative_to(evidence_directory).as_posix())
+    require(actual_files == set(indexed) | {"transport-index.json"},
+            "Unknown or missing additional reader source evidence")
+    artifacts = receipt.get("artifacts")
+    require(isinstance(artifacts, list) and len(artifacts) == 243 and
+            all(isinstance(entry, dict) and isinstance(entry.get("path"), str) for entry in artifacts),
+            "Complete additional reader acquisition artifacts are required")
+    by_path = {entry["path"]: entry for entry in artifacts}
+    require(len(by_path) == len(artifacts) and set(by_path) == expected_artifacts,
+            "Additional reader acquisition artifact paths changed")
+    for relative, entry in by_path.items():
+        require(entry.get("sha256") == indexed[relative]["sha256"] and entry.get("bytes") == indexed[relative]["bytes"],
+                "Additional reader acquisition and transported hashes must match")
+    metadata = read(root, QURAN_PREFIX + "quran-data.xml")
+    require(read(root, ADDITIONAL_EVIDENCE_PREFIX + "quran/quran-data.xml") == metadata,
+            "Additional reader canonical metadata must retain the original Quran bytes")
+    _, counts = acquire_sources.parse_metadata(metadata)
+    require(receipt.get("canonicalMetadata", {}).get("sha256") == sha256(metadata) and
+            receipt["canonicalMetadata"].get("chapters") == 114 and receipt["canonicalMetadata"].get("verses") == sum(counts),
+            "Additional reader canonical metadata identity changed")
+    permission = receipt.get("publisherPermission")
+    require(isinstance(permission, dict) and permission.get("status") == "PUBLISHER_REUSE_PERMISSION_CONFIRMED" and
+            permission.get("sourceUrl") == acquire_sources.MP3_TERMS and permission.get("documentPath") == "mp3quran-policy.html" and
+            permission.get("documentSha256") == PINS[ADDITIONAL_POLICY], "Fresh additional reader permission is required")
+    policy_text = acquire_sources.PublisherHTML(policy_body).readable().lower()
+    require("visitor or developer" in policy_text and "copy any material or use any link" in policy_text,
+            "Fresh audio publisher reuse permission was not confirmed")
+    require(by_path["mp3quran-policy.html"].get("requestedUrl") == acquire_sources.MP3_TERMS and
+            by_path["mp3quran-policy.html"].get("finalUrl") == acquire_sources.MP3_TERMS,
+            "Additional reader permission must retain its official publisher endpoint")
+    require(receipt.get("audioRuntimeManifest") == "candidates/read-54/audio/mp3quran-manifest.json" and
+            manifest_body == read(root, ADDITIONAL_EVIDENCE_PREFIX + receipt["audioRuntimeManifest"]),
+            "Runtime additional reader manifest must equal the acquired source bytes")
+    manifest = strict_json(manifest_body)
+    require(isinstance(manifest, dict) and type(manifest.get("schemaVersion")) is int and manifest["schemaVersion"] == 1 and
+            manifest.get("sourceUrl") == "https://www.mp3quran.net" and isinstance(manifest.get("chapters"), dict) and
+            set(manifest["chapters"]) == {str(number) for number in range(1, 115)},
+            "The selected additional reader must cover all 114 canonical chapters")
+    reciters = read(root, ADDITIONAL_EVIDENCE_PREFIX + "mp3quran-reciters-hafs.json")
+    timed_reads = read(root, ADDITIONAL_EVIDENCE_PREFIX + "mp3quran-timed-reads.json")
+    for reader_id in (112, 54):
+        prefix = f"candidates/read-{reader_id}/"
+        selection = strict_json(read(root, ADDITIONAL_EVIDENCE_PREFIX + prefix + "mp3quran-selection.json"))
+        require(selection == acquire_sources.audio_selection(reciters, timed_reads, preferred_read_id=reader_id),
+                "Additional reader identity must match the exact fresh publisher Hafs and timed-read server")
+        chosen = selection["selection"]
+        server = acquire_sources.checked_url(chosen["moshaf"]["server"])
+        directory = acquire_sources.PublisherHTML(read(root, ADDITIONAL_EVIDENCE_PREFIX + prefix + "mp3quran-audio-directory.html"))
+        urls = {}
+        for href in directory.links:
+            url = urllib.parse.urljoin(server, href)
+            parsed = urllib.parse.urlsplit(url)
+            filename = parsed.path.rsplit("/", 1)[-1]
+            if not re.fullmatch(r"\d{3}\.mp3", filename):
+                continue
+            chapter = int(filename[:3])
+            if 1 <= chapter <= 114:
+                acquire_sources.checked_url(url)
+                require(url.startswith(server) and not parsed.query and not parsed.fragment and chapter not in urls,
+                        "Additional reader directory has conflicting or external links")
+                urls[chapter] = url
+        require(set(urls) == set(range(1, 115)), "All exact publisher recording links are required")
+        available = strict_json(read(root, ADDITIONAL_EVIDENCE_PREFIX + prefix + "mp3quran-timed-chapters.json"))
+        require(isinstance(available, list) and len(available) == 114 and all(isinstance(row, dict) for row in available) and
+                [row.get("id") for row in available] == list(range(1, 115)) and all(
+                    row.get("timing_link") == f"https://www.mp3quran.net/api/v3/ayat_timing?surah={number}&read={reader_id}"
+                    for number, row in enumerate(available, 1)), "Additional reader timed chapter identities changed")
+        failures = []
+        for number, count in enumerate(counts, 1):
+            relative = f"{prefix}audio/timings/{number:03}.json"
+            body = read(root, ADDITIONAL_EVIDENCE_PREFIX + relative)
+            endpoint = f"https://www.mp3quran.net/api/v3/ayat_timing?surah={number}&read={reader_id}"
+            require(by_path[relative].get("requestedUrl") == endpoint and by_path[relative].get("finalUrl") == endpoint,
+                    "Additional reader timing endpoint changed")
+            try:
+                validation = acquire_sources.validate_timing(body, count)
+            except acquire_sources.AcquisitionError as error:
+                if reader_id == 54:
+                    raise
+                failures.append({"chapter": number, "reason": str(error)})
+                continue
+            if reader_id == 54:
+                runtime_path = f"timings/{number:03}.json"
+                chapter = manifest["chapters"][str(number)]
+                require(chapter.get("payloadFile") == runtime_path and chapter.get("url") == urls[number] and
+                        chapter.get("sha256") == indexed[relative]["sha256"] and chapter.get("validation") == validation and
+                        read(root, ADDITIONAL_AUDIO_PREFIX + runtime_path) == body,
+                        "Additional runtime timings and links must retain the exact acquired canonical source")
+        require(read(root, ADDITIONAL_EVIDENCE_PREFIX + prefix + "audio-preflight/chapter-001.json") ==
+                read(root, ADDITIONAL_EVIDENCE_PREFIX + prefix + "audio/timings/001.json"),
+                "Additional reader preflight timing identity changed")
+        if reader_id == 54:
+            require(manifest.get("reciter") == {"id": chosen["reciter"]["id"], "name": chosen["reciter"]["name"],
+                    "rewaya": chosen["moshaf"]["name"], "readId": 54} and not failures,
+                    "Selected reader metadata must retain the fresh official identity")
+        else:
+            require(failures == strict_json(read(root, ADDITIONAL_EVIDENCE_PREFIX + prefix + "mp3quran-timing-errors.json")) and
+                    [failure["chapter"] for failure in failures] == [9],
+                    "Rejected candidate must retain its actual canonical failure without repair")
+            require(strict_json(read(root, ADDITIONAL_EVIDENCE_PREFIX + prefix + "rejection.json")) ==
+                    receipt["candidateAttempts"][0] and receipt["candidateAttempts"][0].get("readId") == 112 and
+                    receipt["candidateAttempts"][0].get("status") == "REJECTED",
+                    "Rejected candidate acquisition history changed")
+    require(receipt.get("audioEvidence") == {"status": "ALL_114_CHAPTER_TIMINGS_VALIDATED", "chapters": 114,
+            "canonicalVerses": sum(counts), "recordingsDownloaded": False,
+            "scope": "streaming URLs and source timing metadata; no offline recordings verified"},
+            "Timing integrity cannot claim downloaded or verified MP3 recordings")
+
+
 def verify_meanings(root: Path):
     for relative in (MEANING_RECEIPT, MEANING_PREFIX + "manifest.json", POLICY["trusted-original-meanings"]["rights"]):
         checked_pin(root, relative)
@@ -219,6 +396,7 @@ def verify(root: Path) -> list[str]:
     try:
         verify_ledger(root)
         verify_quran_and_audio(root)
+        verify_additional_reader(root)
         verify_meanings(root)
     except (InternalContentBlocked, acquire_sources.AcquisitionError, import_meanings.ImportBlocked) as error:
         return [str(error)]
@@ -238,7 +416,9 @@ def main() -> int:
             print(f"- {error}", file=sys.stderr)
         return 1
     print(json.dumps({"status": "INTERNAL_PREVIEW_SOURCE_VERIFIED", "official_payloads": len(EXPECTED_PAYLOADS),
-                      "quran_ayahs": 6236, "meaning_languages": ["ar", "en"], "audio_timing_chapters": 114,
+                      "quran_ayahs": 6236, "meaning_languages": ["ar", "en"], "audio_timing_chapters": 228,
+                      "audio_read_ids": [123, 54], "transported_additional_source_files": 244,
+                      "recording_mp3_checksums_verified": False,
                       "human_editorial_approval": False, "child_adapted_lessons_available": False,
                       "why_cards_available": False, "production_promotion_allowed": False,
                       "network_requested": False}, indent=2))

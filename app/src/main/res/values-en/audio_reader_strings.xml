@@ -1,0 +1,5 @@
+<resources>
+    <string name="reader_parent_title">Recitation reader for %1$s</string>
+    <string name="reader_parent_body">Your choice is saved for this child. Changing the reader stops current playback; press play when you want to listen.</string>
+    <string name="reader_unavailable">Recitations are unavailable now.</string>
+</resources>
