@@ -219,6 +219,7 @@ class AudioDownloadStoreTest {
         assertThrows(AudioDownloadException::class.java) {
             approvedDownloadReader(first.copy(reciterId = AudioReader.SUDAIS.reciterId))
         }
+        Unit
     }
 
     private suspend fun complete(store: AudioDownloadStore, record: AudioDownloadRecord, bytes: String): File {
