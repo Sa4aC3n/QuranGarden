@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "dateAfricaCairo": "2026-10-14",
+  "status": "FOCUSED_CHECKS_PASS_FULL_ANDROID_CI_NOT_YET_OBSERVED",
+  "baseMain": "f2f24321623abfe2c23e43705d313fd7c701bfb5",
+  "earlierFullCi": {
+    "source": "8a657c33699031a750bfb131b03569cd98446b9b",
+    "runId": 38540062382,
+    "jvmCases": 1012,
+    "pythonCasesDistinct": 176,
+    "appliesToThisChangedSource": false
+  },
+  "currentPhase": "Phase14 / Final closure; content7/8 and service12 acceptance remain open",
+  "focusedChecks": {
+    "threeLocaleXmlParsingAndUniqueKeys": "PASS",
+    "newPrivacyCardsHaveRealUiReferences": "PASS",
+    "sixListingLengthsAndConfiguredTitles": "PASS",
+    "workbook365DraftRowsWithBlankTextReviewerAndRights": "PASS",
+    "workbookExistingOutputUnchangedOnRefusal": "PASS",
+    "workbookAndroidAssetsDestinationRefusal": "PASS"
+  },
+  "liveReadOnlySupabaseObservation": {
+    "projectId": "xdcizsngjmdcqnajsdwk",
+    "status": "ACTIVE_HEALTHY",
+    "organizationId": "pgwuakrbexvgdopixecw",
+    "plan": "free",
+    "tier": "tier_free",
+    "method": "native get_project + get_organization",
+    "schemaOrAccountMutation": false,
+    "provesAuthenticatedOrTwoDeviceSync": false
+  },
+  "remaining": {
+    "humanReviewOriginalDatasets": 4,
+    "approvedChildLibrary": "MISSING",
+    "runtimeReviewedLibraryRegistration": "null",
+    "authenticatedHttpAndTwoDevices": "NOT_RUN",
+    "actualDeviceAcceptance": "NOT_RUN",
+    "publicPrivacyAndDeletionUrls": "NOT_DEPLOYED",
+    "playUploadAndTesterInstall": "NOT_CONFIRMED"
+  },
+  "publicationNetworkDiagnostic": {
+    "configuredProxySocket": "PermissionError EPERM under current shell sandbox",
+    "newSiteOrDeploymentCreated": false,
+    "credentialRequestedOrPrinted": false,
+    "additionalNetworkPermissionRetried": false
+  },
+  "constraints": {
+    "newApkOrAabCreated": false,
+    "androidPackagingTaskRun": false,
+    "paidResourceCreated": false,
+    "humanApprovalGenerated": false,
+    "externalMessageSent": false,
+    "protectedContractsEdited": false
+  },
+  "deliverySha256": {
+    "README.md": "f38983b8741ea9e9eb388af8bff48a67d786138d79ab0f0faf1eef5177a10ae0",
+    "docs/STATUS-AR.md": "118cb8d535fb866b3c00ecb7432f333ec1814e0c67e518201118bff262ae1b4e",
+    "docs/REMAINING-IMPLEMENTATION-PLAN.md": "3ab6a8b277bc69d224df56493215b187042804187a16c41a3c0e67747d06f0e6",
+    "docs/TWO-DAY-EXECUTION-PLAN-2026-10-14.md": "0851596c53d9bc9f6467abe1b90de6c2640d0d5e800d1600125a66a8f2dab5bc",
+    "docs/CONTENT-REVIEW-HANDOFF-2026-10-14.md": "fdceb1e46f2f5b29936b685d678c25b9c676feb6e381177e31a354b398ca2513",
+    "docs/PLAY-STORE-SUBMISSION-DRAFT-2026-10-14.md": "a62c1390a05adbe81b718affe2a461269e49d987dcdcd3fb5383926074cf25f5",
+    "tools/prepare_content_review.py": "2ea304c62a5081763836f90631d44b5a708e0082ee2bdbf20ae6639d2d23bff1",
+    "app/src/main/java/com/qurangarden/app/feature/AppSettingsScreen.kt": "55102522fc8f2ab0e8ddecf4287692d69eda2979a10c426d68571d07f7c7d40b",
+    "app/src/main/res/values/app_information_strings.xml": "d8d71c2c8fde7d5746d4bc19c1925af6c6699be504e05330b9c993bea44fd32a",
+    "app/src/main/res/values-ar/app_information_strings.xml": "e753871d3249b4075a8f18310198386dd2fbbaa2f3905b673f6ab4a99c0a453d",
+    "app/src/main/res/values-en/app_information_strings.xml": "04b0597dd7f2f6ff0e6c84a80bd33e1c3e8e698682aaa3d401ee37872b46b543",
+    "publishing/listing/README.md": "908cc9e9e28e1224dd5f725a8f64cc306bd38edb7f27494a881078f988f1c2a3",
+    "publishing/listing/ar/full-description.txt": "2a51f67ab3977f396a8a7c88259cfd7099d15542fe5bfddce058d44b0d548b8d",
+    "publishing/listing/ar/short-description.txt": "c55f9bb50ac66b470b59c4a08967cb866ab4777c56d6690535c9995095ffb2bc",
+    "publishing/listing/ar/title.txt": "a184dab30700a9a037926d007877320e928d701d65f84e043f75952aace4c6cc",
+    "publishing/listing/en/full-description.txt": "611f96757367cbaf863c494acf876323e422ac68e76a166db25ad382d70b4fe1",
+    "publishing/listing/en/short-description.txt": "d233ff1121ed3b1fe8cb4c0c1bd556ba58065007d4aa49278bd738956e115013",
+    "publishing/listing/en/title.txt": "12382b4de0c54fdd4d9d022309a1c3077f9448efe3381d2d95beca0a7a9ae1bf",
+    "publishing/content-review-workbook-2026-10-14/README.md": "89a6973dede1b90514ea3d16d5d224f85fe7bb14dae475d093b6fd87dec59da9",
+    "publishing/content-review-workbook-2026-10-14/editorial-workbook.csv": "8e4b60190e9dff7acfa39ee2d5a2b3be0771230abc835e990bf490da6fddca7b",
+    "publishing/content-review-workbook-2026-10-14/source-inventory.json": "4bcf7bf2fe97b9f803f4c93236b16dac2e64e7d8f45204d1b0c89fb7d3f05c2b"
+  }
+}

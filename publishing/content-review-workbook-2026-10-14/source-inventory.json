@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT_NOT_APPLICATION_CONTENT",
+  "schemaSha256": "998b13631abd2dbb49255e780b18fde254e0ca3ae05002da7666bcee508c45ba",
+  "provenanceSha256": "6f428ceea4f877dc95eb176a3e7e24fc38433428f8fde52b4bc3d615ce27f180",
+  "blankEditorialSlots": 365,
+  "approvedCardsGenerated": 0,
+  "datasets": [
+    {
+      "id": "quran-canonical-text",
+      "status": "PENDING_REVIEW",
+      "source": {
+        "name": "Tanzil Quran Text",
+        "reference": "https://tanzil.net"
+      },
+      "version": "1.1",
+      "rights": {
+        "status": "VERIFIED",
+        "documentPath": "docs/source-evidence/2026-10-07/tanzil-text-license.html",
+        "allowedUses": [
+          "app_distribution"
+        ]
+      },
+      "payloadCount": 3,
+      "reviewer": {
+        "name": null,
+        "approvedAt": null
+      }
+    },
+    {
+      "id": "recitation-audio",
+      "status": "PENDING_REVIEW",
+      "source": {
+        "name": "MP3Quran official API and CDN",
+        "reference": "https://www.mp3quran.net/eng/api/"
+      },
+      "version": "timed-read-123",
+      "rights": {
+        "status": "VERIFIED",
+        "documentPath": "docs/source-evidence/2026-10-07-audio/mp3quran-policy.html",
+        "allowedUses": [
+          "app_distribution"
+        ]
+      },
+      "payloadCount": 115,
+      "reviewer": {
+        "name": null,
+        "approvedAt": null
+      }
+    },
+    {
+      "id": "trusted-original-meanings",
+      "status": "PENDING_REVIEW",
+      "source": {
+        "name": "QuranEnc: Al-Mukhtasar (Tafsir Center) and English Rowwad Translation Center",
+        "reference": "https://quranenc.com/en/home/api"
+      },
+      "version": "arabic_mokhtasar-1.0.0+english_rwwad-1.0.19",
+      "rights": {
+        "status": "VERIFIED",
+        "documentPath": "docs/source-evidence/meanings/quranenc-api-and-permission.html",
+        "allowedUses": [
+          "app_distribution"
+        ]
+      },
+      "payloadCount": 229,
+      "reviewer": {
+        "name": null,
+        "approvedAt": null
+      }
+    },
+    {
+      "id": "reviewed-daily-purpose-cards",
+      "status": "MISSING",
+      "source": {
+        "name": null,
+        "reference": null
+      },
+      "version": null,
+      "rights": {
+        "status": "MISSING",
+        "documentPath": null,
+        "allowedUses": []
+      },
+      "payloadCount": 0,
+      "reviewer": {
+        "name": null,
+        "approvedAt": null
+      }
+    },
+    {
+      "id": "recitation-audio-sudais-54",
+      "status": "PENDING_REVIEW",
+      "source": {
+        "name": "MP3Quran official API and CDN",
+        "reference": "https://www.mp3quran.net/eng/api/"
+      },
+      "version": "timed-read-54",
+      "rights": {
+        "status": "VERIFIED",
+        "documentPath": "docs/source-evidence/additional-reciter-2026-10-13/mp3quran-policy.html",
+        "allowedUses": [
+          "app_distribution"
+        ]
+      },
+      "payloadCount": 115,
+      "reviewer": {
+        "name": null,
+        "approvedAt": null
+      }
+    }
+  ]
+}

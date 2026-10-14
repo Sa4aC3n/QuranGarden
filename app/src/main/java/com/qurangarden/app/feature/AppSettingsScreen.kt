@@ -149,6 +149,8 @@ fun PrivacyCenterPanel(onBack: () -> Unit, onParentAccess: () -> Unit, busy: Boo
         item { InformationCard(R.string.app_privacy_security_title, R.string.app_privacy_security_description) }
         item { InformationCard(R.string.app_privacy_cloud_title, R.string.app_privacy_cloud_description) }
         item { InformationCard(R.string.app_privacy_audio_title, R.string.app_privacy_audio_description) }
+        item { InformationCard(R.string.app_privacy_listening_title, R.string.app_privacy_listening_description) }
+        item { InformationCard(R.string.app_privacy_challenges_title, R.string.app_privacy_challenges_description) }
         item { InformationCard(R.string.app_privacy_reminders_title, R.string.app_privacy_reminders_description) }
         item { InformationCard(R.string.app_privacy_permissions_title, R.string.app_privacy_permissions_description) }
         item { InformationCard(R.string.app_privacy_child_delete_title, R.string.app_privacy_child_delete_description) }

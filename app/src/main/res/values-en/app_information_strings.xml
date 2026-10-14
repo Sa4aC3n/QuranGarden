@@ -35,7 +35,7 @@
     <string name="app_help_recall_title">Recall and linking ayahs</string>
     <string name="app_help_recall_description">Try recalling with the text hidden. For passage recall or linking, a parent listens and confirms the observation with a new parent PIN entry. Showing the text or asking for help is recorded in the attempt; the app does not assess speech automatically.</string>
     <string name="app_help_audio_title">Listening and downloads</string>
-    <string name="app_help_audio_description">Choose a repetition mode and pause when needed. A parent downloads whole surah files for offline listening; listening to an ayah may require the surah file. Choose Wi-Fi and check available storage before large downloads.</string>
+    <string name="app_help_audio_description">A parent chooses a reciter for each child. Choose a repetition mode and pause when needed. A parent downloads whole surah files for offline listening; downloads are separate for each reciter. Choose Wi-Fi and check available storage. Companion or bedtime listening starts explicitly with a timer from 1 to 60 minutes that continues while paused. Restoring data or restarting the device does not automatically start playback.</string>
     <string name="app_help_meanings_title">Reading meanings</string>
     <string name="app_help_meanings_description">Open the meaning for an available ayah and check its source and recorded review status in Sources. Original meanings are not an approved simplified explanation for children; a parent helps the child understand what suits their age.</string>
     <string name="app_help_parent_title">Parent PIN</string>
@@ -46,17 +46,21 @@
     <string name="app_help_accessibility_description">In reading settings, adjust Quran text size or enable high contrast, reduced motion and focus mode. You can also adjust font size or use a screen reader through device settings.</string>
 
     <string name="app_privacy_local_title">Device data</string>
-    <string name="app_privacy_local_description">The app saves child profiles with aliases, age bands, settings, plans, learning results and review results on this device. Children do not need accounts or email addresses. A real name is not required.</string>
+    <string name="app_privacy_local_description">The app saves child aliases, age bands, settings, reader choices, plans, learning results, review results and family challenge records on this device. Children do not need accounts or email addresses. A real name is not required.</string>
     <string name="app_privacy_security_title">The parent PIN</string>
     <string name="app_privacy_security_description">The parent PIN protects access to family actions. It is stored for verification rather than display. A device lock and encrypted backups also help protect data.</string>
     <string name="app_privacy_cloud_title">Optional cloud synchronization</string>
     <string name="app_privacy_cloud_description">With parent consent, synchronization uses Supabase and a parent email account. The family snapshot is sent encrypted, and account information needed to sign in is sent to the service. Turning off synchronization on this device revokes its consent and connection; it does not alone delete the cloud snapshot.</string>
     <string name="app_privacy_audio_title">Recitation connections</string>
     <string name="app_privacy_audio_description">Online listening and downloads request audio files from the recitation provider. The provider receives the internet address and file request without child names in the audio request. Completed downloaded files can be played offline.</string>
+    <string name="app_privacy_listening_title">Listening with the screen off</string>
+    <string name="app_privacy_listening_description">Companion or bedtime listening can continue with the screen off after you explicitly start a session. Stop it from the playback notification, or let its timer end. The playback notification does not show the child name. This listening does not assess memorization or grant verified recall credit.</string>
+    <string name="app_privacy_challenges_title">Private family challenges</string>
+    <string name="app_privacy_challenges_description">Optional challenges stay within the family under parent management. Participant aliases and credited learning contributions appear to participants in that challenge. A child can accept, decline or leave. Challenge records are part of family data and may be included in encrypted backups or optional synchronization. There is no public chat or public leaderboard.</string>
     <string name="app_privacy_reminders_title">Optional reminders</string>
     <string name="app_privacy_reminders_description">A parent sets or disables reminders. Android may request notification permission. Delivery times also depend on system and battery settings.</string>
     <string name="app_privacy_permissions_title">Permissions and use</string>
-    <string name="app_privacy_permissions_description">This version uses internet access, network status, optional notifications and reminder scheduling after device startup. It does not request microphone, camera or location permissions, or display ads or social sharing for children.</string>
+    <string name="app_privacy_permissions_description">Online features use internet access and network status. Reminders are optional and can be scheduled again after device startup. An explicitly started listening session uses a media playback foreground service, playback notification and a wake lock when needed. Android may request notification permission. The app does not request microphone, camera or location permissions and does not display ads.</string>
     <string name="app_privacy_child_delete_title">Delete a child profile</string>
     <string name="app_privacy_child_delete_description">From a PIN-protected parent session, choose profile deletion and confirm the decision. This removes the profile and its linked learning records from this app and keeps a deletion marker for synchronization. Other devices receive the deletion when they synchronize.</string>
     <string name="app_privacy_account_delete_title">Delete a cloud account</string>

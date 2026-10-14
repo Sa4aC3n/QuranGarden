@@ -1,0 +1,18 @@
+Quran Garden helps families organize Quran memorization and review through daily sessions with parent guidance.
+
+• Separate child profiles with aliases and parent-managed plans.
+• Read the Uthmani Quran text, listen to recitation and repeat ayahs or passages.
+• Choose a reciter for each child and download surahs for offline listening after download completes.
+• Practice, recall and review, with parent confirmation of observed recall and saved progress.
+• Morning and evening journeys, a garden and achievements linked to recorded progress.
+• Optional private family challenges managed by a parent, without a public leaderboard.
+• Explicitly started companion or bedtime listening with a bounded timer.
+• Reading size, contrast and reduced-motion settings, with Arabic and English interfaces.
+• Encrypted backups and optional synchronization with a parent account and consent.
+
+Children do not need email addresses or real names. The app has no ads and does not record child speech or automatically assess recitation. Practice and listening alone do not prove memorization; a parent observes and confirms recall.
+
+Original meanings are shown with their sources for parent-guided reading. They are not presented as approved simplified explanations for every child. Online recitation, downloads and synchronization need an internet connection. Completed recitation downloads can be played offline.
+
+Developer: ajilika technologies
+Support: ajilika.tec@gmail.com
