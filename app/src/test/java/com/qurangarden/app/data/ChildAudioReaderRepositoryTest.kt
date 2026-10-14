@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.qurangarden.app.sync.RoomFamilySyncStore
+import com.qurangarden.app.quran.AndroidQuranProvider
+import com.qurangarden.app.quran.QuranLoadResult
 import com.qurangarden.core.audio.AudioReader
 import com.qurangarden.core.audio.ChildAudioReaderSelection
 import com.qurangarden.core.model.*
@@ -30,11 +32,11 @@ class ChildAudioReaderRepositoryTest {
     private lateinit var family: QuranGardenRepository
     private lateinit var readers: ChildAudioReaderRepository
     private val at = Instant.parse("2030-01-01T09:00:00Z")
-    private val catalog = QuranCatalog(listOf(SurahInfo(1, "Fixture stations", "Fixture stations", 7)),
-        (1..7).map { QuranVerse(AyahKey(1, it), "Secular station $it") })
-    @Before fun setup() {
+    private lateinit var catalog: QuranCatalog
+    @Before fun setup() = runBlocking {
         context = ApplicationProvider.getApplicationContext()
         database = newDatabase(); bind()
+        catalog = (AndroidQuranProvider(context.assets).load() as QuranLoadResult.Available).catalog
     }
     @After fun close() { database.close() }
     private fun newDatabase() = Room.inMemoryDatabaseBuilder(context, QuranGardenDatabase::class.java)
