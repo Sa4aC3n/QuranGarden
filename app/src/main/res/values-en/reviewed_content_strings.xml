@@ -14,4 +14,13 @@
     <string name="reviewed_card_no_credit">Reading a card does not prove memorization or recitation and does not award stars.</string>
     <string name="reviewed_card_read">I have read the card</string>
     <string name="reviewed_card_position">Card %1$d of %2$d</string>
+    <string name="annual_source_library_title">Annual reading library</string>
+    <string name="annual_source_library_scope">365 daily readings from Quran and its original published meanings, shared with a parent.</string>
+    <string name="annual_source_guidance">This is the original published meaning, without an age-specific adaptation. Read it with your parent.</string>
+    <string name="annual_source_footnotes">Source footnotes</string>
+    <string name="annual_source_owner_approval">The project owner confirmed that specialists approved the original files used here.</string>
+    <string name="annual_source_action">Read the ayah and its meaning with your parent, then talk about what you understood.</string>
+    <string name="annual_source_quran_attribution">Quran text: Tanzil, version 1.1 — https://tanzil.net</string>
+    <string name="annual_source_use_daily">Daily reading</string>
+    <string name="annual_source_use_closing">Closing reading</string>
 </resources>

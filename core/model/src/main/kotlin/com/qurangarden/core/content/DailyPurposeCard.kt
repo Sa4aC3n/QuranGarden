@@ -40,10 +40,50 @@ data class ContentDistributionRights(
 }
 
 /**
- * Editorial metadata, never generated religious text. A VERIFIED declaration is
- * usable only with rights and a named, dated, payload-bound review. The offline
- * importer verifies the referenced bytes; this model cannot prove who reviewed
- * a document and does not turn a source declaration into religious approval.
+ * Unchanged published meanings admitted through the owner's source approval.
+ * This is source evidence, not a named specialist's review of a child adaptation.
+ * Footnotes retain their original null/empty distinction and exact whitespace.
+ */
+data class SourceReadingEvidence(
+    val arabicMeaning: String,
+    val englishMeaning: String,
+    val arabicFootnotes: String?,
+    val englishFootnotes: String?,
+    val arabicSourceName: String,
+    val englishSourceName: String,
+    val arabicSourceVersion: String,
+    val englishSourceVersion: String,
+    val arabicSourceUrl: String,
+    val englishSourceUrl: String,
+    val ownerApprovalSha256: String,
+) {
+    init {
+        require(bounded(arabicMeaning, 4096) && bounded(englishMeaning, 4096))
+        require(arabicFootnotes == null || arabicFootnotes.length <= 16384)
+        require(englishFootnotes == null || englishFootnotes.length <= 16384)
+        require(bounded(arabicSourceName, 240) && bounded(englishSourceName, 240))
+        require(bounded(arabicSourceVersion, 120) && bounded(englishSourceVersion, 120))
+        require(bounded(arabicSourceUrl, 1024) && publicSourceUrl(arabicSourceUrl))
+        require(bounded(englishSourceUrl, 1024) && publicSourceUrl(englishSourceUrl))
+        require(sha256(ownerApprovalSha256))
+    }
+
+    fun meaning(language: AppLanguage): String = when (language) {
+        AppLanguage.ARABIC -> arabicMeaning
+        AppLanguage.ENGLISH -> englishMeaning
+    }
+
+    fun footnotes(language: AppLanguage): String? = when (language) {
+        AppLanguage.ARABIC -> arabicFootnotes
+        AppLanguage.ENGLISH -> englishFootnotes
+    }
+}
+
+/**
+ * Editorial metadata, never generated religious text. Child adaptations require
+ * rights and a named, dated, payload-bound review. Exact source readings use a
+ * separate owner-approved source path and must not claim that editorial review.
+ * The providers verify admitted bytes; this model cannot authenticate a reviewer.
  */
 data class DailyPurposeCard(
     val id: String,
@@ -67,6 +107,7 @@ data class DailyPurposeCard(
     val ayahReferences: List<AyahKey> = emptyList(),
     val hadithGrade: HadithGrade? = null,
     val hadithGradeAuthority: String? = null,
+    val sourceReading: SourceReadingEvidence? = null,
 ) {
     init {
         require(id.matches(Regex("[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}")))
@@ -82,7 +123,20 @@ data class DailyPurposeCard(
         require(englishTranslation == null || englishTranslation.length <= 4096)
         require(sourceUrl == null || bounded(sourceUrl, 1024) && publicSourceUrl(sourceUrl))
         require(hadithGradeAuthority == null || bounded(hadithGradeAuthority, 240))
-        if (verificationStatus == VerificationStatus.VERIFIED) {
+        if (sourceReading != null) {
+            require(type == PurposeCardType.QURAN && verificationStatus == VerificationStatus.VERIFIED)
+            require(reviewer == null && ayahReferences.size == 1)
+            // Availability for every profile band is not age-specific content approval.
+            require(ageBandMin == 4 && ageBandMax == 99)
+            require(childExplanationAr.isEmpty() && childExplanationEn.isEmpty() &&
+                practicalActionAr.isEmpty() && practicalActionEn.isEmpty())
+            require(englishTranslation == null)
+            require(uses == setOf(ReviewedContentUse.WHY, ReviewedContentUse.CLOSING))
+            require(listOf(originalArabic, sourceName, sourceReference).all { bounded(it, 4096) })
+            require(rights != null && rights.status == VerificationStatus.VERIFIED &&
+                "app_distribution" in rights.allowedUses)
+            require(hadithGrade == null && hadithGradeAuthority == null)
+        } else if (verificationStatus == VerificationStatus.VERIFIED) {
             require(listOf(originalArabic, sourceName, sourceReference, childExplanationAr,
                 childExplanationEn, practicalActionAr, practicalActionEn).all { bounded(it, 4096) })
             require(reviewer != null && rights != null)
@@ -95,7 +149,7 @@ data class DailyPurposeCard(
         }
     }
 
-    fun explanation(language: AppLanguage): String = when (language) {
+    fun explanation(language: AppLanguage): String = sourceReading?.meaning(language) ?: when (language) {
         AppLanguage.ARABIC -> childExplanationAr
         AppLanguage.ENGLISH -> childExplanationEn
     }
@@ -119,7 +173,7 @@ data class DailyPurposeCard(
     }
 }
 
-/** Empty means unavailable. Draft/rejected cards cannot become journey IDs. */
+/** Empty means unavailable. Source readings and human-reviewed adaptations stay distinguishable. */
 class ReviewedContentLibrary(val contentVersion: String, cards: List<DailyPurposeCard>) {
     val cards: List<DailyPurposeCard> = Collections.unmodifiableList(cards.map { card ->
         card.copy(uses = card.uses.toSet(), ayahReferences = card.ayahReferences.toList(),
@@ -134,10 +188,12 @@ class ReviewedContentLibrary(val contentVersion: String, cards: List<DailyPurpos
 
     fun query(use: ReviewedContentUse, ageBand: AgeBand, language: AppLanguage): List<DailyPurposeCard> =
         cards.filter { it.verificationStatus == VerificationStatus.VERIFIED && use in it.uses &&
-            it.coversAgeBand(ageBand) && it.explanation(language).isNotBlank() &&
-            it.practicalAction(language).isNotBlank() }.sortedBy { it.id }
+            it.coversAgeBand(ageBand) && (if (it.sourceReading != null)
+                it.sourceReading.meaning(language).isNotBlank()
+            else it.explanation(language).isNotBlank() && it.practicalAction(language).isNotBlank())
+        }.sortedBy { it.id }
 
-    /** Stable local-date rotation over supplied, eligible human-reviewed records. */
+    /** Stable local-date rotation over admitted, eligible records of either explicit admission kind. */
     fun daily(date: LocalDate, use: ReviewedContentUse, ageBand: AgeBand, language: AppLanguage): DailyPurposeCard? {
         val eligible = query(use, ageBand, language)
         return if (eligible.isEmpty()) null else eligible[Math.floorMod(date.toEpochDay(), eligible.size.toLong()).toInt()]
@@ -146,7 +202,16 @@ class ReviewedContentLibrary(val contentVersion: String, cards: List<DailyPurpos
     val verifiedWhyCardCount: Int get() = cards.count {
         it.verificationStatus == VerificationStatus.VERIFIED && ReviewedContentUse.WHY in it.uses
     }
+    val sourceReadingCardCount: Int get() = cards.count {
+        it.verificationStatus == VerificationStatus.VERIFIED && it.sourceReading != null
+    }
+    val humanReviewedWhyCardCount: Int get() = cards.count {
+        it.verificationStatus == VerificationStatus.VERIFIED && it.sourceReading == null &&
+            ReviewedContentUse.WHY in it.uses
+    }
+    /** Annual availability; this does not imply 365 human-reviewed child adaptations. */
     val meets365CardTarget: Boolean get() = verifiedWhyCardCount >= 365
+    val meets365HumanReviewedCardTarget: Boolean get() = humanReviewedWhyCardCount >= 365
 }
 
 private val placeholders = setOf("missing", "pending", "unknown", "todo", "tbd", "not approved", "not verified", "not supplied")

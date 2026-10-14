@@ -18,6 +18,7 @@ import com.qurangarden.core.journey.JourneyGenerator
 import com.qurangarden.core.journey.JourneyItemStatus
 import com.qurangarden.core.journey.JourneyStepKind
 import com.qurangarden.core.journey.JourneyType
+import com.qurangarden.core.journey.JourneyUnavailableReason
 import com.qurangarden.core.learning.RecallEvidence
 import com.qurangarden.core.learning.PassageRecallEvidence
 import com.qurangarden.core.model.AgeBand
@@ -112,8 +113,11 @@ class JourneyRepositoryTest {
 
     @Test fun concurrentGenerationCommitsExactlyOneImmutableDailyPlan() = runBlocking {
         val child = family.createChild("Seed", AgeBand.AGES_7_TO_9, 2)
-        val first = listOf(async { journeys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 1))) },
-            async { journeys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 2))) }).awaitAll()
+        val originalContent = JourneyContentAvailability(whyCardId = "original-source")
+        val first = listOf(async { journeys.today(child.id, JourneyType.MORNING,
+            listOf(AyahKey(1, 1)), originalContent) },
+            async { journeys.today(child.id, JourneyType.MORNING,
+                listOf(AyahKey(1, 2)), originalContent) }).awaitAll()
         assertEquals(first[0], first[1])
         val existing = journeys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 3)),
             JourneyContentAvailability(whyCardId = "new-content-must-not-regenerate"))
@@ -121,6 +125,137 @@ class JourneyRepositoryTest {
         assertEquals(1, database.journeyDao().listJourneys(child.id).size)
         assertEquals(9, database.journeyDao().listItems(child.id,
             existing.key.localDate.toString(), JourneyType.MORNING.name).size)
+    }
+
+    @Test fun aNewSourceActivatesTodaysUntouchedOpeningCardWithoutCreatingLearningCredit() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9)
+        val original = journeys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 1)))
+        assertEquals(JourneyStepKind.LISTEN, original.currentItem?.kind)
+        val content = JourneyContentAvailability(whyCardId = "new-source-opening")
+        val preview = journeys.previewToday(child.id, JourneyType.MORNING,
+            listOf(AyahKey(1, 2)), content)
+        assertEquals(JourneyStepKind.WHY_CARD, preview.currentItem?.kind)
+        assertEquals("new-source-opening", preview.currentItem?.contentId)
+        assertEquals(original, journeys.get(original.key))
+
+        val activated = journeys.today(child.id, JourneyType.MORNING,
+            listOf(AyahKey(1, 3)), content)
+        assertEquals(preview, activated)
+        assertEquals(activated, journeys.get(original.key))
+        assertEquals(original.items.drop(1), activated.items.drop(1))
+        assertEquals(original.generatedAt, activated.generatedAt)
+        assertEquals(activated, journeys.today(child.id, JourneyType.MORNING, content = content))
+        assertTrue(family.getProgress(child.id).isEmpty())
+        assertEquals(0, database.dao().countAttempts(child.id))
+        assertTrue(database.passageRecallDao().list(child.id).isEmpty())
+        assertTrue(database.parentRewardDao().grants(child.id).isEmpty())
+    }
+
+    @Test fun aNewOpeningCardNeverMovesAnAlreadyStartedJourneyBackwards() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9)
+        val original = journeys.today(child.id, JourneyType.MORNING, listOf(AyahKey(1, 1)))
+        val advanced = journeys.acknowledge(original.key, checkNotNull(original.currentItem).index)
+        val content = JourneyContentAvailability(whyCardId = "new-source-opening")
+        assertEquals(advanced, journeys.previewToday(child.id, JourneyType.MORNING, content = content))
+        assertEquals(advanced, journeys.today(child.id, JourneyType.MORNING, content = content))
+        assertEquals(advanced, journeys.get(original.key))
+        assertEquals(JourneyItemStatus.UNAVAILABLE, advanced.items.first().status)
+        assertEquals(1, advanced.completedCount)
+        assertEquals(JourneyStepKind.NEW_MEMORIZATION, advanced.currentItem?.kind)
+    }
+
+    @Test fun aMissingClosingCardCanActivateAheadOfTheCurrentStepWithoutChangingEvidenceOrTargets() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9)
+        family.recordRecall(evidence(child.id, "evening-source-fixture", 1))
+        val original = journeys.today(child.id, JourneyType.EVENING)
+        val advanced = journeys.completeFromStoredRecall(original.key, checkNotNull(original.currentItem).index)
+        val content = JourneyContentAvailability(closingCardId = "new-source-closing",
+            verifiedMeaningAyahs = setOf(AyahKey(1, 1)))
+        val preview = journeys.previewToday(child.id, JourneyType.EVENING, content = content)
+        assertEquals(advanced, journeys.get(original.key))
+        val activated = journeys.today(child.id, JourneyType.EVENING, content = content)
+        assertEquals(preview, activated)
+        assertEquals(advanced.copy(items = advanced.items.map { item ->
+            if (item.kind == JourneyStepKind.CLOSING_CARD) item.copy(status = JourneyItemStatus.PENDING,
+                unavailableReason = null, contentId = "new-source-closing") else item
+        }), activated)
+        assertEquals(advanced.currentItem, activated.currentItem)
+        assertEquals(1, database.dao().countAttempts(child.id))
+        assertEquals(JourneyUnavailableReason.SOURCE_UNAVAILABLE,
+            activated.items.single { it.kind == JourneyStepKind.MEANING }.unavailableReason)
+    }
+
+    @Test fun completedJourneysAndAlreadyBoundCardsStayUnchangedWhenAnotherSourceIsAdmitted() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9)
+        val original = journeys.today(child.id, JourneyType.MORNING)
+        val completed = journeys.acknowledge(original.key, checkNotNull(original.currentItem).index)
+        assertNotNull(completed.completedAt)
+        val content = JourneyContentAvailability(whyCardId = "new-source-opening")
+        assertEquals(completed, journeys.previewToday(child.id, JourneyType.MORNING, content = content))
+        assertEquals(completed, journeys.today(child.id, JourneyType.MORNING, content = content))
+
+        val another = family.createChild("B", AgeBand.AGES_7_TO_9)
+        val bound = journeys.today(another.id, JourneyType.MORNING,
+            content = JourneyContentAvailability(whyCardId = "original-source"))
+        assertEquals(bound, journeys.today(another.id, JourneyType.MORNING, content = content))
+        val read = journeys.completeReviewedCard(bound.key, 0, "original-source", JourneyStepKind.WHY_CARD) {}
+        assertEquals(read, journeys.today(another.id, JourneyType.MORNING, content = content))
+    }
+
+    @Test fun sourceAdmissionOnlyTouchesTheRequestedChildAndCurrentDay() = runBlocking {
+        val a = family.createChild("A", AgeBand.AGES_7_TO_9)
+        val b = family.createChild("B", AgeBand.AGES_7_TO_9)
+        val yesterday = repository(database, at.minusSeconds(86400)).today(a.id, JourneyType.MORNING)
+        val today = journeys.today(a.id, JourneyType.MORNING)
+        val otherChild = journeys.today(b.id, JourneyType.MORNING)
+        val activated = journeys.today(a.id, JourneyType.MORNING,
+            content = JourneyContentAvailability(whyCardId = "new-source-opening"))
+        assertEquals(today.key, activated.key)
+        assertEquals(JourneyItemStatus.PENDING, activated.items.first().status)
+        assertEquals(yesterday, journeys.get(yesterday.key))
+        assertEquals(otherChild, journeys.get(otherChild.key))
+        assertEquals(0, database.dao().countAttempts(a.id))
+        assertEquals(0, database.dao().countAttempts(b.id))
+    }
+
+    @Test fun aClosingCardAloneDoesNotFreezeEmptyEveningLearningTargetsBeforeItsAcknowledgement() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9)
+        val originalContent = JourneyContentAvailability(closingCardId = "original-closing-source")
+        val original = journeys.today(child.id, JourneyType.EVENING, content = originalContent)
+        assertTrue(original.items.all { it.targetAyahs.isEmpty() })
+        assertEquals(JourneyStepKind.CLOSING_CARD, original.currentItem?.kind)
+        assertEquals(original, journeys.get(original.key))
+
+        family.recordRecall(evidence(child.id, "later-morning-learning", 1))
+        val later = repository(database, at.plusSeconds(60))
+        val changedSource = JourneyContentAvailability(closingCardId = "different-closing-source",
+            verifiedMeaningAyahs = setOf(AyahKey(1, 1)))
+        val preview = later.previewToday(child.id, JourneyType.EVENING, content = changedSource)
+        assertEquals(original, journeys.get(original.key))
+        val filled = later.today(child.id, JourneyType.EVENING, content = changedSource)
+        assertEquals(preview, filled)
+        assertEquals(original.generatedAt, filled.generatedAt)
+        assertEquals(JourneyStepKind.RECALL, filled.currentItem?.kind)
+        assertEquals(listOf(AyahKey(1, 1)), filled.currentItem?.targetAyahs)
+        assertEquals("original-closing-source", filled.items.single { it.kind == JourneyStepKind.CLOSING_CARD }.contentId)
+        assertEquals(0, filled.completedCount)
+        assertEquals(1, database.dao().countAttempts(child.id))
+        assertEquals(1, database.journeyDao().listJourneys(child.id).size)
+    }
+
+    @Test fun acknowledgingATargetlessClosingCardFinishesTheJourneyWithoutReopeningAfterLearning() = runBlocking {
+        val child = family.createChild("A", AgeBand.AGES_7_TO_9)
+        val content = JourneyContentAvailability(closingCardId = "original-closing-source")
+        val original = journeys.today(child.id, JourneyType.EVENING, content = content)
+        val closing = checkNotNull(original.currentItem)
+        val completed = journeys.completeReviewedCard(original.key, closing.index,
+            "original-closing-source", JourneyStepKind.CLOSING_CARD) {}
+        assertNotNull(completed.completedAt)
+        family.recordRecall(evidence(child.id, "later-morning-learning", 1))
+        val later = repository(database, at.plusSeconds(60))
+        assertEquals(completed, later.previewToday(child.id, JourneyType.EVENING, content = content))
+        assertEquals(completed, later.today(child.id, JourneyType.EVENING, content = content))
+        assertTrue(checkNotNull(later.get(original.key)).items.all { it.targetAyahs.isEmpty() })
     }
 
     @Test fun childDayAndJourneyTypeHaveIndependentPlans() = runBlocking {

@@ -43,7 +43,8 @@ data class ReviewedContentScope(val childId: ChildId, val securityEpoch: Int,
 }
 
 data class ReviewedLibraryPanelModel(val scope: ReviewedContentScope,
-    val availableCounts: Map<ReviewedContentUse, Int> = emptyMap(), val contentVersion: String? = null)
+    val availableCounts: Map<ReviewedContentUse, Int> = emptyMap(), val contentVersion: String? = null,
+    val sourceReadingOnly: Boolean = false)
 
 data class ReviewedCardPanelModel(val requestId: String, val scope: ReviewedContentScope,
     val use: ReviewedContentUse, val cards: List<DailyPurposeCard>, val selectedAyah: AyahKey? = null,
@@ -61,15 +62,17 @@ data class ReviewedCardPanelModel(val requestId: String, val scope: ReviewedCont
 fun ReviewedLibraryPanel(model: ReviewedLibraryPanelModel, onOpen: (ReviewedContentUse, AyahKey?) -> Unit,
     modifier: Modifier = Modifier, enabled: Boolean = true) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.reviewed_library_title), style = MaterialTheme.typography.titleLarge,
+        Text(stringResource(if (model.sourceReadingOnly) R.string.annual_source_library_title
+            else R.string.reviewed_library_title), style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.semantics { heading() })
-        Text(stringResource(R.string.reviewed_library_scope))
+        Text(stringResource(if (model.sourceReadingOnly) R.string.annual_source_library_scope
+            else R.string.reviewed_library_scope))
         val available = ReviewedContentUse.entries.filter { (model.availableCounts[it] ?: 0) > 0 }
         if (available.isEmpty()) Text(stringResource(R.string.reviewed_library_unavailable))
         available.forEach { use ->
             OutlinedButton({ onOpen(use, null) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 enabled = enabled) {
-                Text(stringResource(use.titleResource()))
+                Text(stringResource(use.titleResource(model.sourceReadingOnly)))
             }
         }
     }
@@ -80,23 +83,50 @@ fun ReviewedLibraryPanel(model: ReviewedLibraryPanelModel, onOpen: (ReviewedCont
 fun ReviewedCardDialog(model: ReviewedCardPanelModel, busy: Boolean,
     onClose: () -> Unit, onAcknowledge: (String) -> Unit, onSelect: (String, Int) -> Unit) {
     AlertDialog(onDismissRequest = onClose,
-        title = { Text(stringResource(model.use.titleResource())) },
+        title = { Text(stringResource(model.use.titleResource(model.cards[model.position].sourceReading != null))) },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val card = model.cards[model.position]
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(card.originalArabic, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right,
                     style = if (card.type == com.qurangarden.core.content.PurposeCardType.QURAN)
                         LocalQuranTypography.current else MaterialTheme.typography.bodyLarge)
-                if (model.scope.language == AppLanguage.ENGLISH) card.englishTranslation?.let { Text(it) }
-                Text(card.explanation(model.scope.language))
-                Text(card.practicalAction(model.scope.language))
-                Text(stringResource(R.string.reviewed_card_source, card.sourceName, card.sourceReference,
-                    card.contentVersion), style = MaterialTheme.typography.bodySmall)
-                card.sourceUrl?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                card.reviewer?.let { review -> Text(stringResource(R.string.reviewed_card_review,
-                    review.name, review.approvedAt.toString()), style = MaterialTheme.typography.bodySmall) }
-                card.rights?.let { rights -> Text(stringResource(R.string.reviewed_card_rights,
-                    rights.documentPath), style = MaterialTheme.typography.bodySmall) }
+                val source = card.sourceReading
+                if (source != null) {
+                    Text(stringResource(R.string.annual_source_quran_attribution),
+                        style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.annual_source_guidance))
+                    Text(source.meaning(model.scope.language))
+                    source.footnotes(model.scope.language)?.let { notes ->
+                        if (notes.isNotEmpty()) {
+                            Text(stringResource(R.string.annual_source_footnotes),
+                                style = MaterialTheme.typography.labelLarge)
+                            Text(notes)
+                        }
+                    }
+                    val arabic = model.scope.language == AppLanguage.ARABIC
+                    Text(stringResource(R.string.reviewed_card_source,
+                        if (arabic) source.arabicSourceName else source.englishSourceName,
+                        card.sourceReference,
+                        if (arabic) source.arabicSourceVersion else source.englishSourceVersion),
+                        style = MaterialTheme.typography.bodySmall)
+                    Text(if (arabic) source.arabicSourceUrl else source.englishSourceUrl,
+                        style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.annual_source_owner_approval),
+                        style = MaterialTheme.typography.bodySmall)
+                    // A neutral reading instruction is UI copy, not a claimed reviewed explanation.
+                    Text(stringResource(R.string.annual_source_action))
+                } else {
+                    if (model.scope.language == AppLanguage.ENGLISH) card.englishTranslation?.let { Text(it) }
+                    Text(card.explanation(model.scope.language))
+                    Text(card.practicalAction(model.scope.language))
+                    Text(stringResource(R.string.reviewed_card_source, card.sourceName, card.sourceReference,
+                        card.contentVersion), style = MaterialTheme.typography.bodySmall)
+                    card.sourceUrl?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    card.reviewer?.let { review -> Text(stringResource(R.string.reviewed_card_review,
+                        review.name, review.approvedAt.toString()), style = MaterialTheme.typography.bodySmall) }
+                    card.rights?.let { rights -> Text(stringResource(R.string.reviewed_card_rights,
+                        rights.documentPath), style = MaterialTheme.typography.bodySmall) }
+                }
             }
             if (!model.journeyActivity && model.cards.size > 1) {
                 Text(stringResource(R.string.reviewed_card_position, model.position + 1, model.cards.size))
@@ -115,10 +145,14 @@ fun ReviewedCardDialog(model: ReviewedCardPanelModel, busy: Boolean,
             Text(stringResource(R.string.f_cancel)) } })
 }
 
-private fun ReviewedContentUse.titleResource(): Int = when (this) {
-    ReviewedContentUse.WHY -> R.string.reviewed_use_why
-    ReviewedContentUse.CLOSING -> R.string.reviewed_use_closing
-    ReviewedContentUse.VOCABULARY -> R.string.reviewed_use_vocabulary
-    ReviewedContentUse.CHILD_MEANING -> R.string.reviewed_use_child_meaning
-    ReviewedContentUse.LESSON -> R.string.reviewed_use_lesson
+private fun ReviewedContentUse.titleResource(sourceReadingOnly: Boolean = false): Int = when {
+    sourceReadingOnly && this == ReviewedContentUse.WHY -> R.string.annual_source_use_daily
+    sourceReadingOnly && this == ReviewedContentUse.CLOSING -> R.string.annual_source_use_closing
+    else -> when (this) {
+        ReviewedContentUse.WHY -> R.string.reviewed_use_why
+        ReviewedContentUse.CLOSING -> R.string.reviewed_use_closing
+        ReviewedContentUse.VOCABULARY -> R.string.reviewed_use_vocabulary
+        ReviewedContentUse.CHILD_MEANING -> R.string.reviewed_use_child_meaning
+        ReviewedContentUse.LESSON -> R.string.reviewed_use_lesson
+    }
 }

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dateAfricaCairo": "2026-10-14",
-  "status": "PARTIAL_ACCEPTANCE_CONTENT_SOURCES_AND_PUBLIC_INFORMATION_COMPLETED",
-  "baseMain": "926598646ed0750fed289efcdcd5c682c53cd8b1",
+  "status": "ANNUAL_ORIGINAL_SOURCE_LIBRARY_ACTIVATED_ANDROID_CI_PENDING",
+  "baseMain": "e81e9e4724017ccb791caf7b0c2289db71c4f2f7",
   "originalContent": {
     "status": "VERIFIED",
     "basis": "OWNER_ATTESTED_SPECIALIST_REVIEW",
@@ -14,14 +14,23 @@
     "inventedIdentityOrDate": false
   },
   "newDailyLibrary": {
-    "runtimeStatus": "MISSING",
-    "registration": null,
+    "runtimeStatus": "ACTIVATED_IN_SOURCE_PARENT_GUIDED",
+    "registration": "AnnualSourceReadingRegistration",
     "sourceDraftSlots": 365,
     "originalMeaningRecordsInDraft": 730,
     "approvedCardsGenerated": 0,
     "manifest": "publishing/daily-source-draft-2026-10-14/manifest.json",
     "manifestSha256": "4d1e7e64c10a2888a2c630eac9c0fff1e8c2c4feff55f65471fdc7de139d7d19",
-    "newReligiousWordingGenerated": false
+    "newReligiousWordingGenerated": false,
+    "sourceReadings": 365,
+    "humanReviewedChildCards": 0,
+    "sourceIndexManifest": "content/annual-source-library/manifest.json",
+    "selectionAgeOrContextSuitabilityAssessed": false,
+    "originalSourceReadings": 365,
+    "sourceIndex": "content/annual-source-library/index.json",
+    "sourceIndexSha256": "27789932282a93d2d3ae916436bac72ee3df8908ba4f95d976edd8d597870e33",
+    "originalMeaningsAndFootnotesUnchanged": true,
+    "selectionAgeAdaptationReviewed": false
   },
   "publicResources": {
     "status": "PASS_PUBLIC_HTTP_ONLY",
@@ -58,13 +67,23 @@
       "passed": 5,
       "authenticated": false
     },
-    "newSourceFullAndroidCi": "NOT_YET_OBSERVED",
+    "newSourceFullAndroidCi": "PENDING_NEW_SOURCE_PUBLICATION",
     "priorSourceAndroidCi": {
-      "source": "a1708c238460573ed801cdc0c309f24b98b1a6c2",
-      "runId": 38576709113,
+      "source": "e81e9e4724017ccb791caf7b0c2289db71c4f2f7",
+      "runId": 38587987437,
       "status": "completed",
       "conclusion": "success",
       "appliesToNewSource": false
+    },
+    "annualLibraryLocalPython": {
+      "passed": 205,
+      "newAnnualCases": 5,
+      "androidNewCasesAwaitingCi": 21
+    },
+    "annualSourceGenerator": {
+      "passed": 5,
+      "allPythonPassed": 205,
+      "newJvmCasesNotYetExecuted": 21
     }
   },
   "remaining": {

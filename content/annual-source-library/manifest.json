@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "annual-original-source-2026-10-14-v1",
+  "mode": "PARENT_GUIDED_UNCHANGED_ORIGINAL_SOURCE",
+  "readings": 365,
+  "uses": [
+    "WHY",
+    "CLOSING"
+  ],
+  "selection": "FIRST_365_CANONICAL_REFERENCES_WITHIN_DISPLAY_BOUNDS",
+  "ageOrContextSuitabilityAssessed": false,
+  "childAdaptationsCreated": 0,
+  "humanReviewedChildCardsCreated": 0,
+  "generatedReligiousWording": false,
+  "sourceApproval": {
+    "basis": "OWNER_ATTESTED_SPECIALIST_REVIEW",
+    "documentPath": "content/owner-reported-approval-2026-10-14.json",
+    "documentSha256": "d38757314107a9bae8fc9bfa8acb140be8a72be4b93b6e87f353fd4089ac0372",
+    "scope": "EXACT_ORIGINAL_SOURCES_ONLY_NOT_REVIEW_OF_NEW_SELECTION"
+  },
+  "originalSourceProvenanceSha256": "4b7a2cde3f420a8e3832b89a9ab6095b0b50814968f88f723ff2ec7891428993",
+  "index": {
+    "path": "content/annual-source-library/index.json",
+    "bytes": 150717,
+    "sha256": "27789932282a93d2d3ae916436bac72ee3df8908ba4f95d976edd8d597870e33"
+  },
+  "registration": {
+    "path": "app/src/main/java/com/qurangarden/app/content/AnnualSourceReadingRegistration.kt",
+    "bytes": 168549,
+    "sha256": "ffa69ddc49fbd2921e330dc5613ed44d92e9d0fda44c0629255c340c2888968b"
+  },
+  "excludedReferences": [],
+  "sourceVersions": {
+    "quran-canonical-text": "1.1",
+    "trusted-original-meanings": "arabic_mokhtasar-1.0.0+english_rwwad-1.0.19"
+  },
+  "rights": [
+    {
+      "sourceId": "quran-canonical-text",
+      "status": "VERIFIED",
+      "documentPath": "docs/source-evidence/2026-10-07/tanzil-text-license.html",
+      "allowedUses": [
+        "app_distribution"
+      ],
+      "documentSha256": "58fb0159eef82cfcc5b8474d6852d5ceccdf085823aea5074eab9d32a85c461a"
+    },
+    {
+      "sourceId": "trusted-original-meanings",
+      "status": "VERIFIED",
+      "documentPath": "docs/source-evidence/meanings/quranenc-api-and-permission.html",
+      "allowedUses": [
+        "app_distribution"
+      ],
+      "documentSha256": "1e8b2b6399579f146ba8db2903583fdd1422e3cbbde8f27107cf8e2b6c85832b"
+    }
+  ]
+}

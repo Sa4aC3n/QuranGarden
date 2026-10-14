@@ -159,8 +159,18 @@ class ContentFeatureController(
         if (learningSourcesPrepared) return@withLock
         val quran = catalog ?: return@withLock
         loadMeanings()
-        reviewedLibrary = (AndroidReviewedContentProvider(context.assets).load(quran) as?
-            ReviewedContentLoadResult.Available)?.library
+        val editorial = AndroidReviewedContentProvider(context.assets).load(quran)
+        reviewedLibrary = when (editorial) {
+            is ReviewedContentLoadResult.Available -> editorial.library
+            is ReviewedContentLoadResult.Unavailable -> if (editorial.reason ==
+                ReviewedContentUnavailableReason.HUMAN_LIBRARY_NOT_ADMITTED) {
+                // Reuse the exact sources already loaded above. A damaged admitted editorial
+                // library cannot silently turn into a different content set.
+                (AndroidAnnualSourceReadingProvider().load(quran,
+                    meanings[MeaningLanguage.AR], meanings[MeaningLanguage.EN]) as?
+                    ReviewedContentLoadResult.Available)?.library
+            } else null
+        }
         learningSourcesPrepared = true
     }
 
@@ -351,7 +361,10 @@ class ContentFeatureController(
             reviewedLibrary = reviewedScope(snapshot)?.let { identity ->
                 ReviewedLibraryPanelModel(identity, ReviewedContentUse.entries.associateWith { use ->
                     reviewedLibrary?.query(use, identity.ageBand, identity.language)?.size ?: 0
-                }, reviewedLibrary?.contentVersion)
+                }, reviewedLibrary?.contentVersion,
+                    sourceReadingOnly = reviewedLibrary?.cards?.let { cards ->
+                        cards.isNotEmpty() && cards.all { card -> card.sourceReading != null }
+                    } == true)
             },
             meaning = meaningFor(key),
             journeys = JourneysPanelModel(plans.map { JourneyChoicePanelModel(it.key.type, it.key.localDate,
@@ -384,10 +397,17 @@ class ContentFeatureController(
     }
 
     private fun DailyJourney.panel() = JourneyPanelModel(key.type, key.localDate, reviewOnly,
-        completedAt != null, items.map { JourneyStepPanelModel(it.index, it.kind, it.status,
-            it.targetAyahs, it.unavailableReason, currentItem?.index == it.index) })
+        completedAt != null, items.map { item -> JourneyStepPanelModel(item.index, item.kind, item.status,
+            item.targetAyahs, item.unavailableReason, currentItem?.index == item.index,
+            sourceReading = reviewedLibrary?.cards?.any { card ->
+                card.id == item.contentId && card.sourceReading != null
+            } == true) })
 
-    override fun reloadMeanings() = mutate { loadMeanings(); refreshChild() }
+    override fun reloadMeanings() = mutate {
+        closeReviewedContent()
+        learningSourcesMutex.withLock { learningSourcesPrepared = false }
+        refreshChild()
+    }
     override fun showMeaning(key: AyahKey) = mutate {
         if (catalog?.verse(key) == null) return@mutate
         revokePassiveListening()
@@ -492,7 +512,12 @@ class ContentFeatureController(
         if (cards.isEmpty()) return@mutate
         revokePassiveListening()
         reviewedJourney = null
-        reviewedRequest = ReviewedCardPanelModel(UUID.randomUUID().toString(), identity, use, cards, ayah)
+        val daily = if (ayah == null && cards.all { it.sourceReading != null }) reviewedLibrary?.daily(
+            appState().now.atZone(java.time.ZoneId.systemDefault()).toLocalDate(), use,
+            identity.ageBand, identity.language)?.id else null
+        val position = cards.indexOfFirst { it.id == daily }.coerceAtLeast(0)
+        reviewedRequest = ReviewedCardPanelModel(UUID.randomUUID().toString(), identity, use, cards, ayah,
+            position = position)
         mutable.update { it.copy(reviewedCard = reviewedRequest) }
     }
 

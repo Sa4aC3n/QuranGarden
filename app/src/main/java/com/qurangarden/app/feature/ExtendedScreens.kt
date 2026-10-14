@@ -64,7 +64,8 @@ data class JourneyChoicePanelModel(val type: JourneyType, val date: LocalDate,
     val completedCount: Int, val totalCount: Int, val complete: Boolean)
 data class JourneyStepPanelModel(val index: Int, val kind: JourneyStepKind,
     val status: JourneyItemStatus, val targets: List<AyahKey>,
-    val unavailableReason: JourneyUnavailableReason? = null, val canOpen: Boolean = false)
+    val unavailableReason: JourneyUnavailableReason? = null, val canOpen: Boolean = false,
+    val sourceReading: Boolean = false)
 data class JourneyPanelModel(val type: JourneyType, val date: LocalDate,
     val reviewOnly: Boolean, val complete: Boolean, val steps: List<JourneyStepPanelModel>)
 data class JourneysPanelModel(val choices: List<JourneyChoicePanelModel> = emptyList(),
@@ -379,7 +380,8 @@ fun JourneysPanel(model: JourneysPanelModel, onOpenJourney: (JourneyType) -> Uni
             if (selected.reviewOnly) Text(stringResource(R.string.x_journey_review_care))
             selected.steps.forEach { step ->
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.x_journey_step, step.index + 1, stringResource(step.kind.title())),
+                    Text(stringResource(R.string.x_journey_step, step.index + 1,
+                        stringResource(step.kind.title(step.sourceReading))),
                         style = MaterialTheme.typography.titleMedium)
                     step.targets.forEach { Text(stringResource(R.string.f_ayah_reference, it.surah, it.ayah)) }
                     when (step.status) {
@@ -828,8 +830,8 @@ private fun JourneyType.title() = when (this) {
     JourneyType.MORNING -> R.string.x_journey_morning
     JourneyType.EVENING -> R.string.x_journey_evening
 }
-private fun JourneyStepKind.title() = when (this) {
-    JourneyStepKind.WHY_CARD -> R.string.x_step_why
+private fun JourneyStepKind.title(sourceReading: Boolean = false) = when (this) {
+    JourneyStepKind.WHY_CARD -> if (sourceReading) R.string.annual_source_use_daily else R.string.x_step_why
     JourneyStepKind.OLD_REVIEW -> R.string.x_step_old_review
     JourneyStepKind.LISTEN -> R.string.x_step_listen
     JourneyStepKind.NEW_MEMORIZATION -> R.string.x_step_new
@@ -842,7 +844,7 @@ private fun JourneyStepKind.title() = when (this) {
     JourneyStepKind.SMART_REVIEW -> R.string.x_step_smart_review
     JourneyStepKind.MEANING -> R.string.x_step_meaning
     JourneyStepKind.CONNECTED_RECITATION -> R.string.x_step_connected
-    JourneyStepKind.CLOSING_CARD -> R.string.x_step_closing
+    JourneyStepKind.CLOSING_CARD -> if (sourceReading) R.string.annual_source_use_closing else R.string.x_step_closing
 }
 private fun HabitAnchorType.title() = when (this) {
     HabitAnchorType.AFTER_FAJR -> R.string.x_anchor_fajr

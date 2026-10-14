@@ -66,7 +66,20 @@ class JourneyRepository(
         val key = JourneyKey(child, now.atZone(zoneId).toLocalDate(), type)
         database.withTransaction {
             val existing = read(key)
-            if (existing != null && !existing.isUntouchedEmptyEvening()) return@withTransaction existing
+            if (existing != null && !existing.isUntouchedEmptyEvening()) {
+                val filled = fillUnstartedEveningTargets(existing, now, proposedNewAyahs, content, backlogThreshold)
+                if (filled != null) {
+                    dao.deleteJourney(childId, key.localDate.toString(), type.name)
+                    dao.insertJourney(filled.entity())
+                    dao.insertItems(filled.items.map { it.entity(key) })
+                    return@withTransaction checkNotNull(read(key))
+                }
+                val available = existing.withAvailableSourceCards(content)
+                available.items.zip(existing.items).forEach { (updated, previous) ->
+                    if (updated != previous) dao.upsertItem(updated.entity(key))
+                }
+                return@withTransaction available
+            }
             val generated = generate(key, now, proposedNewAyahs, content, backlogThreshold)
             // A targetless evening is a preview, not a completed daily activity. An empty plan
             // saved by an older build can be replaced only while every block is unavailable.
@@ -90,9 +103,52 @@ class JourneyRepository(
         val key = JourneyKey(ChildId.parse(childId), now.atZone(zoneId).toLocalDate(), type)
         database.withTransaction {
             val existing = read(key)
-            if (existing != null && !existing.isUntouchedEmptyEvening()) existing
+            if (existing != null && !existing.isUntouchedEmptyEvening())
+                fillUnstartedEveningTargets(existing, now, proposedNewAyahs, content, backlogThreshold)
+                    ?: existing.withAvailableSourceCards(content)
             else generate(key, now, proposedNewAyahs, content, backlogThreshold)
         }
+    }
+
+    /** An available closing card alone must not freeze empty learning targets before morning. */
+    private fun fillUnstartedEveningTargets(existing: DailyJourney, now: Instant,
+        proposedNewAyahs: List<AyahKey>, content: JourneyContentAvailability,
+        backlogThreshold: Int): DailyJourney? {
+        if (existing.key.type != JourneyType.EVENING || existing.completedAt != null ||
+            existing.completedCount != 0 || existing.items.any { it.targetAyahs.isNotEmpty() } ||
+            existing.items.any { it.kind != JourneyStepKind.CLOSING_CARD && it.status != JourneyItemStatus.UNAVAILABLE })
+            return null
+        val closing = existing.items.singleOrNull { it.kind == JourneyStepKind.CLOSING_CARD } ?: return null
+        if (closing.status != JourneyItemStatus.PENDING || closing.contentId == null) return null
+        val generated = generate(existing.key, now, proposedNewAyahs,
+            content.copy(closingCardId = closing.contentId), backlogThreshold)
+        return if (generated.items.any { it.targetAyahs.isNotEmpty() })
+            generated.copy(generatedAt = existing.generatedAt) else null
+    }
+
+    /**
+     * A newly admitted library may fill a missing source card, without regenerating learning
+     * targets or reopening a finished day. Before any activity, the opening card may become
+     * current; after an activity, admission never moves the child behind the current cursor.
+     * An existing source binding is immutable, including pending and completed cards.
+     */
+    private fun DailyJourney.withAvailableSourceCards(content: JourneyContentAvailability): DailyJourney {
+        if (completedAt != null) return this
+        val cursor = currentItem?.index ?: return this
+        val firstEligibleIndex = if (completedCount == 0) 0 else cursor
+        val available = items.map { item ->
+            val contentId = when (item.kind) {
+                JourneyStepKind.WHY_CARD -> content.whyCardId
+                JourneyStepKind.CLOSING_CARD -> content.closingCardId
+                else -> null
+            }
+            if (item.index >= firstEligibleIndex && item.status == JourneyItemStatus.UNAVAILABLE &&
+                item.unavailableReason == JourneyUnavailableReason.SOURCE_UNAVAILABLE &&
+                item.contentId == null && contentId != null) {
+                item.copy(status = JourneyItemStatus.PENDING, unavailableReason = null, contentId = contentId)
+            } else item
+        }
+        return if (available == items) this else copy(items = available)
     }
 
     private fun generate(key: JourneyKey, now: Instant, proposedNewAyahs: List<AyahKey>,

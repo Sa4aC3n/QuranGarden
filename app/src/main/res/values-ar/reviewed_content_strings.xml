@@ -14,4 +14,13 @@
     <string name="reviewed_card_no_credit">قراءة البطاقة لا تثبت الحفظ أو التسميع ولا تمنح نجومًا.</string>
     <string name="reviewed_card_read">قرأت البطاقة</string>
     <string name="reviewed_card_position">البطاقة %1$d من %2$d</string>
+    <string name="annual_source_library_title">مكتبة القراءة السنوية</string>
+    <string name="annual_source_library_scope">٣٦٥ قراءة يومية من القرآن ومعانيه الأصلية، بمشاركة ولي الأمر.</string>
+    <string name="annual_source_guidance">هذا معنى المصدر الأصلي، وليس شرحًا مبسطًا لفئة عمرية محددة. اقرأه مع ولي أمرك.</string>
+    <string name="annual_source_footnotes">حواشي المصدر</string>
+    <string name="annual_source_owner_approval">أكد صاحب المشروع اعتماد المختصين للملفات الأصلية المستخدمة هنا.</string>
+    <string name="annual_source_action">اقرأ الآية ومعناها مع ولي أمرك، ثم تحدّثا عمّا فهمتماه.</string>
+    <string name="annual_source_quran_attribution">النص القرآني: Tanzil، الإصدار 1.1 — https://tanzil.net</string>
+    <string name="annual_source_use_daily">قراءة اليوم</string>
+    <string name="annual_source_use_closing">قراءة الختام</string>
 </resources>
