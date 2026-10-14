@@ -35,6 +35,9 @@ on:
         default: false
 permissions:
   contents: read
+concurrency:
+  group: android-baseline-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.build_apk && 'package' || 'source' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' || !inputs.build_apk }}
 jobs:
   verify:
     runs-on: ubuntu-latest

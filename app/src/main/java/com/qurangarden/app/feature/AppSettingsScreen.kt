@@ -157,8 +157,27 @@ fun PrivacyCenterPanel(onBack: () -> Unit, onParentAccess: () -> Unit, busy: Boo
         item { InformationCard(R.string.app_privacy_account_delete_title, R.string.app_privacy_account_delete_description) }
         item { InformationCard(R.string.app_privacy_backups_title, R.string.app_privacy_backups_description) }
         item { InformationCard(R.string.app_privacy_policy_title, R.string.app_privacy_policy_description) }
+        item { PublicInformationLink(R.string.app_privacy_open_policy, R.string.app_privacy_policy_url, !busy) }
+        item { PublicInformationLink(R.string.app_privacy_open_deletion, R.string.app_privacy_deletion_url, !busy) }
         item { ParentControlsButton(onParentAccess, busy) }
         item { SettingsBackButton(onBack) }
+    }
+}
+
+/** Opens fixed public information only after a tap; no family data enters the URL. */
+@Composable
+private fun PublicInformationLink(labelResource: Int, urlResource: Int, enabled: Boolean) {
+    val uriHandler = LocalUriHandler.current
+    val url = stringResource(urlResource)
+    var unavailable by remember(url) { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = { unavailable = runCatching { uriHandler.openUri(url) }.isFailure },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            enabled = enabled,
+        ) { Text(stringResource(labelResource)) }
+        if (unavailable) Text(stringResource(R.string.app_privacy_no_browser))
+        SelectionContainer { Text(url, style = MaterialTheme.typography.bodySmall) }
     }
 }
 

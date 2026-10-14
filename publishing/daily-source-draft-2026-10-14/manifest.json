@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT_NOT_APPLICATION_CONTENT",
+  "slots": 365,
+  "approvedCardsGenerated": 0,
+  "sourceProvenanceSha256": "4b7a2cde3f420a8e3832b89a9ab6095b0b50814968f88f723ff2ec7891428993",
+  "sourceApprovalReceiptSha256": "d38757314107a9bae8fc9bfa8acb140be8a72be4b93b6e87f353fd4089ac0372",
+  "files": {
+    "README.md": {
+      "bytes": 1791,
+      "sha256": "513050ac004a7d514a56adf1583b9794f4ce85093da04257787ff99f68ce70cf"
+    },
+    "source-draft.csv": {
+      "bytes": 528720,
+      "sha256": "6506688c0c965e7b46254612879532ea4ac9286c7fec1b026e0161007c744dc9"
+    },
+    "source-draft.json": {
+      "bytes": 1701994,
+      "sha256": "adda9090c6238a48f686586ffeecc9e4a5dde3800a0d38819ca40783bd62bbc3"
+    },
+    "source-terms/quranenc-api-and-permission.html": {
+      "bytes": 307977,
+      "sha256": "1e8b2b6399579f146ba8db2903583fdd1422e3cbbde8f27107cf8e2b6c85832b"
+    },
+    "source-terms/tanzil-notice.txt": {
+      "bytes": 1105,
+      "sha256": "8f02b1fd5b2da8eb936da22641727a2b892592c408d6faeb0b132d541bfdbea4"
+    },
+    "source-terms/tanzil-text-license.html": {
+      "bytes": 7903,
+      "sha256": "58fb0159eef82cfcc5b8474d6852d5ceccdf085823aea5074eab9d32a85c461a"
+    }
+  }
+}

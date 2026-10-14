@@ -4,13 +4,17 @@ on:
     paths:
       - '.github/workflows/public-information.yml'
       - 'backend/supabase/functions/qg-public-pages/**'
-      - 'backend/supabase/public-pages/**'
+      - 'backend/supabase/public-pages/delete-account.txt'
+      - 'backend/supabase/public-pages/handler.test.mjs'
       - 'backend/supabase/web/privacy.html'
       - 'tools/prepare_public_policy.py'
       - 'tools/verify_public_pages_http.py'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: public-information-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   public-resources:
     runs-on: ubuntu-latest

@@ -2,6 +2,8 @@
 
 Status: **prepared source drafts, not submitted and not production approved**. The current goal is the already selected internal testing track. No new APK/AAB is authorized by this document. The signed 12 October AAB predates the 14 October features and cannot demonstrate their installation.
 
+**Later14 October acceptance update:** [privacy](https://xdcizsngjmdcqnajsdwk.supabase.co/functions/v1/qg-public-pages/privacy) and [deletion requests](https://xdcizsngjmdcqnajsdwk.supabase.co/functions/v1/qg-public-pages/delete-account) are now deployed as public UTF-8 text on the existing Supabase Free project. Five real unauthenticated HTTP checks passed, including exact bytes and security headers; [receipt](../backend/supabase/public-pages/live-verification-2026-10-14.json). The deletion pathway is a support email request with ownership verification, not the retained unpublished browser sign-in UI. These verified URLs are prepared for Console entry, not yet submitted there. Original supplied content approval is now recorded from the owner's explicit report of specialist review in [the content receipt](CONTENT-ACCEPTANCE-2026-10-14.md); the separate365-card library remains unfinished. These updates supersede the corresponding pending statements in the original working table below.
+
 ## Identity and listing
 
 Package: `com.ajilika.qurangarden`. Publisher: **ajilika technologies**. Public support: **ajilika.tec@gmail.com**. Category candidate: Education; the owner confirms it in Console. Arabic is the configured default locale. Copy-ready drafts are in [publishing/listing](../publishing/listing/README.md); the English store title omits the colon to fit the30-character limit. The in-app English name remains unchanged.

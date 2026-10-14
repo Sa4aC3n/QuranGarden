@@ -2,8 +2,9 @@
 """Verify a pinned official-source internal preview without approving production.
 
 This separate policy permits only the existing unmodified, licensed publisher
-sources whose local editorial review is still pending. It does not alter the
-production gate, create an approval, download anything, or authorize promotion.
+sources. It retains the legacy pending-review preview and accepts the owner's
+actual reported specialist approval only through a separately pinned receipt.
+It cannot create a review, admit a new library, download, or authorize promotion.
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ ADDITIONAL_MANIFEST = ADDITIONAL_AUDIO_PREFIX + "mp3quran-manifest.json"
 # replace these with hashes read from the payload being checked. A source update
 # requires a separately reviewed policy/evidence change.
 PINS = {
+    verify_content.OWNER_APPROVAL_RECEIPT: verify_content.OWNER_APPROVAL_RECEIPT_SHA256,
     QURAN_RECEIPT: "80f2d2ba2df9e607b3286a77ad1b240c098454c247d0c7f63c1171daebbd51a7",
     AUDIO_RECEIPT: "34cbb95f739f9b9daf626b06f7aceb3e457d6c8394ffa07c1ce15bf2ed763f25",
     MEANING_RECEIPT: "3af784aa3db8d22a305484da2d97d6add35443994dfa21ef2fc84fa1cc33ee0a",
@@ -139,13 +141,18 @@ def verify_ledger(root: Path):
         require(row["id"] not in by_id, "Duplicate provenance dataset id")
         by_id[row["id"]] = row
     require(set(by_id) == set(POLICY) | {MISSING_CARD_ID}, "Unknown or missing internal preview dataset")
+    approval_errors = []
+    owner_approved = verify_content.verified_owner_approvals(root, records, approval_errors)
+    require(not approval_errors, "; ".join(approval_errors))
     for identifier, policy in POLICY.items():
         row = by_id[identifier]
         require(row.get("category") == policy["category"] and row.get("version") == policy["version"],
                 f"{identifier}: source category or version changed")
-        require(row.get("status") == "PENDING_REVIEW", f"{identifier}: local review must remain explicitly PENDING_REVIEW")
+        require((row.get("status") == "PENDING_REVIEW" and "approval" not in row) or
+                (row.get("status") == "VERIFIED" and identifier in owner_approved),
+                f"{identifier}: preview requires pending review or the exact owner-reported specialist approval")
         require(row.get("reviewer") == {"name": None, "approvedAt": None},
-                f"{identifier}: this preview does not record a human approval")
+                f"{identifier}: preview must not invent specialist identity or review date")
         source = row.get("source")
         require(isinstance(source, dict) and verify_content.meaningful(source.get("name")) and
                 source.get("reference") == policy["reference"], f"{identifier}: official source reference is required")
@@ -415,11 +422,19 @@ def main() -> int:
         for error in errors:
             print(f"- {error}", file=sys.stderr)
         return 1
+    ledger = strict_json(read(args.root.resolve(), "content/provenance.json"))
+    owner_reported = all(any(row.get("id") == identifier and row.get("status") == "VERIFIED" and
+                             row.get("approval", {}).get("basis") == verify_content.OWNER_APPROVAL_BASIS
+                             for row in ledger["datasets"]) for identifier in POLICY)
     print(json.dumps({"status": "INTERNAL_PREVIEW_SOURCE_VERIFIED", "official_payloads": len(EXPECTED_PAYLOADS),
                       "quran_ayahs": 6236, "meaning_languages": ["ar", "en"], "audio_timing_chapters": 228,
                       "audio_read_ids": [123, 54], "transported_additional_source_files": 244,
                       "recording_mp3_checksums_verified": False,
-                      "human_editorial_approval": False, "child_adapted_lessons_available": False,
+                      "human_editorial_approval": owner_reported,
+                      "human_editorial_approval_basis": verify_content.OWNER_APPROVAL_BASIS if owner_reported else "PENDING_REVIEW",
+                      "owner_approval_receipt_sha256": verify_content.OWNER_APPROVAL_RECEIPT_SHA256 if owner_reported else None,
+                      "specialist_identities_independently_verified": False,
+                      "child_adapted_lessons_available": False,
                       "why_cards_available": False, "production_promotion_allowed": False,
                       "network_requested": False}, indent=2))
     return 0

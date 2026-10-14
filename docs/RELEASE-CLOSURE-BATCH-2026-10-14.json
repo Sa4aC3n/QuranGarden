@@ -74,5 +74,9 @@
     "publishing/content-review-workbook-2026-10-14/README.md": "89a6973dede1b90514ea3d16d5d224f85fe7bb14dae475d093b6fd87dec59da9",
     "publishing/content-review-workbook-2026-10-14/editorial-workbook.csv": "8e4b60190e9dff7acfa39ee2d5a2b3be0771230abc835e990bf490da6fddca7b",
     "publishing/content-review-workbook-2026-10-14/source-inventory.json": "4bcf7bf2fe97b9f803f4c93236b16dac2e64e7d8f45204d1b0c89fb7d3f05c2b"
+  },
+  "publicationCorrection": {
+    "date": "2026-10-14",
+    "detail": "deliverySha256 records original local bytes. The earlier publication normalized the blank editorial CSV CRLF line endings to LF. The later acceptance batch restores the original CSV bytes to match the recorded delivery digest. No application data, religious text or content approval changed."
   }
 }

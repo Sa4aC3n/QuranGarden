@@ -21,9 +21,9 @@
     <string name="app_info_learning_title">Learn with your family</string>
     <string name="app_info_learning_description">Sessions for memorization, review and listening. Practice results support learning; verified recall requires parent observation and confirmation.</string>
     <string name="app_info_sources_title">Content sources</string>
-    <string name="app_info_sources_description">Sources lists references for Quran text, original meanings and recitation, alongside their recorded review status. Original meanings are separate from any content adapted for children.</string>
+    <string name="app_info_sources_description">Sources lists references for Quran text, original meanings and recitation. The project owner confirmed that specialists reviewed the supplied files and approved publication. Original meanings remain separate from content adapted for children.</string>
     <string name="app_info_preview_title">Internal test version</string>
-    <string name="app_info_preview_description">This version is for review and testing. Availability for testing does not mean religious review or public release approval is complete.</string>
+    <string name="app_info_preview_description">This version is for testing before public release. Approval of the supplied files is recorded from the project owner reporting specialist review and permission to publish them.</string>
     <string name="app_info_support_description">Contact the developer for questions or app problems. Do not send a parent PIN, passwords or child data in a support message.</string>
     <string name="app_info_contact_support">Email support: %1$s</string>
     <string name="app_info_no_email_app">An email app could not be opened. Copy the support address and send your message later.</string>
@@ -68,5 +68,8 @@
     <string name="app_privacy_backups_title">Exported backups</string>
     <string name="app_privacy_backups_description">After export, the encrypted backup is in the location you chose outside the app. Protect the file and its password, and manually remove backups you no longer need. Deleting a child profile or cloud account does not delete those copies.</string>
     <string name="app_privacy_policy_title">About this information</string>
-    <string name="app_privacy_policy_description">This center explains how the app currently handles data. It does not confirm publication of a final public privacy policy or a final retention period. For questions, use the support email on the About page.</string>
+    <string name="app_privacy_policy_description">Read the public privacy policy and cloud-account deletion steps using the links below. The deletion resource explains email requests without reinstalling the app; direct deletion is also available in the parent area.</string>
+    <string name="app_privacy_open_policy">Open public privacy policy</string>
+    <string name="app_privacy_open_deletion">Open account-deletion request steps</string>
+    <string name="app_privacy_no_browser">A browser could not be opened. Copy the link and open it on another device.</string>
 </resources>

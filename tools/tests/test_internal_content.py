@@ -34,6 +34,14 @@ class InternalContentTests(unittest.TestCase):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(PROJECT / relative, destination)
         self.ledger = json.loads((self.root / "content/provenance.json").read_text())
+        # These adversarial tests deliberately retain the original pending
+        # preview scenario. The actual owner's approved snapshot is exercised
+        # separately in test_owner_content_approval.py, including receipt pins.
+        for row in self.ledger["datasets"]:
+            if row["id"] in internal.POLICY:
+                row["status"] = "PENDING_REVIEW"
+                row.pop("approval", None)
+        self.save()
 
     def save(self, ledger=None):
         (self.root / "content/provenance.json").write_text(json.dumps(ledger or self.ledger), encoding="utf-8")

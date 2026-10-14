@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS_PUBLIC_INFORMATION_HTTP",
+  "checkedOn": "2026-10-14",
+  "sourceCommit": "926598646ed0750fed289efcdcd5c682c53cd8b1",
+  "sourceTree": "6f23781d00f4355e98db7be539a63cf8cdcd2caf",
+  "function": {
+    "id": "96b93753-750a-44d9-80b7-952b547941b2",
+    "slug": "qg-public-pages",
+    "version": 1,
+    "status": "ACTIVE",
+    "verifyJwt": false,
+    "deployedSourceExactlyMatchesCheckedLocalFiles": true,
+    "sourceSha256": {
+      "index.ts": "d6000892f9028ae62292d0b96698456b3b1e64be25f864cac05a35cadb652a86",
+      "handler.mjs": "54403afbfb4420c6f622ac514ed8debf5a5ee3841f2f21f657374bf510c66226",
+      "pages.mjs": "662ad3adfe1b303c145f9fb72224fd698b1d9a8fd956dc5c75d79576a9ea44c5"
+    }
+  },
+  "ci": {
+    "runId": 38583792215,
+    "jobId": 115920278861,
+    "conclusion": "success",
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38583792215",
+    "logEvidenceAtUtc": "2026-10-14T14:48:32Z"
+  },
+  "budget": {
+    "organizationId": "pgwuakrbexvgdopixecw",
+    "plan": "free",
+    "tier": "tier_free",
+    "incrementalMonthlyUsd": 0,
+    "freeFunctionInvocationsIncluded": 500000,
+    "paidTierOrAddonOrCustomDomain": false,
+    "pricingReference": "https://supabase.com/pricing"
+  },
+  "http": {
+    "schemaVersion": 1,
+    "status": "PASS_PUBLIC_HTTP_ONLY",
+    "origin": "https://xdcizsngjmdcqnajsdwk.supabase.co/functions/v1/qg-public-pages",
+    "authenticated": false,
+    "accountMutation": false,
+    "provesEmailDeliveryOrAccountDeletion": false,
+    "cases": [
+      {
+        "case": "public_privacy_exact",
+        "status": "PASS",
+        "httpStatus": 200,
+        "bodySha256": "feebd282e38a2096c6c6c901ef85be48309afddca58992a644b97a95fe709f4a",
+        "bodyBytes": 35630,
+        "checks": {
+          "exactSourceBody": true,
+          "plainUtf8": true,
+          "nosniff": true,
+          "noFraming": true,
+          "noActiveContent": true
+        }
+      },
+      {
+        "case": "public_deletion_exact",
+        "status": "PASS",
+        "httpStatus": 200,
+        "bodySha256": "751ca77216a076a47e906eedef54567052577854ed47d8a9aca861779519e8a7",
+        "bodyBytes": 5005,
+        "checks": {
+          "exactSourceBody": true,
+          "plainUtf8": true,
+          "nosniff": true,
+          "noFraming": true,
+          "noActiveContent": true
+        }
+      },
+      {
+        "case": "public_endpoint_refuses_mutation",
+        "status": "PASS",
+        "httpStatus": 405
+      },
+      {
+        "case": "missing_route",
+        "status": "PASS",
+        "httpStatus": 404
+      },
+      {
+        "case": "query_refused",
+        "status": "PASS",
+        "httpStatus": 400
+      }
+    ]
+  },
+  "limitations": {
+    "browserLayoutAndAssistiveTechnologyAcceptance": "NOT_RUN",
+    "emailDeliveryAndSupportFulfillment": "NOT_RUN",
+    "authenticatedAccountDeletion": "NOT_RUN",
+    "googlePlaySubmissionAndApproval": "NOT_RUN",
+    "androidDeviceAcceptance": "NOT_RUN"
+  },
+  "newApkOrAabCreated": false
+}

@@ -25,6 +25,18 @@ PLACEHOLDERS = {"missing", "pending", "unknown", "not supplied", "not verified",
 PUBLIC_SYNC_CONFIG = "app/src/main/assets/sync/supabase.json"
 PUBLIC_SYNC_CONFIG_SHA256 = "8e4e5e18ea2f5aa602aea08f46885a51d6852ef1da759dc30ec7f82a385f8f99"
 PUBLIC_SYNC_URL = "https://xdcizsngjmdcqnajsdwk.supabase.co"
+OWNER_APPROVAL_BASIS = "OWNER_ATTESTED_SPECIALIST_REVIEW"
+OWNER_APPROVAL_RECEIPT = "content/owner-reported-approval-2026-10-14.json"
+# Owner's explicit statement was captured separately from unknown expert names
+# and review dates. This independently reviewed pin admits only its exact four
+# supplied source versions and 462 payloads; a payload cannot approve itself.
+OWNER_APPROVAL_RECEIPT_SHA256 = "d38757314107a9bae8fc9bfa8acb140be8a72be4b93b6e87f353fd4089ac0372"
+OWNER_APPROVAL_SOURCES = {
+    "quran-canonical-text": ("quran_text", "1.1", 3),
+    "recitation-audio": ("recitation_audio", "timed-read-123", 115),
+    "trusted-original-meanings": ("religious_meanings", "arabic_mokhtasar-1.0.0+english_rwwad-1.0.19", 229),
+    "recitation-audio-sudais-54": ("recitation_audio", "timed-read-54", 115),
+}
 
 
 def unique_keys(pairs):
@@ -149,6 +161,120 @@ def object_field(record: dict, name: str, identifier: str, errors: list[str]) ->
     return value
 
 
+class OwnerApprovalBlocked(ValueError):
+    """Bounded metadata diagnostic; never include source text or statement bodies."""
+
+
+def owner_require(condition, message):
+    if not condition:
+        raise OwnerApprovalBlocked(message)
+
+
+def owner_approval_read(root: Path, relative, limit=6 * 1024 * 1024) -> bytes:
+    """Read bounded project files without accepting any symlink component."""
+    errors = []
+    path = safe_file(root, relative, "Owner approval evidence", errors)
+    owner_require(path is not None, "owner approval evidence is absent or unsafe")
+    candidate = root
+    for part in Path(relative).parts:
+        candidate /= part
+        owner_require(not candidate.is_symlink(), "owner approval evidence symlinks are forbidden")
+    owner_require(path.stat().st_size <= limit, "owner approval evidence exceeds the size limit")
+    return path.read_bytes()
+
+
+def verified_owner_approvals(root: Path, records: list, errors: list[str]) -> set[str]:
+    """Accept the captured owner report only for its exact complete source set.
+
+    A real, owner-reported specialist review is separate from independently
+    identifying those specialists. Unknown names and review dates remain null.
+    The existing named-review path remains available for separately reviewed
+    future content; no record can borrow this receipt for a new source/library.
+    """
+    claims = [row for row in records if isinstance(row, dict) and "approval" in row]
+    if not claims:
+        return set()
+    try:
+        root = root.resolve()
+        body = owner_approval_read(root, OWNER_APPROVAL_RECEIPT, 512 * 1024)
+        owner_require(hashlib.sha256(body).hexdigest() == OWNER_APPROVAL_RECEIPT_SHA256,
+                      "pinned owner approval receipt changed")
+        receipt = json.loads(body.decode("utf-8"), object_pairs_hook=unique_keys,
+                             parse_constant=lambda _: (_ for _ in ()).throw(ValueError("nonfinite JSON")))
+        owner_require(isinstance(receipt, dict) and set(receipt) == {
+            "schemaVersion", "basis", "ownerStatement", "reportedBy", "recordedAt", "specialists", "scope",
+            "supersededLedgerSha256", "payloadCount", "datasets", "evidence"}, "invalid owner approval receipt schema")
+        owner_require(type(receipt["schemaVersion"]) is int and receipt["schemaVersion"] == 1 and
+                      receipt["basis"] == OWNER_APPROVAL_BASIS and receipt["reportedBy"] == "PROJECT_OWNER" and
+                      meaningful(receipt["ownerStatement"]) and meaningful(receipt["scope"]) and
+                      receipt["specialists"] == {"names": None, "approvedAt": None},
+                      "owner report must preserve its actual basis and unknown specialist metadata")
+        reported_at = receipt["recordedAt"]
+        owner_require(isinstance(reported_at, str) and reported_at.endswith("Z") and valid_date(reported_at),
+                      "owner report requires a UTC recording timestamp, not an invented review date")
+        owner_require(receipt["supersededLedgerSha256"] ==
+                      "6f428ceea4f877dc95eb176a3e7e24fc38433428f8fde52b4bc3d615ce27f180" and
+                      type(receipt["payloadCount"]) is int and receipt["payloadCount"] == 462,
+                      "owner report must bind the supplied original source inventory")
+        supplied = receipt["datasets"]
+        owner_require(isinstance(supplied, list) and len(supplied) == 4 and
+                      all(isinstance(row, dict) and isinstance(row.get("id"), str) for row in supplied),
+                      "owner report requires exactly four original sources")
+        by_id = {row["id"]: row for row in supplied}
+        owner_require(set(by_id) == set(OWNER_APPROVAL_SOURCES), "owner report source identities changed")
+        owner_require(len(claims) == 4 and {row.get("id") for row in claims} == set(by_id),
+                      "owner approval cannot admit an unknown, missing, duplicate or new library source")
+        seen = set()
+        evidence_paths = set()
+        expected_approval = {"basis": OWNER_APPROVAL_BASIS, "documentPath": OWNER_APPROVAL_RECEIPT,
+                             "documentSha256": OWNER_APPROVAL_RECEIPT_SHA256}
+        for row in claims:
+            identifier = row["id"]
+            original = by_id[identifier]
+            category, version, count = OWNER_APPROVAL_SOURCES[identifier]
+            owner_require(original.get("category") == category and original.get("version") == version,
+                          "owner report original source category or version changed")
+            owner_require(set(row) == set(original) | {"status", "reviewer", "approval"} and
+                          {key: value for key, value in row.items() if key not in {"status", "reviewer", "approval"}} == original,
+                          "owner approval source metadata or payload inventory changed")
+            owner_require(row["status"] == "VERIFIED" and row["approval"] == expected_approval and
+                          row["reviewer"] == {"name": None, "approvedAt": None},
+                          "owner approval must retain its exact receipt and unknown specialist identity/date")
+            payloads = original.get("payloads")
+            owner_require(isinstance(payloads, list) and len(payloads) == count,
+                          "owner approval requires every original payload")
+            for payload in payloads:
+                owner_require(isinstance(payload, dict) and set(payload) == {"path", "sha256"} and
+                              isinstance(payload["path"], str) and isinstance(payload["sha256"], str) and
+                              re.fullmatch(r"[a-f0-9]{64}", payload["sha256"]) is not None,
+                              "owner approval payload inventory is invalid")
+                path = payload["path"]
+                owner_require(path not in seen and production_payload(Path(path)),
+                              "owner approval payload paths must be unique production content")
+                seen.add(path)
+                owner_require(hashlib.sha256(owner_approval_read(root, path)).hexdigest() == payload["sha256"],
+                              "owner-approved original payload changed")
+            evidence_paths.update((original["rights"]["documentPath"], original["integrity"]["evidencePath"]))
+        owner_require(len(seen) == receipt["payloadCount"], "owner approval payload count changed")
+        evidence = receipt["evidence"]
+        owner_require(isinstance(evidence, list) and len(evidence) == len(evidence_paths) and
+                      all(isinstance(item, dict) and set(item) == {"path", "bytes", "sha256"} and
+                          isinstance(item["path"], str) for item in evidence) and
+                      {item["path"] for item in evidence} == evidence_paths,
+                      "owner approval requires the exact original rights and acquisition evidence")
+        for item in evidence:
+            data = owner_approval_read(root, item["path"])
+            owner_require(type(item["bytes"]) is int and item["bytes"] == len(data) and
+                          item["sha256"] == hashlib.sha256(data).hexdigest(),
+                          "owner-approved rights or acquisition evidence changed")
+        return set(by_id)
+    except OwnerApprovalBlocked as error:
+        errors.append(f"{OWNER_APPROVAL_BASIS}: {error}")
+    except (OSError, UnicodeError, ValueError, TypeError, KeyError, AttributeError):
+        errors.append(f"{OWNER_APPROVAL_BASIS}: invalid or unavailable approval evidence")
+    return set()
+
+
 def verify(root: Path) -> list[str]:
     root = root.resolve()
     errors = []
@@ -164,6 +290,7 @@ def verify(root: Path) -> list[str]:
     records = ledger.get("datasets")
     if not isinstance(records, list):
         return ["content/provenance.json: datasets must be a list"]
+    owner_approved = verified_owner_approvals(root, records, errors)
     categories = set()
     identifiers = set()
     registered = set()
@@ -202,7 +329,10 @@ def verify(root: Path) -> list[str]:
             errors.append(f"{identifier}: rights.allowedUses must explicitly include app_distribution")
         safe_file(root, rights.get("documentPath"), f"{identifier} rights document", errors)
         reviewer = object_field(record, "reviewer", identifier, errors)
-        if not meaningful(reviewer.get("name")) or not valid_date(reviewer.get("approvedAt")):
+        if "approval" in record:
+            if identifier not in owner_approved:
+                errors.append(f"{identifier}: owner-reported approval is absent, changed or out of scope")
+        elif not meaningful(reviewer.get("name")) or not valid_date(reviewer.get("approvedAt")):
             errors.append(f"{identifier}: named reviewer and dated approval are required")
         integrity = object_field(record, "integrity", identifier, errors)
         if integrity.get("status") != "VERIFIED" or not meaningful(integrity.get("method")):

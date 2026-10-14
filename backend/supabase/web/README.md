@@ -1,5 +1,7 @@
 # Parent account deletion website
 
+**14 October publication update:** the live public policy and deletion-request resources are now on Supabase Free; see [published resources and exact HTTP evidence](../public-pages/README.md) and [the receipt](../public-pages/live-verification-2026-10-14.json). The public deletion page provides the developer support email as an outside-app request route. This retained HTML sign-in/delete UI remains unpublished and its account operations have not received live acceptance. The policy HTML is the canonical bilingual source for the published text policy; its dataflow/host description has been updated accordingly. The Sites preparation instructions below record the earlier HTML-hosting route and do not imply that a Sites deployment succeeded.
+
 This static Arabic/English page lets a parent sign in and request permanent deletion of their Supabase account, live Auth sessions and owned encrypted cloud family backup. It uses only the parent's Auth access token and a modern public `sb_publishable_...` application key. It does not create accounts, read/decrypt child backups, persist credentials, or need the Android app. No page hosting or hosted deletion verification is claimed by these source files.
 
 ## Activation

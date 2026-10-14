@@ -4,7 +4,7 @@
     {
       "id": "quran-canonical-text",
       "category": "quran_text",
-      "status": "PENDING_REVIEW",
+      "status": "VERIFIED",
       "source": {
         "name": "Tanzil Quran Text",
         "reference": "https://tanzil.net"
@@ -40,12 +40,17 @@
           "path": "app/src/main/assets/quran/tanzil-uthmani.txt",
           "sha256": "6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f"
         }
-      ]
+      ],
+      "approval": {
+        "basis": "OWNER_ATTESTED_SPECIALIST_REVIEW",
+        "documentPath": "content/owner-reported-approval-2026-10-14.json",
+        "documentSha256": "d38757314107a9bae8fc9bfa8acb140be8a72be4b93b6e87f353fd4089ac0372"
+      }
     },
     {
       "id": "recitation-audio",
       "category": "recitation_audio",
-      "status": "PENDING_REVIEW",
+      "status": "VERIFIED",
       "source": {
         "name": "MP3Quran official API and CDN",
         "reference": "https://www.mp3quran.net/eng/api/"
@@ -529,12 +534,17 @@
           "path": "app/src/main/assets/audio/timings/114.json",
           "sha256": "3f17f61e2c1dbf0ca5359eb804a0d5eb7c03b9e9c4f7c70cfc8e4b47d5a43f4b"
         }
-      ]
+      ],
+      "approval": {
+        "basis": "OWNER_ATTESTED_SPECIALIST_REVIEW",
+        "documentPath": "content/owner-reported-approval-2026-10-14.json",
+        "documentSha256": "d38757314107a9bae8fc9bfa8acb140be8a72be4b93b6e87f353fd4089ac0372"
+      }
     },
     {
       "id": "trusted-original-meanings",
       "category": "religious_meanings",
-      "status": "PENDING_REVIEW",
+      "status": "VERIFIED",
       "source": {
         "name": "QuranEnc: Al-Mukhtasar (Tafsir Center) and English Rowwad Translation Center",
         "reference": "https://quranenc.com/en/home/api"
@@ -1479,6 +1489,11 @@
         "reviewScope": "ORIGINAL_PUBLISHER_CONTENT",
         "childReviewStatus": "NOT_CHILD_ADAPTED",
         "ageGuidance": "PARENT_GUIDED_GENERAL_SOURCE"
+      },
+      "approval": {
+        "basis": "OWNER_ATTESTED_SPECIALIST_REVIEW",
+        "documentPath": "content/owner-reported-approval-2026-10-14.json",
+        "documentSha256": "d38757314107a9bae8fc9bfa8acb140be8a72be4b93b6e87f353fd4089ac0372"
       }
     },
     {
@@ -1510,7 +1525,7 @@
     {
       "id": "recitation-audio-sudais-54",
       "category": "recitation_audio",
-      "status": "PENDING_REVIEW",
+      "status": "VERIFIED",
       "source": {
         "name": "MP3Quran official API and CDN",
         "reference": "https://www.mp3quran.net/eng/api/"
@@ -1994,7 +2009,12 @@
           "path": "app/src/main/assets/audio/readers/read-54/timings/114.json",
           "sha256": "2e8b9a2a67524467a80ed681f10b86b177f07d19c9d5eed64291637866253658"
         }
-      ]
+      ],
+      "approval": {
+        "basis": "OWNER_ATTESTED_SPECIALIST_REVIEW",
+        "documentPath": "content/owner-reported-approval-2026-10-14.json",
+        "documentSha256": "d38757314107a9bae8fc9bfa8acb140be8a72be4b93b6e87f353fd4089ac0372"
+      }
     }
   ]
 }

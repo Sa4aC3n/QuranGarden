@@ -14,5 +14,10 @@
   "support_email": "ajilika.tec@gmail.com",
   "future_track": "internal",
   "future_release_status": "draft",
-  "status": "APP_CREATED_AUTH_NOT_CONFIGURED"
+  "status": "APP_CREATED_AUTH_NOT_CONFIGURED",
+  "privacy_policy_url": "https://xdcizsngjmdcqnajsdwk.supabase.co/functions/v1/qg-public-pages/privacy",
+  "account_deletion_url": "https://xdcizsngjmdcqnajsdwk.supabase.co/functions/v1/qg-public-pages/delete-account",
+  "public_information_status": "DEPLOYED_PUBLIC_HTTP_VERIFIED",
+  "public_information_verification": "backend/supabase/public-pages/live-verification-2026-10-14.json",
+  "public_urls_submitted_to_console": false
 }

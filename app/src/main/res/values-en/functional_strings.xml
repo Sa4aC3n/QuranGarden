@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="f_app_name">Quran Garden: Memorize &amp; Review</string>
-    <string name="f_internal_preview">Internal test preview · final content review is pending</string>
+    <string name="f_internal_preview">Internal test version · preparing for public release</string>
     <string name="f_arabic">العربية</string>
     <string name="f_english">English</string>
     <string name="f_loading">Opening your garden…</string>

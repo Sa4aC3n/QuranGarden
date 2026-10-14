@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "dateAfricaCairo": "2026-10-14",
+  "status": "PARTIAL_ACCEPTANCE_CONTENT_SOURCES_AND_PUBLIC_INFORMATION_COMPLETED",
+  "baseMain": "926598646ed0750fed289efcdcd5c682c53cd8b1",
+  "originalContent": {
+    "status": "VERIFIED",
+    "basis": "OWNER_ATTESTED_SPECIALIST_REVIEW",
+    "datasets": 4,
+    "payloads": 462,
+    "receipt": "content/owner-reported-approval-2026-10-14.json",
+    "receiptSha256": "d38757314107a9bae8fc9bfa8acb140be8a72be4b93b6e87f353fd4089ac0372",
+    "specialistNamesAndActualReviewDate": null,
+    "inventedIdentityOrDate": false
+  },
+  "newDailyLibrary": {
+    "runtimeStatus": "MISSING",
+    "registration": null,
+    "sourceDraftSlots": 365,
+    "originalMeaningRecordsInDraft": 730,
+    "approvedCardsGenerated": 0,
+    "manifest": "publishing/daily-source-draft-2026-10-14/manifest.json",
+    "manifestSha256": "4d1e7e64c10a2888a2c630eac9c0fff1e8c2c4feff55f65471fdc7de139d7d19",
+    "newReligiousWordingGenerated": false
+  },
+  "publicResources": {
+    "status": "PASS_PUBLIC_HTTP_ONLY",
+    "privacyUrl": "https://xdcizsngjmdcqnajsdwk.supabase.co/functions/v1/qg-public-pages/privacy",
+    "deletionRequestUrl": "https://xdcizsngjmdcqnajsdwk.supabase.co/functions/v1/qg-public-pages/delete-account",
+    "functionVersion": 1,
+    "httpCasesPassed": 5,
+    "receipt": "backend/supabase/public-pages/live-verification-2026-10-14.json",
+    "deletionPathway": "support email request; no automatic message or account operation",
+    "inAppLinksAdded": true,
+    "urlsSubmittedToConsole": false
+  },
+  "focusedChecks": {
+    "ownerApprovalAndExistingContentGates": {
+      "passed": 79,
+      "newOwnerCases": 18
+    },
+    "authenticatedPreflightMocks": {
+      "passed": 6,
+      "realHttp": false
+    },
+    "deviceAcceptanceRecorderMocks": {
+      "passed": 7,
+      "realDevices": false
+    },
+    "publicReadOnlyRouter": {
+      "passed": 8
+    },
+    "retainedBrowserAccountClientNode": {
+      "passed": 15,
+      "actualBrowserRun": false
+    },
+    "publicLiveHttp": {
+      "passed": 5,
+      "authenticated": false
+    },
+    "newSourceFullAndroidCi": "NOT_YET_OBSERVED",
+    "priorSourceAndroidCi": {
+      "source": "a1708c238460573ed801cdc0c309f24b98b1a6c2",
+      "runId": 38576709113,
+      "status": "completed",
+      "conclusion": "success",
+      "appliesToNewSource": false
+    }
+  },
+  "remaining": {
+    "authenticatedSnapshotCasRefreshLogoutDeletion": "NOT_RUN",
+    "twoActualAndroidDevices": "NOT_RUN",
+    "actualAccessibilityAudioDownloadPerformance": "NOT_RUN",
+    "supportEmailDeliveryAndFulfillment": "NOT_RUN",
+    "googlePlayAuthUploadAndTesterInstall": "NOT_CONFIRMED",
+    "newReviewedAgeAdaptedYearLibrary": "MISSING"
+  },
+  "constraints": {
+    "newApkOrAabCreated": false,
+    "androidPackagingTaskRun": false,
+    "paidResourceCreated": false,
+    "currentSupabasePlan": "free/tier_free",
+    "externalMessageSent": false,
+    "originalPayloadBytesChanged": false,
+    "originalContractsChanged": false,
+    "forcePush": false
+  }
+}
