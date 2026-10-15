@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dateAfricaCairo": "2026-10-14",
-  "status": "ANNUAL_ORIGINAL_SOURCE_LIBRARY_ACTIVATED_ANDROID_CI_PENDING",
+  "status": "ANNUAL_ORIGINAL_SOURCE_LIBRARY_SOURCE_VERIFIED_PARTIAL_DEVICE_AND_RELEASE_ACCEPTANCE",
   "baseMain": "e81e9e4724017ccb791caf7b0c2289db71c4f2f7",
   "originalContent": {
     "status": "VERIFIED",
@@ -14,7 +14,7 @@
     "inventedIdentityOrDate": false
   },
   "newDailyLibrary": {
-    "runtimeStatus": "ACTIVATED_IN_SOURCE_PARENT_GUIDED",
+    "runtimeStatus": "ACTIVATED_SOURCE_CI_PASSED",
     "registration": "AnnualSourceReadingRegistration",
     "sourceDraftSlots": 365,
     "originalMeaningRecordsInDraft": 730,
@@ -67,7 +67,15 @@
       "passed": 5,
       "authenticated": false
     },
-    "newSourceFullAndroidCi": "PENDING_NEW_SOURCE_PUBLICATION",
+    "newSourceFullAndroidCi": {
+      "source": "d45956fe20cb4c0eaa56b090203bcd7f4d02ed89",
+      "runId": 38613162607,
+      "status": "completed",
+      "conclusion": "success",
+      "jvmPassed": 1033,
+      "pythonDistinctPassed": 205,
+      "deviceAndPackageJobs": "skipped"
+    },
     "priorSourceAndroidCi": {
       "source": "e81e9e4724017ccb791caf7b0c2289db71c4f2f7",
       "runId": 38587987437,
@@ -83,7 +91,8 @@
     "annualSourceGenerator": {
       "passed": 5,
       "allPythonPassed": 205,
-      "newJvmCasesNotYetExecuted": 21
+      "newJvmCasesNotYetExecuted": 0,
+      "newJvmCasesPassed": 21
     }
   },
   "remaining": {
@@ -103,5 +112,12 @@
     "originalPayloadBytesChanged": false,
     "originalContractsChanged": false,
     "forcePush": false
+  },
+  "updatedDateAfricaCairo": "2026-10-15",
+  "testApkRequest": {
+    "ownerExplicitlyRequested": true,
+    "newTestApkAuthorized": true,
+    "newTestApkDelivered": false,
+    "newAabOrPublicReleaseAuthorizedByThisRequest": false
   }
 }

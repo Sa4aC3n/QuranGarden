@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS_SOURCE_ONLY",
+  "reportDateAfricaCairo": "2026-10-15",
+  "sourceCommit": "d45956fe20cb4c0eaa56b090203bcd7f4d02ed89",
+  "sourceTree": "cc43c642922c63e7503c78d206a023f8ab1662a7",
+  "repository": "Sa4aC3n/QuranGarden",
+  "branch": "main",
+  "verification": {
+    "runId": 38613162607,
+    "jobId": 116021409964,
+    "conclusion": "success",
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38613162607",
+    "completedAtUtc": "2026-10-14T18:29:01Z",
+    "evidenceBasis": "Decoded completed job log: all 47 QG_EVIDENCE_PART records plus steps and case output; artifact ZIP not independently downloaded"
+  },
+  "jvm": {
+    "totals": {
+      "tests": 1033,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "groupCount": 110,
+    "moduleCounts": {
+      "core": 496,
+      "app": 537
+    },
+    "previousSourceCompared": "8a657c33699031a750bfb131b03569cd98446b9b",
+    "previousIdentitiesAndMultiplicityRetained": 1012,
+    "newCases": 21,
+    "newCaseIdentities": [
+      {
+        "class": "com.qurangarden.app.content.AndroidAnnualSourceReadingProviderTest",
+        "name": "admittedYearPreservesEveryOriginalMeaningAndFootnoteWithoutInventingEditorialReview",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.content.AndroidAnnualSourceReadingProviderTest",
+        "name": "alteredOriginalMeaningOrFootnoteIsRejectedAgainstPinnedIndex",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.content.AndroidAnnualSourceReadingProviderTest",
+        "name": "changedCompiledIndexCannotAdmitEvenOneReading",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.content.AndroidAnnualSourceReadingProviderTest",
+        "name": "duplicateReorderedOrMissingReferencesCannotPassThePinnedIndex",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.content.AndroidAnnualSourceReadingProviderTest",
+        "name": "everyWholeAgeBandAndLanguageReceives365ReadingsButNoInventedVocabularyOrLessons",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.content.AndroidAnnualSourceReadingProviderTest",
+        "name": "missingLanguageOrAlteredSourceMetadataStaysUnavailable",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+        "name": "aClosingCardAloneDoesNotFreezeEmptyEveningLearningTargetsBeforeItsAcknowledgement",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+        "name": "aMissingClosingCardCanActivateAheadOfTheCurrentStepWithoutChangingEvidenceOrTargets",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+        "name": "aNewOpeningCardNeverMovesAnAlreadyStartedJourneyBackwards",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+        "name": "aNewSourceActivatesTodaysUntouchedOpeningCardWithoutCreatingLearningCredit",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+        "name": "acknowledgingATargetlessClosingCardFinishesTheJourneyWithoutReopeningAfterLearning",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+        "name": "completedJourneysAndAlreadyBoundCardsStayUnchangedWhenAnotherSourceIsAdmitted",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.app.journey.JourneyRepositoryTest",
+        "name": "sourceAdmissionOnlyTouchesTheRequestedChildAndCurrentDay",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.core.content.SourceReadingLibraryTest",
+        "name": "annualAvailabilityDoesNotClaim365HumanReviewedChildAdaptations",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.core.content.SourceReadingLibraryTest",
+        "name": "annualSourceRotationIsStableAcrossLanguageBandOrderingAndYearBoundary",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.core.content.SourceReadingLibraryTest",
+        "name": "removingSourceEvidenceDoesNotBypassExistingNamedReviewRequirement",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.core.content.SourceReadingLibraryTest",
+        "name": "sourceEvidencePreservesExactTextAndNullEmptyFootnotes",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.core.content.SourceReadingLibraryTest",
+        "name": "sourceEvidenceRejectsUnboundedOrUnattributablePayloads",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.core.content.SourceReadingLibraryTest",
+        "name": "sourceReadingCannotBeMadeAChildAdaptationOrGivenInventedHumanReview",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.core.content.SourceReadingLibraryTest",
+        "name": "sourceReadingRequiresExactAdmissionShapeAndDistributionRights",
+        "count": 1
+      },
+      {
+        "class": "com.qurangarden.core.content.SourceReadingLibraryTest",
+        "name": "sourceReadingsHaveAvailabilityForAllBandsWithoutChildAdaptationClaims",
+        "count": 1
+      }
+    ]
+  },
+  "python": {
+    "distinctPassed": 205,
+    "runnerReportedCount": 205,
+    "repeatedRunsCountedOnce": true
+  },
+  "lint": [
+    {
+      "variant": "debug",
+      "counts": {
+        "Error": 0,
+        "Fatal": 0,
+        "Hint": 27,
+        "Informational": 0,
+        "Warning": 0
+      }
+    },
+    {
+      "variant": "release",
+      "counts": {
+        "Error": 0,
+        "Fatal": 0,
+        "Hint": 27,
+        "Informational": 0,
+        "Warning": 0
+      }
+    }
+  ],
+  "room": {
+    "version": 7,
+    "tableCount": 22,
+    "sha256": "cbceb3e7bc2073ad45e6c25b189c574ac19a0829310e813a637fa9a03703ca00",
+    "sameAsPreviousVerifiedSchema": true
+  },
+  "build": {
+    "debugCompiled": true,
+    "releaseCompiled": true,
+    "androidTestSourceCompiled": true,
+    "r8Passed": true,
+    "actualNoApkTaskGraphGatePassed": true,
+    "actualNoApkOutputGatePassed": true,
+    "packageDebugJob": "skipped",
+    "deviceJob": "skipped",
+    "newApkOrAabCreatedByThisRun": false
+  },
+  "annualLibrary": {
+    "readings": 365,
+    "mode": "PARENT_GUIDED_UNCHANGED_ORIGINAL_SOURCE",
+    "originalMeaningLanguages": [
+      "ar",
+      "en"
+    ],
+    "canonicalRange": [
+      "1:1",
+      "3:72"
+    ],
+    "indexSha256": "27789932282a93d2d3ae916436bac72ee3df8908ba4f95d976edd8d597870e33",
+    "humanReviewedChildAdaptationsCreated": 0,
+    "originalPayloadsAndContractsProtected": 465
+  },
+  "actualAcceptance": {
+    "twoAuthenticatedAndroidDevices": "NOT_RUN",
+    "physicalDeviceFunctionalAcceptance": "NOT_RUN",
+    "googlePlayUploadAndTesterInstall": "NOT_CONFIRMED",
+    "newTestApkRequestedByOwner": true,
+    "newTestApkDelivered": false
+  },
+  "constraints": {
+    "paidResourceCreated": false,
+    "forcePush": false,
+    "secretsIncluded": false,
+    "contractsChanged": false
+  }
+}
