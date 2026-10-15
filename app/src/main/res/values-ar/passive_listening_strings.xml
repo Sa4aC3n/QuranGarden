@@ -6,6 +6,14 @@
     <string name="passive_listening_opt_in">استماع مع إغلاق الشاشة</string>
     <string name="passive_listening_hint">ابدأ هذا الوضع الاختياري ليستمر الاستماع مع إغلاق الشاشة، ويتوقف عند انتهاء المؤقت. الاستماع لا يُحسب حفظًا.</string>
     <string name="passive_listening_timer">مدة الاستماع بالدقائق: %1$d</string>
+    <plurals name="passive_listening_timer_choice">
+        <item quantity="zero">مدة المؤقت بالدقائق: %1$d</item>
+        <item quantity="one">%1$d دقيقة</item>
+        <item quantity="two">مدة المؤقت بالدقائق: %1$d</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
     <string name="passive_listening_stop">إيقاف الاستماع مع إغلاق الشاشة</string>
     <string name="passive_listening_finished">انتهى مؤقت الاستماع.</string>
     <string name="passive_listening_error">تعذّر استمرار الاستماع. تحقّق من التسجيل المعتمد أو الاتصال، ثم اضغط للمحاولة مجددًا.</string>

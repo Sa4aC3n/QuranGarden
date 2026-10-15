@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_link_no_browser">This device could not open the link. You can select and copy it to open later.</string>
+</resources>

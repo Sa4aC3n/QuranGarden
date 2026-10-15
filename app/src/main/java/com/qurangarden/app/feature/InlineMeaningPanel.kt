@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -15,7 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -71,9 +73,11 @@ fun InlineMeaningPanel(
 private fun InlineMeaningChoice(checked: Boolean, labelResource: Int, enabled: Boolean,
     onChange: (Boolean) -> Unit) {
     val label = stringResource(labelResource)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked, onChange, enabled = enabled,
-            modifier = Modifier.size(56.dp).semantics { contentDescription = label })
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(
+        value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked, onCheckedChange = null, enabled = enabled,
+            modifier = Modifier.size(56.dp).clearAndSetSemantics { })
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
     }
 }

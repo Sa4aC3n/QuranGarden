@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -14,7 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -804,8 +806,12 @@ private fun ExtendedAction(label: String, enabled: Boolean, onClick: () -> Unit)
 
 @Composable
 private fun LabelledCheckbox(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled: Boolean) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked, onChange, modifier = Modifier.size(56.dp).semantics { contentDescription = label }, enabled = enabled)
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(
+        value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically) {
+        // The row owns the label, checked state and single action; the drawn box is decorative.
+        Checkbox(checked, onCheckedChange = null, modifier = Modifier.size(56.dp).clearAndSetSemantics { },
+            enabled = enabled)
         Text(label, modifier = Modifier.weight(1f))
     }
 }

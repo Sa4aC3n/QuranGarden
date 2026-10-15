@@ -8,7 +8,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -68,15 +70,23 @@ fun GuidedAudioPanel(model: GuidedAudioPanelModel, actions: ContentFeatureAction
         model.reciterName?.let { Text(stringResource(R.string.f_audio_reciter, it)) }
         Text(stringResource(R.string.f_ayah_reference, playback.currentAyah.surah, playback.currentAyah.ayah))
         Text(stringResource(R.string.g_audio_round, playback.repetitionIndex + 1, settings.repeatCount))
-        Text(stringResource(when (playback.phase) {
-            GuidedPlaybackPhase.STOPPED -> R.string.g_audio_ready
-            GuidedPlaybackPhase.PLAYING -> if (model.buffering) R.string.f_audio_buffering else R.string.f_audio_playing
-            GuidedPlaybackPhase.INTERVAL -> R.string.g_audio_interval
-            GuidedPlaybackPhase.WAITING_FOR_CHILD -> R.string.g_audio_child_prompt
-            GuidedPlaybackPhase.PAUSED -> R.string.g_audio_paused
-            GuidedPlaybackPhase.COMPLETE -> R.string.g_audio_complete
-            GuidedPlaybackPhase.ERROR -> R.string.f_audio_error
-        }))
+        key(model.childId, model.securityEpoch) {
+            Text(stringResource(when (playback.phase) {
+                GuidedPlaybackPhase.STOPPED -> R.string.g_audio_ready
+                GuidedPlaybackPhase.PLAYING -> if (model.buffering) R.string.f_audio_buffering else R.string.f_audio_playing
+                GuidedPlaybackPhase.INTERVAL -> R.string.g_audio_interval
+                GuidedPlaybackPhase.WAITING_FOR_CHILD -> R.string.g_audio_child_prompt
+                GuidedPlaybackPhase.PAUSED -> R.string.g_audio_paused
+                GuidedPlaybackPhase.COMPLETE -> R.string.g_audio_complete
+                GuidedPlaybackPhase.ERROR -> R.string.f_audio_error
+            }), modifier = Modifier.semantics {
+                // Do not speak over every ayah, interval or buffering transition.
+                if (playback.phase in setOf(GuidedPlaybackPhase.WAITING_FOR_CHILD,
+                        GuidedPlaybackPhase.PAUSED, GuidedPlaybackPhase.COMPLETE, GuidedPlaybackPhase.ERROR)) {
+                    liveRegion = LiveRegionMode.Polite
+                }
+            })
+        }
         if (!hideText) model.sourceText?.let { original ->
             Text(original, style = LocalQuranTypography.current,
                 textAlign = TextAlign.Right, modifier = Modifier.fillMaxWidth())
@@ -93,13 +103,13 @@ fun GuidedAudioPanel(model: GuidedAudioPanelModel, actions: ContentFeatureAction
                 if (active) actions.pauseGuidedAudio() else actions.playGuidedAudio()
             }
         } else Text(stringResource(R.string.f_audio_unavailable))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton({ actions.selectGuidedAyah(playback.ayahIndex - 1) },
-                Modifier.weight(1f).heightIn(min = 56.dp), enabled = playback.ayahIndex > 0) {
+                Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = playback.ayahIndex > 0) {
                 Text(stringResource(R.string.x_companion_previous))
             }
             OutlinedButton({ actions.selectGuidedAyah(playback.ayahIndex + 1) },
-                Modifier.weight(1f).heightIn(min = 56.dp), enabled = playback.ayahIndex < settings.targets.lastIndex) {
+                Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = playback.ayahIndex < settings.targets.lastIndex) {
                 Text(stringResource(R.string.x_companion_next))
             }
         }
@@ -121,10 +131,10 @@ fun GuidedAudioPanel(model: GuidedAudioPanelModel, actions: ContentFeatureAction
             }, label = { Text(stringResource(choice.titleResource())) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AudioNumberField(startText, { startText = it; if (mode == RepetitionMode.SINGLE_AYAH) endText = it },
-                R.string.g_audio_start, Modifier.weight(1f))
-            AudioNumberField(endText, { endText = it }, R.string.g_audio_end, Modifier.weight(1f),
+                R.string.g_audio_start, Modifier.fillMaxWidth())
+            AudioNumberField(endText, { endText = it }, R.string.g_audio_end, Modifier.fillMaxWidth(),
                 enabled = mode != RepetitionMode.SINGLE_AYAH)
         }
         AudioNumberField(repeatsText, { repeatsText = it }, R.string.g_audio_repeats, Modifier.fillMaxWidth())

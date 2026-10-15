@@ -6,6 +6,10 @@
     <string name="passive_listening_opt_in">Listen with the screen off</string>
     <string name="passive_listening_hint">Start this optional listening mode to continue with the screen off. It stops when the timer ends. Listening does not count as memorization.</string>
     <string name="passive_listening_timer">Listening timer in minutes: %1$d</string>
+    <plurals name="passive_listening_timer_choice">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
     <string name="passive_listening_stop">Stop screen-off listening</string>
     <string name="passive_listening_finished">The listening timer has finished.</string>
     <string name="passive_listening_error">Listening could not continue. Check the verified recording or connection, then tap to try again.</string>

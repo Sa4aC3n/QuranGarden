@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -457,7 +456,7 @@ private fun GardenPage(state: AppState, actions: AppActions, foreground: Boolean
 
 @Composable
 private fun JourneyMeaningsDialog(review: JourneyMeaningsPanelModel, busy: Boolean, actions: AppActions) {
-    val uriHandler = LocalUriHandler.current
+    val sourceLinks = rememberSourceLinkOpener(review.id, review.securityEpoch)
     var confirmed by remember(review.id, review.securityEpoch) { mutableStateOf(false) }
     AlertDialog(onDismissRequest = actions::closeJourneyMeanings,
         title = { Text(stringResource(R.string.x_meaning_title)) },
@@ -465,8 +464,9 @@ private fun JourneyMeaningsDialog(review: JourneyMeaningsPanelModel, busy: Boole
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.x_journey_meanings_review))
                 review.meanings.forEach { meaning ->
-                    MeaningsPanel(meaning, actions::reloadMeanings) { uriHandler.openUri(it) }
+                    MeaningsPanel(meaning, actions::reloadMeanings, sourceLinks::open)
                 }
+                SourceLinkFallback(sourceLinks)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     val label = stringResource(R.string.x_journey_meanings_confirmed)
                     Checkbox(confirmed, { confirmed = it }, enabled = !busy,
@@ -545,7 +545,7 @@ private fun LearnPage(state: AppState, actions: AppActions, foreground: Boolean)
 @Composable
 private fun SourceMeaningDialog(scope: InlineMeaningScope, state: AppState, actions: AppActions, onDismiss: () -> Unit) {
     val key = scope.ayah
-    val uriHandler = LocalUriHandler.current
+    val sourceLinks = rememberSourceLinkOpener(scope, state.displayLanguage)
     val source = state.content.meaning
     val model = if (source.key == key || source.availability != MeaningPanelAvailability.AVAILABLE) source
         else MeaningPanelModel(availability = MeaningPanelAvailability.LOADING, key = key)
@@ -553,8 +553,9 @@ private fun SourceMeaningDialog(scope: InlineMeaningScope, state: AppState, acti
         title = { Text(stringResource(R.string.f_ayah_reference, key.surah, key.ayah)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
             MeaningsPanel(model, actions::reloadMeanings) {
-                if (actions.isSourceMeaningLinkAllowed(scope, it)) uriHandler.openUri(it)
+                if (actions.isSourceMeaningLinkAllowed(scope, it)) sourceLinks.open(it)
             }
+            SourceLinkFallback(sourceLinks)
         } },
         confirmButton = { TextButton(onDismiss, Modifier.heightIn(min = 56.dp)) {
             Text(stringResource(R.string.x_close_meaning))
@@ -574,7 +575,8 @@ private fun CompanionPage(state: AppState, actions: AppActions) {
 
 @Composable
 private fun VerseCard(verse: QuranVerse, state: AppState? = null, actions: AppActions? = null) {
-    val uriHandler = LocalUriHandler.current
+    val sourceLinks = rememberSourceLinkOpener(verse.key, state?.selectedChildId, state?.securityEpoch,
+        state?.displayLanguage, state?.inlineMeaningPreferences)
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.f_ayah_reference, verse.key.surah, verse.key.ayah), style = MaterialTheme.typography.labelLarge)
@@ -585,8 +587,9 @@ private fun VerseCard(verse: QuranVerse, state: AppState? = null, actions: AppAc
                 InlineMeaningPanel(scope, state.content.inlineMeanings[verse.key], state.inlineMeaningPreferences,
                     InlineMeaningAccess.canShow(state, scope, true), actions::updateInlineMeaningPreferences,
                     actions::retryInlineMeanings, { identity, url ->
-                        if (actions.isInlineMeaningSourceAllowed(identity, url)) uriHandler.openUri(url)
+                        if (actions.isInlineMeaningSourceAllowed(identity, url)) sourceLinks.open(url)
                     }, busy = state.busy)
+                if (InlineMeaningAccess.canShow(state, scope, true)) SourceLinkFallback(sourceLinks)
             }
         }
     }
@@ -604,7 +607,8 @@ private fun SessionPage(state: AppState, actions: AppActions) {
     }
     val step = QgmmStep.valueOf(session.step)
     val sourceKey = AyahKey(session.surah, session.rangeStart)
-    val uriHandler = LocalUriHandler.current
+    val sourceLinks = rememberSourceLinkOpener(session.childId, state.securityEpoch, sourceKey, step,
+        state.displayLanguage)
     LaunchedEffect(session.childId, sourceKey, step, state.displayLanguage) {
         if (step == QgmmStep.UNDERSTAND) actions.showMeaning(sourceKey)
     }
@@ -625,8 +629,9 @@ private fun SessionPage(state: AppState, actions: AppActions) {
                     else MeaningPanelModel(availability = MeaningPanelAvailability.LOADING, key = sourceKey)
                 val scope = InlineMeaningScope(ChildId.parse(session.childId), state.securityEpoch, sourceKey)
                 MeaningsPanel(model, actions::reloadMeanings) { url ->
-                    if (actions.isInlineMeaningSourceAllowed(scope, url)) uriHandler.openUri(url)
+                    if (actions.isInlineMeaningSourceAllowed(scope, url)) sourceLinks.open(url)
                 }
+                SourceLinkFallback(sourceLinks)
             }
             if (step == QgmmStep.LISTEN || step == QgmmStep.SEE) item {
                 AudioControls(state, actions, AyahKey(session.surah, session.rangeStart))
@@ -776,7 +781,7 @@ private fun AchievementsPage(state: AppState, actions: AppActions) = Page {
 
 @Composable
 private fun BagPage(state: AppState, actions: AppActions) {
-    val uriHandler = LocalUriHandler.current
+    val sourceLinks = rememberSourceLinkOpener(state.selectedChildId, state.securityEpoch, state.displayLanguage)
     Page {
         state.gardenMap?.takeIf { it.childId.toString() == state.selectedChildId }?.let { overview ->
             item { GardenCollectionPanel(overview) }
@@ -795,16 +800,17 @@ private fun BagPage(state: AppState, actions: AppActions) {
         item { Panel(R.string.f_bag_title, R.string.f_privacy_body) }
         item { Panel(R.string.f_text_source_title, R.string.f_text_source_body) }
         item { Text(stringResource(R.string.f_tanzil_link)); Text(stringResource(R.string.f_tanzil_license))
-            TextButton({ uriHandler.openUri("https://tanzil.net") }, Modifier.heightIn(min = 56.dp)) {
+            TextButton({ sourceLinks.open("https://tanzil.net") }, Modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.f_visit_tanzil))
             } }
         item { Panel(R.string.f_content_scope_title, R.string.f_content_scope_body) }
         item { Panel(R.string.f_audio_source_title, R.string.f_audio_source_body)
             state.audio.reciterName?.let { Text(stringResource(R.string.f_audio_reciter, it)) }
             state.audio.rewaya?.let { Text(it) }
-            TextButton({ uriHandler.openUri("https://www.mp3quran.net") }, Modifier.heightIn(min = 56.dp)) {
+            TextButton({ sourceLinks.open("https://www.mp3quran.net") }, Modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.f_visit_audio_source))
             } }
+        item { SourceLinkFallback(sourceLinks) }
     }
 }
 

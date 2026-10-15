@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-10-15T12:33:37Z",
+  "reportDateAfricaCairo": "2026-10-15",
+  "projectId": "xdcizsngjmdcqnajsdwk",
+  "organizationId": "pgwuakrbexvgdopixecw",
+  "projectStatus": "ACTIVE_HEALTHY",
+  "subscription": {
+    "plan": "free",
+    "tier": "tier_free",
+    "freshGetOrganizationObserved": true
+  },
+  "securityAdvisors": {
+    "lints": [],
+    "tool": "supabase.get_advisors",
+    "type": "security"
+  },
+  "performanceAdvisors": {
+    "lints": [],
+    "tool": "supabase.get_advisors",
+    "type": "performance"
+  },
+  "scope": "CURRENT_MANAGED_ADVISOR_NOTICES_ONLY",
+  "schemaChanged": false,
+  "authConfigurationChanged": false,
+  "resourceCreated": false,
+  "paidResourceCreated": false,
+  "credentialsReadOrPublished": false,
+  "liveAuthFixtureCreated": false,
+  "actualAuthenticatedHttpAcceptance": "NOT_RUN",
+  "twoActualAndroidDevices": "NOT_RUN",
+  "doesNotProve": "No advisory notices is not proof of complete application security, Auth session behavior, encrypted two-device sync, or live account deletion."
+}
