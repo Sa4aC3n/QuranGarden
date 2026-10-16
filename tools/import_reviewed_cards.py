@@ -58,7 +58,15 @@ def digest(value) -> bool:
 
 
 def text(value, maximum=4096) -> bool:
-    return verify_content.meaningful(value) and len(value) <= maximum
+    if not verify_content.meaningful(value):
+        return False
+    # Android String.length counts UTF-16 units, not Python code points.
+    # Reject incompatible input without normalizing any reviewed source bytes.
+    try:
+        units = len(value.encode("utf-16-le")) // 2
+    except UnicodeError:
+        return False
+    return units <= maximum and all(ord(character) >= 32 or character in "\n\r\t" for character in value)
 
 
 def canonical_body(value) -> bytes:
@@ -100,7 +108,10 @@ def safe_read(root: Path, relative: str, maximum=MAX_EVIDENCE_BYTES) -> bytes:
         require(not path.is_symlink(), "Evidence symlinks are forbidden")
     try:
         require(path.is_file() and 0 < path.stat().st_size <= maximum, "Evidence is absent, empty, or oversized")
-        return path.read_bytes()
+        with path.open("rb") as stream:
+            body = stream.read(maximum + 1)
+        require(0 < len(body) <= maximum, "Evidence is absent, empty, or oversized")
+        return body
     except OSError:
         raise CardImportBlocked("Evidence cannot be read") from None
 

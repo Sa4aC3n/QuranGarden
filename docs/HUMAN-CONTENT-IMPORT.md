@@ -44,3 +44,9 @@ For an admitted version the loader checks bounded UTF-8 bytes, exact inventory h
 Committed `app/src/test/resources/reviewed/` files are explicitly secular interoperability fixtures. Their digest representation came from the Python importer, independently of the Android implementation, and is used to catch Unicode/escaping or review-binding incompatibility. They are test resources and cannot be admitted as application assets. Current production provenance, licensed original payloads and human approval records are unchanged; the 365-card release dependency remains unresolved.
 
 The exact existing public synchronization configuration is classified separately from religious datasets only after independent byte-pin, strict schema, HTTPS endpoint and publishable-key checks. A secret key, additional field, altered byte, symlink, neighboring file or variant copy does not inherit that exception. It still does not approve religious content.
+
+## Android-compatible text and bounded evidence reads
+
+The offline importer measures text limits in UTF-16 code units, matching Android, and rejects unpaired Unicode surrogates and C0 control characters other than newline, carriage return and tab. It preserves every accepted character exactly; it never truncates, normalizes or repairs reviewed text. A rejected record must be corrected by its editors and reviewed again with a new payload-bound digest.
+
+Evidence reads are bounded during the read itself as well as by the initial file-size check. If a file grows beyond the limit or becomes empty between those checks, ingestion fails without creating a staged version. Existing symlink/path and exact-digest checks remain required.

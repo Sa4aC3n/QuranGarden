@@ -283,5 +283,50 @@ class ReviewedCardsImportTests(unittest.TestCase):
                 importer.validate_bundle(self.root, body)
 
 
+    def test_android_text_contract_rejects_controls_and_utf16_overflow(self):
+        for field, value in (
+            ("childExplanationAr", "SECULAR\x00FIXTURE"),
+            ("childExplanationEn", "SECULAR\x1bFIXTURE"),
+            ("practicalActionAr", "SECULAR\x0bFIXTURE"),
+            ("sourceName", "\U0001f331" * 121),
+            ("childExplanationEn", "\U0001f331" * 2049),
+        ):
+            library = deepcopy(self.library)
+            library["cards"][0][field] = value
+            self.seal(library["cards"][0])
+            with self.subTest(field=field, length=len(value)), self.assertRaises(importer.CardImportBlocked):
+                self.validate(library)
+
+    def test_android_text_contract_preserves_multiline_and_exact_utf16_boundary(self):
+        card = self.library["cards"][0]
+        card["childExplanationAr"] = "SECULAR\nFIXTURE\r\nWITH\tSPACING"
+        card["childExplanationEn"] = "\U0001f331" * 2048
+        self.seal(card)
+        library, _, _ = self.validate()
+        self.assertEqual(card["childExplanationAr"], library["cards"][0]["childExplanationAr"])
+        self.assertEqual(card["childExplanationEn"], library["cards"][0]["childExplanationEn"])
+
+    def test_text_rejects_unpaired_surrogates_without_rewriting(self):
+        for value in ("SECULAR\ud800", "SECULAR\udfff"):
+            with self.subTest(value=ascii(value)):
+                self.assertFalse(importer.text(value))
+
+    def test_evidence_read_enforces_limit_after_file_grows(self):
+        evidence = self.write("fixtures/growing.txt", b"1234")
+        original_stat = Path.stat
+        size_checks = 0
+        def grow_after_stat(path, *args, **kwargs):
+            nonlocal size_checks
+            result = original_stat(path, *args, **kwargs)
+            if path == evidence and kwargs.get("follow_symlinks", True):
+                size_checks += 1
+                if size_checks == 2:
+                    evidence.write_bytes(b"123456")
+            return result
+        with patch.object(Path, "stat", grow_after_stat):
+            with self.assertRaisesRegex(importer.CardImportBlocked, "oversized"):
+                importer.safe_read(self.root, "fixtures/growing.txt", maximum=4)
+
+
 if __name__ == "__main__":
     unittest.main()
