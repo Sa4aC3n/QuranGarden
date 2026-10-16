@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "reportDateAfricaCairo": "2026-10-17",
+  "status": "PASS_LOCAL_SCOPED_CI_PENDING_DEVICE_DEFERRED",
+  "sourceCommit": "273eea45ebfc544971affc16903004e504d0b7f0",
+  "sourceTree": "9eb027825e901b11ae8d9a88b3d8e122c4b7990b",
+  "parentCommit": "5944c99bfb1dcbce19662d99deff5c86d6ca19cd",
+  "rootCause": {
+    "reproduced": true,
+    "exceptionType": "IllegalStateException",
+    "frameworkMessage": "Cannot access database on a different coroutine context inherited from a suspending transaction.",
+    "callPath": [
+      "ParentReportRepository.report / Room transaction",
+      "QuranGardenRepository.getProgress / nested Dispatchers.IO",
+      "QuranGardenDao_Impl.listProgress"
+    ],
+    "fix": "Read progress through the DAO on the existing Room transaction dispatcher, using the same internal row mapper."
+  },
+  "focusedJvm": {
+    "distinctTests": 18,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "groups": [
+      {
+        "class": "com.qurangarden.app.feature.AppPreferencesTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "unsetFamilyLanguageDefaultsToArabicUntilEnglishIsExplicitlySaved",
+          "revokedInlineScopeAbortsBothToggleWritesAndLeavesOtherPreferencesUnchanged",
+          "inlineOriginalChoicesPersistIndependentlyAndTypographyResetKeepsThem",
+          "displayResetPersistsDefaultsWhileRetainingLanguageAndChildSelection",
+          "displayChoicesSurviveWrapperRecreationAndReachDiskWithoutChangingUiIdentity"
+        ]
+      },
+      {
+        "class": "com.qurangarden.app.feature.AppViewModelRuntimeTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "realChildCreationAndReaderSwitchKeepLocalFamilyUsable"
+        ]
+      },
+      {
+        "class": "com.qurangarden.app.feature.ParentAudioReaderChangeTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "cancelledPreparationPropagatesWithoutDeletingTheCommittedReaderOrProgress",
+          "databaseFailuresAreNotSwallowedAsAnOptionalSourceFailure",
+          "staleEpochOrDifferentChildCannotReceiveTheCompletedPreference",
+          "revokedGrantRollsBackReaderBeforePublishingOrPreparing",
+          "sourceFailureAfterReaderCommitPreservesFamilyAndAllowsSwitchingBack"
+        ]
+      },
+      {
+        "class": "com.qurangarden.app.feature.StorageFailureDiagnosticTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "noApplicationFrameMeansOnlyTheExceptionTypeAndNeverItsNestedCause",
+          "diagnosticSymbolsCannotInjectMultilineOrPathContentIntoTheDebugScreen",
+          "diagnosticShowsTheApplicationOperationWithoutFamilyDataOrSourceLocations"
+        ]
+      },
+      {
+        "class": "com.qurangarden.app.ui.AppLocaleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "explicitEnglishRemainsEnglishInBothRootAndNestedWindow",
+          "unsetLanguageShowsArabicChildSetupOnAnEnglishDeviceAndNestedWindow",
+          "actualComposeDialogUsesArabicByDefaultAndKeepsAnExplicitEnglishChoice",
+          "localeOverridePreservesDeviceFontScaleAndDoesNotMutateItsConfiguration"
+        ]
+      }
+    ],
+    "runtimeRecoveryExtension": {
+      "sameCaseRepeatedNotAddedToTotal": true,
+      "tests": 1,
+      "failures": 0,
+      "timestampUtc": "2026-10-16T22:37:55.913Z",
+      "covers": [
+        "first child creation",
+        "parent report with nonempty verified progress",
+        "unfinished LISTEN session",
+        "MISHARY to SUDAIS to MISHARY",
+        "actual fatal boundary followed by validated reload",
+        "parent remains locked and progress/session survive recovery"
+      ]
+    }
+  },
+  "python": {
+    "distinctTests": 222,
+    "failures": 0,
+    "includesAll26ContentImporterTestsWithSymlinkCase": true
+  },
+  "build": {
+    "debugCompiled": true,
+    "releaseCompiled": true,
+    "androidTestSourceCompiled": true,
+    "r8Passed": true,
+    "mergedManifestGatesPassed": true,
+    "baselineSourceGatePassed": true,
+    "annual365IndexPassed": true,
+    "defaultNoApkConfigurationGatePassed": true
+  },
+  "lint": {
+    "debug": {
+      "Fatal": 0,
+      "Error": 0,
+      "Warning": 0,
+      "Hint": 26
+    },
+    "release": {
+      "Fatal": 0,
+      "Error": 0,
+      "Warning": 0,
+      "Hint": 26
+    }
+  },
+  "room": {
+    "version": 7,
+    "tableCount": 22,
+    "sha256": "cbceb3e7bc2073ad45e6c25b189c574ac19a0829310e813a637fa9a03703ca00",
+    "migrationOrResetAdded": false
+  },
+  "publication": {
+    "changedSourceFilesByteVerified": 21,
+    "publishedSourceBlobs": 1378,
+    "forcePush": false,
+    "baseBlobPathsRetained": 1371,
+    "unchangedBaseBlobsRetained": 1357,
+    "expectedUpdatedBaseBlobs": 14,
+    "newSourceBlobPaths": 7
+  },
+  "ci": {
+    "runId": 38977069333,
+    "url": "https://github.com/Sa4aC3n/QuranGarden/actions/runs/38977069333",
+    "event": "push",
+    "status": "in_progress",
+    "outcome": "NOT_YET_OBSERVED",
+    "buildApk": false
+  },
+  "priorDeviceRun": {
+    "sourceCommit": "37acd45b25ca25bbea887741b5efe2ed0bdc5240",
+    "runId": 38737445517,
+    "tests": 2,
+    "failures": 2,
+    "notAttributedToCorrectedSource": true
+  },
+  "newDeviceOrOwnerPhoneAcceptance": "NOT_RUN_OWNER_DEFERRED_PACKAGING",
+  "twoDeviceAuthenticatedSyncAcceptance": "NOT_RUN",
+  "originalContractsAndSourceAssets": "UNCHANGED",
+  "religiousApprovalChanged": false,
+  "newChildEditorialContentAdmitted": false,
+  "newApkBuilt": false,
+  "newAabBuilt": false,
+  "publicPlayRelease": false,
+  "paidResourcesCreated": false,
+  "historicalApkUnchangedSha256": "b61a5483327cd5ae9ba1a164a7ebfa8d88d6b5ef649b6db7d33ca9a0150e5f31"
+}
