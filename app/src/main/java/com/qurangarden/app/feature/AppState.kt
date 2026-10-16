@@ -37,6 +37,8 @@ data class AppState(
     val loading: Boolean = true,
     val busy: Boolean = false,
     val fatalStorageError: Boolean = false,
+    /** Sanitized diagnostic code only; populated and displayed exclusively in debug builds. */
+    val storageDiagnostic: String? = null,
     val language: String = "ar",
     val readingPreferences: ReadingPreferences = ReadingPreferences(),
     val inlineMeaningPreferences: InlineMeaningPreferences = InlineMeaningPreferences(),
@@ -97,6 +99,7 @@ data class AppState(
 }
 
 interface AppActions : ContentFeatureActions, BackupSyncPanelActions, SupabaseAuthPanelActions, ParentRewardsPanelActions, FamilyChallengePanelActions {
+    fun retryLocalStorage()
     fun setLanguage(language: String)
     fun advanceFirstRun()
     fun backFirstRun()

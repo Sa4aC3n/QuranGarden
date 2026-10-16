@@ -71,7 +71,15 @@ fun AppScreen(state: AppState, actions: AppActions) {
     }
     if (state.fatalStorageError) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-            Page { item { Panel(R.string.f_storage_title, R.string.f_storage_body) } }
+            Page {
+                item { Panel(R.string.f_storage_title, R.string.f_storage_body) }
+                if (BuildConfig.DEBUG) state.storageDiagnostic?.let { diagnostic ->
+                    item { Text(stringResource(R.string.f_storage_diagnostic, diagnostic),
+                        style = MaterialTheme.typography.bodySmall) }
+                }
+                item { Action(stringResource(R.string.f_storage_retry), !state.busy && foreground,
+                    actions::retryLocalStorage) }
+            }
         }
         return
     }

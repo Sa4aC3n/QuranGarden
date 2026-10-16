@@ -20,7 +20,9 @@ class ParentReportRepository(private val database: QuranGardenDatabase) {
         val child = ChildId.parse(childId)
         database.withTransaction {
             checkNotNull(database.dao().getChild(childId)) { "Child no longer exists." }
-            val progress = QuranGardenRepository(database).getProgress(childId)
+            // Stay on Room's transaction dispatcher; a nested repository IO switch
+            // inherits the transaction token on another thread and Room rejects it.
+            val progress = database.dao().listProgress(childId).map { it.toRecord() }
             val attempts = database.dao().listAttempts(childId).map {
                 val key = AyahKey(it.surah, it.ayah)
                 require(catalog.verse(key) != null)

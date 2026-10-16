@@ -21,7 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -199,7 +199,7 @@ internal fun ChildPlanFields(draft: ChildProfileDraft, enabled: Boolean, catalog
         if (catalog == null) Text(stringResource(R.string.f_source_unavailable_body)) else {
             Column {
                 val selectedSurah = catalog.surah(draft.surahNumber)
-                val arabic = LocalConfiguration.current.locales[0].language == "ar"
+                val arabic = LocalResources.current.configuration.locales[0].language == "ar"
                 OutlinedButton({ draft.choosingSurah = true }, enabled = enabled,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.cp_choose_surah,
@@ -275,7 +275,8 @@ internal fun SelectedChildPlanSummary(state: AppState) {
         if (plan.memorizationDaysMask == 0) Text(stringResource(R.string.cp_review_only))
         Text(stringResource(R.string.cp_reviews_every_day))
         if (weekly != null) {
-            val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(LocalConfiguration.current.locales[0])
+            val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                .withLocale(LocalResources.current.configuration.locales[0])
             Text(stringResource(R.string.cp_week_dates, formatter.format(weekly.weekStart), formatter.format(weekly.weekEndExclusive.minusDays(1))))
             Text(pluralStringResource(R.plurals.cp_week_verified, weekly.verifiedAyahCount, weekly.verifiedAyahCount))
             weekly.targetAyahs?.let { target ->

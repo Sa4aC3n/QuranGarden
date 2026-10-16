@@ -15,7 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -121,7 +121,8 @@ private fun ChildDraftConfirmation(draft: ChildProfileDraft, catalog: QuranCatal
         Text(stringResource(R.string.cp_plan_disabled))
     } else if (plan != null) {
         val surah = catalog?.surah(plan.surah)
-        val name = if (LocalConfiguration.current.locales[0].language == "ar") surah?.nameAr.orEmpty() else surah?.nameEn.orEmpty()
+        val name = if (LocalResources.current.configuration.locales[0].language == "ar")
+            surah?.nameAr.orEmpty() else surah?.nameEn.orEmpty()
         Text(stringResource(R.string.ob_summary_surah, name))
         Text(stringResource(R.string.cp_summary_range, plan.surah, plan.startAyah, plan.endAyah))
         Text(stringResource(R.string.cp_summary_memorization_days, planDayNames(plan.memorizationDaysMask)))

@@ -431,7 +431,7 @@ private fun AyahProgress.toEntity(algorithmVersion: Int) = ProgressEntity().also
     it.reviewAlgorithmVersion = algorithmVersion
 }
 
-private fun ProgressEntity.toRecord() = AyahProgress(ChildId.parse(childId), AyahKey(surah, ayah),
+internal fun ProgressEntity.toRecord() = AyahProgress(ChildId.parse(childId), AyahKey(surah, ayah),
     MemorizationStatus.valueOf(status), firstLearnedAtMillis?.let(Instant::ofEpochMilli),
     lastRecallAtMillis?.let(Instant::ofEpochMilli), lastReviewedAtMillis?.let(Instant::ofEpochMilli),
     successfulRecallCount, recentFailureCount, difficultyScore, nextReviewAtMillis?.let(Instant::ofEpochMilli),

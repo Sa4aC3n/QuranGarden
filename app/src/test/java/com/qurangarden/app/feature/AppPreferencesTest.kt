@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
@@ -69,6 +70,18 @@ class AppPreferencesTest {
             committedFile.delete()
         }
         Unit
+    }
+
+    @Test
+    fun unsetFamilyLanguageDefaultsToArabicUntilEnglishIsExplicitlySaved() = runBlocking {
+        withTimeout(10_000) {
+            store.edit { it.remove(stringPreferencesKey("language")) }
+            assertEquals("ar", AppPreferences(store).read().language)
+            preferences.setLanguage("en")
+            assertEquals("en", AppPreferences(store).read().language)
+            preferences.setReadingPreferences(ReadingPreferences(44, highContrast = true))
+            assertEquals("en", AppPreferences(store).read().language)
+        }
     }
 
     @Test

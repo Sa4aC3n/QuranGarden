@@ -26,6 +26,7 @@ import com.qurangarden.app.feature.ChildTab
 import com.qurangarden.app.feature.GateAction
 import com.qurangarden.app.feature.FirstRunStep
 import com.qurangarden.app.quran.AudioAvailability
+import com.qurangarden.core.audio.AudioReader
 import com.qurangarden.core.content.ReviewedContentUse
 import com.qurangarden.core.journey.JourneyItemStatus
 import com.qurangarden.core.journey.JourneyStepKind
@@ -389,6 +390,38 @@ class FunctionalFlowTest {
             finally { lockedDatabase.close() }
             act { model.confirmPin(PIN) }
             awaitState("parent unlocked") { it.parentOpen && !it.busy }
+
+            // Exercise the real parent reciter control against an existing learned ayah and
+            // unfinished lesson. A metadata/player preparation failure must never become a
+            // fatal family-storage screen or discard either learning record.
+            val beforeReaderChange = model.state.value
+            val learnedBeforeReaderChange = beforeReaderChange.progress
+            val unfinishedBeforeReaderChange = checkNotNull(beforeReaderChange.session)
+            for (reader in listOf(AudioReader.SUDAIS, AudioReader.MISHARY)) {
+                val selected = selectParentAudioReader(reader)
+                assertFalse("Reciter change entered fatal storage state; notice=${selected.notice}", selected.fatalStorageError)
+                assertEquals(learnedBeforeReaderChange, selected.progress)
+                assertEquals(unfinishedBeforeReaderChange, selected.session)
+                val readerDatabase = AppDatabase.create(context)
+                try {
+                    assertEquals(reader.stableRef, readerDatabase.childAudioReaderDao().selection(first.id)!!.readerRef)
+                    assertEquals(1, readerDatabase.dao().getProgress(first.id, 1, 1)!!.successfulRecallCount)
+                } finally { readerDatabase.close() }
+            }
+            scenario.recreate()
+            scenario.onActivity { model = ViewModelProvider(it)[AppViewModel::class.java] }
+            val readerRestored = awaitState("saved reciter survives activity recreation") {
+                !it.loading && !it.busy && it.selectedConfiguration?.audioReaderSelection?.reader == AudioReader.MISHARY &&
+                    it.audio.reader == AudioReader.MISHARY && it.audio.availability == AudioAvailability.AVAILABLE
+            }
+            assertEquals(learnedBeforeReaderChange, readerRestored.progress)
+            assertEquals(unfinishedBeforeReaderChange, readerRestored.session)
+            assertFalse(readerRestored.parentOpen)
+            act { model.openParent() }
+            awaitState("parent gate after reciter recreation") { it.gateAction == GateAction.OPEN_PARENT && !it.busy }
+            act { model.confirmPin(PIN) }
+            awaitState("parent unlock after reciter recreation") { it.parentOpen && !it.busy }
+
             act { model.addChild("Device test seed B", AgeBand.AGES_4_TO_6) }
             val twoChildren = awaitState("second profile") { it.profiles.size == 2 && !it.busy }
             val second = twoChildren.profiles.single { it.id != first.id }
@@ -424,6 +457,16 @@ class FunctionalFlowTest {
         }
     }
 
+    private fun selectParentAudioReader(reader: AudioReader): AppState {
+        val choice = model.state.value.content.audioReaders.single { it.reader == reader }
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(choice.name))
+        compose.onNodeWithText(choice.name).performClick()
+        return awaitState("parent reciter selection ${reader.name}") {
+            !it.busy && it.selectedConfiguration?.audioReaderSelection?.reader == reader &&
+                it.audio.reader == reader && it.audio.availability == AudioAvailability.AVAILABLE
+        }
+    }
+
     private fun reachStep(target: QgmmStep) {
         repeat(30) {
             val before = checkNotNull(model.state.value.session)
@@ -450,11 +493,12 @@ class FunctionalFlowTest {
         val deadline = SystemClock.elapsedRealtime() + 20_000
         while (SystemClock.elapsedRealtime() < deadline) {
             val state = model.state.value
-            assertFalse("Storage failure during $label", state.fatalStorageError)
+            assertFalse("Storage failure during $label; notice=${state.notice}; code=${state.storageDiagnostic}",
+                state.fatalStorageError)
             if (condition(state)) return state
             SystemClock.sleep(25)
         }
-        fail("Timed out during $label: busy=${model.state.value.busy}, step=${model.state.value.session?.step}.")
+        fail("Timed out during $label; notice=${model.state.value.notice}; code=${model.state.value.storageDiagnostic}.")
         throw AssertionError(label)
     }
 

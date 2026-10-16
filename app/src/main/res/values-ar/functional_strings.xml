@@ -6,7 +6,9 @@
     <string name="f_english">English</string>
     <string name="f_loading">نفتح حديقتك…</string>
     <string name="f_storage_title">ملفاتك تحتاج إلى فحص</string>
-    <string name="f_storage_body">تعذّر فتح التخزين المحلي. أغلق التطبيق وافتحه مجددًا. لم تُحذف ملفاتك؛ أوقفنا التعلم لحماية تقدمك.</string>
+    <string name="f_storage_body">تعذّر فتح التخزين المحلي. أعد المحاولة لفتح ملفاتك المحفوظة. لم تُحذف ملفاتك؛ أوقفنا التعلم لحماية تقدمك. إذا استمرت المشكلة، احتفظ ببيانات التطبيق وتواصل مع الدعم.</string>
+    <string name="f_storage_retry">إعادة فتح الملفات المحفوظة</string>
+    <string name="f_storage_diagnostic">رمز الفحص: %1$s</string>
     <string name="f_parent">الأسرة</string>
     <string name="f_lock_parent">قفل</string>
     <string name="f_tab_garden">حديقتي</string>

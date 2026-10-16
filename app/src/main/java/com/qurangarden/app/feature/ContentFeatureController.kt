@@ -1,6 +1,7 @@
 package com.qurangarden.app.feature
 
 import android.content.Context
+import android.database.sqlite.SQLiteException
 import com.qurangarden.app.data.QuranGardenDatabase
 import com.qurangarden.app.downloads.AudioDownloads
 import com.qurangarden.app.downloads.AudioDownloadException
@@ -200,6 +201,7 @@ class ContentFeatureController(
         refreshDownloads()
         try { audio.initialize(quran, reader) }
         catch (cancelled: CancellationException) { throw cancelled }
+        catch (storage: SQLiteException) { throw storage }
         catch (_: Exception) { if (selectedReaderPreparationIsCurrent(preparation)) audio.stop() }
         // A prior source load may finish after a newer owner has already prepared its
         // downloads. Do not let that continuation enter the serialized download loader.
@@ -217,6 +219,7 @@ class ContentFeatureController(
         }
         try { downloads.initialize(reader, prepared) }
         catch (cancelled: CancellationException) { throw cancelled }
+        catch (storage: SQLiteException) { throw storage }
         catch (_: Exception) { /* A missing selected source stays unavailable, without fallback. */ }
         // A background epoch revokes actions, not immutable metadata preparation. Nothing here plays.
         if (!selectedReaderPreparationIsCurrent(preparation)) {
@@ -293,6 +296,16 @@ class ContentFeatureController(
         if (!InlineMeaningAccess.canShow(appState(), identity, isForeground())) return@mutate
         loadMeanings()
         refreshInlineMeanings()
+    }
+
+    /** A reader preference changes playback sources, without rereading unrelated child records. */
+    suspend fun refreshSelectedAudioReader() {
+        val snapshot = appState()
+        synchronizeSelectedReader(snapshot)
+        if (appState().selectedChildId != snapshot.selectedChildId ||
+            appState().securityEpoch != snapshot.securityEpoch ||
+            selectedAudioReader() != selectedAudioReader(snapshot)) return
+        refreshDownloads()
     }
 
     suspend fun refreshChild() {

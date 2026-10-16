@@ -6,7 +6,9 @@
     <string name="f_english">English</string>
     <string name="f_loading">Opening your garden…</string>
     <string name="f_storage_title">Your files need attention</string>
-    <string name="f_storage_body">The local storage could not be opened. Close and reopen the app. Your files have not been erased; learning is paused to protect your progress.</string>
+    <string name="f_storage_body">Local storage could not be opened. Retry opening your saved files. Your files have not been erased; learning is paused to protect your progress. If the problem continues, keep the app data and contact support.</string>
+    <string name="f_storage_retry">Reopen saved files</string>
+    <string name="f_storage_diagnostic">Diagnostic code: %1$s</string>
     <string name="f_parent">Parent</string>
     <string name="f_lock_parent">Lock</string>
     <string name="f_tab_garden">Garden</string>

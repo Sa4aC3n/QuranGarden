@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.qurangarden.app.BuildConfig
 import com.qurangarden.app.data.AppDatabase
 import com.qurangarden.app.data.ChildRecord
 import com.qurangarden.app.data.PinVault
@@ -140,38 +141,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         viewModelScope.launch {
             actionMutex.withLock {
                 try {
-                    // Await Room before deciding that an empty profile list means onboarding.
-                    val profiles = repository.listChildren()
-                    val preference = preferences.read()
-                    val encryptedMetadata = withContext(Dispatchers.IO) { vault.read() }
-                    if (encryptedMetadata == null && profiles.isNotEmpty()) {
-                        throw PinVaultException("Existing family data has no parent credential.")
-                    }
-                    encryptedMetadata?.let(::loadCredential)
-                    val source = provider.load()
-                    mutableState.update { current -> current.copy(
-                        profiles = profiles, language = preference.language,
-                        readingPreferences = preference.readingPreferences,
-                        inlineMeaningPreferences = preference.inlineMeaningPreferences,
-                        pinReady = credential != null,
-                        catalog = (source as? QuranLoadResult.Available)?.catalog,
-                        sourceUnavailable = source is QuranLoadResult.Unavailable,
-                    ) }
-                    if (source is QuranLoadResult.Available) {
-                        gardenSections = source.sections
-                        contentFeatures.initialize(source.catalog, source.sections)
-                    }
-                    backups.initialize()
-                    val selected = preference.selectedChildId?.takeIf { id -> profiles.any { it.id == id } }
-                        ?: profiles.firstOrNull()?.id
-                    if (selected != preference.selectedChildId) preferences.selectChild(selected)
-                    refreshSelected(profiles, selected, false)
-                    mutableState.update { it.copy(loading = false) }
-                    familyChallenges.refresh()
+                    loadLocalState()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Exception) {
-                    failStorage()
+                } catch (failure: Exception) {
+                    failStorage(failure)
                 }
             }
         }
@@ -196,6 +170,69 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             while (true) {
                 delay(60_000)
                 updateTime()
+            }
+        }
+    }
+
+    /** Called only under actionMutex; one authoritative reload, without recreating collectors. */
+    private suspend fun loadLocalState() {
+        credential = null
+        throttle = PinThrottleState()
+        // Await Room and the authenticated existing vault before considering onboarding.
+        val profiles = repository.listChildren()
+        val preference = preferences.read()
+        val encryptedMetadata = withContext(Dispatchers.IO) { vault.read() }
+        if (encryptedMetadata == null && profiles.isNotEmpty()) {
+            throw PinVaultException("Existing family data has no parent credential.")
+        }
+        encryptedMetadata?.let(::loadCredential)
+        val source = provider.load()
+        mutableState.update { current -> current.copy(
+            profiles = profiles, language = preference.language,
+            readingPreferences = preference.readingPreferences,
+            inlineMeaningPreferences = preference.inlineMeaningPreferences,
+            pinReady = credential != null,
+            catalog = (source as? QuranLoadResult.Available)?.catalog,
+            sourceUnavailable = source is QuranLoadResult.Unavailable,
+        ) }
+        if (source is QuranLoadResult.Available) {
+            gardenSections = source.sections
+            contentFeatures.initialize(source.catalog, source.sections)
+        }
+        backups.initialize()
+        val selected = preference.selectedChildId?.takeIf { id -> profiles.any { it.id == id } }
+            ?: profiles.firstOrNull()?.id
+        if (selected != preference.selectedChildId) preferences.selectChild(selected)
+        refreshSelected(profiles, selected, false)
+        // All authoritative family, credential and selected configuration reads succeeded.
+        // Neither startup nor recovery restores a parent grant or resumes child playback.
+        mutableState.update { it.copy(loading = false, fatalStorageError = false,
+            storageDiagnostic = null, parentOpen = false, notice = null) }
+        familyChallenges.refresh()
+    }
+
+    override fun retryLocalStorage() {
+        val current = mutableState.value
+        if (!foreground || !current.fatalStorageError || current.busy || current.loading) return
+        if (!mutableState.compareAndSet(current, current.copy(loading = true, busy = true))) return
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            actionMutex.withLock {
+                if (!foreground) {
+                    mutableState.update { it.copy(loading = false, busy = false) }
+                    return@withLock
+                }
+                try {
+                    invalidateParent()
+                    mutableState.update { it.copy(settingsOpen = false, sessionVisible = false,
+                        content = ContentFeatureState(), backup = BackupSyncPanelModel(), cloudAuth = SupabaseAuthPanelModel()) }
+                    loadLocalState()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    failStorage(failure)
+                } finally {
+                    mutableState.update { it.copy(busy = false) }
+                }
             }
         }
     }
@@ -378,11 +415,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
         // Revoke all old playback continuations before persisting this explicit parent choice.
         audio.stop()
         contentFeatures.stop()
-        childAudioReaders.save(request.childId.toString(), request.reader, clock.instant()) {
+        val prepared = commitParentAudioReaderChange(request, childAudioReaders, clock.instant(), {
             if (!allowed()) throw ParentOperationRejectedException()
-        }
-        refreshSelected()
-        notice(UiNotice.SAVED)
+        }, { saved ->
+            mutableState.update { it.withSavedAudioReader(request, saved) }
+        }, { contentFeatures.refreshSelectedAudioReader() })
+        // No full family refresh is needed for one reader preference. Optional source
+        // preparation cannot turn this action into an unrelated storage fatal screen.
+        if (allowed()) notice(if (prepared) UiNotice.SAVED else UiNotice.SOURCE_ERROR)
     }
 
     private fun mayCustomizeGarden(current: AppState, request: GardenCustomizationRequest): Boolean =
@@ -1078,7 +1118,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
                     invalidateParent()
                     notice(UiNotice.PARENT_ACCESS_EXPIRED)
                 }
-                catch (_: Exception) { failStorage() }
+                catch (failure: Exception) { failStorage(failure) }
                 finally { mutableState.update { it.copy(busy = false) } }
             }
         }
@@ -1195,8 +1235,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
 
     private fun invalidateParent(preservePassiveListening: Boolean = false) {
+        revokeParentState()
         familyChallenges.invalidate()
         contentFeatures.stop(preservePassiveListening)
+        backups.onBackground()
+        refreshContentSoon()
+    }
+
+    /** Revoke authority before calling controllers whose platform cleanup may fail. */
+    private fun revokeParentState() {
         parentExpiryJob?.cancel()
         parentExpiryJob = null
         parentAuthorizedUntil = 0
@@ -1208,8 +1255,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
             sourceMeaningOverlay = null,
             familyChallenges = FamilyChallengeFeatureState(),
             securityEpoch = it.securityEpoch + 1) }
-        backups.onBackground()
-        refreshContentSoon()
     }
 
     private fun requestGate(request: GateRequest) {
@@ -1288,11 +1333,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application), Ap
     }
     private fun notice(notice: UiNotice) { mutableState.update { it.copy(notice = notice) } }
 
-    private fun failStorage() {
-        audio.stop()
-        invalidateParent()
+    private fun failStorage(failure: Exception) {
+        // Record the original failure and revoke authority before best-effort playback cleanup.
+        // A second player/platform failure must not hide this screen or retain a parent grant.
+        revokeParentState()
         mutableState.update { it.copy(loading = false, busy = false, fatalStorageError = true,
+            storageDiagnostic = if (BuildConfig.DEBUG) sanitizedStorageDiagnostic(failure) else null,
+            settingsOpen = false, sessionVisible = false,
             notice = UiNotice.STORAGE_ERROR) }
+        val cleanup = listOf<() -> Unit>(
+            { familyChallenges.invalidate() }, { contentFeatures.stop() },
+            { audio.stop() }, { backups.onBackground() },
+        )
+        cleanup.forEach { stop ->
+            try { stop() } catch (_: Exception) { /* Keep the original storage diagnostic. */ }
+        }
     }
 
     private fun loadCredential(serialized: String) {
