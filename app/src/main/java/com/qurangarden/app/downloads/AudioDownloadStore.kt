@@ -54,6 +54,11 @@ internal class AudioDownloadStore(val directory: File) {
                     stream.flush()
                     stream.fd.sync()
                     metadata.finishWrite(stream)
+                    val staged = File(metadata.baseFile.path + ".new")
+                    if (staged.exists()) {
+                        java.nio.file.Files.move(staged.toPath(), metadata.baseFile.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                    }
                 } catch (exception: Exception) {
                     stream?.let { metadata.failWrite(it) }
                     throw exception

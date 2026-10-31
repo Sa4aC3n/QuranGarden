@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qurangarden.app.feature.AppScreen
 import com.qurangarden.app.feature.AppViewModel
@@ -48,6 +49,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun QuranGardenApp(model: AppViewModel) {
     val state by model.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     // Only opaque operation IDs survive a configuration change. Passphrases stay in the
     // bounded controller request and are never written to saved instance state.
     var exportRequestId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -69,7 +71,11 @@ private fun QuranGardenApp(model: AppViewModel) {
                     notificationRequestId = null
                     model.onNotificationPermissionResult(request.id, false)
                 }
-            } else model.onNotificationPermissionResult(request.id, false)
+            } else {
+                val enabled = context.getSystemService(android.app.NotificationManager::class.java)
+                    ?.areNotificationsEnabled() != false
+                model.onNotificationPermissionResult(request.id, enabled)
+            }
         }
     }
     val createBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->

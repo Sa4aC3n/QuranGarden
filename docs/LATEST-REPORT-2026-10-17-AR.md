@@ -1,6 +1,20 @@
-# متابعة بناء QuranGarden — 17 أكتوبر 2026
+# متابعة بناء QuranGarden — 17–31 أكتوبر 2026
 
-## أحدث متابعة: إصلاح تشغيل Android
+## أحدث متابعة (31 أكتوبر 2026): تدقيق الوظائف الكامل، اجتياز 1,033 اختبارًا، وتوقيع وبناء AAB وAPK
+
+1. **إصلاحات الكود الوظيفية المؤكدة فوق `498c111`:**
+   - `app/src/main/java/com/qurangarden/app/MainActivity.kt`: إصلاح تفعيل تذكير العادات اليومية على أجهزة Android 8–12 (`API 26–32`) عبر فحص `NotificationManager.areNotificationsEnabled()` بدل إرجاع `false` دائمًا عند `SDK_INT < 33`.
+   - `app/src/main/java/com/qurangarden/app/downloads/AudioDownloadStore.kt`: إضافة نقل ذري (`Files.move(..., StandardCopyOption.REPLACE_EXISTING)`) بعد `AtomicFile.finishWrite` لضمان حفظ تحديثات `downloads.json` المتكررة على أنظمة ملفات Windows NTFS.
+   - `app/src/main/java/com/qurangarden/app/feature/ExtendedScreens.kt`: حماية أزرار فتح المصادر وحقوق النشر في `MeaningsPanel` بـ `runCatching`.
+2. **التحقق الشامل من الاختبارات وبوابات الأمان:**
+   - `:core:model:test`: نجاح **496 / 496** اختبارًا (100%).
+   - `:app:testDebugUnitTest`: نجاح **537 / 537** اختبارًا (100% — مع ضبط مجلد مؤقت قصير `C:\t` لتفادي حد `MAX_PATH` لـ Win32 في اختبارات SQLite/Robolectric).
+   - بوابات الأمان والمحتوى: `verify_baseline.py` (`PASS`), `verify_internal_content.py` (`INTERNAL_PREVIEW_SOURCE_VERIFIED`), `check_no_apk_ci.py` (`PASS`).
+3. **إنشاء مفتاح التوقيع الرسمي (Upload Keystore) وبناء حزم AAB وAPK (خارج المستودع):**
+   - تم توليد مفتاح التوقيع الرسمي `qurangarden-upload-keystore.jks` (RSA 4096-bit، Alias: `qurangarden-upload`، بصمة SHA-256: `AF:6E:3F:91:DD:BF:5E:D3:4E:B9:89:1F:B9:DE:38:87:1C:AD:5C:5F:FC:79:BB:6B:22:DA:C9:F6:2F:B7:19:57`) وحفظه خارج المستودع في `C:\Users\mohamed.keshka\.qurangarden-signing\` ونسخة احتياطية في `C:\Users\mohamed.keshka\Downloads\`.
+   - تم بناء وتوقيع حزمة `QuranGarden-internal-signed.aab` وحزمة `QuranGarden-internal-signed.apk` وحزمة `QuranGarden-debug.apk` بنجاح في مجلد `Downloads`.
+
+## متابعة 17 أكتوبر 2026: إصلاح تشغيل Android
 
 نُشرت إصلاحات شاشة التخزين عند إنشاء الطفل/تغيير القارئ والعربية في النوافذ وإعادة فتح الملفات في [`273eea4`](https://github.com/Sa4aC3n/QuranGarden/commit/273eea45ebfc544971affc16903004e504d0b7f0). السبب المؤكد نقل قراءة تقدم الطفل خارج سياق معاملة Room في تقرير الوالد؛ صُحح دون مسح أو ترحيل.
 

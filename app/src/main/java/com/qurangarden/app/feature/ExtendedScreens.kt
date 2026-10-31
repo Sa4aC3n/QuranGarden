@@ -338,10 +338,10 @@ fun MeaningsPanel(model: MeaningPanelModel, onReload: () -> Unit, onOpenSource: 
                 model.publisher?.let { Text(stringResource(R.string.x_meaning_publisher, it)) }
                 model.version?.let { Text(stringResource(R.string.x_meaning_version, it)) }
                 model.sourceUrl?.let { url ->
-                    ExtendedAction(stringResource(R.string.x_source_open), !model.busy) { onOpenSource(url) }
+                    ExtendedAction(stringResource(R.string.x_source_open), !model.busy) { runCatching { onOpenSource(url) } }
                 }
                 model.rightsUrl?.let { url ->
-                    TextButton({ onOpenSource(url) }, Modifier.heightIn(min = 56.dp), enabled = !model.busy) {
+                    TextButton({ runCatching { onOpenSource(url) } }, Modifier.heightIn(min = 56.dp), enabled = !model.busy) {
                         Text(stringResource(R.string.x_source_rights))
                     }
                 }
