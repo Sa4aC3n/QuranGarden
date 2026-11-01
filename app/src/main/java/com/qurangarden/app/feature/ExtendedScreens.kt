@@ -1,17 +1,23 @@
 package com.qurangarden.app.feature
 
 import android.text.format.Formatter
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,8 +31,17 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.qurangarden.app.R
+import com.qurangarden.app.ui.AdventureBridgeTrack
+import com.qurangarden.app.ui.DecorativeBadge
+import com.qurangarden.app.ui.GardenCard
+import com.qurangarden.app.ui.GardenCardTone
+import com.qurangarden.app.ui.JourneyStepCard
 import com.qurangarden.app.ui.LocalQuranTypography
+import com.qurangarden.app.ui.ProgressRing
+import com.qurangarden.app.ui.QgPalette
+import com.qurangarden.app.ui.VerifiedSourceBadge
 import com.qurangarden.core.audio.AudioReader
 import com.qurangarden.core.downloads.AudioDownloadError
 import com.qurangarden.core.downloads.AudioDownloadStatus
@@ -315,34 +330,91 @@ fun SupabaseAuthPanel(model: SupabaseAuthPanelModel, securityEpoch: Int,
 /** These panels have no root scroll container: put them in a LazyColumn item or a scrollable page. */
 @Composable
 fun MeaningsPanel(model: MeaningPanelModel, onReload: () -> Unit, onOpenSource: (String) -> Unit) {
-    ExtendedCard {
+    GardenCard(
+        tone = GardenCardTone.SKY,
+        iconSymbol = "🌉",
+    ) {
         ExtendedTitle(stringResource(R.string.x_meaning_title))
-        Text(stringResource(R.string.x_meaning_guidance))
+        Text(
+            text = stringResource(R.string.x_meaning_guidance),
+            style = MaterialTheme.typography.bodyMedium,
+            color = QgPalette.SlateMuted,
+        )
         when (model.availability) {
             MeaningPanelAvailability.LOADING -> {
-                CircularProgressIndicator()
-                Text(stringResource(R.string.x_meaning_loading))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator(color = QgPalette.SkyAccent)
+                    Text(stringResource(R.string.x_meaning_loading), fontWeight = FontWeight.Bold)
+                }
             }
             MeaningPanelAvailability.UNAVAILABLE -> {
                 Text(stringResource(R.string.x_meaning_unavailable))
                 ExtendedAction(stringResource(R.string.x_meaning_retry), !model.busy, onReload)
             }
             MeaningPanelAvailability.AVAILABLE -> {
-                model.key?.let { Text(stringResource(R.string.f_ayah_reference, it.surah, it.ayah)) }
-                model.text?.let { SourceExplanationText(it, model.language) }
-                model.footnotes?.takeIf { it.isNotEmpty() }?.let {
-                    Text(stringResource(R.string.x_meaning_footnotes), style = MaterialTheme.typography.titleMedium)
-                    SourceExplanationText(it, model.language)
+                model.key?.let {
+                    VerifiedSourceBadge(
+                        label = stringResource(R.string.f_ayah_reference, it.surah, it.ayah),
+                        isVerified = true,
+                    )
                 }
-                model.title?.let { Text(stringResource(R.string.x_meaning_source, it)) }
+                model.text?.let {
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = Color.White,
+                        border = BorderStroke(2.dp, QgPalette.SkyBorder),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Box(modifier = Modifier.padding(16.dp)) {
+                            SourceExplanationText(it, model.language)
+                        }
+                    }
+                }
+                model.footnotes?.takeIf { it.isNotEmpty() }?.let {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = QgPalette.GoldCream,
+                        border = BorderStroke(1.5.dp, QgPalette.GoldBorder),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.x_meaning_footnotes),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = QgPalette.GoldDeep,
+                            )
+                            SourceExplanationText(it, model.language)
+                        }
+                    }
+                }
+                model.title?.let {
+                    Text(
+                        text = stringResource(R.string.x_meaning_source, it),
+                        fontWeight = FontWeight.Bold,
+                        color = QgPalette.EmeraldDeep,
+                    )
+                }
                 model.publisher?.let { Text(stringResource(R.string.x_meaning_publisher, it)) }
                 model.version?.let { Text(stringResource(R.string.x_meaning_version, it)) }
                 model.sourceUrl?.let { url ->
-                    ExtendedAction(stringResource(R.string.x_source_open), !model.busy) { runCatching { onOpenSource(url) } }
+                    ExtendedAction(stringResource(R.string.x_source_open), !model.busy) {
+                        runCatching { onOpenSource(url) }
+                    }
                 }
                 model.rightsUrl?.let { url ->
-                    TextButton({ runCatching { onOpenSource(url) } }, Modifier.heightIn(min = 56.dp), enabled = !model.busy) {
-                        Text(stringResource(R.string.x_source_rights))
+                    TextButton(
+                        onClick = { runCatching { onOpenSource(url) } },
+                        modifier = Modifier.heightIn(min = 56.dp),
+                        enabled = !model.busy,
+                    ) {
+                        Text(stringResource(R.string.x_source_rights), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -352,57 +424,248 @@ fun MeaningsPanel(model: MeaningPanelModel, onReload: () -> Unit, onOpenSource: 
 
 @Composable
 private fun SourceExplanationText(text: String, language: String) {
-    Text(text, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge.copy(
-        textDirection = if (language == "ar") TextDirection.Rtl else TextDirection.Ltr),
-        textAlign = if (language == "ar") TextAlign.Right else TextAlign.Left)
+    Text(
+        text = text,
+        modifier = Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodyLarge.copy(
+            textDirection = if (language == "ar") TextDirection.Rtl else TextDirection.Ltr,
+        ),
+        textAlign = if (language == "ar") TextAlign.Right else TextAlign.Left,
+    )
 }
 
 @Composable
-fun JourneysPanel(model: JourneysPanelModel, onOpenJourney: (JourneyType) -> Unit,
-    onRunStep: (JourneyType, Int) -> Unit, onOpenCompanion: (CompanionMode) -> Unit) {
-    ExtendedCard {
+fun JourneysPanel(
+    model: JourneysPanelModel,
+    onOpenJourney: (JourneyType) -> Unit,
+    onRunStep: (JourneyType, Int) -> Unit,
+    onOpenCompanion: (CompanionMode) -> Unit,
+) {
+    GardenCard(
+        tone = GardenCardTone.GOLD,
+        iconSymbol = "🧭",
+    ) {
         ExtendedTitle(stringResource(R.string.x_journeys_title))
-        Text(stringResource(R.string.x_journeys_body))
+        Text(
+            text = stringResource(R.string.x_journeys_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = QgPalette.SlateMuted,
+        )
         model.choices.forEach { choice ->
-            OutlinedButton({ onOpenJourney(choice.type) }, Modifier.fillMaxWidth().heightIn(min = 72.dp),
-                enabled = !model.busy) {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(choice.type.title()), style = MaterialTheme.typography.titleMedium)
-                    Text(localDate(choice.date))
-                    Text(stringResource(R.string.x_journey_progress, choice.completedCount, choice.totalCount))
-                    if (choice.complete) Text(stringResource(R.string.x_journey_complete))
+            val isMorning = choice.type == JourneyType.MORNING
+            val isSelected = model.selected?.type == choice.type
+            val fraction = if (choice.totalCount > 0) {
+                choice.completedCount.toFloat() / choice.totalCount
+            } else {
+                0f
+            }
+            OutlinedButton(
+                onClick = { onOpenJourney(choice.type) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 84.dp),
+                enabled = !model.busy,
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(
+                    width = if (isSelected) 3.dp else 2.dp,
+                    color = if (isMorning) QgPalette.GoldSun else QgPalette.SkyAccent,
+                ),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (isMorning) QgPalette.GoldCream else QgPalette.SkySoft,
+                    contentColor = QgPalette.EmeraldDeep,
+                ),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    DecorativeBadge(
+                        symbol = if (isMorning) "☀️" else "🌙",
+                        backgroundColor = if (isMorning) QgPalette.GoldSoft else QgPalette.SkyMid,
+                        borderColor = if (isMorning) QgPalette.GoldSun else QgPalette.SkyAccent,
+                        size = 48.dp,
+                        fontSizeSp = 24,
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(choice.type.title()),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = QgPalette.EmeraldDeep,
+                        )
+                        Text(
+                            text = localDate(choice.date),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = QgPalette.SlateMuted,
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.x_journey_progress,
+                                choice.completedCount,
+                                choice.totalCount,
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            color = QgPalette.GoldDeep,
+                        )
+                        if (choice.complete) {
+                            Text(
+                                text = stringResource(R.string.x_journey_complete),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = QgPalette.EmeraldPrimary,
+                            )
+                        }
+                    }
+                    ProgressRing(
+                        progress = fraction,
+                        size = 52.dp,
+                        strokeWidth = 5.dp,
+                        centerSymbol = if (choice.complete) "🏆" else "⭐",
+                    )
                 }
             }
         }
-        if (model.choices.isEmpty()) Text(stringResource(R.string.x_journey_preparing))
+        if (model.choices.isEmpty()) {
+            Text(stringResource(R.string.x_journey_preparing))
+        }
         model.selected?.let { selected ->
-            HorizontalDivider()
-            ExtendedTitle(stringResource(selected.type.title()))
-            Text(localDate(selected.date))
-            if (selected.reviewOnly) Text(stringResource(R.string.x_journey_review_care))
+            HorizontalDivider(color = QgPalette.GoldBorder)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                DecorativeBadge(
+                    symbol = if (selected.type == JourneyType.MORNING) "☀️" else "🌙",
+                    backgroundColor = QgPalette.GoldSoft,
+                    borderColor = QgPalette.GoldSun,
+                    size = 40.dp,
+                    fontSizeSp = 20,
+                )
+                Column {
+                    ExtendedTitle(stringResource(selected.type.title()))
+                    Text(localDate(selected.date), color = QgPalette.SlateMuted)
+                }
+            }
+            if (selected.reviewOnly) {
+                Text(
+                    text = stringResource(R.string.x_journey_review_care),
+                    fontWeight = FontWeight.Bold,
+                    color = QgPalette.EmeraldDark,
+                )
+            }
+
+            // Visual Stepping-Stone Adventure Bridge Track!
+            val completedSteps = selected.steps.count { it.status == JourneyItemStatus.COMPLETED }
+            val activeStepIdx = selected.steps.indexOfFirst { it.status == JourneyItemStatus.PENDING }
+                .let { if (it < 0) selected.steps.size else it }
+            AdventureBridgeTrack(
+                totalSteps = selected.steps.size,
+                completedSteps = completedSteps,
+                activeStepIndex = activeStepIdx,
+            )
+
             selected.steps.forEach { step ->
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.x_journey_step, step.index + 1,
-                        stringResource(step.kind.title(step.sourceReading))),
-                        style = MaterialTheme.typography.titleMedium)
-                    step.targets.forEach { Text(stringResource(R.string.f_ayah_reference, it.surah, it.ayah)) }
+                JourneyStepCard(
+                    stepIndex = step.index,
+                    isCompleted = step.status == JourneyItemStatus.COMPLETED,
+                    stepIcon = step.kind.iconSymbol(),
+                    titleText = stringResource(
+                        R.string.x_journey_step,
+                        step.index + 1,
+                        stringResource(step.kind.title(step.sourceReading)),
+                    ),
+                ) {
+                    step.targets.forEach {
+                        Text(
+                            text = stringResource(R.string.f_ayah_reference, it.surah, it.ayah),
+                            fontWeight = FontWeight.Bold,
+                            color = QgPalette.SkyAccent,
+                        )
+                    }
                     when (step.status) {
-                        JourneyItemStatus.COMPLETED -> Text(stringResource(R.string.x_journey_step_saved))
-                        JourneyItemStatus.UNAVAILABLE -> Text(stringResource(
-                            if (step.unavailableReason == JourneyUnavailableReason.NO_TARGETS)
-                                R.string.x_journey_no_targets else R.string.x_journey_source_missing))
+                        JourneyItemStatus.COMPLETED -> {
+                            Text(
+                                text = stringResource(R.string.x_journey_step_saved),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = QgPalette.EmeraldPrimary,
+                            )
+                        }
+                        JourneyItemStatus.UNAVAILABLE -> {
+                            Text(
+                                text = stringResource(
+                                    if (step.unavailableReason == JourneyUnavailableReason.NO_TARGETS) {
+                                        R.string.x_journey_no_targets
+                                    } else {
+                                        R.string.x_journey_source_missing
+                                    },
+                                ),
+                                color = QgPalette.SlateMuted,
+                            )
+                        }
                         JourneyItemStatus.PENDING -> {
-                            if (step.canOpen) ExtendedAction(stringResource(R.string.x_journey_open_step), !model.busy) {
-                                onRunStep(selected.type, step.index)
-                            } else Text(stringResource(R.string.x_journey_step_wait))
+                            if (step.canOpen) {
+                                ExtendedAction(
+                                    label = stringResource(R.string.x_journey_open_step),
+                                    enabled = !model.busy,
+                                ) {
+                                    onRunStep(selected.type, step.index)
+                                }
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.x_journey_step_wait),
+                                    color = QgPalette.SlateMuted,
+                                )
+                            }
                         }
                     }
                 }
             }
-            if (selected.complete) Text(stringResource(R.string.x_journey_complete))
+            if (selected.complete) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = QgPalette.EmeraldMint,
+                    border = BorderStroke(2.dp, QgPalette.EmeraldPrimary),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        DecorativeBadge(symbol = "🏆", size = 40.dp, fontSizeSp = 20)
+                        Text(
+                            text = stringResource(R.string.x_journey_complete),
+                            fontWeight = FontWeight.Black,
+                            color = QgPalette.EmeraldDeep,
+                        )
+                    }
+                }
+            }
         }
-        HorizontalDivider()
-        Text(stringResource(R.string.x_companion_body))
+        HorizontalDivider(color = QgPalette.GoldBorder)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            DecorativeBadge(
+                symbol = "🎧",
+                backgroundColor = QgPalette.VioletSoft,
+                borderColor = QgPalette.VioletBorder,
+                size = 38.dp,
+                fontSizeSp = 18,
+            )
+            Text(
+                text = stringResource(R.string.x_companion_body),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+        }
         if (model.companionAvailable) {
             ExtendedAction(stringResource(R.string.x_companion_day), !model.busy) {
                 onOpenCompanion(CompanionMode.DAY_COMPANION)
@@ -410,7 +673,9 @@ fun JourneysPanel(model: JourneysPanelModel, onOpenJourney: (JourneyType) -> Uni
             ExtendedAction(stringResource(R.string.x_companion_bedtime), !model.busy) {
                 onOpenCompanion(CompanionMode.BEDTIME)
             }
-        } else Text(stringResource(R.string.x_companion_no_targets))
+        } else {
+            Text(stringResource(R.string.x_companion_no_targets), color = QgPalette.SlateMuted)
+        }
     }
 }
 
@@ -831,6 +1096,23 @@ private fun localDate(date: LocalDate): String = DateTimeFormatter.ofLocalizedDa
 @Composable
 private fun dateTime(instant: Instant): String = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
     .withLocale(LocalConfiguration.current.locales[0]).withZone(ZoneId.systemDefault()).format(instant)
+
+private fun JourneyStepKind.iconSymbol() = when (this) {
+    JourneyStepKind.WHY_CARD -> "💡"
+    JourneyStepKind.OLD_REVIEW -> "🔄"
+    JourneyStepKind.LISTEN -> "🎧"
+    JourneyStepKind.NEW_MEMORIZATION -> "🌱"
+    JourneyStepKind.REVIEW_CARE -> "🌿"
+    JourneyStepKind.REPEAT -> "🔁"
+    JourneyStepKind.RECALL -> "🎯"
+    JourneyStepKind.LINK -> "🔗"
+    JourneyStepKind.VERIFY -> "✅"
+    JourneyStepKind.CELEBRATE -> "🎉"
+    JourneyStepKind.SMART_REVIEW -> "🧠"
+    JourneyStepKind.MEANING -> "📖"
+    JourneyStepKind.CONNECTED_RECITATION -> "🌟"
+    JourneyStepKind.CLOSING_CARD -> "🌙"
+}
 
 private fun JourneyType.title() = when (this) {
     JourneyType.MORNING -> R.string.x_journey_morning

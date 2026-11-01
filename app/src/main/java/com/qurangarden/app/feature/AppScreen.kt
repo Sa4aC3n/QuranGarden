@@ -1,5 +1,29 @@
 package com.qurangarden.app.feature
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.qurangarden.app.ui.AdventureBridgeTrack
+import com.qurangarden.app.ui.DecorativeBadge
+import com.qurangarden.app.ui.GardenCard
+import com.qurangarden.app.ui.GardenCardTone
+import com.qurangarden.app.ui.LivingGardenBackdrop
+import com.qurangarden.app.ui.LocalReadingPreferences
+import com.qurangarden.app.ui.ProgressRing
+import com.qurangarden.app.ui.QgPalette
+import com.qurangarden.app.ui.QuranAyahCard
+import com.qurangarden.app.ui.RecallReveal
+import com.qurangarden.app.ui.RewardCard
+import com.qurangarden.app.ui.SurahStation
+import com.qurangarden.app.ui.TactileActionButton
+import com.qurangarden.app.ui.VerifiedSourceBadge
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -215,9 +239,22 @@ private fun Header(state: AppState, actions: AppActions) {
 
 @Composable
 private fun Page(content: LazyListScope.() -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        LazyColumn(Modifier.widthIn(max = 680.dp).fillMaxWidth(), contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+    val prefs = LocalReadingPreferences.current
+    LivingGardenBackdrop(
+        isEvening = false,
+        reducedMotion = prefs.reducedMotion,
+        highContrast = prefs.highContrast,
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            LazyColumn(
+                modifier = Modifier
+                    .widthIn(max = 680.dp)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                content = content,
+            )
+        }
     }
 }
 
@@ -227,16 +264,31 @@ private fun Title(text: String) = Text(text, style = MaterialTheme.typography.he
 
 @Composable
 private fun Panel(title: Int, body: Int) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Title(stringResource(title)); Text(stringResource(body), style = MaterialTheme.typography.bodyLarge)
+    GardenCard(tone = GardenCardTone.EMERALD) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Title(stringResource(title))
+            Text(stringResource(body), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
 
 @Composable
 private fun Action(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(onClick, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = enabled) { Text(label, textAlign = TextAlign.Center) }
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        enabled = enabled,
+        shape = RoundedCornerShape(18.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = QgPalette.EmeraldPrimary,
+            contentColor = Color.White,
+            disabledContainerColor = Color(0xFFE2E8F0),
+            disabledContentColor = Color(0xFF94A3B8),
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp),
+    ) {
+        Text(label, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable
@@ -401,27 +453,90 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
 
 @Composable
 private fun GardenPage(state: AppState, actions: AppActions, foreground: Boolean) {
+    val stableCount = state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED }
     Page {
     item {
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (!state.readingPreferences.focusMode) SelectedChildAvatar(state,
-                    Modifier.align(Alignment.CenterHorizontally))
-                Title(stringResource(R.string.f_garden_welcome, state.child?.name.orEmpty()))
-                Text(stringResource(R.string.f_garden_body))
-                Text(pluralStringResource(R.plurals.f_garden_progress, state.progress.size, state.progress.size,
-                    state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED }))
-                Text(stringResource(R.string.f_daily_plan, state.child?.dailyAyahs ?: 1))
-                state.child?.let { child ->
-                    AgeSessionSuggestionPanel(child.ageBand)
+        GardenCard(
+            tone = GardenCardTone.EMERALD,
+            iconSymbol = "🌱",
+            headerTrailing = {
+                val plan = state.child?.dailyAyahs ?: 1
+                val completedToday = state.progress.count { it.status == MemorizationStatus.STABLE }.coerceAtMost(plan)
+                ProgressRing(
+                    progress = if (plan > 0) completedToday.toFloat() / plan else 0f,
+                    size = 52.dp,
+                    strokeWidth = 5.dp,
+                    centerSymbol = "🌟",
+                )
+            },
+        ) {
+            if (!state.readingPreferences.focusMode) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    SelectedChildAvatar(state, Modifier.align(Alignment.Center))
                 }
-                SelectedChildPlanSummary(state)
-                state.session?.let { saved ->
-                    Text(stringResource(R.string.f_saved_step, stringResource(QgmmStep.valueOf(saved.step).title())))
-                    Action(stringResource(R.string.f_resume_session), !state.busy, actions::resumeSession)
+            }
+            Title(stringResource(R.string.f_garden_welcome, state.child?.name.orEmpty()))
+            Text(stringResource(R.string.f_garden_body))
+            Text(pluralStringResource(R.plurals.f_garden_progress, state.progress.size, state.progress.size, stableCount))
+            Text(stringResource(R.string.f_daily_plan, state.child?.dailyAyahs ?: 1))
+            state.child?.let { child ->
+                AgeSessionSuggestionPanel(child.ageBand)
+            }
+            SelectedChildPlanSummary(state)
+            state.session?.let { saved ->
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = QgPalette.GoldSoft,
+                    border = BorderStroke(1.5.dp, QgPalette.GoldBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        DecorativeBadge(symbol = "⏳", size = 38.dp, fontSizeSp = 18)
+                        Text(
+                            text = stringResource(R.string.f_saved_step, stringResource(QgmmStep.valueOf(saved.step).title())),
+                            fontWeight = FontWeight.Bold,
+                            color = QgPalette.GoldDeep,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
-                Action(stringResource(R.string.f_choose_lesson), !state.busy) { actions.selectTab(ChildTab.LEARN) }
-                Action(stringResource(R.string.f_open_reviews), !state.busy) { actions.selectTab(ChildTab.REVIEW) }
+                Action(stringResource(R.string.f_resume_session), !state.busy, actions::resumeSession)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Button(
+                    onClick = { actions.selectTab(ChildTab.LEARN) },
+                    enabled = !state.busy,
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = QgPalette.EmeraldPrimary, contentColor = Color.White),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                ) {
+                    Text(
+                        text = "📖 ",
+                        modifier = Modifier.clearAndSetSemantics {},
+                    )
+                    Text(stringResource(R.string.f_choose_lesson), fontWeight = FontWeight.ExtraBold)
+                }
+                OutlinedButton(
+                    onClick = { actions.selectTab(ChildTab.REVIEW) },
+                    enabled = !state.busy,
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(2.dp, QgPalette.EmeraldBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = QgPalette.EmeraldDeep),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                ) {
+                    Text(
+                        text = "🔄 ",
+                        modifier = Modifier.clearAndSetSemantics {},
+                    )
+                    Text(stringResource(R.string.f_open_reviews), fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
@@ -506,13 +621,14 @@ private fun LearnPage(state: AppState, actions: AppActions, foreground: Boolean)
         if (selected == null) {
             item { Title(stringResource(R.string.f_learn_title)); Text(stringResource(R.string.f_learn_body)) }
             items(catalog.surahs, key = { it.number }) { surah ->
-                OutlinedButton({ actions.openSurah(surah.number) }, enabled = !state.busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
-                    Column(Modifier.fillMaxWidth()) {
-                        Text(if (state.displayLanguage == "ar") surah.nameAr else surah.nameEn, style = MaterialTheme.typography.titleMedium)
-                        Text(pluralStringResource(R.plurals.f_surah_count, surah.ayahCount, surah.number, surah.ayahCount))
-                    }
-                }
+                val surahTitle = if (state.displayLanguage == "ar") surah.nameAr else surah.nameEn
+                SurahStation(
+                    surahNumber = surah.number,
+                    label = surahTitle,
+                    ayahCount = surah.ayahCount,
+                    isFeatured = state.selectedSurah == surah.number || surah.number == 1,
+                    onClick = { actions.openSurah(surah.number) },
+                )
             }
         } else {
             item { Title(if (state.displayLanguage == "ar") selected.nameAr else selected.nameEn)
@@ -585,11 +701,10 @@ private fun CompanionPage(state: AppState, actions: AppActions) {
 private fun VerseCard(verse: QuranVerse, state: AppState? = null, actions: AppActions? = null) {
     val sourceLinks = rememberSourceLinkOpener(verse.key, state?.selectedChildId, state?.securityEpoch,
         state?.displayLanguage, state?.inlineMeaningPreferences)
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.f_ayah_reference, verse.key.surah, verse.key.ayah), style = MaterialTheme.typography.labelLarge)
-            Text(verse.arabic, style = LocalQuranTypography.current,
-                textAlign = TextAlign.Right, modifier = Modifier.fillMaxWidth())
+    QuranAyahCard(
+        ayahNumber = verse.key.ayah,
+        ayahLineText = verse.arabic,
+        supportingContent = {
             if (state != null && actions != null) state.child?.let { child ->
                 val scope = InlineMeaningScope(ChildId.parse(child.id), state.securityEpoch, verse.key)
                 InlineMeaningPanel(scope, state.content.inlineMeanings[verse.key], state.inlineMeaningPreferences,
@@ -599,8 +714,16 @@ private fun VerseCard(verse: QuranVerse, state: AppState? = null, actions: AppAc
                     }, busy = state.busy)
                 if (InlineMeaningAccess.canShow(state, scope, true)) SourceLinkFallback(sourceLinks)
             }
-        }
-    }
+        },
+        actionsContent = {
+            Text(
+                text = stringResource(R.string.f_ayah_reference, verse.key.surah, verse.key.ayah),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = QgPalette.EmeraldDeep,
+            )
+        },
+    )
 }
 
 @Composable
@@ -623,12 +746,43 @@ private fun SessionPage(state: AppState, actions: AppActions) {
     val revealed = session.textRevealed
     val adjacent = if (session.rangeStart > 1) state.catalog.verse(AyahKey(session.surah, session.rangeStart - 1))
         else state.catalog.verses(session.surah).firstOrNull { it.key.ayah == session.rangeEnd + 1 }
+    val qgmmSteps = QgmmStep.entries
+    val currentStepIndex = qgmmSteps.indexOf(step)
     Page {
         item {
-            Title(stringResource(step.title()))
-            Text(stringResource(R.string.f_session_reference, session.surah, session.rangeStart, session.rangeEnd))
-            Text(stringResource(step.body()))
-            Text(stringResource(R.string.f_self_assessment), style = MaterialTheme.typography.bodySmall)
+            AdventureBridgeTrack(
+                totalSteps = qgmmSteps.size,
+                completedSteps = if (step == QgmmStep.COMPLETE) qgmmSteps.size else currentStepIndex,
+                activeStepIndex = currentStepIndex,
+            )
+        }
+        item {
+            GardenCard(tone = GardenCardTone.EMERALD) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DecorativeBadge("📖", QgPalette.EmeraldMint, QgPalette.EmeraldBorder, size = 42.dp, fontSizeSp = 20)
+                        Column(Modifier.weight(1f)) {
+                            Title(stringResource(step.title()))
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = QgPalette.GoldSoft,
+                                border = BorderStroke(1.dp, QgPalette.GoldBorder),
+                                modifier = Modifier.padding(top = 4.dp),
+                            ) {
+                                Text(
+                                    stringResource(R.string.f_session_reference, session.surah, session.rangeStart, session.rangeEnd),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = QgPalette.GoldDeep,
+                                )
+                            }
+                        }
+                    }
+                    Text(stringResource(step.body()), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.f_self_assessment), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
         if (step != QgmmStep.COMPLETE) {
             if (step == QgmmStep.UNDERSTAND) item {
@@ -661,7 +815,15 @@ private fun SessionPage(state: AppState, actions: AppActions) {
                     VerseCard(it, state, actions)
                 }
                 if (joining && adjacent != null && adjacent.key.ayah > session.rangeEnd) item { VerseCard(adjacent) }
-            } else item { Panel(R.string.f_text_hidden_title, R.string.f_text_hidden_body) }
+            } else item {
+                GardenCard(tone = GardenCardTone.GOLD) {
+                    Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DecorativeBadge("🫣", QgPalette.GoldSoft, QgPalette.GoldBorder, size = 48.dp, fontSizeSp = 24)
+                        Title(stringResource(R.string.f_text_hidden_title))
+                        Text(stringResource(R.string.f_text_hidden_body), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (hidden) {
@@ -678,8 +840,16 @@ private fun SessionPage(state: AppState, actions: AppActions) {
             }
         } else item {
             val next = state.progress.firstOrNull { it.ayah == AyahKey(session.surah, session.rangeStart) }?.nextReviewAt
-            Text(if (next != null) stringResource(R.string.f_review_scheduled, date(next)) else stringResource(R.string.f_saved_progress))
-            Action(stringResource(R.string.f_finish_session), !state.busy, actions::finishSession)
+            GardenCard(tone = GardenCardTone.GOLD) {
+                Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DecorativeBadge("🏆", QgPalette.GoldSoft, QgPalette.GoldBorder, size = 64.dp, fontSizeSp = 34)
+                    Title(stringResource(step.title()))
+                    Text(if (next != null) stringResource(R.string.f_review_scheduled, date(next)) else stringResource(R.string.f_saved_progress),
+                        textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = QgPalette.EmeraldDeep)
+                    Spacer(Modifier.height(4.dp))
+                    Action(stringResource(R.string.f_finish_session), !state.busy, actions::finishSession)
+                }
+            }
         }
     }
 }
@@ -692,46 +862,82 @@ private fun ReviewPage(state: AppState, actions: AppActions) {
         mutableStateOf(false)
     }
     Page {
-    val review = state.review.takeIf { it.belongsTo(state.selectedChildId) }
-    if (review == null) {
-        item { Title(stringResource(R.string.f_review_title)); Text(stringResource(R.string.f_loading)) }
-        return@Page
-    }
-    item { Title(stringResource(R.string.f_review_title)); Text(pluralStringResource(R.plurals.q_review_recommended,
-        review.recommendations.size, review.recommendations.size)) }
-    if (review.passageCare.isNotEmpty()) {
-        item { Title(stringResource(R.string.care_title)); Text(stringResource(R.string.care_basis)) }
-        item { Text(pluralStringResource(R.plurals.care_total, review.passageCare.size,
-            review.passageCare.size)) }
-        items(if (showAll) review.passageCare else review.passageCare.take(previewCount),
-            key = { "passage-care:${it.eventId}" }) { care ->
-            PassageCareCard(care) {
-                Action(stringResource(R.string.care_start), !state.busy && state.catalog != null) {
-                    actions.startPassageCare(care.childId.toString(), state.securityEpoch, care.eventId)
+        val review = state.review.takeIf { it.belongsTo(state.selectedChildId) }
+        if (review == null) {
+            item { Title(stringResource(R.string.f_review_title)); Text(stringResource(R.string.f_loading)) }
+            return@Page
+        }
+        item {
+            GardenCard(tone = GardenCardTone.EMERALD) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DecorativeBadge("🌸", QgPalette.EmeraldMint, QgPalette.EmeraldBorder, size = 42.dp, fontSizeSp = 20)
+                        Column(Modifier.weight(1f)) {
+                            Title(stringResource(R.string.f_review_title))
+                            Text(pluralStringResource(R.plurals.q_review_recommended,
+                                review.recommendations.size, review.recommendations.size),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = QgPalette.EmeraldDeep)
+                        }
+                    }
                 }
             }
         }
-    }
-    if (review.recommendations.isEmpty()) item { Panel(R.string.q_review_empty_title, R.string.q_review_empty_body) }
-    items(if (showAll) review.recommendations else review.recommendations.take(previewCount),
-        key = { "${it.progress.ayah.surah}:${it.progress.ayah.ayah}" }) { recommendation ->
-        val progress = recommendation.progress
-        Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.f_ayah_reference, progress.ayah.surah, progress.ayah.ayah))
-            ReviewReasons(recommendation)
-            Text(stringResource(R.string.f_recall_count, progress.successfulRecallCount))
-            Action(stringResource(R.string.f_start_review), !state.busy && state.catalog != null) { actions.startSession(progress.ayah) }
-        } }
-    }
-    review.nextScheduledAt?.let { next ->
-        item { Text(stringResource(R.string.f_next_review, date(next))) }
-    }
-    if (!showAll && (review.recommendations.size > previewCount || review.passageCare.size > previewCount)) {
-        item {
-            Text(stringResource(R.string.age_learning_review_preview))
-            Action(stringResource(R.string.age_learning_show_all), !state.busy) { showAll = true }
+        if (review.passageCare.isNotEmpty()) {
+            item {
+                GardenCard(tone = GardenCardTone.GOLD) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Title(stringResource(R.string.care_title))
+                        Text(stringResource(R.string.care_basis), style = MaterialTheme.typography.bodyMedium)
+                        Text(pluralStringResource(R.plurals.care_total, review.passageCare.size,
+                            review.passageCare.size), fontWeight = FontWeight.Bold, color = QgPalette.GoldDeep)
+                    }
+                }
+            }
+            items(if (showAll) review.passageCare else review.passageCare.take(previewCount),
+                key = { "passage-care:${it.eventId}" }) { care ->
+                PassageCareCard(care) {
+                    Action(stringResource(R.string.care_start), !state.busy && state.catalog != null) {
+                        actions.startPassageCare(care.childId.toString(), state.securityEpoch, care.eventId)
+                    }
+                }
+            }
         }
-    }
+        if (review.recommendations.isEmpty()) item { Panel(R.string.q_review_empty_title, R.string.q_review_empty_body) }
+        items(if (showAll) review.recommendations else review.recommendations.take(previewCount),
+            key = { "${it.progress.ayah.surah}:${it.progress.ayah.ayah}" }) { recommendation ->
+            val progress = recommendation.progress
+            GardenCard(tone = GardenCardTone.CREAM) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DecorativeBadge("🌿", QgPalette.EmeraldMint, QgPalette.EmeraldBorder, size = 36.dp, fontSizeSp = 18)
+                        Text(stringResource(R.string.f_ayah_reference, progress.ayah.surah, progress.ayah.ayah),
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
+                    ReviewReasons(recommendation)
+                    Text(stringResource(R.string.f_recall_count, progress.successfulRecallCount),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Action(stringResource(R.string.f_start_review), !state.busy && state.catalog != null) { actions.startSession(progress.ayah) }
+                }
+            }
+        }
+        review.nextScheduledAt?.let { next ->
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color(0xFFF1F5F9),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                ) {
+                    Text(stringResource(R.string.f_next_review, date(next)), Modifier.padding(12.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        if (!showAll && (review.recommendations.size > previewCount || review.passageCare.size > previewCount)) {
+            item {
+                Text(stringResource(R.string.age_learning_review_preview))
+                Action(stringResource(R.string.age_learning_show_all), !state.busy) { showAll = true }
+            }
+        }
     }
 }
 
@@ -749,13 +955,16 @@ private fun ReviewReasons(recommendation: ReviewRecommendation, parentExplanatio
 
 @Composable
 private fun PassageCareCard(care: PassageCareRecommendation, action: @Composable (() -> Unit)? = null) {
-    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.care_reference, care.target.surah, care.target.startAyah, care.target.endAyah))
-        Text(stringResource(if (care.reason == PassageCareReason.CONTINUOUS_NEEDS_PRACTICE)
-            R.string.care_continuous else R.string.care_linking), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.care_observed, date(care.occurredAt)))
-        action?.invoke()
-    } }
+    GardenCard(tone = GardenCardTone.ROSE, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.care_reference, care.target.surah, care.target.startAyah, care.target.endAyah),
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(if (care.reason == PassageCareReason.CONTINUOUS_NEEDS_PRACTICE)
+                R.string.care_continuous else R.string.care_linking), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.care_observed, date(care.occurredAt)), style = MaterialTheme.typography.bodySmall)
+            action?.invoke()
+        }
+    }
 }
 
 private fun ReviewPriority.title(): Int = when (this) {
@@ -772,14 +981,41 @@ private fun ReviewPriority.explanation(): Int = when (this) {
 
 @Composable
 private fun AchievementsPage(state: AppState, actions: AppActions) = Page {
-    item { Panel(R.string.f_achievements_title, R.string.f_achievements_body) }
+    item {
+        GardenCard(tone = GardenCardTone.GOLD) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DecorativeBadge("🏆", QgPalette.GoldSoft, QgPalette.GoldBorder, size = 46.dp, fontSizeSp = 24)
+                    Column(Modifier.weight(1f)) {
+                        Title(stringResource(R.string.f_achievements_title))
+                        Text(stringResource(R.string.f_achievements_body), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
     item { CurrentChildGardenMilestones(state) }
     val stable = state.progress.count { it.status == MemorizationStatus.STABLE || it.status == MemorizationStatus.MASTERED }
-    item { Text(pluralStringResource(R.plurals.f_stable_count, stable, stable)) }
+    item {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = Color(0xFFECFDF5),
+            border = BorderStroke(1.dp, QgPalette.EmeraldBorder),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(pluralStringResource(R.plurals.f_stable_count, stable, stable), Modifier.padding(14.dp), fontWeight = FontWeight.Bold, color = QgPalette.EmeraldDeep)
+        }
+    }
     if (state.gardenUnlocks.isEmpty()) item { Text(stringResource(R.string.f_no_achievements)) }
     items(state.gardenUnlocks.distinct()) { rule ->
         val threshold = rule.removePrefix("verified-ayahs-").toIntOrNull()
-        if (threshold != null) Text(pluralStringResource(R.plurals.f_earned_milestone, threshold, threshold), style = MaterialTheme.typography.titleLarge)
+        if (threshold != null) {
+            RewardCard(
+                symbol = "🌟",
+                title = pluralStringResource(R.plurals.f_earned_milestone, threshold, threshold),
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+        }
     }
     state.rewards?.takeIf { it.scope.childId.toString() == state.selectedChildId &&
         it.scope.securityEpoch == state.securityEpoch }?.let { rewards ->
@@ -831,17 +1067,24 @@ private fun AudioControls(state: AppState, actions: AppActions, key: AyahKey) {
         return
     }
     val active = phase == AudioPlaybackPhase.PLAYING || phase == AudioPlaybackPhase.BUFFERING
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        audio.reciterName?.let { Text(stringResource(R.string.f_audio_reciter, it)) }
-        Text(stringResource(R.string.f_audio_network))
-        Text(stringResource(when (phase) {
-            AudioPlaybackPhase.BUFFERING -> R.string.f_audio_buffering; AudioPlaybackPhase.PLAYING -> R.string.f_audio_playing
-            AudioPlaybackPhase.PAUSED -> R.string.f_audio_paused; AudioPlaybackPhase.ENDED -> R.string.f_audio_ended
-            AudioPlaybackPhase.ERROR -> if (audio.error == AudioPlaybackError.NETWORK_REQUIRED) R.string.f_audio_offline else R.string.f_audio_error
-            AudioPlaybackPhase.STOPPED -> R.string.f_audio_ready
-        }))
-        Action(stringResource(if (active) R.string.f_audio_pause else R.string.f_audio_play), !state.busy) {
-            if (active) actions.pauseAudio() else actions.playAudio(key)
+    GardenCard(tone = GardenCardTone.SKY) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DecorativeBadge("🎧", QgPalette.SkySoft, QgPalette.SkyBorder, size = 38.dp, fontSizeSp = 18)
+                Column(Modifier.weight(1f)) {
+                    audio.reciterName?.let { Text(stringResource(R.string.f_audio_reciter, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall) }
+                    Text(stringResource(R.string.f_audio_network), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Text(stringResource(when (phase) {
+                AudioPlaybackPhase.BUFFERING -> R.string.f_audio_buffering; AudioPlaybackPhase.PLAYING -> R.string.f_audio_playing
+                AudioPlaybackPhase.PAUSED -> R.string.f_audio_paused; AudioPlaybackPhase.ENDED -> R.string.f_audio_ended
+                AudioPlaybackPhase.ERROR -> if (audio.error == AudioPlaybackError.NETWORK_REQUIRED) R.string.f_audio_offline else R.string.f_audio_error
+                AudioPlaybackPhase.STOPPED -> R.string.f_audio_ready
+            }), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = QgPalette.EmeraldDeep)
+            Action(stringResource(if (active) R.string.f_audio_pause else R.string.f_audio_play), !state.busy) {
+                if (active) actions.pauseAudio() else actions.playAudio(key)
+            }
         }
     }
 }
