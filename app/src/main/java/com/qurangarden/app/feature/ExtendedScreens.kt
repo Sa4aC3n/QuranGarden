@@ -970,22 +970,6 @@ fun FamilyBackupSyncPanel(model: BackupSyncPanelModel, securityEpoch: Int, actio
             model.error?.let { Text(stringResource(it.message()), color = MaterialTheme.colorScheme.error) }
             ExtendedAction(stringResource(R.string.x_backup_export), !model.busy) { secretPurpose = BackupSecretPurpose.EXPORT }
             ExtendedAction(stringResource(R.string.x_backup_import), !model.busy) { secretPurpose = BackupSecretPurpose.IMPORT }
-            HorizontalDivider()
-            ExtendedTitle(stringResource(R.string.x_sync_title))
-            Text(stringResource(R.string.x_sync_body))
-            Text(stringResource(model.syncStatus.title()))
-            model.accountEmail?.let { Text(stringResource(R.string.x_auth_signed_in, it)) }
-            model.lastSyncedAt?.let { Text(stringResource(R.string.x_sync_last, dateTime(it))) }
-            if (!model.configurationReady) {
-                Text(stringResource(R.string.x_auth_unconfigured))
-            } else if (model.accountEmail == null) {
-                Text(stringResource(R.string.x_sync_account_required))
-            } else {
-                if (model.lastSyncedAt == null) Text(stringResource(R.string.x_sync_first_use_body))
-                ExtendedAction(stringResource(R.string.x_sync_now), !model.busy && model.syncStatus != SyncPanelStatus.SYNCING) {
-                    secretPurpose = BackupSecretPurpose.SYNC
-                }
-            }
         }
     }
     secretPurpose?.takeIf { model.parentAuthorized }?.let { purpose ->

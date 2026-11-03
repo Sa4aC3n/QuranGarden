@@ -447,7 +447,6 @@ private fun ParentPage(state: AppState, actions: AppActions) = Page {
             actions::setHabitClock, actions::setHabitReminderEnabled)
     }
     item { AudioDownloadsPanel(state.content.downloads, state.securityEpoch, actions) }
-    item { SupabaseAuthPanel(state.cloudAuth, state.securityEpoch, actions, actions::openParent) }
     item { FamilyBackupSyncPanel(state.backup, state.securityEpoch, actions) }
 }
 
