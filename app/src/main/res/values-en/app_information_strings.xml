@@ -72,4 +72,34 @@
     <string name="app_privacy_open_policy">Open public privacy policy</string>
     <string name="app_privacy_open_deletion">Open account-deletion request steps</string>
     <string name="app_privacy_no_browser">A browser could not be opened. Copy the link and open it on another device.</string>
+
+    <string name="settings_about_card_subtitle">Explore the app overview and features</string>
+    <string name="settings_about_dialog_title">About Quran Garden</string>
+    <string name="settings_about_desc">Quran Garden is an interactive educational app that guides children and families through memorizing and reviewing the Holy Quran in a living garden that grows with every milestone, running locally on your device to protect family privacy.</string>
+    <string name="settings_about_features_title">Key Features</string>
+    <string name="settings_about_features_text">• Interactive Quran garden that blooms and grows with every memorization milestone.\n• Guided step-by-step learning covering listening, reading, practice, hidden recall, and linking.\n• Multiple Quran reciters with full surah downloads for offline listening.\n• PIN-protected parent area to manage children\'s plans and confirm verified recall.\n• Works completely locally with no sign-in, no cloud storage, and no ads.</string>
+    <string name="settings_about_more_details">Sources &amp; support</string>
+    <string name="settings_update_card_title">Update App</string>
+    <string name="settings_update_card_desc">Get the latest version on Google Play</string>
+    <string name="settings_engagement_title">Share &amp; Support the App</string>
+    <string name="settings_engagement_subtitle">Help other families discover Quran Garden</string>
+    <string name="settings_share_title">Share App</string>
+    <string name="settings_share_desc">Send to family and friends</string>
+    <string name="settings_share_chooser_title">Share Quran Garden</string>
+    <string name="settings_share_text">Check out Quran Garden: Memorize &amp; Review — a modern interactive Quran garden that helps children love memorizing and reviewing the Holy Quran safely with no ads!\n\nDownload it on Google Play:\n%1$s</string>
+    <string name="settings_rate_title">Rate App</string>
+    <string name="settings_rate_desc">Rate us on Google Play</string>
+    <string name="settings_store_unavailable">Google Play or a web browser could not be opened on this device right now.</string>
+    <string name="settings_share_unavailable">The share sheet could not be opened on this device right now.</string>
+    <string name="settings_legal_section_title">Terms &amp; Policies</string>
+    <string name="settings_terms_title">Terms of Use</string>
+    <string name="settings_terms_desc">Guidelines and terms for using the app</string>
+    <string name="settings_terms_dialog_title">Terms of Use</string>
+    <string name="settings_terms_content">Welcome to Quran Garden: Memorize &amp; Review. By using this app, you agree to the following terms:\n\n1. Educational Purpose:\nThis app is designed to help children and families memorize, review, and listen to the Holy Quran. Parent supervision and verification remain essential for accurate recall assessment.\n\n2. Family Use &amp; Parental Supervision:\nParents manage child profiles, study plans, and settings using a local PIN. Parents are responsible for keeping this PIN private and guiding age-appropriate learning.\n\n3. Quranic Sources &amp; Respectful Use:\nThe app relies on documented, licensed Quran text, meanings, and recitation sources. Misusing, altering, or commercially redistributing the content without authorization is prohibited.\n\n4. Personal Use &amp; Updates:\nThe app is provided for personal, non-commercial family use. We continuously improve the experience and publish updates through Google Play, and may update these terms to keep families safe.</string>
+    <string name="settings_privacy_popup_title">Privacy Policy</string>
+    <string name="settings_privacy_popup_desc">How we protect your family\'s data locally on your device</string>
+    <string name="settings_privacy_dialog_title">Privacy Policy</string>
+    <string name="settings_privacy_content">Your children\'s and family\'s privacy is our top priority in Quran Garden:\n\n1. Completely Local On-Device Storage:\nAll child profiles (using aliases), study plans, memorization and review progress, reading preferences, and the parent PIN are stored strictly locally on your device, with no sign-in or cloud account required.\n\n2. No Personal Data Collection &amp; No Ads:\nThe app does not collect children\'s real names, locations, or photos, does not request camera, microphone, or location permissions, and displays zero ads or ad trackers.\n\n3. Internet Only When Explicitly Used:\nThe app operates fully locally. Internet access is used only when you explicitly stream recitations, download surahs for offline playback, or open Google Play to check for updates, without sending child identifiers.\n\n4. Parent PIN Security:\nThe parent PIN is stored securely in encrypted form on your device to guard settings and child profile management.\n\n5. Full Control Over Your Data:\nYou can edit or delete any child profile or export an encrypted local backup at any time from the parent area, and uninstalling the app removes all local app data from the device.</string>
+    <string name="settings_privacy_more_details">Detailed privacy center</string>
+    <string name="settings_dialog_close">Close</string>
 </resources>
